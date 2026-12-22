@@ -317,6 +317,10 @@
   .terminal-chip {
     @apply h-10 max-w-full truncate rounded-full border border-line-strong px-3.5 font-code text-[13px] text-ink hover:bg-hover hover:text-bright md:h-8;
     background: var(--terminal-raised);
+    /* 「↵ 実行」の枠と同じ黄色なので、離して見分けられるようにする */
+    &:focus-visible {
+      outline-offset: 2px;
+    }
   }
   .terminal-run {
     border-color: var(--color-link);
@@ -330,6 +334,17 @@
     }
     & .editor-pane {
       flex: 0 0 0;
+    }
+    /* 狭いので、候補は横に送る1列にする。折り返すと、打っている行が押し出される */
+    & .terminal-chips {
+      @apply -mx-3.5 flex-nowrap overflow-x-auto px-3.5;
+      scrollbar-width: none;
+    }
+    & .terminal-chip {
+      @apply shrink-0;
+    }
+    & .terminal-caption {
+      @apply hidden;
     }
     & :is(.tab-row, .status-bar, .terminal > .resize-handle) {
       @apply hidden;

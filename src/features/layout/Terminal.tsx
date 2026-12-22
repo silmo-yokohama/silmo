@@ -128,6 +128,10 @@ export function Terminal(props: Props) {
     const box = scroller.current;
     if (box && following.current) box.scrollTop = box.scrollHeight;
   };
+  const returnToBottom = () => {
+    following.current = true;
+    toBottom();
+  };
   useLayoutEffect(toBottom, [state.lines, typing]);
   // パネルの高さが変わったときと、行の外（スピナーなど）で伸びたときも付いていく
   useEffect(() => {
@@ -330,6 +334,11 @@ export function Terminal(props: Props) {
                 if (typing !== null) return;
                 setRecalled(null);
                 change(event.target.value, event.target.selectionStart ?? undefined);
+                returnToBottom();
+              }}
+              onFocus={() => {
+                // 遡っていても、キーボードが出たら打つ所と候補が見えるようにする
+                if (isTouch()) returnToBottom();
               }}
               onSelect={(event) =>
                 setCaret(event.currentTarget.selectionStart ?? event.currentTarget.value.length)
