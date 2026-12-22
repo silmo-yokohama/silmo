@@ -1,0 +1,41 @@
+// 仕様: 全体
+import { expect, test } from 'vitest';
+
+import { highlight, type CodeLanguage } from './highlight';
+
+const MARKDOWN =
+  '---\nid: a-b\nperiod: { start: 2024-04, end: 2025-03 }\nstack:\n  frontend: [Next.js, "a, b"]\nrepo: https://example.com/a\n---\n\n# 題\n- problem: 遅い\n- [名前](a.md) `x` **y**\n> 引用\n';
+const YAML = '# メモ\nfrontend:\n  - name: C#\n    level: 5\n';
+const JSON_TEXT = '{\n  "name": "silmo",\n  "n": -1.5,\n  "ok": true\n}\n';
+
+test.each<[CodeLanguage, string]>([
+  ['markdown', MARKDOWN],
+  ['yaml', YAML],
+  ['json', JSON_TEXT],
+  ['text', '# a\nnode_modules\n'],
+])('%s を色分けしても、文字は1つも変わらない', (language, source) => {
+  const text = highlight(source, language)
+    .map((line) => line.map((token) => token.text).join(''))
+    .join('\n');
+  expect(`${text}\n`).toBe(source);
+});
+
+const kinds = (source: string, language: CodeLanguage, line: number) =>
+  highlight(source, language)[line].filter(({ kind }) => kind !== 'text');
+
+test('項目の名前、文字、数字、コメント、見出しを見分ける', () => {
+  expect(kinds(YAML, 'yaml', 0)).toEqual([{ kind: 'comment', text: '# メモ' }]);
+  expect(kinds(YAML, 'yaml', 2)).toEqual([
+    { kind: 'key', text: 'name' },
+    { kind: 'string', text: 'C#' },
+  ]);
+  expect(kinds(YAML, 'yaml', 3)).toEqual([
+    { kind: 'key', text: 'level' },
+    { kind: 'number', text: '5' },
+  ]);
+  expect(kinds(MARKDOWN, 'markdown', 5)).toEqual([
+    { kind: 'key', text: 'repo' },
+    { kind: 'string', text: 'https://example.com/a' },
+  ]);
+  expect(kinds(MARKDOWN, 'markdown', 8)).toEqual([{ kind: 'heading', text: '# 題' }]);
+});

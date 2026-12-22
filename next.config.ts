@@ -45,7 +45,23 @@ const securityHeaders = [
   },
 ];
 
+/**
+ * 作りかけのエディタの画面を出すか。
+ * `page.editor.tsx` のような名前のファイルは、ここで認めたときだけページになる。
+ * 本番では認めないので、エディタの画面は組み立てにも入らず、住所を開いても「見つからない」になる
+ */
+const showsEditor = process.env.VERCEL_ENV !== 'production';
+
 const nextConfig: NextConfig = {
+  pageExtensions: ['tsx', 'ts', ...(showsEditor ? ['editor.tsx'] : [])],
+  experimental: {
+    // 一番外側の枠が2つある間、住所がどこにも当たらないときの画面を app/global-not-found.tsx で決める
+    globalNotFound: true,
+  },
+  env: {
+    // ステータスバーに出すデプロイの日時。組み立てた時刻で代える
+    BUILD_TIME: new Date().toISOString(),
+  },
   images: {
     remotePatterns: [
       {
