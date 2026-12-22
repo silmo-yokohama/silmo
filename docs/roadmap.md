@@ -18,7 +18,7 @@
 - **プレビューの今のフォーム:** 今のサイトの `/contact` は、プレビューから送っても本番の contacts に入る。9 で消すまで、試しに送らない
 - **途中の画面を見せない:** エディタの画面は、仮の住所 `/editor` に置く。ファイルの名前を `page.editor.tsx` の形にし、本番の組み立てには入れない（`next.config.ts`）。問い合わせを受け取る API も、今のフォームとぶつからないように `/editor/api/contact` に置く。9 で名前と住所を戻し、`src/app/(current)/`、`src/app/api/contact/`、`src/app/global-not-found.tsx` を消す
 - **検索向けの設定とヘッダーの切り替え:** `EDITOR_BASE` を空にすると、エディタの画面が検索に載る。`sitemap.xml`、`share.png`、`security.txt` の API も、名前と住所を戻す。前の `src/app/sitemap.ts`、`src/lib/seo/`、`public/images/og-default.png` は消す。ヘッダーは、`next.config.ts` の `/editor` だけの分を全部のページに付け、前のサイトの CSP（`CURRENT_SITE_CSP`）を消す
-- **アクセス解析と監視を始める:** 持ち主が、Vercel の画面で Web Analytics をオンにし、UptimeRobot に登録する。エラーの見直しは、Claude のスケジュールタスクにする。選んだ理由は [決定記録 0002](decisions/app/0002-analytics-and-monitoring.md)
+- **アクセス解析と監視を始める:** 持ち主が、Vercel の画面で Web Analytics をオンにし、UptimeRobot に登録する。選んだ理由は [決定記録 0002](decisions/app/0002-analytics-and-uptime.md)
 - **足りないデータ:** microCMS に新しい項目がそろうまで、今の項目から読めるものだけを出し、残りは架空の見本（`src/data/samples.ts`）で確かめる。そろったら `src/data/convert.ts` を新しい項目の読み方に替え、見本を消す
 - **持ち主の OK が要るもの:** 画面、部品の追加、外のサービスに関わるもの
 - **careers の ID:** 9 の公開の直前に、持ち主が管理画面で読める名前に変える。変えてから公開が済むまでは、前の住所が 404 になる
@@ -68,3 +68,4 @@
 
 - **回数の制限の数:** 案は、問い合わせとスキルシートを合わせて、同じ相手から10分に10回まで。Vercel の無料プランでは制限が1本だけで、幅は最長10分、失敗だけを数えることはできない。正しく開いた分も数えるので、同じ会社から何人も開くと止まる。6 で決め直す
 - **問い合わせの返事を送るアドレスと、送る人:** Claude への知らせを作る前に決める
+- **エラーの監視:** Vercel の無料のプランでは、記録が残るのは直近の1時間から12時間だけで、あとからまとめて見る形にはできない。案は2つ。Sentry の無料のプランをサーバーだけに入れるか、1日1回の問い合わせの見直しのついでに直近の分だけ見るか。9 の前に決める
