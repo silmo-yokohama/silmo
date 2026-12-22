@@ -32,7 +32,7 @@ import { useKeyboardArea } from './useKeyboardArea';
 /** ツリーの幅（px）。最初の幅はカンプに合わせ、下は README.md の名前が切れない所まで */
 const TREE = { initial: 260, min: 160, max: 480 };
 /** ターミナルの高さ（px）。最初の高さは画面の幅で変わるので CSS に置く。下は見出しと1行が残る所まで */
-const TERMINAL = { initial: 300, min: 96, max: 640 };
+const TERMINAL = { initial: 320, min: 96, max: 640 };
 /** 本文が見えなくならないように、画面の上に残す高さ（px） */
 const EDITOR_MIN = 200;
 

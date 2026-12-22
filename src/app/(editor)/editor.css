@@ -220,11 +220,11 @@
     --terminal-raised: #241c40;
     --terminal-dash: #3a3060;
     @apply relative flex shrink-0 flex-col border-t border-line bg-panel text-ink;
-    height: var(--terminal-height, 300px);
+    height: var(--terminal-height, 320px);
     max-height: 70dvh;
     @media (width < 48rem) {
       @apply border-line-strong shadow-[0_-8px_24px_rgb(0_0_0/0.45)];
-      height: var(--terminal-height, 38dvh);
+      height: var(--terminal-height, 50dvh);
       animation: terminal-rise 0.2s ease-out;
     }
   }
