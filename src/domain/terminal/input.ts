@@ -81,6 +81,24 @@ export function candidates(draft: string, data: TerminalData, shell: Shell): str
     .slice(0, MAX_CANDIDATES);
 }
 
+/** Ctrl+C ですること。流れているものを止める、打ちかけの文を消す、`claude` を終わらせる、の順に当てはめる */
+export function interrupt({
+  playing,
+  busy,
+  place,
+  draft,
+}: {
+  playing: boolean;
+  /** 起動演出か、押したコマンドを打っている間 */
+  busy: boolean;
+  place: Shell['place'];
+  draft: string;
+}): 'stop' | 'erase' | 'exit' | null {
+  if (playing) return 'stop';
+  if (busy || place !== 'claude') return null;
+  return draft ? 'erase' : 'exit';
+}
+
 /** ↑↓ で見ている履歴の番号と、見始める前に打ちかけていた文字 */
 export type Recalled = { index: number; draft: string };
 

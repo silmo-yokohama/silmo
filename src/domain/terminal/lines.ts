@@ -134,6 +134,10 @@ export const row = (
   extra: { note?: string; narrow?: boolean } = {},
 ): OutputLine => ({ kind: 'row', label, text: value, command, ...extra });
 
+/** 文字で描いた猫のきなこ。横に添える文は、`beside` に上の行から並べる */
+export const kinako = (...beside: string[]): string =>
+  [' /\\_/\\', '( o.o )', ' > ^ <'].map((line, i) => line + (beside[i] ?? '')).join('\n');
+
 export const ENTER_COMMAND = 'docker compose exec silmo sh';
 export const UP_COMMAND = 'docker compose up -d';
 

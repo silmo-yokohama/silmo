@@ -1,5 +1,5 @@
 // 仕様: SCR-play
-import { typingSteps, type Step, type TerminalData, type Tone } from './lines';
+import { kinako, typingSteps, type Step, type TerminalData, type Tone } from './lines';
 import { soreppoi } from './soreppoi';
 
 /** `_script/` のジョークスクリプト。`source` はエディタに出す見た目で、動くのは `run` のほう */
@@ -64,7 +64,7 @@ const estimate = (): Step[] => [
   say(900, '「だけ」は、だいたい「だけ」じゃない。', 'ok'),
 ];
 
-const CAT = [' /\\_/\\', '( o.o )  きなこが来ました', ' > ^ <'].join('\n');
+const CAT = kinako('', '  きなこが来ました');
 
 const neko = (): Step[] => [
   say(200, CAT),

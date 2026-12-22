@@ -60,7 +60,7 @@ export function Spinner({ label }: { label: string | null }) {
 }
 
 /** `claude` が考えている間の1行。言葉が替わっても、こまは続けて回す */
-const THINKING_FRAMES = '·✢✳✶✻✽✻✶✳✢';
+const THINKING_FRAMES = '·✢✶✻✽✻✶✢';
 const THINKING_INTERVAL = 120;
 
 export function ThinkingSpinner({ word }: { word: string }) {

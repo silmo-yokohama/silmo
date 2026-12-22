@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 
 import { CodeView } from '@/components/ui/code/CodeView';
-import type { Place } from '@/domain/terminal/lines';
+import { kinako, type Place } from '@/domain/terminal/lines';
 
 import { CommitGraph } from './CommitGraph';
 import type { TerminalLine } from './terminal-state';
@@ -40,7 +40,7 @@ function ClaudeWelcome() {
   return (
     <div className="claude-welcome">
       <pre aria-hidden="true" className="leading-tight text-term-error">
-        {[' /\\_/\\', '( o.o )', ' > ^ <'].join('\n')}
+        {kinako()}
       </pre>
       <div>
         <p className="font-semibold text-bright">Claude Code</p>

@@ -2,7 +2,7 @@
 import { describe, expect, test } from 'vitest';
 
 import { listFiles } from '../files';
-import { candidates, closest, complete, JOKE_BUTTON, recall } from './input';
+import { candidates, closest, complete, interrupt, JOKE_BUTTON, recall } from './input';
 import type { TerminalData } from './lines';
 
 const works = ['a1', 'a2', 'b1', 'b2', 'b3', 'b4', 'b5'].map((id) => ({
@@ -80,6 +80,25 @@ describe('↑↓ の履歴', () => {
     });
     expect(recall(history, null, 'cat', 1)).toBeNull();
     expect(recall([], null, 'cat', -1)).toBeNull();
+  });
+});
+
+describe('Ctrl+C', () => {
+  const idle = { playing: false, busy: false, place: 'claude', draft: '' } as const;
+
+  test('流れている間は止めるだけで、claude は終わらせない', () => {
+    expect(interrupt({ ...idle, playing: true, busy: true })).toBe('stop');
+    expect(interrupt({ ...idle, playing: true, busy: true, place: 'container' })).toBe('stop');
+  });
+
+  test('claude の入力欄では、打ちかけの文を消し、なければ終わらせる', () => {
+    expect(interrupt({ ...idle, draft: '書きかけ' })).toBe('erase');
+    expect(interrupt(idle)).toBe('exit');
+    expect(interrupt({ ...idle, busy: true })).toBeNull();
+  });
+
+  test('シェルで何も流れていなければ、何もしない', () => {
+    expect(interrupt({ ...idle, place: 'container', draft: 'ls' })).toBeNull();
   });
 });
 

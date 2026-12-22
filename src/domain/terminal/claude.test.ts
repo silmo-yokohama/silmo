@@ -48,6 +48,10 @@ describe('claude', () => {
     expect(result.play?.steps.at(-1)).toMatchObject({ line: refused });
   });
 
+  test('オプションの値は、送らない', () => {
+    expect(run('claude --model opus', 'container').play).toBeUndefined();
+  });
+
   test.each([
     ['claude "git add -p の使い方"', 'git add -p の使い方'],
     ['claude --model opus "hi"', 'hi'],

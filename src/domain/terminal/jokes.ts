@@ -3,6 +3,7 @@ import { claude } from './claude';
 import { git } from './git';
 import {
   error,
+  kinako,
   muted,
   ok,
   row,
@@ -15,7 +16,7 @@ import {
 import { python, runDirectly } from './python';
 import { scriptCommand, SCRIPTS } from './scripts';
 
-/** 返事をするだけのジョークのコマンド */
+/** ジョークのコマンド */
 export const JOKE_COMMANDS = [
   'git status',
   'git blame',
@@ -42,7 +43,7 @@ export const RANDOM_COMMANDS: readonly string[] = [
   ...SCRIPTS.map(({ name }) => scriptCommand(name)),
 ];
 
-const CAT = [' /\\_/\\', '( o.o )  きなこ', ' > ^ <   にゃ'].join('\n');
+const CAT = kinako('', '  きなこ', '   にゃ');
 
 function npm(name: string, [sub = '', ...rest]: string[], data: TerminalData): OutputLine[] {
   const { years, build } = data;

@@ -84,10 +84,14 @@ const isQuoted = (word: string) => /^(".*"|'.*'|“.*”)$/.test(word);
 /** 送る文と、1回で終わるかを読み取る。引用符の中は、`-` で始まる語があっても文として扱う */
 function parse(args: readonly string[]): { prompt: string; once: boolean } {
   const words = args.join(' ').match(WORDS) ?? [];
-  const options = words.filter((word) => word.startsWith('-'));
+  const isOption = (word?: string) => word?.startsWith('-') ?? false;
+  const isOnce = (word?: string) => word === '-p' || word === '--print';
+  // `--model opus` の opus のように、オプションのすぐ後ろの語は、その値と見なす
+  const isValue = (i: number) => isOption(words[i - 1]) && !isOnce(words[i - 1]);
   const prompt =
-    words.find(isQuoted)?.slice(1, -1) ?? words.filter((word) => !word.startsWith('-')).join(' ');
-  return { prompt: prompt.trim(), once: options.includes('-p') || options.includes('--print') };
+    words.find(isQuoted)?.slice(1, -1) ??
+    words.filter((word, i) => !isOption(word) && !isValue(i)).join(' ');
+  return { prompt: prompt.trim(), once: words.some(isOnce) };
 }
 
 /** `claude`。考えるだけ考えて、使用量の上限に当たる。本物の Claude にはつながない */

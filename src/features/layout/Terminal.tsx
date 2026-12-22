@@ -18,7 +18,14 @@ import { languageOf } from '@/domain/files';
 import { bootSteps } from '@/domain/terminal/boot';
 import { EXIT_CLAUDE } from '@/domain/terminal/claude';
 import { runCommand } from '@/domain/terminal/commands';
-import { candidates, complete, JOKE_BUTTON, recall, type Recalled } from '@/domain/terminal/input';
+import {
+  candidates,
+  complete,
+  interrupt,
+  JOKE_BUTTON,
+  recall,
+  type Recalled,
+} from '@/domain/terminal/input';
 import { RANDOM_COMMANDS } from '@/domain/terminal/jokes';
 import {
   ENTER_COMMAND,
@@ -72,12 +79,12 @@ type RunOptions = {
 };
 
 const random = <T,>(items: readonly T[]): T => items[Math.floor(Math.random() * items.length)];
-/** Ctrl+C か。文字を選んでいるときは、写すほうを先にする */
-const isInterrupt = ({ ctrlKey, key, target }: globalThis.KeyboardEvent) =>
-  ctrlKey &&
-  key === 'c' &&
-  window.getSelection()?.isCollapsed !== false &&
-  !(target instanceof HTMLInputElement && target.selectionStart !== target.selectionEnd);
+const isEditable = (target: EventTarget | null) =>
+  target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement;
+/** 文字を選んでいるか。選んでいるときの Ctrl+C は、写すほうを先にする */
+const isCopying = (target: EventTarget | null) =>
+  window.getSelection()?.isCollapsed === false ||
+  (isEditable(target) && target.selectionStart !== target.selectionEnd);
 const isTouch = () => window.matchMedia('(pointer: coarse)').matches;
 
 /** 下のパネルに置くターミナルの中身。隠しても、行と打ちかけの文字は残る */
@@ -187,18 +194,6 @@ export function Terminal(props: Props) {
       type: 'played',
       rest: [text('^C', 'muted'), ...(inClaude ? [] : [text('KeyboardInterrupt', 'error')])],
     });
-  const stop = useEffectEvent(stopPlaying);
-  // ツリーから流したときは、フォーカスが打つ所にない。どこにあっても Ctrl+C で止められるようにする
-  useEffect(() => {
-    if (!playing) return;
-    const onKey = (event: globalThis.KeyboardEvent) => {
-      if (!isInterrupt(event)) return;
-      event.preventDefault();
-      stop();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [playing]);
 
   const scroller = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
@@ -288,23 +283,23 @@ export function Terminal(props: Props) {
     if (isTouch()) input.current?.blur();
   };
 
-  const interruptClaude = useEffectEvent(() => {
-    if (busy) return;
-    // 本物と同じで、打ちかけなら消し、何もなければ終わる
-    if (draft) change('');
+  const pressInterrupt = useEffectEvent((event: globalThis.KeyboardEvent) => {
+    if (!event.ctrlKey || event.key !== 'c' || isCopying(event.target)) return;
+    const elsewhere = isEditable(event.target) && event.target !== input.current;
+    const action = interrupt({ playing: playing !== null, busy, place: shell.place, draft });
+    // ほかの入力欄に打っている間は、`claude` を終わらせない
+    if (!action || (elsewhere && action !== 'stop')) return;
+    event.preventDefault();
+    if (action === 'stop') stopPlaying();
+    else if (action === 'erase') change('');
     else run(EXIT_CLAUDE);
   });
-  // 候補のボタンを押したあとは、フォーカスが打つ所にない。どこにあっても Ctrl+C で抜けられるようにする
+  // ツリーや候補のボタンを押したあとは、フォーカスが打つ所にない。どこにあっても Ctrl+C を受ける
   useEffect(() => {
-    if (!inClaude) return;
-    const onKey = (event: globalThis.KeyboardEvent) => {
-      if (!isInterrupt(event)) return;
-      event.preventDefault();
-      interruptClaude();
-    };
+    const onKey = (event: globalThis.KeyboardEvent) => pressInterrupt(event);
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [inClaude]);
+  }, []);
 
   const runAuto = useEffectEvent((command: string, keepsDraft: boolean) => {
     setAuto(null);
