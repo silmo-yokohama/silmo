@@ -4,7 +4,7 @@ import { describe, expect, test } from 'vitest';
 import { BUGFIX_BRANCHES, filesOnlyOn } from '../branches';
 import { listFiles } from '../files';
 import { runCommand } from './commands';
-import type { OutputLine, TerminalData } from './lines';
+import type { CommandContext, OutputLine, TerminalData } from './lines';
 
 const base: TerminalData = {
   files: listFiles([], []),
@@ -15,28 +15,30 @@ const base: TerminalData = {
   freelanceYears: 5,
   // 本番の外では、実際のブランチは main ではない
   build: { version: '1', framework: '', branch: 'feat/a', commit: '', deployedAt: '2026-12-20' },
-  changelog: [
-    { date: '2026-12-22', kind: 'feat', summary: '画面を足す', file: 'skills.yml' },
-    { date: '2026-02-06', kind: 'init', summary: '作り始める', file: 'README.md' },
-  ],
   branch: 'feat/a',
 };
-const run = (input: string, branch = base.branch) =>
-  runCommand(input, {
-    data: { ...base, branch, files: [...base.files, ...filesOnlyOn(branch)] },
-    shell: { place: 'container', up: true },
-    history: [],
-    now: new Date('2026-12-22T00:00:00.000Z'),
-    motd: 'ひとこと',
-    random: () => 0.5,
-  });
+const context = (branch = base.branch): CommandContext => ({
+  data: { ...base, branch, files: [...base.files, ...filesOnlyOn(branch)] },
+  shell: { place: 'container', up: true },
+  history: [],
+  now: new Date('2026-12-22T00:00:00.000Z'),
+  motd: 'ひとこと',
+  random: () => 0.5,
+});
+const run = (input: string, branch?: string) => runCommand(input, context(branch));
 const rows = (lines: readonly OutputLine[]) => lines.filter((line) => line.kind === 'row');
 
-test('git log は更新履歴を出し、押すと関係するファイルを開く', () => {
-  expect(rows(run('git log').lines)).toMatchObject([
-    { text: 'feat: 画面を足す', note: '2026-12-22', command: 'code skills.yml' },
-    { text: 'init: 作り始める', note: '2026-02-06', command: 'code README.md' },
-  ]);
+test('git log は、業務経歴を線つきのコミットログで出す。架空の見本は入れない', () => {
+  const item = { title: '仕事', role: '開発', period: { start: '2024-04' } } as const;
+  const works = [
+    { ...item, id: 'real', origin: 'partial' },
+    { ...item, id: 'sample', origin: 'sample' },
+  ] as const;
+  const { lines, open } = runCommand('git log', { ...context(), data: { ...base, works } });
+  const graph = lines.find((line) => line.kind === 'graph');
+  const ids = graph?.rows.flatMap((row) => (row.kind === 'commit' ? [row.work.id] : []));
+  expect(ids).toEqual(['real']);
+  expect(open).toBeUndefined();
 });
 
 describe('ブランチ遊び', () => {

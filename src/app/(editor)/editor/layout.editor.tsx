@@ -2,7 +2,6 @@
 import nextPackage from 'next/package.json';
 import type { ReactNode } from 'react';
 
-import { CHANGELOG } from '@/data/changelog';
 import { getProfile } from '@/data/profile';
 import { getProjects } from '@/data/projects';
 import { getWorks } from '@/data/works';
@@ -45,6 +44,7 @@ export default async function EditorLayout({ children }: { children: ReactNode }
   // ブラウザに送る分を増やさないように、コマンドの返事に使う項目だけにする
   const works = allWorks.map(({ id, origin, title, role, period }) => ({
     id,
+    origin,
     title: markSample(title, origin),
     role,
     period,
@@ -66,7 +66,6 @@ export default async function EditorLayout({ children }: { children: ReactNode }
     years,
     freelanceYears: new Date().getFullYear() - profile.freelanceSince,
     build,
-    changelog: CHANGELOG,
   };
   return (
     <EditorFrame

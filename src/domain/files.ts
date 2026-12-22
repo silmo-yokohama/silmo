@@ -85,6 +85,7 @@ export function listFiles(
     page('learning.md', '学習の記録'),
     page('PRIVACY.md', 'プライバシーポリシー'),
     page('TERMS.md', '利用規約'),
+    noPath('CHANGELOG.md'),
     noPath('compose.yaml'),
     noPath('Dockerfile'),
     noPath('package.json'),

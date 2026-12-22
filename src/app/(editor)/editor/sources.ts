@@ -1,4 +1,5 @@
 // 仕様: SCR-terminal
+import { CHANGELOG } from '@/data/changelog';
 import { getProfile } from '@/data/profile';
 import { getProjects } from '@/data/projects';
 import { getWorks } from '@/data/works';
@@ -12,6 +13,7 @@ import {
   workSource,
   worksSource,
 } from '@/domain/documents';
+import { changelogSource } from '@/domain/changelog';
 import { listFiles } from '@/domain/files';
 import type { Profile } from '@/domain/profile';
 import {
@@ -29,6 +31,7 @@ export function virtualSources(
   version: string,
 ): Record<string, string> {
   return {
+    'CHANGELOG.md': changelogSource(CHANGELOG),
     'compose.yaml': composeSource(version),
     Dockerfile: DOCKERFILE_SOURCE,
     'package.json': packageSource(profile, years),

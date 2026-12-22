@@ -55,7 +55,7 @@ const CONFLICT = `# README
 <<<<<<< bugfix/merge-conflict
 バックエンドも、できます。
 =======
-バックエンドが、できると言った覚えはありません。
+バックエンドも、できまふ。
 >>>>>>> 3b9c7d1 (とりあえず両方残す)
 >>>>>>> e40d6a2 (直したはず)
 
@@ -70,7 +70,7 @@ const CONFLICT = `# README
 =======
 >>>>>>> 5e7f2c8 (コンフリクト解消)
 >>>>>>> 5e7f2c8 (コンフリクト解消 2)
->>>>>>> c2e81fa (もう触らない)
+>>>>>>> c2e81fa (頭が痛い)
 `;
 
 const CONFLICT_PROBLEMS = [
@@ -80,7 +80,7 @@ const CONFLICT_PROBLEMS = [
       ? [error(i + 1, line, 'マージ競合マーカーが検出されました。', 'ts(1185)')]
       : [],
   ),
-  warning(10, 'できると言った覚えはありません', '8行目と矛盾しています。', 'silmo-lint(no-lie)'),
+  warning(10, 'できまふ', 'ろれつが回っていません。', 'silmo-lint(no-drunk)'),
   warning(
     20,
     'フォームからどうぞ。',
@@ -90,14 +90,13 @@ const CONFLICT_PROBLEMS = [
 ];
 
 /** 下の `ts(...)` と `eslint(...)` の文は、このソースを本物の tsc と ESLint に通して出たもの */
-const UNDEFINED = `// 型のエラーは、動いてから直します（2019-04-01）
-type Weekday = '月曜日' | '火曜日' | '水曜日' | '木曜日' | '金曜日';
+const UNDEFINED = `// 飲んだ翌朝に書いたコードです
+const drinks: 1 = 7; // 1杯だけのつもりでした
 
 const name: string = undefined;
 const title: string = {};
 const years: number = 'いっぱい';
-const dayOff: Weekday = '土曜日';
-const silmo = { name, title, years, dayOff };
+const silmo = { name, title, years };
 
 function greet(user) {
   return \`こんにちは、\${user.name} さん。\${user.title} と申します。\`;
@@ -107,38 +106,38 @@ var cart: any = -1;
 greet();
 console.log(greet(silmo));
 // => こんにちは、undefined さん。[object Object] と申します。
-silmo.やる気.start();
-const monday = new Date('あした').toLocalString();
-// @ts-ignore 明日の自分がなんとかする
-const deadline: Date = 'きのう';
+silmo.元気.start();
+const lastTrain = new Date('さっき').toLocalString();
+// @ts-ignore 頭が痛くて、エラーが読めない
+const lastOrder: Date = 'もう1杯だけ';
 
 export default silmo;
 `;
 
 const UNDEFINED_PROBLEMS = [
+  error(2, 'drinks', "型 '7' を型 '1' に割り当てることはできません。", 'ts(2322)'),
   error(4, 'name', "型 'undefined' を型 'string' に割り当てることはできません。", 'ts(2322)'),
   error(5, 'title', "型 '{}' を型 'string' に割り当てることはできません。", 'ts(2322)'),
   error(6, 'years', "型 'string' を型 'number' に割り当てることはできません。", 'ts(2322)'),
-  error(7, 'dayOff', `型 '"土曜日"' を型 'Weekday' に割り当てることはできません。`, 'ts(2322)'),
-  error(10, 'user', "パラメーター 'user' の型は暗黙的に 'any' になります。", 'ts(7006)'),
-  error(14, 'var cart: any = -1;', 'Unexpected var, use let or const instead.', 'eslint(no-var)'),
-  error(15, 'greet', '1 個の引数が必要ですが、0 個指定されました。', 'ts(2554)'),
+  error(9, 'user', "パラメーター 'user' の型は暗黙的に 'any' になります。", 'ts(7006)'),
+  error(13, 'var cart: any = -1;', 'Unexpected var, use let or const instead.', 'eslint(no-var)'),
+  error(14, 'greet', '1 個の引数が必要ですが、0 個指定されました。', 'ts(2554)'),
   error(
-    18,
-    'やる気',
-    "プロパティ 'やる気' は型 '{ name: string; title: string; years: number; dayOff: Weekday; }' に存在しません。",
+    17,
+    '元気',
+    "プロパティ '元気' は型 '{ name: string; title: string; years: number; }' に存在しません。",
     'ts(2339)',
   ),
   error(
-    19,
+    18,
     'toLocalString',
     "プロパティ 'toLocalString' は型 'Date' に存在していません。'toLocaleString' ですか?",
     'ts(2551)',
   ),
   warning(
-    21,
-    'deadline',
-    "'deadline' is assigned a value but never used.",
+    20,
+    'lastOrder',
+    "'lastOrder' is assigned a value but never used.",
     'eslint(no-unused-vars)',
   ),
 ];

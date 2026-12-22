@@ -1,7 +1,8 @@
 // 仕様: SCR-terminal
-import type { Change } from '../changelog';
+import type { GraphRow } from '../career-graph';
 import type { Language, SiteFile } from '../files';
 import type { ProjectStatus } from '../project';
+import type { Origin } from '../work';
 import type { Period } from '../year-month';
 
 export type Tone = 'muted' | 'error' | 'ok' | 'strong';
@@ -9,7 +10,16 @@ export type Tone = 'muted' | 'error' | 'ok' | 'strong';
 /** シェルのいる場所。経歴の入ったコンテナの中か、`exit` で出た外か */
 export type Place = 'container' | 'host';
 
-/** ターミナルに出す1行（`source` だけは、ファイル1つ分） */
+/** コマンドの返事に使う業務経歴 */
+export type WorkItem = {
+  id: string;
+  origin: Origin;
+  title: string;
+  role: string;
+  period: Period;
+};
+
+/** ターミナルに出す1行（`source` はファイル1つ分、`graph` はコミットログ全部） */
 export type OutputLine =
   | { kind: 'input'; place: Place; text: string }
   | { kind: 'text'; text: string; tone?: Tone }
@@ -17,6 +27,7 @@ export type OutputLine =
   /** 押すと `command` を打ったのと同じになる行 */
   | { kind: 'row'; label: string; text: string; note?: string; command: string; narrow?: boolean }
   | { kind: 'source'; source: string; language: Language }
+  | { kind: 'graph'; rows: readonly GraphRow<WorkItem>[] }
   | { kind: 'train' }
   | { kind: 'logo' };
 
@@ -34,7 +45,7 @@ export type BuildInfo = {
 /** コマンドの返事に使う、サイトの中身 */
 export type TerminalData = {
   files: readonly SiteFile[];
-  works: readonly { id: string; title: string; role: string; period: Period }[];
+  works: readonly WorkItem[];
   projects: readonly {
     id: string;
     name: string;
@@ -48,8 +59,6 @@ export type TerminalData = {
   /** フリーランスになってからの年数 */
   freelanceYears: number;
   build: BuildInfo;
-  /** サイトの更新履歴。新しい順 */
-  changelog: readonly Change[];
   /** いまのブランチ。ブランチ遊びをしていなければ、ビルドしたときの実際のブランチ */
   branch: string;
 };
@@ -112,7 +121,7 @@ export const COMMANDS = [
   { name: 'ls', summary: 'ファイルの一覧' },
   { name: 'code', summary: 'code {ファイル} で、タブに開く', example: 'code README.md' },
   { name: 'cat', summary: 'cat {ファイル} で、ここに中身を出す', example: 'cat skills.yml' },
-  { name: 'git log', summary: 'サイトの更新履歴' },
+  { name: 'git log', summary: '業務経歴を、コミットログのように出す' },
   { name: 'git branch', summary: 'ブランチの一覧。git checkout {ブランチ} で切り替える' },
   { name: 'history', summary: '打ったコマンドの一覧' },
   { name: 'clear', summary: '画面をきれいにする' },

@@ -20,7 +20,6 @@ const data: TerminalData = {
     commit: '',
     deployedAt: '2026-12-20',
   },
-  changelog: [{ date: '2026-12-22', kind: 'feat', summary: '画面を足す', file: 'README.md' }],
   branch: 'main',
 };
 const run = (input: string, place: Place = 'container') =>

@@ -189,7 +189,7 @@
     }
   }
 
-  /* ブランチの一覧と更新履歴。PC では左下に、スマホでは下からせり上げて出す */
+  /* ブランチの一覧と経歴。PC では左下に、スマホでは下からせり上げて出す */
   .branch-dialog {
     @apply fixed top-auto bottom-0 left-0 m-0 max-h-[75dvh] w-full max-w-none overflow-y-auto whitespace-normal overscroll-contain border-t border-line-strong bg-panel pb-3 text-ink md:bottom-7 md:left-2 md:w-[460px] md:rounded-md md:border;
     padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
@@ -206,17 +206,57 @@
       @apply text-bright;
     }
   }
+  /* コミットログ。`--dot-y` は、段の上から点の真ん中まで */
+  .commit-graph {
+    --dot-y: 0.8em;
+    @apply py-1 font-code text-xs leading-[1.6] md:text-[13px];
+    overflow-wrap: anywhere;
+    @media (width < 48rem) {
+      --dot-y: calc(0.8em + 0.375rem);
+    }
+  }
   .commit-row {
-    @apply relative grid w-full grid-cols-[4.5rem_minmax(0,1fr)] gap-x-2 py-2 pr-4 pl-9 text-left text-xs leading-5 hover:bg-hover hover:text-bright md:py-1;
-    /* コミットの点と、それをつなぐ線 */
-    &::before {
-      @apply absolute inset-y-0 left-[19px] w-px bg-line-strong;
-      content: '';
+    @apply flex w-full text-left hover:bg-hover hover:text-bright;
+  }
+  .commit-text {
+    @apply min-w-0 flex-1 pr-2 pl-2 max-md:py-1.5;
+  }
+  .commit-hash {
+    @apply text-term-warning;
+  }
+  .commit-title {
+    @apply underline decoration-line-strong underline-offset-4;
+  }
+  .graph-lines {
+    @apply relative shrink-0;
+    & [data-lane='0'] {
+      color: var(--color-link);
     }
-    &::after {
-      @apply absolute top-[15px] left-4 size-[7px] rounded-full bg-link md:top-[11px];
-      content: '';
+    & [data-lane='1'] {
+      color: var(--color-term-ok);
     }
+    & [data-lane='2'] {
+      color: var(--color-term-path);
+    }
+  }
+  .graph-line {
+    @apply absolute inset-y-0 w-0.5 bg-current;
+    left: calc(var(--lane-x) - 1px);
+    &[data-part='fromDot'] {
+      top: var(--dot-y);
+    }
+    &[data-part='toDot'] {
+      bottom: auto;
+      height: var(--dot-y);
+    }
+  }
+  .graph-dot {
+    @apply absolute size-[9px] rounded-full bg-current;
+    top: calc(var(--dot-y) - 4.5px);
+    left: calc(var(--lane-x) - 4.5px);
+  }
+  .graph-curve {
+    @apply absolute inset-0 fill-none stroke-current stroke-2;
   }
 
   /* タブ */

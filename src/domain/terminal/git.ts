@@ -1,6 +1,7 @@
 // 仕様: SCR-play
 import { BUGFIX_BRANCHES, filesOnlyOn } from '../branches';
-import { changeHash, changeTitle } from '../changelog';
+import { careerGraph } from '../career-graph';
+import { withoutSamples } from '../work';
 import { row, text, type CommandContext, type Result, type TerminalData } from './lines';
 
 const muted = (value: string) => text(value, 'muted');
@@ -13,13 +14,15 @@ export const branchNames = ({ build }: TerminalData) => [
   ...BUGFIX_BRANCHES.map(({ name }) => name),
 ];
 
-function log({ changelog }: TerminalData): Result {
+/** コミットログに見立てた業務経歴 */
+export const careerLog = ({ works }: Pick<TerminalData, 'works'>) =>
+  careerGraph(withoutSamples(works));
+
+function log(data: TerminalData): Result {
   return {
     lines: [
-      muted('サイトの更新履歴。押すと、変わったファイルを開きます'),
-      ...changelog.map((change) =>
-        row(changeHash(change), changeTitle(change), `code ${change.file}`, { note: change.date }),
-      ),
+      muted('案件ごとにブランチを切り、終わったら main にマージしています。押すと開きます'),
+      { kind: 'graph', rows: careerLog(data) },
     ],
   };
 }
@@ -53,7 +56,7 @@ function checkout(data: TerminalData, args: readonly string[]): Result {
       text(`Switched to branch '${name}'`),
       ...(files.length > 0
         ? files.map(({ file }) => row('new file', file, `code ${file}`))
-        : [muted('バグは見なかったことにしました。')]),
+        : [muted('酔いがさめました。')]),
     ],
     branch: name,
   };
@@ -67,7 +70,7 @@ function status({ branch, freelanceYears }: TerminalData): Result {
         text(`On branch ${branch}`),
         text('Changes not staged for commit:'),
         ...broken.map(({ file }) => error(`        modified:   ${file}`)),
-        muted('直す気配はありません。'),
+        muted('二日酔いの頭で書きました。水を飲んでから直します。'),
       ],
     };
   }
@@ -81,7 +84,7 @@ function status({ branch, freelanceYears }: TerminalData): Result {
   };
 }
 
-/** `git`。更新履歴とブランチ遊びのほかは、返事だけをする */
+/** `git`。経歴のログとブランチ遊びのほかは、返事だけをする */
 export function git([sub = '', ...rest]: string[], { data }: CommandContext): Result {
   switch (sub) {
     case 'log':
@@ -117,7 +120,7 @@ export function git([sub = '', ...rest]: string[], { data }: CommandContext): Re
         lines: [
           text('On branch freelance'),
           ok('nothing to commit, working tree clean'),
-          muted('今日の分はもう働きました。'),
+          muted('今日の分は、もうコミット済みです。'),
         ],
       };
     default:

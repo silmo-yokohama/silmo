@@ -2,61 +2,51 @@
   {
     "date": "2026-12-22",
     "kind": "feat",
-    "summary": "ジョークスクリプト、ブランチ、更新履歴を追加",
-    "file": "_script/soreppoi.py"
+    "summary": "ジョークスクリプトとブランチを追加。git log で経歴を見られるように"
   },
   {
     "date": "2026-12-22",
     "kind": "feat",
-    "summary": "ターミナルを追加。docker compose up で立ち上がる",
-    "file": "compose.yaml"
+    "summary": "ターミナルを追加。docker compose up で立ち上がる"
   },
   {
     "date": "2026-12-22",
     "kind": "style",
-    "summary": "サイト全体をコードエディタ風に作り直し",
-    "file": "README.md"
+    "summary": "サイト全体をコードエディタ風に作り直し"
   },
   {
     "date": "2026-12-22",
     "kind": "feat",
-    "summary": "プライバシーポリシーと利用規約を追加",
-    "file": "PRIVACY.md"
+    "summary": "プライバシーポリシーと利用規約を追加"
   },
   {
     "date": "2026-12-18",
     "kind": "chore",
-    "summary": "Next.js をセキュリティ修正の入った 16.5.2 に上げる",
-    "file": "package.json"
+    "summary": "Next.js をセキュリティ修正の入った 16.5.2 に上げる"
   },
   {
     "date": "2026-02-08",
     "kind": "style",
-    "summary": "サイトのアイコンを猫のロゴに変える",
-    "file": "README.md"
+    "summary": "サイトのアイコンを猫のロゴに変える"
   },
   {
     "date": "2026-02-08",
     "kind": "fix",
-    "summary": "プロフィールとスキルの段階を今に合わせる",
-    "file": "skills.yml"
+    "summary": "プロフィールとスキルの段階を今に合わせる"
   },
   {
     "date": "2026-02-07",
     "kind": "content",
-    "summary": "業務経歴を見本から本物に入れ替える",
-    "file": "works/README.md"
+    "summary": "業務経歴を見本から本物に入れ替える"
   },
   {
     "date": "2026-02-07",
     "kind": "style",
-    "summary": "サイトをレトロゲーム風にする",
-    "file": "README.md"
+    "summary": "サイトをレトロゲーム風にする"
   },
   {
     "date": "2026-02-06",
     "kind": "init",
-    "summary": "ポートフォリオサイトを作り始める",
-    "file": "README.md"
+    "summary": "ポートフォリオサイトを作り始める"
   }
 ]

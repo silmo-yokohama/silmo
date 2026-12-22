@@ -81,7 +81,7 @@ COPY README.md skills.yml works/ projects/ ./
 
 USER silmo
 EXPOSE 443
-# 締め切りが近いと、返事が速くなります
+# 飲んだ翌朝は unhealthy になります
 HEALTHCHECK --interval=3h CMD curl -f http://localhost/genki || exit 1
 CMD ["sh"]
 `;
@@ -96,14 +96,13 @@ src/2008/
 *.xls
 *_最終*
 
-# そのうちやるもの
-TODO.md
-TODO_本当にやる.md
+# 記憶にないもの
+ゆうべの二次会/
 
 # 入れても動かないもの
 deploy/friday/
 
 # 重いもの
 node_modules/
-締め切り/
+*.psd
 `;

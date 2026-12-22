@@ -154,9 +154,7 @@ export function runJoke(name: string, args: string[], context: CommandContext): 
       return lines(
         error(`make: *** No rule to make target '${args[0] ?? 'all'}'.  Stop.`),
         muted(
-          args[0] === 'coffee'
-            ? "418 I'm a teapot. コーヒーは自分で淹れてください。"
-            : '作るのは Web です。',
+          args[0] === 'coffee' ? "418 I'm a teapot. お茶なら淹れられます。" : '作るのは Web です。',
         ),
       );
     case 'cat':

@@ -7,6 +7,7 @@ import type { TerminalData } from './lines';
 
 const works = ['a1', 'a2', 'b1', 'b2', 'b3', 'b4', 'b5'].map((id) => ({
   id,
+  origin: 'full' as const,
   title: id,
   role: '開発',
   period: { start: '2024-04' } as const,
@@ -20,7 +21,6 @@ const data: TerminalData = {
   years: 4,
   freelanceYears: 3,
   build: { version: '1', framework: '', branch: 'main', commit: '', deployedAt: '2026-12-20' },
-  changelog: [{ date: '2026-12-22', kind: 'feat', summary: '画面を足す', file: 'README.md' }],
   branch: 'main',
 };
 const inside = { place: 'container', up: true } as const;

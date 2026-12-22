@@ -36,10 +36,15 @@ export function sortWorks(works: readonly Work[], now: YearMonth): Work[] {
   );
 }
 
-/** 経験年数を数えるときに使う業務経歴。本物が1件でもあれば、架空の見本は数えない */
-export function countableWorks(works: readonly Work[]): { period: Period; skills: string[] }[] {
+/** 本物が1件でもあれば、架空の見本を外す */
+export function withoutSamples<T extends { origin: Origin }>(works: readonly T[]): readonly T[] {
   const real = works.filter((work) => work.origin !== 'sample');
-  return (real.length > 0 ? real : works).map((work) => ({
+  return real.length > 0 ? real : works;
+}
+
+/** 経験年数を数えるときに使う業務経歴 */
+export function countableWorks(works: readonly Work[]): { period: Period; skills: string[] }[] {
+  return withoutSamples(works).map((work) => ({
     period: work.period,
     skills: Object.values(work.stack).flat(),
   }));

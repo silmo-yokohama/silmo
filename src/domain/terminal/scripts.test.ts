@@ -8,6 +8,7 @@ import { scriptCommand, SCRIPTS } from './scripts';
 
 const works = Array.from({ length: 11 }, (_, i) => ({
   id: `work-${i}`,
+  origin: 'full' as const,
   title: `仕事${i}`,
   role: '開発',
   period: { start: '2024-04' } as const,
@@ -20,7 +21,6 @@ const data: TerminalData = {
   years: 7,
   freelanceYears: 5,
   build: { version: '1', framework: '', branch: 'main', commit: '', deployedAt: '2026-12-20' },
-  changelog: [],
   branch: 'main',
 };
 const run = (input: string) =>

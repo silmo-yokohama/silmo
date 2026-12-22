@@ -9,17 +9,14 @@ export type Change = {
   date: string;
   kind: (typeof CHANGE_KINDS)[number];
   summary: string;
-  /** 関係する、ツリーのファイル */
-  file: string;
 };
 
-/** コミットのように見せる7桁の番号（FNV-1a）。中身から作るので、同じ1件はいつも同じ番号になる */
-export function changeHash({ date, summary }: Change): string {
-  let hash = 0x811c9dc5;
-  for (const byte of new TextEncoder().encode(date + summary)) {
-    hash = Math.imul(hash ^ byte, 0x01000193) >>> 0;
-  }
-  return hash.toString(16).padStart(8, '0').slice(0, 7);
+/** 更新履歴を、日付ごとにまとめた CHANGELOG.md にする */
+export function changelogSource(changes: readonly Change[]): string {
+  const dates = [...new Set(changes.map(({ date }) => date))];
+  const sections = dates.map((date) => {
+    const items = changes.filter((change) => change.date === date);
+    return `## ${date}\n\n${items.map(({ kind, summary }) => `- ${kind}: ${summary}`).join('\n')}\n`;
+  });
+  return ['# CHANGELOG\n', 'このサイトの変わったこと。新しい順。\n', ...sections].join('\n');
 }
-
-export const changeTitle = ({ kind, summary }: Change) => `${kind}: ${summary}`;

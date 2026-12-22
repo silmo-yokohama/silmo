@@ -4,9 +4,10 @@ import { useId, useRef, type MouseEvent } from 'react';
 
 import { Icon } from '@/components/ui/Icon';
 import { filesOnlyOn } from '@/domain/branches';
-import { changeHash, changeTitle } from '@/domain/changelog';
-import { branchNames } from '@/domain/terminal/git';
+import { branchNames, careerLog } from '@/domain/terminal/git';
 import type { TerminalData } from '@/domain/terminal/lines';
+
+import { CommitGraph } from './CommitGraph';
 
 type Props = {
   data: TerminalData;
@@ -14,11 +15,11 @@ type Props = {
   onOpen: (file: string) => void;
 };
 
-/** ステータスバーのブランチ。押すと、ブランチの一覧と更新履歴を出す */
+/** ステータスバーのブランチ。押すと、ブランチの一覧と経歴のログを出す */
 export function BranchMenu({ data, onSwitch, onOpen }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
-  const { branch, changelog } = data;
+  const { branch } = data;
   const close = () => dialog.current?.close();
   // 外側を押したら閉じる。外側（背景）を押したことは、ダイアログそのものへのクリックとして届く
   const closeOutside = (event: MouseEvent) => {
@@ -31,7 +32,7 @@ export function BranchMenu({ data, onSwitch, onOpen }: Props) {
         type="button"
         className="status-button -ml-2 flex min-w-0 items-center gap-1"
         aria-haspopup="dialog"
-        title="ブランチと更新履歴"
+        title="ブランチと経歴"
         onClick={() => dialog.current?.showModal()}
       >
         <Icon name="branch" size={12} className="shrink-0" />
@@ -76,26 +77,16 @@ export function BranchMenu({ data, onSwitch, onOpen }: Props) {
             </li>
           ))}
         </ul>
-        <h2>更新履歴</h2>
-        <ol>
-          {changelog.map((change) => (
-            <li key={changeHash(change)}>
-              <button
-                type="button"
-                className="commit-row"
-                title={`${change.file} を開く`}
-                onClick={() => {
-                  close();
-                  onOpen(change.file);
-                }}
-              >
-                <span className="font-code text-link">{changeHash(change)}</span>
-                <span>{changeTitle(change)}</span>
-                <span className="col-start-2 text-muted">{change.date}</span>
-              </button>
-            </li>
-          ))}
-        </ol>
+        <h2>経歴</h2>
+        <div className="px-4">
+          <CommitGraph
+            rows={careerLog(data)}
+            onPick={(id) => {
+              close();
+              onOpen(`works/${id}.md`);
+            }}
+          />
+        </div>
       </dialog>
     </>
   );
