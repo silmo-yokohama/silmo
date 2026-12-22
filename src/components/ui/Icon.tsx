@@ -7,6 +7,8 @@ const ICONS = {
   right: { box: 16, paths: ['M6 4l4 4-4 4'] },
   down: { box: 16, paths: ['M4 6l4 4 4-4'] },
   close: { box: 16, paths: ['M4 4l8 8M12 4l-8 8'] },
+  error: { box: 16, paths: ['M14 8A6 6 0 1 1 2 8a6 6 0 0 1 12 0zM6 6l4 4M10 6l-4 4'] },
+  warning: { box: 16, paths: ['M8 2.5l6 11H2zM8 6.5v3.5M8 11.2v1'] },
   branch: {
     box: 16,
     paths: [

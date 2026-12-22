@@ -81,4 +81,12 @@ describe('ブランチ遊び', () => {
     ];
     expect(new Set(names).size).toBe(names.length);
   });
+
+  test('問題は、その行にある文を指し、1行に1つまでにする', () => {
+    for (const { file, source, problems } of BUGFIX_BRANCHES.flatMap((item) => item.files)) {
+      const lines = source.split('\n');
+      for (const { line, text } of problems) expect(lines[line - 1], file).toContain(text);
+      expect(new Set(problems.map(({ line }) => line)).size, file).toBe(problems.length);
+    }
+  });
 });

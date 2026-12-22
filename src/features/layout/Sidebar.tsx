@@ -30,14 +30,14 @@ function FileRow({ item, current, onOpen }: Omit<TreeProps, 'files'> & { item: S
       <button
         type="button"
         className="tree-row"
-        data-broken={item.broken}
+        data-problem={item.problems && true}
         aria-current={selected ? 'page' : undefined}
         onClick={() => onOpen(item.file)}
       >
         {content}
-        {item.broken && (
-          <span className="ml-auto pl-2" title="新しいファイル">
-            U
+        {item.problems && (
+          <span className="ml-auto pl-2" title={`エラーと警告 ${item.problems.length}件`}>
+            {item.problems.length > 9 ? '9+' : item.problems.length}
           </span>
         )}
       </button>

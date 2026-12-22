@@ -17,7 +17,7 @@ import {
 import { BUGFIX_BRANCHES, filesOnlyOn } from '@/domain/branches';
 import { CodeView } from '@/components/ui/code/CodeView';
 import { Icon } from '@/components/ui/Icon';
-import { EDITOR_BASE, fromPathname, languageOf, toHref } from '@/domain/files';
+import { countProblems, EDITOR_BASE, fromPathname, languageOf, toHref } from '@/domain/files';
 import { formatDateTime } from '@/domain/terminal/commands';
 import type { TerminalData } from '@/domain/terminal/lines';
 import { scriptCommand, scriptFile, scriptOf, SCRIPTS } from '@/domain/terminal/scripts';
@@ -69,6 +69,21 @@ function linkedPath(event: MouseEvent): string | null {
   return pathname === toHref('/') || pathname.startsWith(`${EDITOR_BASE}/`)
     ? fromPathname(pathname)
     : null;
+}
+
+/** エラーと警告の数。ふだんは0なので出さない */
+function ProblemCount({ errors, warnings }: { errors: number; warnings: number }) {
+  if (errors + warnings === 0) return null;
+  return (
+    <span className="flex items-center gap-1" title={`エラー ${errors}件、警告 ${warnings}件`}>
+      <Icon name="error" size={12} />
+      <span className="sr-only">エラー</span>
+      {errors}
+      <Icon name="warning" size={12} className="ml-1" />
+      <span className="sr-only">警告</span>
+      {warnings}
+    </span>
+  );
 }
 
 /** エディタの枠。ファイルを移っても作り直されないので、タブ、大きさ、表示の切り替えが残る */
@@ -307,11 +322,11 @@ export function EditorFrame({ data, motd, virtualSources, links, children }: Pro
             onScroll={(event) => positions.current.set(view, event.currentTarget.scrollTop)}
           >
             {virtual && (
-              <div
-                className={broken.some(({ file }) => file === virtual) ? 'broken-file' : undefined}
-              >
-                <CodeView source={sourceOf(virtual) ?? ''} language={languageOf(virtual)} />
-              </div>
+              <CodeView
+                source={sourceOf(virtual) ?? ''}
+                language={languageOf(virtual)}
+                problems={broken.find(({ file }) => file === virtual)?.problems}
+              />
             )}
             <main hidden={virtual !== null}>
               <ReportFailureContext value={reportFailure}>
@@ -386,6 +401,7 @@ export function EditorFrame({ data, motd, virtualSources, links, children }: Pro
           onSwitch={(name) => commandLine.current?.run(`git checkout ${name}`)}
           onOpen={openFile}
         />
+        <ProblemCount {...countProblems(broken)} />
         <span title="最後にビルドしたコミット">✓ {build.commit}</span>
         <span className="max-md:hidden">deployed {formatDateTime(build.deployedAt)}</span>
         <span className="flex-1" />

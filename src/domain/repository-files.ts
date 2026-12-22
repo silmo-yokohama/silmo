@@ -31,7 +31,7 @@ export function packageSource({ skills }: Pick<Profile, 'skills'>, years: number
       ]),
     ),
     peerDependencies: { 野球: '*', カクテル: '>=1', 料理: '*', 猫: '1.x' },
-    engines: { coffee: '>=2' },
+    engines: { 睡眠: '>=7' },
   };
   return `${JSON.stringify(manifest, null, 2)}\n`;
 }
@@ -56,7 +56,7 @@ services:
     volumes:
       - career:/home/silmo/yokohama
     healthcheck:
-      test: [CMD, coffee, --is-hot]
+      test: [CMD, curl, -f, http://localhost/genki]
       interval: 3h
 
 volumes:
@@ -82,7 +82,7 @@ COPY README.md skills.yml works/ projects/ ./
 USER silmo
 EXPOSE 443
 # 締め切りが近いと、返事が速くなります
-HEALTHCHECK --interval=3h CMD coffee --is-hot || exit 1
+HEALTHCHECK --interval=3h CMD curl -f http://localhost/genki || exit 1
 CMD ["sh"]
 `;
 

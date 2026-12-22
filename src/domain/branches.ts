@@ -1,11 +1,23 @@
 // 仕様: SCR-play
-import type { SiteFile } from './files';
+import type { Problem, SiteFile } from './files';
 
 type Bugfix = {
   name: string;
   /** 切り替えている間だけツリーに増える、バグったファイル */
-  files: readonly { file: string; source: string }[];
+  files: readonly { file: string; source: string; problems: readonly Problem[] }[];
 };
+
+const error = (line: number, text: string, message: string, rule: string): Problem => ({
+  level: 'error',
+  line,
+  text,
+  message,
+  rule,
+});
+const warning = (...args: Parameters<typeof error>): Problem => ({
+  ...error(...args),
+  level: 'warning',
+});
 
 /** 「はじめに」で始まる短い文を、UTF-8 で保存して Shift_JIS で開いたもの */
 const MOJIBAKE = `# 縺ｯ縺倥ａ縺ｫ
@@ -20,6 +32,19 @@ const MOJIBAKE = `# 縺ｯ縺倥ａ縺ｫ
 
 逶ｴ縺玲婿繧堤衍縺｣縺ｦ縺�繧倶ｺｺ縺ｯ縲√ｂ縺�騾閨ｷ縺励∪縺励◆縲�
 `;
+
+const MOJIBAKE_PROBLEMS = [
+  error(
+    1,
+    '縺ｯ縺倥ａ縺ｫ',
+    '文字化けしています。もとは「はじめに」でした。',
+    'silmo-lint(no-mojibake)',
+  ),
+  error(3, '縺薙�ｮ繝輔ぃ繧､繝ｫ', 'この行は、もう元に戻せません。', 'silmo-lint(no-mojibake)'),
+  warning(5, '隱ｭ繧√※縺�繧九≠縺ｪ縺溘�ｯ', '声に出して読めません。', 'silmo-lint(readable)'),
+  warning(7, 'UTF-8', '読めるのは、ここだけです。', 'silmo-lint(readable)'),
+  error(11, '逶ｴ縺玲婿', '直し方を知っている人は、もう退職しました。', 'silmo-lint(bus-factor)'),
+];
 
 const CONFLICT = `# README
 
@@ -48,30 +73,75 @@ const CONFLICT = `# README
 >>>>>>> c2e81fa (もう触らない)
 `;
 
-const UNDEFINED = `---
-name: undefined
-title: [object Object]
-experience: NaN年
-updated: Invalid Date
----
+const CONFLICT_PROBLEMS = [
+  // 印の行の文は、TypeScript の本物のエラー
+  ...CONFLICT.split('\n').flatMap((line, i) =>
+    /^[<=>]{7}/.test(line)
+      ? [error(i + 1, line, 'マージ競合マーカーが検出されました。', 'ts(1185)')]
+      : [],
+  ),
+  warning(10, 'できると言った覚えはありません', '8行目と矛盾しています。', 'silmo-lint(no-lie)'),
+  warning(
+    20,
+    'フォームからどうぞ。',
+    '18行目と同じです。どちらを残しても変わりません。',
+    'silmo-lint(no-dupe)',
+  ),
+];
 
-# こんにちは、undefined さん
+/** 下の `ts(...)` と `eslint(...)` の文は、このソースを本物の tsc と ESLint に通して出たもの */
+const UNDEFINED = `// 型のエラーは、動いてから直します（2019-04-01）
+type Weekday = '月曜日' | '火曜日' | '水曜日' | '木曜日' | '金曜日';
 
-{{ greeting }}。[object Object] と申します。
+const name: string = undefined;
+const title: string = {};
+const years: number = 'いっぱい';
+const dayOff: Weekday = '土曜日';
+const silmo = { name, title, years, dayOff };
 
-経験は NaN 年、カートの中身は -1 個です。
+function greet(user) {
+  return \`こんにちは、\${user.name} さん。\${user.title} と申します。\`;
+}
 
-- null
-- undefined
-- null のコピー
-- function () { [native code] }
+var cart: any = -1;
+greet();
+console.log(greet(silmo));
+// => こんにちは、undefined さん。[object Object] と申します。
+silmo.やる気.start();
+const monday = new Date('あした').toLocalString();
+// @ts-ignore 明日の自分がなんとかする
+const deadline: Date = 'きのう';
 
-次の予定は 1970-01-01 09:00 です。遅れないようにお願いします。
-
-> Uncaught TypeError: Cannot read properties of undefined (reading 'やる気')
->     at monday (calendar.js:9:00)
->     at silmo (README.md:1:1)
+export default silmo;
 `;
+
+const UNDEFINED_PROBLEMS = [
+  error(4, 'name', "型 'undefined' を型 'string' に割り当てることはできません。", 'ts(2322)'),
+  error(5, 'title', "型 '{}' を型 'string' に割り当てることはできません。", 'ts(2322)'),
+  error(6, 'years', "型 'string' を型 'number' に割り当てることはできません。", 'ts(2322)'),
+  error(7, 'dayOff', `型 '"土曜日"' を型 'Weekday' に割り当てることはできません。`, 'ts(2322)'),
+  error(10, 'user', "パラメーター 'user' の型は暗黙的に 'any' になります。", 'ts(7006)'),
+  error(14, 'var cart: any = -1;', 'Unexpected var, use let or const instead.', 'eslint(no-var)'),
+  error(15, 'greet', '1 個の引数が必要ですが、0 個指定されました。', 'ts(2554)'),
+  error(
+    18,
+    'やる気',
+    "プロパティ 'やる気' は型 '{ name: string; title: string; years: number; dayOff: Weekday; }' に存在しません。",
+    'ts(2339)',
+  ),
+  error(
+    19,
+    'toLocalString',
+    "プロパティ 'toLocalString' は型 'Date' に存在していません。'toLocaleString' ですか?",
+    'ts(2551)',
+  ),
+  warning(
+    21,
+    'deadline',
+    "'deadline' is assigned a value but never used.",
+    'eslint(no-unused-vars)',
+  ),
+];
 
 const FINAL = `# 最新はこちらではありません。skills_最終_v3.yml を見てください（消しました）
 frontend:
@@ -96,19 +166,63 @@ version: 1.1
 
 `;
 
+const FINAL_PROBLEMS = [
+  warning(
+    1,
+    'skills_最終_v3.yml',
+    'ファイルが見つかりません。消したので。',
+    'silmo-lint(no-dead-link)',
+  ),
+  warning(5, 'TypeScript', '2つ目の TypeScript です。', 'silmo-lint(no-dupe)'),
+  error(7, 'ＴｙｐｅＳｃｒｉｐｔ', '全角です。3つ目の TypeScript です。', 'silmo-lint(no-zenkaku)'),
+  error(8, '"５"', '数字に見えますが、文字です。', 'silmo-lint(no-zenkaku)'),
+  warning(11, 'false', 'ノルウェーが「いいえ」になっています。', 'silmo-lint(norway)'),
+  warning(13, '1342', '22時22分が、1342分になっています。', 'silmo-lint(sexagesimal)'),
+  warning(15, '1.1', '1.10 が 1.1 に下がりました。', 'silmo-lint(semver)'),
+  // yamllint の行は、本物の yamllint が出す文
+  error(
+    17,
+    '- name: 上と同じ',
+    'wrong indentation: expected 2 but found 6',
+    'yamllint(indentation)',
+  ),
+  error(
+    18,
+    'level:5',
+    "syntax error: expected <block end>, but found '<scalar>'",
+    'yamllint(syntax)',
+  ),
+  error(
+    19,
+    'ここだけタブです',
+    "syntax error: found character '\\t' that cannot start any token",
+    'yamllint(syntax)',
+  ),
+  warning(20, 'この下', 'この下には何もありません。', 'silmo-lint(no-ghost)'),
+];
+
 /** ダミーのブランチ。main のほかに、いつでも切り替えられる */
 export const BUGFIX_BRANCHES: readonly Bugfix[] = [
-  { name: 'bugfix/mojibake', files: [{ file: '縺ｯ縺倥ａ縺ｫ.md', source: MOJIBAKE }] },
+  {
+    name: 'bugfix/mojibake',
+    files: [{ file: '縺ｯ縺倥ａ縺ｫ.md', source: MOJIBAKE, problems: MOJIBAKE_PROBLEMS }],
+  },
   {
     name: 'bugfix/merge-conflict',
-    files: [{ file: 'README_BACKUP_4127.md', source: CONFLICT }],
+    files: [{ file: 'README_BACKUP_4127.md', source: CONFLICT, problems: CONFLICT_PROBLEMS }],
   },
-  { name: 'bugfix/undefined', files: [{ file: 'undefined.md', source: UNDEFINED }] },
-  { name: 'bugfix/final', files: [{ file: 'skills_最終_v2_本当の最終.yml', source: FINAL }] },
+  {
+    name: 'bugfix/undefined',
+    files: [{ file: 'undefined.ts', source: UNDEFINED, problems: UNDEFINED_PROBLEMS }],
+  },
+  {
+    name: 'bugfix/final',
+    files: [{ file: 'skills_最終_v2_本当の最終.yml', source: FINAL, problems: FINAL_PROBLEMS }],
+  },
 ];
 
 /** そのブランチだけにあるファイル。住所はないので、開いても住所は変わらない */
 export function filesOnlyOn(branch: string): SiteFile[] {
   const files = BUGFIX_BRANCHES.find(({ name }) => name === branch)?.files ?? [];
-  return files.map(({ file }) => ({ file, path: null, broken: true as const }));
+  return files.map(({ file, problems }) => ({ file, path: null, problems }));
 }

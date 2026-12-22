@@ -7,6 +7,7 @@ const BADGES = {
   json: { text: '{ }', className: 'text-file-yml' },
   python: { text: 'PY', className: 'text-file-py' },
   docker: { text: 'DOC', className: 'text-file-docker' },
+  typescript: { text: 'TS', className: 'text-file-ts' },
   text: { text: 'GIT', className: 'text-muted' },
 } as const;
 

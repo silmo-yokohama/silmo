@@ -7,15 +7,24 @@ import { scriptFile, SCRIPTS } from './terminal/scripts';
  */
 export const EDITOR_BASE = '/editor';
 
-export type Language = 'markdown' | 'yaml' | 'json' | 'python' | 'docker' | 'text';
+export type Language = 'markdown' | 'yaml' | 'json' | 'python' | 'docker' | 'typescript' | 'text';
+
+/** linter や型の検査が見つけたことにする問題。`text` は、その行の中で波線を引く所 */
+export type Problem = {
+  level: 'error' | 'warning';
+  line: number;
+  text: string;
+  message: string;
+  rule: string;
+};
 
 /** ツリーに並ぶファイル。`path` は住所で、住所のないファイルは `null` */
 export type SiteFile = {
   file: string;
   path: string | null;
   label?: string;
-  /** ブランチ遊びで増えた、バグったファイル */
-  broken?: true;
+  /** ブランチ遊びで増えた、バグったファイルにだけある */
+  problems?: readonly Problem[];
 };
 
 /** ファイルの道筋から住所を作る。`.md` だけ外し、フォルダの README.md はフォルダの住所にする */
@@ -44,8 +53,16 @@ export function languageOf(file: string): Language {
   if (file.endsWith('.md')) return 'markdown';
   if (/\.ya?ml$/.test(file)) return 'yaml';
   if (file.endsWith('.py')) return 'python';
+  if (file.endsWith('.ts')) return 'typescript';
   if (file === 'Dockerfile') return 'docker';
   return file.endsWith('.json') ? 'json' : 'text';
+}
+
+/** エラーと警告の数 */
+export function countProblems(files: readonly SiteFile[]) {
+  const problems = files.flatMap((item) => item.problems ?? []);
+  const errors = problems.filter(({ level }) => level === 'error').length;
+  return { errors, warnings: problems.length - errors };
 }
 
 const page = (file: string, label?: string): SiteFile => ({ file, path: toPath(file), label });

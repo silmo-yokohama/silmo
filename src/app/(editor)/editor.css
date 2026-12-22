@@ -20,10 +20,12 @@
   --color-file-md: #519aba;
   --color-file-yml: #cbcb41;
   --color-file-py: #7fb0dc;
+  --color-file-ts: #5a9bdc;
   --color-file-docker: #4fb3d9;
   --color-term-ok: #73c991;
   --color-term-path: #c586c0;
   --color-term-error: #f48771;
+  --color-term-warning: #cca700;
 
   --font-sans:
     'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, system-ui,
@@ -149,8 +151,8 @@
       outline-offset: -1px;
     }
   }
-  .tree-row[data-broken] {
-    @apply text-term-ok;
+  .tree-row[data-problem] {
+    @apply text-term-error;
   }
   .tree-folder {
     @apply pl-4 text-folder md:pl-5;
@@ -351,24 +353,24 @@
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
-  /* バグったファイル。行と行番号をわざとずらす */
-  .broken-file {
-    @apply overflow-x-hidden;
-    & .code-line:nth-child(3n) {
-      transform: translateX(7px) skewX(-8deg);
-    }
-    & .code-line:nth-child(5n + 2) {
-      transform: translateX(-4px);
-      text-shadow:
-        2px 0 color-mix(in srgb, var(--color-term-error) 60%, transparent),
-        -2px 0 color-mix(in srgb, var(--color-link) 60%, transparent);
-    }
-    & .code-line:nth-child(4n) .code-number::before {
-      content: 'NaN';
-    }
-    & .code-line:nth-child(7n) .code-number::before {
-      content: '-1';
-    }
+  /* 問題のある行。波線と、行の右（スマホでは下）に出す文 */
+  .code-line[data-problem='error'] {
+    --problem: var(--color-term-error);
+  }
+  .code-line[data-problem='warning'] {
+    --problem: var(--color-term-warning);
+  }
+  .code-line[data-problem] {
+    background: color-mix(in srgb, var(--problem) 9%, transparent);
+  }
+  .code-squiggle {
+    text-decoration: underline wavy var(--problem) 1px;
+    text-decoration-skip-ink: none;
+    text-underline-offset: 3px;
+  }
+  .code-problem {
+    @apply select-none max-md:block max-md:text-xs md:ml-8;
+    color: var(--problem);
   }
   .tok-key {
     color: #569cd6;
