@@ -19,7 +19,7 @@
 - **途中の画面を見せない:** エディタの画面は、仮の住所 `/editor` に置く。ファイルの名前を `page.editor.tsx` の形にし、本番の組み立てには入れない（`next.config.ts`）。問い合わせを受け取る API も、今のフォームとぶつからないように `/editor/api/contact` に置く。9 で名前と住所を戻し、`src/app/(current)/`、`src/app/api/contact/`、`src/app/global-not-found.tsx` を消す
 - **検索向けの設定とヘッダーの切り替え:** `EDITOR_BASE` を空にすると、エディタの画面が検索に載る。`sitemap.xml`、`share.png`、`security.txt` の API も、名前と住所を戻す。前の `src/app/sitemap.ts`、`src/lib/seo/`、`public/images/og-default.png` は消す。ヘッダーは、`next.config.ts` の `/editor` だけの分を全部のページに付け、前のサイトの CSP（`CURRENT_SITE_CSP`）を消す
 - **アクセス解析と監視を始める:** 持ち主が、Vercel の画面で Web Analytics をオンにし、UptimeRobot に登録する。選んだ理由は [決定記録 0002](decisions/app/0002-analytics-and-uptime.md)。
-- **Clarity を始める:** 先に、環境変数 `NEXT_PUBLIC_CLARITY_PROJECT_ID` が本番にあるかを見る。公開したあとは、記録が届くこと、CSP で止まるものがないこと、ターミナルとフォームの文字が伏せられていることを確かめる。選んだ理由は [決定記録 0003](decisions/app/0003-clarity.md)
+- **Clarity を始める:** 先に、環境変数 `NEXT_PUBLIC_CLARITY_PROJECT_ID` が本番にあるかを見る。公開したあとは、記録が届くこと、CSP で止まるものがないこと、ターミナルとフォームの文字が伏せられていることを確かめる。送信の中身も1回見て、打った文字から計算した値（change の checksum）が空であることを確かめる。選んだ理由は [決定記録 0003](decisions/app/0003-clarity.md)
 - **足りないデータ:** microCMS に新しい項目がそろうまで、今の項目から読めるものだけを出し、残りは架空の見本（`src/data/samples.ts`）で確かめる。そろったら `src/data/convert.ts` を新しい項目の読み方に替え、見本を消す
 - **持ち主の OK が要るもの:** 画面、部品の追加、外のサービスに関わるもの
 - **careers の ID:** 9 の公開の直前に、持ち主が管理画面で読める名前に変える。変えてから公開が済むまでは、前の住所が 404 になる
