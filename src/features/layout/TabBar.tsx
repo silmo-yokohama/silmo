@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 
 import { Icon } from '@/components/ui/Icon';
-import { baseName, toHref, type SiteFile } from '@/domain/files';
+import { displayName, toHref, type SiteFile } from '@/domain/files';
 
 import { FileBadge } from './FileBadge';
 
@@ -34,7 +34,7 @@ export function TabBar({ tabs, current, onOpen, onClose }: Props) {
         const content = (
           <>
             <FileBadge file={tab.file} />
-            {baseName(tab.file)}
+            {displayName(tab)}
             {/* README.md は3つあるので、フォルダも出して見分ける */}
             {tab.file.endsWith('/README.md') && (
               <span className="text-xs text-muted">{tab.file.split('/')[0]}</span>
@@ -62,7 +62,7 @@ export function TabBar({ tabs, current, onOpen, onClose }: Props) {
               <button
                 type="button"
                 className="tab-close"
-                aria-label={`${tab.file} を閉じる`}
+                aria-label={`${tab.hidden ? displayName(tab) : tab.file} を閉じる`}
                 onClick={() => onClose(tab.file)}
               >
                 <Icon name="close" size={14} />

@@ -4,6 +4,7 @@ import { describe, expect, test } from 'vitest';
 import { getProfile } from '@/data/profile';
 import { BUGFIX_BRANCHES, filesOnlyOn } from '@/domain/branches';
 import { listFiles } from '@/domain/files';
+import { reindent } from '@/domain/indent';
 import { FIXED_SOURCES } from '@/domain/fixed-sources';
 
 import { getSource, listSourceFiles, virtualSources } from './sources';
@@ -26,9 +27,19 @@ describe('cat で出すソース', () => {
 test('住所のないファイルは、バグったファイルも含めて、全部に中身がある', async () => {
   const sources = { ...FIXED_SOURCES, ...virtualSources(await getProfile(), 1, '1.0.0') };
   const files = [
-    ...listFiles([], []).filter(({ path }) => path === null),
+    // 設定（hidden）の中身は、見る人ごとに違うので、画面で作る
+    ...listFiles([], []).filter(({ path, hidden }) => path === null && !hidden),
     ...BUGFIX_BRANCHES.flatMap(({ name }) => filesOnlyOn(name)),
   ];
   expect(files.length).toBeGreaterThan(0);
   for (const { file } of files) expect(sources[file], file).toBeTruthy();
+});
+
+test('字下げのある実物のソースは、4つに広げて2つに戻すと、元と同じになる', async () => {
+  const virtual = virtualSources(await getProfile(), 1, '1.0.0');
+  const sources = [await getSource('skills.yml'), virtual['compose.yaml'], virtual['package.json']];
+  for (const source of sources) {
+    expect(reindent(source ?? '', 4)).not.toBe(source);
+    expect(reindent(reindent(source ?? '', 4), 2)).toBe(source);
+  }
 });

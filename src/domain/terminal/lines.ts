@@ -150,7 +150,7 @@ export const COMMANDS = [
   { name: 'skills', summary: 'スキルを開く' },
   { name: 'learning', summary: '学習の記録を開く' },
   { name: 'contact', summary: 'お問い合わせを開く' },
-  { name: 'sheet', summary: 'スキルシートを開く' },
+  { name: 'settings', summary: '配色や文字の大きさを変える' },
   { name: 'ls', summary: 'ファイルの一覧' },
   { name: 'code', summary: 'code {ファイル} で、タブに開く', example: 'code README.md' },
   { name: 'cat', summary: 'cat {ファイル} で、ここに中身を出す', example: 'cat skills.yml' },

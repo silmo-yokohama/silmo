@@ -62,6 +62,7 @@ describe('ファイルを開くコマンド', () => {
     ['skills', 'skills.yml'],
     ['learning', 'learning.md'],
     ['contact', 'CONTACT.md'],
+    ['settings', 'settings.json'],
     ['mail -s "案件のご相談" silmo', 'CONTACT.md'],
     ['works ec-renewal', 'works/ec-renewal.md'],
     ['works 2', 'works/old-tool.md'],
@@ -112,6 +113,7 @@ describe('一覧と中身を出すコマンド', () => {
     expect(commands(run('ls').lines)).toContain('ls works');
     expect(commands(run('ls').lines)).not.toContain('code .gitignore');
     expect(commands(run('ls -a').lines)).toContain('code .gitignore');
+    expect(commands(run('ls -a').lines)).not.toContain('code settings.json');
     expect(commands(run('ls works/').lines)).toEqual([
       'code works/README.md',
       'code works/ec-renewal.md',

@@ -3,6 +3,7 @@ import { describe, expect, test } from 'vitest';
 
 import {
   countProblems,
+  displayName,
   EDITOR_BASE,
   fromPathname,
   languageOf,
@@ -61,7 +62,15 @@ describe('ツリー', () => {
     ]);
   });
 
-  test('住所は重ならず、遊びのファイルには住所がない', () => {
+  test('設定は、呼び名で出す。ほかはファイルの名前で出す', () => {
+    const settings = files.filter(({ hidden }) => hidden);
+    expect(settings.map((item) => [item.file, displayName(item)])).toEqual([
+      ['settings.json', '設定'],
+    ]);
+    expect(displayName({ file: 'works/a.md', path: '/works/a', label: 'A' })).toBe('a.md');
+  });
+
+  test('住所は重ならず、遊びのファイルと設定には住所がない', () => {
     const paths = files.map(({ path }) => path).filter((path) => path !== null);
     expect(new Set(paths).size).toBe(paths.length);
     expect(files.filter(({ path }) => path === null).map(({ file }) => file)).toEqual([
@@ -75,6 +84,7 @@ describe('ツリー', () => {
       'Dockerfile',
       'package.json',
       '.gitignore',
+      'settings.json',
     ]);
   });
 });

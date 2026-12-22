@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from 'next';
 import { JetBrains_Mono } from 'next/font/google';
 import type { ReactNode } from 'react';
 
+import { APPEARANCE_SCRIPT } from '@/domain/settings';
 import { SITE } from '@/lib/constants';
 
 import './editor.css';
@@ -23,14 +24,19 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#181818',
   colorScheme: 'dark',
 };
 
 /** エディタの画面の一番外側。公開中のサイトとは、見た目も部品も混ぜない */
 export default function EditorRootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="ja" className={jetbrainsMono.variable}>
+    // 下のスクリプトが React より先に html の属性を足すので、その食い違いだけは知らせない
+    <html lang="ja" className={jetbrainsMono.variable} suppressHydrationWarning>
+      <head>
+        {/* viewport に書くと、ページを移るたびに最初の色へ戻る。枠に置いて、選んだ配色の色を残す */}
+        <meta name="theme-color" content="#181818" suppressHydrationWarning />
+        <script dangerouslySetInnerHTML={{ __html: APPEARANCE_SCRIPT }} />
+      </head>
       <body>{children}</body>
     </html>
   );

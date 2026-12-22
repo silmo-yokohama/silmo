@@ -45,11 +45,10 @@ describe('soreppoi.py', () => {
     expect(text).toContain('/etc/shadow: Permission denied');
     expect(text).toContain('Access denied for user');
     expect(text).toContain('cannot remove /var/log/auth.log');
-    expect(lines.slice(-4)).toMatchObject([
+    expect(lines.slice(-3)).toMatchObject([
       { command: 'code README.md' },
       { command: 'works', text: 'works/（業務経歴 11件）' },
       { command: 'code skills.yml' },
-      { command: 'sheet' },
     ]);
   });
 });

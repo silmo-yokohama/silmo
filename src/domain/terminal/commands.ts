@@ -1,6 +1,7 @@
 // 仕様: SCR-terminal
 import { baseName, toTree, type SiteFile } from '../files';
 import type { ProjectStatus } from '../project';
+import { SETTINGS_FILE } from '../settings';
 import { formatPeriod, toMonthIndex, toYearMonth, type Period } from '../year-month';
 import { chat } from './claude';
 import { closest } from './input';
@@ -252,8 +253,8 @@ function runInContainer(context: CommandContext, name: string, args: string[]): 
     case 'contact':
     case 'mail':
       return { lines: [], open: 'CONTACT.md' };
-    case 'sheet':
-      return { lines: [text('スキルシートは、このあと作ります。', 'muted')] };
+    case 'settings':
+      return { lines: [], open: SETTINGS_FILE };
     case 'ls':
       return ls(context, args);
     case 'code':

@@ -41,7 +41,7 @@ export function CodeView({ source, language, problems = [] }: Props) {
                     <span className="sr-only">
                       {problem.level === 'error' ? 'エラー' : '警告'}:{' '}
                     </span>
-                    {problem.message} <span className="opacity-70">{problem.rule}</span>
+                    {problem.message} {problem.rule}
                     {/* 外に置くと、スマホで文の下に空の行ができる */}
                     {'\n'}
                   </span>
