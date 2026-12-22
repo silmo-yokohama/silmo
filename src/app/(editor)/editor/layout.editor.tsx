@@ -9,6 +9,7 @@ import { countCareerMonths } from '@/domain/documents';
 import { toYears } from '@/domain/experience';
 import { listFiles } from '@/domain/files';
 import type { BuildInfo, TerminalData } from '@/domain/terminal/lines';
+import type { Origin } from '@/domain/work';
 import { toYearMonth } from '@/domain/year-month';
 import { EditorFrame } from '@/features/layout/EditorFrame';
 import { SOCIAL_LINKS } from '@/lib/constants';
@@ -29,15 +30,25 @@ function getBuildInfo(): BuildInfo {
   };
 }
 
+/** 一覧だけを見た人が実績と取り違えないように、見本には印を付ける */
+function markSample(name: string, origin: Origin): string {
+  return origin === 'sample' ? `${name}（見本）` : name;
+}
+
 export default async function EditorLayout({ children }: { children: ReactNode }) {
   const [works, projects, profile] = await Promise.all([getWorks(), getProjects(), getProfile()]);
   // ブラウザに送る分を増やさないように、コマンドの返事に使う項目だけにする
   const data: TerminalData = {
     files: listFiles(works, projects),
-    works: works.map(({ id, title, role, period }) => ({ id, title, role, period })),
-    projects: projects.map(({ id, name, status, period, stack }) => ({
+    works: works.map(({ id, origin, title, role, period }) => ({
       id,
-      name,
+      title: markSample(title, origin),
+      role,
+      period,
+    })),
+    projects: projects.map(({ id, origin, name, status, period, stack }) => ({
+      id,
+      name: markSample(name, origin),
       status,
       period,
       stack,
