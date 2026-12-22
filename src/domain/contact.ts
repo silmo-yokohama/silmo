@@ -114,12 +114,15 @@ export function readContact(body: unknown): ContactRequest {
     : { type: 'valid', contact: { ...values, subject } };
 }
 
+/** 返事までの目安。フォームの前と、送ったあとの両方に出す */
+export const REPLY_WITHIN = '通常2営業日以内';
+
 /** フォームの前に置く見出しと案内 */
 export const CONTACT_HEAD = `# CONTACT
 
 案件のご相談、お見積もりのご依頼など、お気軽にお問い合わせください。
 
-通常2営業日以内にお返事します。
+${REPLY_WITHIN}にお返事します。
 `;
 
 /** フォームのそばに出す、使いみちの一言。リンクは Markdown の形で書く */

@@ -1,7 +1,8 @@
 // 仕様: SCR-contact
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 
-vi.mock('botid/client/core', () => ({ initBotId: vi.fn() }));
+const { initBotId } = vi.hoisted(() => ({ initBotId: vi.fn() }));
+vi.mock('botid/client/core', () => ({ initBotId }));
 
 const fetchMock = vi.fn();
 const removeScript = vi.fn();
@@ -60,6 +61,16 @@ test('送れたら書きかけを消し、届いたかどうかを残す', async
 
   store.restartContact();
   expect(store.getContactState().phase).toBe('editing');
+});
+
+test('ボットの判定は、送る先と同じ住所に、無料の段階を名指しして付ける', async () => {
+  fetchMock.mockResolvedValue(Response.json({ stored: true }));
+  fill();
+  await store.submitContact();
+  const [path, { method }] = fetchMock.mock.calls[0];
+  expect(initBotId).toHaveBeenLastCalledWith({
+    protect: [{ path, method, advancedOptions: { checkLevel: 'basic' } }],
+  });
 });
 
 test('プレビューで残さなかったときは、届いていないと分かる', async () => {

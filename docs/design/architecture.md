@@ -30,7 +30,7 @@ flowchart LR
 | 機能の切り方                | `src/features/` は、枠（`layout`）、業務経歴（`works`）、個人開発（`projects`）、プロフィールとスキルと学習（`profile`）、問い合わせ（`contact`）に分ける                                                                                                       |
 | ターミナル                  | 枠の一部として `src/features/layout/` に置く。コマンドの返事、候補、起動演出の流れは、React を使わない `src/domain/terminal/` に置く                                                                                                                            |
 | 遊び                        | ジョークスクリプトは `src/domain/terminal/scripts.ts`、ブランチ遊びのファイルは `src/domain/branches.ts`、設定ファイルに見せる文は `src/domain/repository-files.ts` に置く。画面のソース表示に出すスクリプトの文は見た目だけで、動かすのは別に書いた TypeScript |
-| ソース表示の文              | `src/domain/documents.ts` で組み立てる。プレビューと同じデータから作るので、画面とずれない                                                                                                                                                                      |
+| ソース表示の文              | `src/domain/documents.ts` で組み立てる。問い合わせは `contact.ts`、更新履歴は `changelog.ts` に置く。プレビューと同じデータから作るので、画面とずれない                                                                                                         |
 | Markdown の読み取りと色分け | 使う書き方が少ないので部品を足さず、`src/components/ui/` に自前で持つ                                                                                                                                                                                           |
 
 ## ARC-pages ページの作り方

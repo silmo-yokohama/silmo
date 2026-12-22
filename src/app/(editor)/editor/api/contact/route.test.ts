@@ -43,6 +43,8 @@ test('本番では microCMS に残す', async () => {
   expect(response.status).toBe(200);
   expect(await response.json()).toEqual({ stored: true });
   expect(cms).toHaveBeenCalledTimes(1);
+  // 有料の判定に切り替わらないように、無料の段階を名指ししている
+  expect(checkBotId).toHaveBeenCalledWith({ advancedOptions: { checkLevel: 'basic' } });
 });
 
 test('プレビューでは、同じように確かめてから、残さずに返す', async () => {

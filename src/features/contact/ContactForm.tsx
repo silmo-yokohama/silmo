@@ -6,6 +6,7 @@ import {
   CONTACT_LABELS,
   CONTACT_SUBJECTS,
   MESSAGE_MAX,
+  REPLY_WITHIN,
   TRAP_FIELD,
   type ContactErrors,
   type ContactField,
@@ -103,7 +104,7 @@ export function ContactForm({ children }: Props) {
           </p>
           <p>
             {state.stored
-              ? '通常2営業日以内に、入力いただいたメールアドレスへお返事します。'
+              ? `${REPLY_WITHIN}に、入力いただいたメールアドレスへお返事します。`
               : 'プレビューなので、どこにも届いていません。公開したあとは、ここに「お返事します」と出ます。'}
           </p>
         </div>

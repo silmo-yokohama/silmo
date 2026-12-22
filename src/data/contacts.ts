@@ -1,7 +1,7 @@
 // 設計: DAT-contacts, ARC-guards
-import { createClient } from 'microcms-js-sdk';
-
 import type { Contact } from '@/domain/contact';
+
+import { microcmsClient } from './microcms';
 
 /**
  * 問い合わせを microCMS に残してよいか。
@@ -11,11 +11,7 @@ export const storesContacts = () => process.env.VERCEL_ENV === 'production';
 
 /** 問い合わせを1件残す。残せなければ投げる */
 export async function createContact(contact: Contact): Promise<void> {
-  const client = createClient({
-    serviceDomain: process.env.MICROCMS_SERVICE_DOMAIN ?? '',
-    apiKey: process.env.MICROCMS_API_KEY ?? '',
-  });
-  await client.create({
+  await microcmsClient().create({
     endpoint: 'contacts',
     content: {
       name: contact.name,

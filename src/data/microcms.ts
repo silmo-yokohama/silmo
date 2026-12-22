@@ -12,16 +12,19 @@ export function hasMicrocms(): boolean {
   return Boolean(process.env.MICROCMS_SERVICE_DOMAIN && process.env.MICROCMS_API_KEY);
 }
 
+/** microCMS につなぐ道具。読むときも書くときも、つなぎ先と鍵の渡し方をここだけに置く */
+export const microcmsClient = () =>
+  createClient({
+    serviceDomain: process.env.MICROCMS_SERVICE_DOMAIN ?? '',
+    apiKey: process.env.MICROCMS_API_KEY ?? '',
+  });
+
 /**
  * 一覧を読む。サーバーに控え、API の名前のタグで捨てられるようにする。
  * 読めないときは投げる。空の一覧を返すと、中身の消えたページが控えに残るため
  */
 export async function fetchList<T>(endpoint: string, queries: MicroCMSQueries = {}): Promise<T[]> {
-  const client = createClient({
-    serviceDomain: process.env.MICROCMS_SERVICE_DOMAIN ?? '',
-    apiKey: process.env.MICROCMS_API_KEY ?? '',
-  });
-  const { contents, totalCount } = await client.getList<T>({
+  const { contents, totalCount } = await microcmsClient().getList<T>({
     endpoint,
     queries: { limit: LIMIT, ...queries },
     customRequestInit: { next: { tags: [endpoint], revalidate: REVALIDATE_SECONDS } },
