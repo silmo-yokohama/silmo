@@ -23,6 +23,8 @@ const MESSAGES: Record<number, string> = {
 const SERVER_ERROR = `サーバーから、いつもと違う返事が来ました。${KEPT}少し待ってから、もう一度お試しください。`;
 const NOT_SENT = `送る準備ができず、まだ送れていません。${KEPT}つながっているのを確かめて、もう一度お試しください。それでも送れなければ、広告を止める拡張機能を切ると送れることがあります。`;
 const NETWORK_ERROR = `返事が来る前に、通信が止まりました。${KEPT}つながっているのを確かめて、もう一度お試しください。`;
+/** ボットの判定が答えを返さずに止まったときも、ここに来る。そのときは拡張機能が原因のことがある */
+const TIMEOUT_ERROR = `待っても返事が来なかったので、いったん止めました。${KEPT}つながっているのを確かめて、もう一度お試しください。それでも同じなら、広告を止める拡張機能を切ると送れることがあります。`;
 
 /** 送り終わるのを待つ上限（ミリ秒）。サーバーが microCMS に書く時間より、十分に長くした */
 const TIMEOUT = 20_000;
@@ -105,6 +107,6 @@ export async function sendContact(
     document.querySelector(BOT_SCRIPT)?.remove();
     // 判定のスクリプトが止められたとき、BotID は Error ではなく Event を投げる。本文はまだ送っていない
     if (!prepared || error instanceof Event) return { type: 'failed', message: NOT_SENT };
-    return { type: 'unknown', message: NETWORK_ERROR };
+    return { type: 'unknown', message: signal.aborted ? TIMEOUT_ERROR : NETWORK_ERROR };
   }
 }

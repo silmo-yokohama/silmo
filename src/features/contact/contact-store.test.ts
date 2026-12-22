@@ -105,7 +105,7 @@ test('返事がないまま時間が過ぎたら、送信中のまま止めず�
   await sent;
   expect(store.getContactState()).toMatchObject({
     phase: 'unknown',
-    message: expect.stringContaining('通信が止まりました'),
+    message: expect.stringContaining('待っても返事が来なかった'),
     values: { name: '見本 太郎' },
   });
   // 次に送るときに読み込み直せるように、残ったスクリプトを外す
