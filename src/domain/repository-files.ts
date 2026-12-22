@@ -81,7 +81,7 @@ COPY README.md skills.yml works/ projects/ ./
 
 USER silmo
 EXPOSE 443
-# 飲んだ翌朝は unhealthyになります
+# 飲んだ翌朝はunhealthyになります
 HEALTHCHECK --interval=3h CMD curl -f http://localhost/genki || exit 1
 CMD ["sh"]
 `;
