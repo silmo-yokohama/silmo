@@ -59,6 +59,26 @@ export function Spinner({ label }: { label: string | null }) {
   );
 }
 
+/** `claude` が考えている間の1行。言葉が替わっても、こまは続けて回す */
+const THINKING_FRAMES = '·✢✶✻✽✻✶✢';
+const THINKING_INTERVAL = 120;
+
+export function ThinkingSpinner({ word }: { word: string }) {
+  const [frame, setFrame] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(() => setFrame((prev) => prev + 1), THINKING_INTERVAL);
+    return () => clearInterval(timer);
+  }, []);
+  return (
+    <p aria-hidden="true" className="terminal-text text-term-error">
+      <span className="inline-block w-[2ch]">
+        {THINKING_FRAMES[frame % THINKING_FRAMES.length]}
+      </span>
+      {word}
+    </p>
+  );
+}
+
 /** ジョークスクリプトが流れている間の1行に出す、2進数のこま */
 const BINARY_FRAMES = [
   '010010',

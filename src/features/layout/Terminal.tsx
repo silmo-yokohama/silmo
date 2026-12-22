@@ -16,9 +16,17 @@ import {
 
 import { languageOf } from '@/domain/files';
 import { bootSteps } from '@/domain/terminal/boot';
+import { EXIT_CLAUDE } from '@/domain/terminal/claude';
 import { runCommand } from '@/domain/terminal/commands';
 import { mailCommand } from '@/domain/terminal/delivery';
-import { candidates, complete, JOKE_BUTTON, recall, type Recalled } from '@/domain/terminal/input';
+import {
+  candidates,
+  complete,
+  interrupt,
+  JOKE_BUTTON,
+  recall,
+  type Recalled,
+} from '@/domain/terminal/input';
 import { RANDOM_COMMANDS } from '@/domain/terminal/jokes';
 import {
   ENTER_COMMAND,
@@ -29,7 +37,7 @@ import {
 } from '@/domain/terminal/lines';
 
 import type { ShowDelivery } from './editor-context';
-import { BinarySpinner, Spinner } from './Spinner';
+import { BinarySpinner, Spinner, ThinkingSpinner } from './Spinner';
 import { INITIAL_STATE, terminalReducer } from './terminal-state';
 import { OutputRow, Prompt } from './TerminalOutput';
 import { useReducedMotion } from './useReducedMotion';
@@ -75,6 +83,10 @@ type RunOptions = {
 };
 
 const random = <T,>(items: readonly T[]): T => items[Math.floor(Math.random() * items.length)];
+const isEditable = (target: EventTarget | null) =>
+  target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement;
+/** 日本語の変換のためのキーか。Safari は確定のキーを変換中と言わないので、番号でも見る */
+const isComposing = (event: globalThis.KeyboardEvent) => event.isComposing || event.keyCode === 229;
 const isTouch = () => window.matchMedia('(pointer: coarse)').matches;
 
 /** 下のパネルに置くターミナルの中身。隠しても、行と打ちかけの文字は残る */
@@ -83,7 +95,7 @@ export function Terminal(props: Props) {
   const { readSource, onOpen, onSwitchBranch } = props;
   const reduced = useReducedMotion();
   const [state, dispatch] = useReducer(terminalReducer, INITIAL_STATE);
-  const { booting, playing, typing, shell, history } = state;
+  const { booting, playing, typing, thinking, shell, history } = state;
   const [draft, setDraft] = useState('');
   const [caret, setCaret] = useState(0);
   /** ↑↓ で見ている履歴。見ていなければ `null` */
@@ -92,10 +104,11 @@ export function Terminal(props: Props) {
   /** 打ったように見せている途中のコマンド。`keepsDraft` なら、打ちかけの文字を残す */
   const [auto, setAuto] = useState<{ command: string; keepsDraft: boolean } | null>(null);
   const busy = booting || playing !== null || auto !== null;
+  const inClaude = shell.place === 'claude';
 
   /** 出力を読み上げるか。起動演出とスクリプトの行がまとめて読まれないように、その行が出たあとに始める */
   const [announcing, setAnnouncing] = useState(false);
-  const quiet = booting || playing !== null;
+  const quiet = booting || (playing !== null && !inClaude);
   useEffect(() => {
     if (quiet) return;
     const timer = setTimeout(() => setAnnouncing(true));
@@ -179,21 +192,10 @@ export function Terminal(props: Props) {
     return () => clearTimeout(timer);
   }, [playing, reduced]);
   const stopPlaying = () =>
-    dispatch({ type: 'played', rest: [text('^C', 'muted'), text('KeyboardInterrupt', 'error')] });
-  const stop = useEffectEvent(stopPlaying);
-  // ツリーから流したときは、フォーカスが打つ所にない。どこにあっても Ctrl+C で止められるようにする
-  useEffect(() => {
-    if (!playing) return;
-    const onKey = (event: globalThis.KeyboardEvent) => {
-      // 文字を選んでいるときは、写すほうを先にする
-      if (!event.ctrlKey || event.key !== 'c' || window.getSelection()?.isCollapsed === false)
-        return;
-      event.preventDefault();
-      stop();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [playing]);
+    dispatch({
+      type: 'played',
+      rest: [text('^C', 'muted'), ...(inClaude ? [] : [text('KeyboardInterrupt', 'error')])],
+    });
 
   const scroller = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
@@ -283,6 +285,34 @@ export function Terminal(props: Props) {
     if (isTouch()) input.current?.blur();
   };
 
+  const pressInterrupt = useEffectEvent((event: globalThis.KeyboardEvent) => {
+    if (!event.ctrlKey || event.key !== 'c') return;
+    const field = isEditable(event.target) ? event.target : null;
+    const action = interrupt({
+      playing: playing !== null,
+      busy,
+      place: shell.place,
+      draft,
+      elsewhere: field !== null && field !== input.current,
+      hidden: Boolean(scroller.current?.closest('[hidden]')),
+      repeated: event.repeat,
+      composing: isComposing(event),
+      selected: window.getSelection()?.isCollapsed === false,
+      field: field && { start: field.selectionStart, end: field.selectionEnd },
+    });
+    if (!action) return;
+    event.preventDefault();
+    if (action === 'stop') stopPlaying();
+    else if (action === 'erase') change('');
+    else run(EXIT_CLAUDE);
+  });
+  // ツリーや候補のボタンを押したあとは、フォーカスが打つ所にない。どこにあっても Ctrl+C を受ける
+  useEffect(() => {
+    const onKey = (event: globalThis.KeyboardEvent) => pressInterrupt(event);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
   const runAuto = useEffectEvent((command: string, keepsDraft: boolean) => {
     setAuto(null);
     run(command, { keepsDraft });
@@ -322,14 +352,16 @@ export function Terminal(props: Props) {
       if (auto?.command === command) return;
       if (booting) finishBoot();
       if (playing) stopPlaying();
-      // コンテナの外にいたら、中に入ってから打つ。画面のボタンは、どこにいても効くようにする
+      // `claude` が動いていたら終わらせ、コンテナの外にいたら中に入ってから打つ。
+      // 画面のボタンは、どこにいても効くようにする
+      const keepsDraft = true;
+      if (inClaude) run(EXIT_CLAUDE, { keepsDraft });
       if (shell.place === 'host') {
-        const keepsDraft = true;
         if (!shell.up) run(UP_COMMAND, { keepsDraft });
         run(ENTER_COMMAND, { from: { place: 'host', up: true }, keepsDraft });
       }
       following.current = true;
-      setAuto({ command, keepsDraft: true });
+      setAuto({ command, keepsDraft });
     },
     deliver: (subject, outcome) => {
       following.current = true;
@@ -350,6 +382,7 @@ export function Terminal(props: Props) {
   };
 
   const moveHistory = (step: 1 | -1) => {
+    if (inClaude) return;
     const next = recall(history, recalled, draft, step);
     if (!next) return;
     setRecalled(next.recalled);
@@ -357,8 +390,7 @@ export function Terminal(props: Props) {
   };
 
   const pressKey = (event: KeyboardEvent<HTMLInputElement>) => {
-    // 日本語の変換中のキーは、変換のためのもの。Safari は確定のキーを変換中と言わないので、番号でも見る
-    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+    if (isComposing(event.nativeEvent)) return;
     const { key } = event;
     if (key === 'Tab' && !event.shiftKey && draft.trim() && !busy) {
       event.preventDefault();
@@ -402,6 +434,7 @@ export function Terminal(props: Props) {
             {state.lines.map(({ id, line }) => (
               <OutputRow key={id} line={line} onCommand={typeAndRun} disabled={busy} />
             ))}
+            {thinking && <ThinkingSpinner word={thinking} />}
             <Spinner
               label={
                 waiting &&
@@ -411,6 +444,7 @@ export function Terminal(props: Props) {
           </div>
           <form
             className="terminal-prompt"
+            data-place={shell.place}
             autoComplete="off"
             onSubmit={(event) => {
               event.preventDefault();
@@ -418,7 +452,7 @@ export function Terminal(props: Props) {
             }}
           >
             <div aria-hidden="true" className="flex">
-              {playing && typing === null ? (
+              {playing && !inClaude && typing === null ? (
                 <BinarySpinner label={`running ${playing.name} ...`} />
               ) : (
                 <>
@@ -442,7 +476,7 @@ export function Terminal(props: Props) {
             <input
               ref={input}
               className="terminal-input"
-              aria-label="コマンドを入力"
+              aria-label={inClaude ? 'Claude Codeに送る文を入力' : 'コマンドを入力'}
               value={draft}
               readOnly={booting || playing !== null}
               autoCapitalize="off"
@@ -510,11 +544,7 @@ export function Terminal(props: Props) {
         )}
       </div>
       <p role="status" className="sr-only">
-        {booting || playing
-          ? ''
-          : state.played
-            ? `${state.played} が終わりました`
-            : 'ターミナルが起動しました'}
+        {quiet ? '' : state.played ? `${state.played} が終わりました` : 'ターミナルが起動しました'}
       </p>
     </>
   );

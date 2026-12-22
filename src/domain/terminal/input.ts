@@ -1,4 +1,5 @@
 // 仕様: SCR-terminal
+import { CLAUDE_BUTTONS } from './claude';
 import { branchNames } from './git';
 import { COMMANDS, ENTER_COMMAND, UP_COMMAND, type Shell, type TerminalData } from './lines';
 import { scriptCommand, SCRIPTS } from './scripts';
@@ -39,6 +40,7 @@ export function closest(name: string, names: readonly string[]): string | undefi
 export const JOKE_BUTTON = '???';
 
 const idle = ({ place, up }: Shell): string[] => {
+  if (place === 'claude') return [...CLAUDE_BUTTONS];
   if (place === 'container') {
     return ['help', 'whoami', 'works', 'projects', 'skills', 'contact', JOKE_BUTTON];
   }
@@ -47,6 +49,7 @@ const idle = ({ place, up }: Shell): string[] => {
 
 /** 補完と候補に使う、打てるコマンドの全部。ジョークのコマンドは、知っている人だけのものなので入れない */
 function typeable(data: TerminalData, { place }: Shell): string[] {
+  if (place === 'claude') return [...CLAUDE_BUTTONS];
   if (place === 'host') {
     return [ENTER_COMMAND, UP_COMMAND, 'docker compose down', 'docker ps', 'history', 'clear'];
   }
@@ -76,6 +79,45 @@ export function candidates(draft: string, data: TerminalData, shell: Shell): str
   return matches(draft, data, shell)
     .filter((command) => command !== draft.trim())
     .slice(0, MAX_CANDIDATES);
+}
+
+/** Ctrl+C ですること。流れているものを止める、打ちかけの文を消す、`claude` を終わらせる、の順に当てはめる */
+export function interrupt({
+  playing,
+  busy,
+  place,
+  draft,
+  elsewhere,
+  hidden,
+  repeated,
+  composing,
+  selected,
+  field,
+}: {
+  playing: boolean;
+  /** 起動演出か、押したコマンドを打っている間 */
+  busy: boolean;
+  place: Shell['place'];
+  draft: string;
+  /** ターミナルの外の入力欄に打っているか */
+  elsewhere: boolean;
+  /** ターミナルを隠しているか。見えない所で、打ちかけの文を消さないように見分ける */
+  hidden: boolean;
+  /** 押しっぱなしで繰り返されたキーか。止めるつもりが、終わらせてしまわないように見分ける */
+  repeated: boolean;
+  /** 日本語の変換中か */
+  composing: boolean;
+  /** 画面の文字を選んでいるか */
+  selected: boolean;
+  /** 打っている欄で選んでいる範囲。欄の外なら `null`。メールアドレスの欄は、始まりも終わりも `null` になる */
+  field: { start: number | null; end: number | null } | null;
+}): 'stop' | 'erase' | 'exit' | null {
+  // 選んでいるか分からない欄では、選んでいることにして、写すほうを先にする
+  const copying = selected || (field && (field.start === null || field.start !== field.end));
+  if (composing || copying) return null;
+  if (playing) return 'stop';
+  if (busy || elsewhere || hidden || repeated || place !== 'claude') return null;
+  return draft ? 'erase' : 'exit';
 }
 
 /** ↑↓ で見ている履歴の番号と、見始める前に打ちかけていた文字 */

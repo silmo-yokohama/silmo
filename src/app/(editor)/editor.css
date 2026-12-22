@@ -334,6 +334,23 @@
   .terminal-prompt {
     @apply relative min-h-8 pt-1 md:min-h-[1.6em] md:pt-0;
   }
+  /* `claude` の入力欄。本物と同じで、上下に線を引く */
+  .terminal-prompt[data-place='claude'] {
+    @apply my-1.5 border-y border-line-strong py-1;
+  }
+  /* `claude` の起動画面。題は、上の線に重ねる。スマホでは、本物の狭い画面と同じで左の列だけにする */
+  .claude-welcome {
+    @apply relative mt-2.5 mb-1 max-w-4xl rounded-md border border-term-error px-4 pt-1.5 pb-1 md:grid md:grid-cols-[2fr_3fr];
+  }
+  .claude-title {
+    @apply absolute -top-[0.8em] left-3 bg-panel px-1.5 text-term-error;
+  }
+  .claude-tips {
+    @apply border-l border-term-error/50 pl-4 max-md:hidden;
+    & hr {
+      @apply my-1 border-term-error/50;
+    }
+  }
   .terminal-typed {
     @apply min-w-0 flex-1;
     white-space: pre-wrap;

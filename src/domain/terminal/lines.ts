@@ -7,8 +7,8 @@ import type { Period } from '../year-month';
 
 export type Tone = 'muted' | 'error' | 'ok' | 'strong';
 
-/** シェルのいる場所。経歴の入ったコンテナの中か、`exit` で出た外か */
-export type Place = 'container' | 'host';
+/** 打つ相手。経歴の入ったコンテナの中のシェルか、`exit` で出た外のシェルか、`claude` の入力欄か */
+export type Place = 'container' | 'host' | 'claude';
 
 /** コマンドの返事に使う業務経歴 */
 export type WorkItem = {
@@ -29,7 +29,9 @@ export type OutputLine =
   | { kind: 'source'; source: string; language: Language }
   | { kind: 'graph'; rows: readonly GraphRow<WorkItem>[] }
   | { kind: 'train' }
-  | { kind: 'logo' };
+  | { kind: 'logo' }
+  /** `claude` の起動画面 */
+  | { kind: 'claude' };
 
 /** ビルドしたときの実際の値 */
 export type BuildInfo = {
@@ -65,8 +67,12 @@ export type TerminalData = {
 
 export type Shell = { place: Place; up: boolean };
 
-/** 流しながら見せる出力の1こま。`after` ミリ秒待ってから、打ちかけの文字か行を出す */
-export type Step = { after: number } & ({ typing: string } | { line: OutputLine });
+/** 流しながら見せる出力の1こま。`after` ミリ秒待ってから、打ちかけの文字か、考え中の言葉か、行を出す */
+export type Step = { after: number } & (
+  | { typing: string }
+  | { thinking: string }
+  | { line: OutputLine }
+);
 
 export type Result = {
   lines: OutputLine[];
@@ -78,7 +84,7 @@ export type Result = {
   shell?: Partial<Shell>;
   /** 切り替えるブランチ */
   branch?: string;
-  /** 流すジョークスクリプト */
+  /** 流すジョークスクリプトか、`claude` の返事 */
   play?: { name: string; steps: Step[] };
 };
 
@@ -127,6 +133,10 @@ export const row = (
   command: string,
   extra: { note?: string; narrow?: boolean } = {},
 ): OutputLine => ({ kind: 'row', label, text: value, command, ...extra });
+
+/** 文字で描いた猫のきなこ。横に添える文は、`beside` に上の行から並べる */
+export const kinako = (...beside: string[]): string =>
+  [' /\\_/\\', '( o.o )', ' > ^ <'].map((line, i) => line + (beside[i] ?? '')).join('\n');
 
 export const ENTER_COMMAND = 'docker compose exec silmo sh';
 export const UP_COMMAND = 'docker compose up -d';

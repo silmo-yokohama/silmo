@@ -28,6 +28,8 @@ export type TerminalState = {
   held: TerminalLine[];
   /** 自動で打っている途中の文字。打っていなければ `null` */
   typing: string | null;
+  /** `claude` が考えている間の言葉。考えていなければ `null` */
+  thinking: string | null;
   /** コマンドで開こうとしているファイル。打った行がもうあるので、`code` の行を足さない */
   opening: string | null;
 };
@@ -42,6 +44,7 @@ export const INITIAL_STATE: TerminalState = {
   played: null,
   held: [],
   typing: null,
+  thinking: null,
   opening: null,
 };
 
@@ -68,9 +71,9 @@ function append(state: TerminalState, lines: readonly TerminalLine[]): TerminalS
 export function terminalReducer(state: TerminalState, action: TerminalAction): TerminalState {
   switch (action.type) {
     case 'step':
-      return 'typing' in action.step
-        ? { ...state, typing: action.step.typing }
-        : append({ ...state, typing: null }, [action.step.line]);
+      if ('typing' in action.step) return { ...state, typing: action.step.typing };
+      if ('thinking' in action.step) return { ...state, thinking: action.step.thinking };
+      return append({ ...state, typing: null, thinking: null }, [action.step.line]);
     case 'booted':
       // 番号を最初から振り直す。もう出ている行は同じ番号になるので、作り直されず、読み上げもされない
       return append({ ...state, booting: false, typing: null, lines: [], nextId: 0, held: [] }, [
@@ -82,8 +85,10 @@ export function terminalReducer(state: TerminalState, action: TerminalAction): T
         {
           ...state,
           playing: null,
-          played: state.playing?.name ?? null,
+          // `claude` の返事は行ごとに読み上げるので、終わったことは伝えない
+          played: state.shell.place === 'claude' ? state.played : (state.playing?.name ?? null),
           typing: null,
+          thinking: null,
           held: [],
         },
         [...action.rest, ...state.held],
@@ -97,8 +102,11 @@ export function terminalReducer(state: TerminalState, action: TerminalAction): T
         typing: null,
         playing: result.play ?? null,
         shell: { ...state.shell, ...result.shell },
+        // `claude` に送った文は、シェルのコマンドではないので残さない
         history:
-          command && command !== state.history.at(-1) ? [...state.history, command] : state.history,
+          command && command !== state.history.at(-1) && state.shell.place !== 'claude'
+            ? [...state.history, command]
+            : state.history,
         opening: result.open && result.open !== current ? result.open : null,
       };
       if (result.clear) return { ...next, lines: [] };
@@ -108,7 +116,10 @@ export function terminalReducer(state: TerminalState, action: TerminalAction): T
       ]);
     }
     case 'opened': {
-      if (state.opening === action.file) return { ...state, opening: null };
+      // `claude` の入力欄に、シェルのコマンドの行は出さない
+      if (state.opening === action.file || state.shell.place === 'claude') {
+        return { ...state, opening: null };
+      }
       const line: TerminalLine = {
         kind: 'input',
         place: state.shell.place,

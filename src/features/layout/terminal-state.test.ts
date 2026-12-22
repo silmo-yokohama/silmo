@@ -110,3 +110,57 @@ describe('ジョークスクリプト', () => {
     expect(after).toMatchObject({ playing: null, played: 'neko.py', held: [] });
   });
 });
+
+describe('claude の入力欄', () => {
+  const ran = (command: string, place?: 'claude' | 'container'): TerminalAction => ({
+    type: 'ran',
+    command,
+    result: { lines: [], shell: place && { place } },
+    current: 'README.md',
+  });
+
+  test('入力欄に打った文は、シェルの履歴に混ぜない', () => {
+    const state = play(
+      booted,
+      ran('claude', 'claude'),
+      ran('こんにちは'),
+      ran('/exit', 'container'),
+    );
+    expect(state.history).toEqual(['claude']);
+    expect(terminalReducer(state, ran('ls')).history).toEqual(['claude', 'ls']);
+  });
+
+  test('起動している間にツリーで開いても、入力欄に code の行は出さない', () => {
+    const state = play(booted, ran('claude', 'claude'), { type: 'opened', file: 'skills.yml' });
+    expect(inputs(state).at(-1)).toBe('claude');
+    expect(state.opening).toBeNull();
+  });
+
+  test('前に流したスクリプトの名前は、claude の返事が済んでも変えない', () => {
+    const script: TerminalAction = {
+      type: 'ran',
+      command: 'python _script/neko.py',
+      result: { lines: [], play: { name: 'neko.py', steps: [] } },
+      current: 'README.md',
+    };
+    const done: TerminalAction = { type: 'played', rest: [] };
+    const state = play(booted, script, done, ran('claude', 'claude'), ran('こんにちは'), done);
+    expect(state.played).toBe('neko.py');
+  });
+
+  test('考え中の言葉は、行が出たら消える。返事が済んでも、スクリプトが終わったとは伝えない', () => {
+    const thinking = play(booted, ran('claude', 'claude'), {
+      type: 'step',
+      step: { after: 0, thinking: 'Pondering…' },
+    });
+    expect(thinking.thinking).toBe('Pondering…');
+    const line = { kind: 'text', text: '● エラー' } as const;
+    expect(
+      terminalReducer(thinking, { type: 'step', step: { after: 0, line } }).thinking,
+    ).toBeNull();
+    expect(terminalReducer(thinking, { type: 'played', rest: [] })).toMatchObject({
+      thinking: null,
+      played: null,
+    });
+  });
+});

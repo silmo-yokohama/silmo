@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 
 import { CodeView } from '@/components/ui/code/CodeView';
-import type { Place } from '@/domain/terminal/lines';
+import { kinako, type Place } from '@/domain/terminal/lines';
 
 import { CommitGraph } from './CommitGraph';
 import { Delivery } from './Delivery';
@@ -12,6 +12,7 @@ import { useReducedMotion } from './useReducedMotion';
 
 /** プロンプト。スマホでは、打つ所を広く取るために短くする */
 export function Prompt({ place }: { place: Place }) {
+  if (place === 'claude') return <span className="shrink-0 whitespace-pre text-muted">❯ </span>;
   return (
     <span className="shrink-0 whitespace-pre">
       {place === 'container' ? (
@@ -34,6 +35,37 @@ const LOGO = [
   ' ___) | | | |  | | (_) |',
   '|____/|_|_|_|  |_|\\___/',
 ].join('\n');
+
+/**
+ * `claude` の起動画面。並びと英語は、本物の Claude Code の枠つきの画面に合わせた。
+ * マスコットは他社のものなので、猫のきなこにする。版は、本物にない番号にする
+ */
+function ClaudeWelcome() {
+  return (
+    <div className="claude-welcome">
+      <p className="claude-title">
+        Claude Code <span className="text-muted">v127.0.0.1</span>
+      </p>
+      <div className="grid justify-items-center text-center">
+        <p className="font-semibold text-bright">Welcome back!</p>
+        <pre aria-hidden="true" className="my-0.5 text-left leading-[1.15] text-term-error">
+          {kinako()}
+        </pre>
+        <div className="text-muted">
+          <p>Opus · Claude Max</p>
+          <p>/home/silmo/yokohama</p>
+        </div>
+      </div>
+      <div className="claude-tips">
+        <p className="font-semibold text-term-error">Tips for getting started</p>
+        <p>Run /init to create a CLAUDE.md file with instructions for Claude</p>
+        <hr />
+        <p className="font-semibold text-term-error">Recent activity</p>
+        <p className="text-muted">No recent activity</p>
+      </div>
+    </div>
+  );
+}
 
 const TRAIN = [' ____  ____', '|[]  ||[] |___', '|___________|_>', ' o-o    o-o'];
 /** 走り始めの位置（文字数）と、画面から出きるまでに進む数 */
@@ -121,6 +153,8 @@ export function OutputRow({ line, onCommand, disabled }: Props) {
           {LOGO}
         </pre>
       );
+    case 'claude':
+      return <ClaudeWelcome />;
     case 'train':
       return <Train />;
     case 'delivery':
