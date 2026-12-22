@@ -1,0 +1,308 @@
+'use client';
+// 仕様: SCR-common
+import { usePathname, useRouter } from 'next/navigation';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
+
+import { CodeView } from '@/components/ui/code/CodeView';
+import { Icon } from '@/components/ui/Icon';
+import { fromPathname, languageOf, toHref, type SiteFile } from '@/domain/files';
+
+import { ViewModeContext, type ViewMode } from './editor-context';
+import { ModeSwitch } from './ModeSwitch';
+import { ResizeHandle } from './ResizeHandle';
+import { Sidebar, type SiteLinks } from './Sidebar';
+import { TabBar } from './TabBar';
+
+/** ツリーの幅（px）。最初の幅はカンプに合わせ、下は README.md の名前が切れない所まで */
+const TREE = { initial: 260, min: 160, max: 480 };
+/** ターミナルの高さ（px）。最初の高さは画面の幅で変わるので CSS に置く。下は見出しと1行が残る所まで */
+const TERMINAL = { initial: 300, min: 96, max: 640 };
+/** 本文が見えなくならないように、画面の上に残す高さ（px） */
+const EDITOR_MIN = 200;
+
+const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
+
+export type BuildInfo = { branch: string; commit: string; deployedAt: string };
+
+type Props = {
+  files: SiteFile[];
+  /** 住所のないファイルの中身 */
+  virtualSources: Record<string, string>;
+  links: SiteLinks;
+  build: BuildInfo;
+  children: ReactNode;
+};
+
+/** エディタの枠。ファイルを移っても作り直されないので、タブ、大きさ、表示の切り替えが残る */
+export function EditorFrame({ files, virtualSources, links, build, children }: Props) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const path = fromPathname(pathname);
+  const pageFile = files.find((item) => item.path === path)?.file;
+
+  const [mode, setMode] = useState<ViewMode>('preview');
+  const [virtual, setVirtual] = useState<string | null>(null);
+  const [tabs, setTabs] = useState<string[]>(pageFile ? [pageFile] : []);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [treeOpen, setTreeOpen] = useState(true);
+  const [terminalOpen, setTerminalOpen] = useState(true);
+  const [treeWidth, setTreeWidth] = useState<number | null>(null);
+  const [terminalHeight, setTerminalHeight] = useState<number | null>(null);
+
+  const addTab = (file: string) =>
+    setTabs((prev) => (prev.includes(file) ? prev : [...prev, file]));
+
+  // 住所が変わったら（リンク、戻る・進むのどれでも）、そのファイルのタブを前に出す
+  const [seenPath, setSeenPath] = useState(path);
+  if (seenPath !== path) {
+    setSeenPath(path);
+    setVirtual(null);
+    if (pageFile) addTab(pageFile);
+  }
+
+  const current = virtual ?? pageFile ?? path.slice(1);
+  const breadcrumb = current.split('/');
+
+  const openVirtual = (file: string) => {
+    setVirtual(file);
+    addTab(file);
+    setMenuOpen(false);
+  };
+  const openPage = () => {
+    setVirtual(null);
+    setMenuOpen(false);
+  };
+
+  const closeTab = (file: string) => {
+    const index = tabs.indexOf(file);
+    const rest = tabs.filter((tab) => tab !== file);
+    setTabs(rest);
+    if (file !== current) return;
+    // 閉じたら左隣を開く。何も残らなければ README.md に戻る
+    const next =
+      files.find((item) => item.file === rest[Math.max(0, index - 1)]) ??
+      files.find((item) => item.path === '/');
+    if (!next) return;
+    if (next.path === null) return openVirtual(next.file);
+    setVirtual(null);
+    addTab(next.file);
+    if (next.path !== path) router.push(toHref(next.path), { scroll: false });
+  };
+
+  // 表示の位置は、ファイルと表示ごとに覚えて自分で戻す。ブラウザは本文の箱の位置までは戻さない
+  const pane = useRef<HTMLDivElement>(null);
+  const positions = useRef(new Map<string, number>());
+  const view = `${mode}:${current}`;
+  useLayoutEffect(() => {
+    if (pane.current) pane.current.scrollTop = positions.current.get(view) ?? 0;
+  }, [view]);
+
+  // スマホのメニュー。開いたら中へ、閉じたら元のボタンへフォーカスを移す
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const opener = menuButton.current;
+    closeButton.current?.focus();
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setMenuOpen(false);
+    };
+    // 開いたまま PC の幅に広げたら閉じる。後ろを触れなくしたままにしないため
+    const wide = window.matchMedia('(min-width: 48rem)');
+    const onWide = () => setMenuOpen(false);
+    window.addEventListener('keydown', onKey);
+    wide.addEventListener('change', onWide);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      wide.removeEventListener('change', onWide);
+      opener?.focus();
+    };
+  }, [menuOpen]);
+
+  const tree = useRef<HTMLDivElement>(null);
+  const terminal = useRef<HTMLElement>(null);
+  const sizes = {
+    ...(treeWidth !== null && { '--tree-width': `${treeWidth}px` }),
+    ...(terminalHeight !== null && { '--terminal-height': `${terminalHeight}px` }),
+  } as CSSProperties;
+
+  return (
+    <div className="editor-frame" style={sizes}>
+      <header className="title-bar" inert={menuOpen}>
+        <button
+          ref={menuButton}
+          type="button"
+          className="icon-button md:hidden"
+          aria-label="メニューを開く"
+          aria-expanded={menuOpen}
+          aria-controls="sidebar"
+          onClick={() => setMenuOpen(true)}
+        >
+          <Icon name="menu" size={22} />
+        </button>
+        <p className="flex items-center gap-2 font-code font-semibold text-bright max-md:hidden">
+          <Icon name="brand" className="text-link" />
+          silmo
+        </p>
+        <p className="title-box max-md:hidden">
+          <Icon name="search" size={12} />
+          silmo — silmo.jp
+        </p>
+        <p className="min-w-0 flex-1 truncate font-code text-[13px] text-muted md:hidden">
+          silmo › <span className="text-bright">{current}</span>
+        </p>
+        <ModeSwitch mode={mode} onChange={setMode} className="pr-1.5 md:hidden" />
+      </header>
+
+      <div className="editor-body">
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-hidden="true"
+          className="menu-backdrop"
+          data-open={menuOpen}
+          onClick={() => setMenuOpen(false)}
+        />
+        <div id="sidebar" ref={tree} className="sidebar" data-open={menuOpen}>
+          <div className="flex h-12 shrink-0 items-center border-b border-line pr-1 pl-4 md:hidden">
+            <span className="flex-1 font-code font-semibold text-bright">silmo</span>
+            <button
+              ref={closeButton}
+              type="button"
+              className="icon-button"
+              aria-label="メニューを閉じる"
+              onClick={() => setMenuOpen(false)}
+            >
+              <Icon name="close" size={20} />
+            </button>
+          </div>
+          <Sidebar
+            files={files}
+            current={current}
+            links={links}
+            treeOpen={treeOpen}
+            onToggleTree={() => setTreeOpen((open) => !open)}
+            onOpenVirtual={openVirtual}
+            onNavigate={openPage}
+          />
+        </div>
+        {treeOpen && (
+          <ResizeHandle
+            label="ツリーの幅"
+            orientation="vertical"
+            value={treeWidth ?? TREE.initial}
+            min={TREE.min}
+            max={TREE.max}
+            measure={() => tree.current?.querySelector('#file-tree')?.clientWidth ?? TREE.initial}
+            direction={1}
+            onChange={(size) => setTreeWidth(clamp(size, TREE.min, TREE.max))}
+            className="max-md:hidden"
+          />
+        )}
+
+        <div className="editor-main" inert={menuOpen}>
+          <div className="flex h-9 shrink-0 border-b border-line bg-panel md:h-[35px]">
+            <TabBar
+              tabs={tabs.flatMap((tab) => files.find((item) => item.file === tab) ?? [])}
+              current={current}
+              onOpenVirtual={openVirtual}
+              onSelect={openPage}
+              onClose={closeTab}
+            />
+            <ModeSwitch mode={mode} onChange={setMode} className="pr-3 pl-2 max-md:hidden" />
+          </div>
+          <p className="flex h-[22px] shrink-0 items-center px-4 font-code text-xs text-muted max-md:hidden">
+            {['silmo', ...breadcrumb].join(' › ')}
+          </p>
+          <div
+            ref={pane}
+            className="editor-pane"
+            // 中身が長いとき、キーボードだけでも送れるようにする
+            tabIndex={0}
+            role="region"
+            aria-label={current}
+            onScroll={(event) => positions.current.set(view, event.currentTarget.scrollTop)}
+          >
+            {virtual && (
+              <CodeView source={virtualSources[virtual] ?? ''} language={languageOf(virtual)} />
+            )}
+            <main hidden={virtual !== null}>
+              <ViewModeContext value={mode}>{children}</ViewModeContext>
+            </main>
+          </div>
+
+          {terminalOpen && (
+            <section ref={terminal} aria-label="ターミナル" className="terminal">
+              <ResizeHandle
+                label="ターミナルの高さ"
+                orientation="horizontal"
+                value={terminalHeight ?? TERMINAL.initial}
+                min={TERMINAL.min}
+                max={TERMINAL.max}
+                measure={() => terminal.current?.clientHeight ?? TERMINAL.initial}
+                direction={-1}
+                onChange={(size) =>
+                  setTerminalHeight(
+                    clamp(
+                      size,
+                      TERMINAL.min,
+                      Math.min(TERMINAL.max, window.innerHeight - EDITOR_MIN),
+                    ),
+                  )
+                }
+              />
+              <div className="flex h-9 shrink-0 items-center pr-1 pl-4 text-xs tracking-wide md:h-[35px] md:text-[11px]">
+                <h2 className="flex-1">
+                  <span className="border-line-active text-bright md:border-b md:py-2">
+                    ターミナル
+                  </span>
+                </h2>
+                <button
+                  type="button"
+                  className="icon-button md:size-7"
+                  aria-label="ターミナルを隠す"
+                  onClick={() => setTerminalOpen(false)}
+                >
+                  <Icon name="down" size={18} />
+                </button>
+              </div>
+              <p className="px-4 py-1 font-code text-xs text-muted md:px-5 md:text-[13px]">
+                # ここにターミナルが入ります（このあと作ります）
+              </p>
+            </section>
+          )}
+        </div>
+      </div>
+
+      <footer className="status-bar" inert={menuOpen}>
+        <span className="flex items-center gap-1">
+          <Icon name="branch" size={12} />
+          <span className="sr-only">ブランチ</span>
+          {build.branch}
+        </span>
+        <span title="最後にビルドしたコミット">✓ {build.commit}</span>
+        <span className="max-md:hidden">deployed {build.deployedAt}</span>
+        <span className="flex-1" />
+        <button
+          type="button"
+          className="status-button"
+          aria-expanded={terminalOpen}
+          onClick={() => setTerminalOpen((open) => !open)}
+        >
+          ターミナル
+        </button>
+        <span className="max-md:hidden">
+          {languageOf(current) === 'markdown' ? 'Markdown' : languageOf(current).toUpperCase()}
+        </span>
+        <span className="max-md:hidden">UTF-8</span>
+      </footer>
+    </div>
+  );
+}

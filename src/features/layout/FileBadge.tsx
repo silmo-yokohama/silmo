@@ -1,0 +1,19 @@
+// 仕様: SCR-common
+import { languageOf } from '@/domain/files';
+
+const BADGES = {
+  markdown: { text: 'MD', className: 'text-file-md' },
+  yaml: { text: 'YML', className: 'text-file-yml' },
+  json: { text: '{ }', className: 'text-file-yml' },
+  text: { text: 'GIT', className: 'text-muted' },
+} as const;
+
+/** ファイルの種類の印。文字だけで作り、ほかのエディタのアイコンは使わない */
+export function FileBadge({ file }: { file: string }) {
+  const { text, className } = BADGES[languageOf(file)];
+  return (
+    <span aria-hidden="true" className={`w-6 shrink-0 text-[10px] font-semibold ${className}`}>
+      {text}
+    </span>
+  );
+}

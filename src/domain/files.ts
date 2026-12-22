@@ -1,0 +1,86 @@
+// 仕様: SCR-common
+
+/**
+ * エディタの画面を置く住所。作っている間は仮の住所に置き、公開のときに空にする。
+ * 仮の間は本番に出ない（next.config.ts の pageExtensions）
+ */
+export const EDITOR_BASE = '/editor';
+
+export type Language = 'markdown' | 'yaml' | 'json' | 'text';
+
+/** ツリーに並ぶファイル。`path` は住所で、住所のないファイルは `null` */
+export type SiteFile = { file: string; path: string | null; label?: string };
+
+/** ファイルの道筋から住所を作る。`.md` だけ外し、フォルダの README.md はフォルダの住所にする */
+export function toPath(file: string): string {
+  if (file === 'README.md') return '/';
+  if (file.endsWith('/README.md')) return `/${file.slice(0, -'/README.md'.length)}`;
+  if (!file.endsWith('.md')) return `/${file}`;
+  const name = file.slice(0, -'.md'.length);
+  // 一番上の大文字のファイル（CONTACT.md など）は、住所では小文字にする
+  return `/${name.includes('/') ? name : name.toLowerCase()}`;
+}
+
+/** 画面のリンクに使う住所。仮の置き場所を頭に付ける */
+export function toHref(path: string): string {
+  if (path === '/') return EDITOR_BASE || '/';
+  return `${EDITOR_BASE}${path}`;
+}
+
+/** ブラウザの住所から、仮の置き場所を外す。`/readme` は `/` と同じファイル */
+export function fromPathname(pathname: string): string {
+  const path = pathname.slice(EDITOR_BASE.length) || '/';
+  return path === '/readme' ? '/' : path;
+}
+
+export function languageOf(file: string): Language {
+  if (file.endsWith('.md')) return 'markdown';
+  if (file.endsWith('.yml')) return 'yaml';
+  return file.endsWith('.json') ? 'json' : 'text';
+}
+
+const page = (file: string, label?: string): SiteFile => ({ file, path: toPath(file), label });
+
+/** サイトの全部のファイル。並びがそのままツリーの並びになる */
+export function listFiles(
+  works: readonly { id: string; title: string }[],
+  projects: readonly { id: string; name: string }[],
+): SiteFile[] {
+  return [
+    page('works/README.md', '業務経歴の一覧'),
+    ...works.map((work) => page(`works/${work.id}.md`, work.title)),
+    page('projects/README.md', '個人開発の一覧'),
+    ...projects.map((project) => page(`projects/${project.id}.md`, project.name)),
+    page('README.md', '自己紹介'),
+    page('CONTACT.md', 'お問い合わせ'),
+    page('skills.yml', 'スキル'),
+    page('learning.md', '学習の記録'),
+    page('PRIVACY.md', 'プライバシーポリシー'),
+    page('TERMS.md', '利用規約'),
+    { file: 'package.json', path: null },
+    { file: '.gitignore', path: null },
+  ];
+}
+
+export type TreeNode =
+  | { type: 'folder'; name: string; children: SiteFile[] }
+  | { type: 'file'; item: SiteFile };
+
+/** 並べたファイルをフォルダごとにまとめる。フォルダは1段だけ */
+export function toTree(files: readonly SiteFile[]): TreeNode[] {
+  const nodes: TreeNode[] = [];
+  for (const item of files) {
+    const [folder, rest] = item.file.split('/');
+    if (!rest) {
+      nodes.push({ type: 'file', item });
+      continue;
+    }
+    const found = nodes.find((node) => node.type === 'folder' && node.name === folder);
+    if (found?.type === 'folder') found.children.push(item);
+    else nodes.push({ type: 'folder', name: folder, children: [item] });
+  }
+  return nodes;
+}
+
+/** ファイルの名前だけ（フォルダを外す） */
+export const baseName = (file: string) => file.slice(file.lastIndexOf('/') + 1);

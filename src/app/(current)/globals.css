@@ -1,4 +1,7 @@
 @import 'tailwindcss';
+/* エディタの画面の CSS は editor.css にある。公開中のサイトの CSS には混ぜない */
+@source not '../(editor)';
+@source not '../../features';
 
 /* ===================================
  * Tailwind v4 カスタムテーマ定義
