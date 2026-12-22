@@ -39,14 +39,11 @@ describe('共有用の画像の中身', () => {
   });
 
   test('絵文字は外す。外のサイトへ絵を取りに行かせないため', () => {
-    expect(workCard({ ...work, title: '題🚀1', role: '開発✌️' })).toMatchObject({
-      heading: '題1',
-      facts: [
-        ['period', '2024-04 → 現在'],
-        ['role', '開発'],
-        ['stack', expect.any(String)],
-      ],
-    });
+    for (const emoji of ['🚀', '✌️', '🇯🇵', '👍🏽', '👨‍👩‍👧', '🏴󠁧󠁢󠁥󠁮󠁧󠁿']) {
+      expect(workCard({ ...work, title: `題${emoji}1` }).heading, emoji).toBe('題1');
+    }
+    expect(workCard({ ...work, title: '題1️⃣' }).heading).toBe('題1');
+    expect(workCard({ ...work, role: '開発🚀' }).facts).toContainEqual(['role', '開発']);
   });
 
   test('中身のない行は出さない', () => {

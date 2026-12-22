@@ -23,7 +23,9 @@ const stackNames = (work: Work) => STACK_KINDS.flatMap((kind) => work.stack[kind
 const stackText = (names: readonly string[]) => names.slice(0, STACK_MAX).join('、');
 
 /** 絵文字を外す。入っていると、画像を描く道具が知らないサイトへ絵を取りに行くため */
-const plain = (value: string) => value.replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu, '');
+const EMOJI =
+  /\p{Extended_Pictographic}|\p{Emoji_Modifier}|\p{Regional_Indicator}|[\uFE0F\u200D\u20E3\u{E0020}-\u{E007F}]/gu;
+const plain = (value: string) => value.replace(EMOJI, '');
 
 /** 中身のある行だけにする */
 const facts = (rows: [string, string | undefined][]): [string, string][] =>
