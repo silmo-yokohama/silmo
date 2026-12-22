@@ -189,7 +189,7 @@
 
   /* ブランチの一覧と更新履歴。PC では左下に、スマホでは下からせり上げて出す */
   .branch-dialog {
-    @apply fixed top-auto bottom-0 left-0 m-0 max-h-[75dvh] w-full max-w-none overflow-y-auto overscroll-contain border-t border-line-strong bg-panel pb-3 text-ink md:bottom-7 md:left-2 md:w-[460px] md:rounded-md md:border;
+    @apply fixed top-auto bottom-0 left-0 m-0 max-h-[75dvh] w-full max-w-none overflow-y-auto whitespace-normal overscroll-contain border-t border-line-strong bg-panel pb-3 text-ink md:bottom-7 md:left-2 md:w-[460px] md:rounded-md md:border;
     padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
     &::backdrop {
       @apply bg-black/40 md:bg-transparent;
@@ -205,7 +205,7 @@
     }
   }
   .commit-row {
-    @apply relative grid w-full grid-cols-[4.5rem_1fr] gap-x-2 py-2 pr-4 pl-9 text-left text-xs leading-5 hover:bg-hover hover:text-bright md:py-1;
+    @apply relative grid w-full grid-cols-[4.5rem_minmax(0,1fr)] gap-x-2 py-2 pr-4 pl-9 text-left text-xs leading-5 hover:bg-hover hover:text-bright md:py-1;
     /* コミットの点と、それをつなぐ線 */
     &::before {
       @apply absolute inset-y-0 left-[19px] w-px bg-line-strong;
@@ -360,8 +360,8 @@
     & .code-line:nth-child(5n + 2) {
       transform: translateX(-4px);
       text-shadow:
-        2px 0 #f4877199,
-        -2px 0 #4daafc99;
+        2px 0 color-mix(in srgb, var(--color-term-error) 60%, transparent),
+        -2px 0 color-mix(in srgb, var(--color-link) 60%, transparent);
     }
     & .code-line:nth-child(4n) .code-number::before {
       content: 'NaN';

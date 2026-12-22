@@ -66,7 +66,7 @@ volumes:
 
 export const DOCKERFILE_SOURCE = `# 会社員の層。もう見えないけど、この上に全部載っています
 FROM kaisha:2008 AS base
-RUN learn c++ vba
+RUN learn c++
 
 # フリーランスの層
 FROM base

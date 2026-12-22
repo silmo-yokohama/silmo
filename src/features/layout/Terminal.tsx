@@ -19,7 +19,13 @@ import { bootSteps } from '@/domain/terminal/boot';
 import { runCommand } from '@/domain/terminal/commands';
 import { candidates, complete, JOKE_BUTTON, recall, type Recalled } from '@/domain/terminal/input';
 import { RANDOM_COMMANDS } from '@/domain/terminal/jokes';
-import { text, type OutputLine, type TerminalData } from '@/domain/terminal/lines';
+import {
+  ENTER_COMMAND,
+  text,
+  UP_COMMAND,
+  type Shell,
+  type TerminalData,
+} from '@/domain/terminal/lines';
 
 import { BinarySpinner, Spinner } from './Spinner';
 import { INITIAL_STATE, terminalReducer } from './terminal-state';
@@ -58,6 +64,12 @@ type Props = {
   onSwitchBranch: (branch: string) => void;
 };
 
+type RunOptions = {
+  /** 打ったときにいるシェル。続けて打つときに、前のコマンドで移った先を渡す */
+  from?: Shell;
+  keepsDraft?: boolean;
+};
+
 const random = <T,>(items: readonly T[]): T => items[Math.floor(Math.random() * items.length)];
 const isTouch = () => window.matchMedia('(pointer: coarse)').matches;
 
@@ -73,15 +85,21 @@ export function Terminal(props: Props) {
   /** ↑↓ で見ている履歴。見ていなければ `null` */
   const [recalled, setRecalled] = useState<Recalled | null>(null);
   const [reading, setReading] = useState<string | null>(null);
-  const busy = booting || playing !== null || typing !== null;
+  /** 打ったように見せている途中のコマンド。`keepsDraft` なら、打ちかけの文字を残す */
+  const [auto, setAuto] = useState<{ command: string; keepsDraft: boolean } | null>(null);
+  const busy = booting || playing !== null || auto !== null;
 
-  /** 出力の読み上げを始めたか。起動の行までまとめて読まれないように、その行が出たあとに始める */
+  /** 出力を読み上げるか。起動演出とスクリプトの行がまとめて読まれないように、その行が出たあとに始める */
   const [announcing, setAnnouncing] = useState(false);
+  const quiet = booting || playing !== null;
   useEffect(() => {
-    if (booting) return;
+    if (quiet) return;
     const timer = setTimeout(() => setAnnouncing(true));
-    return () => clearTimeout(timer);
-  }, [booting]);
+    return () => {
+      clearTimeout(timer);
+      setAnnouncing(false);
+    };
+  }, [quiet]);
 
   // ツリー、タブ、戻る・進むでファイルが前に出たら、`code` を打った行を出す
   const [seenFile, setSeenFile] = useState(current);
@@ -129,26 +147,49 @@ export function Terminal(props: Props) {
     return () => clearTimeout(timer);
   }, [booting, reduced]);
 
-  // ジョークスクリプト。視差効果を減らす設定のときは、流さずに全部の行を一度に出す
+  /** スクリプトをどこまで出したか。途中で視差効果の設定が変わっても、続きから出す */
+  const progress = useRef<{ playing: typeof playing; index: number }>({ playing: null, index: 0 });
+  // ジョークスクリプト。視差効果を減らす設定のときは、流さずに残りの行を一度に出す
   useEffect(() => {
     if (!playing) return;
     const { steps } = playing;
-    const linesFrom = (index: number): OutputLine[] =>
-      steps.slice(index).flatMap((step) => ('line' in step ? [step.line] : []));
+    if (progress.current.playing !== playing) progress.current = { playing, index: 0 };
     let timer: ReturnType<typeof setTimeout>;
-    const next = (index: number) => {
+    const next = () => {
+      const { index } = progress.current;
       const step = steps[index];
-      timer = setTimeout(() => {
-        if (!step || reduced) return dispatch({ type: 'played', rest: linesFrom(index) });
-        dispatch({ type: 'step', step });
-        next(index + 1);
-      }, step?.after ?? 0);
+      timer = setTimeout(
+        () => {
+          if (!step || reduced) {
+            const rest = steps.slice(index).flatMap((item) => ('line' in item ? [item.line] : []));
+            return dispatch({ type: 'played', rest });
+          }
+          progress.current.index += 1;
+          dispatch({ type: 'step', step });
+          next();
+        },
+        reduced ? 0 : (step?.after ?? 0),
+      );
     };
-    next(0);
+    next();
     return () => clearTimeout(timer);
   }, [playing, reduced]);
   const stopPlaying = () =>
     dispatch({ type: 'played', rest: [text('^C', 'muted'), text('KeyboardInterrupt', 'error')] });
+  const stop = useEffectEvent(stopPlaying);
+  // ツリーから流したときは、フォーカスが打つ所にない。どこにあっても Ctrl+C で止められるようにする
+  useEffect(() => {
+    if (!playing) return;
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      // 文字を選んでいるときは、写すほうを先にする
+      if (!event.ctrlKey || event.key !== 'c' || window.getSelection()?.isCollapsed === false)
+        return;
+      event.preventDefault();
+      stop();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [playing]);
 
   const scroller = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
@@ -214,19 +255,21 @@ export function Terminal(props: Props) {
     }
   };
 
-  const run = (raw: string) => {
+  const run = (raw: string, { from = shell, keepsDraft = false }: RunOptions = {}) => {
     const command = raw.trim();
     const result = runCommand(command, {
       data,
-      shell,
+      shell: from,
       history,
       now: new Date(),
       motd: random(motd),
       random: Math.random,
     });
     following.current = true;
-    setRecalled(null);
-    change('');
+    if (!keepsDraft) {
+      setRecalled(null);
+      change('');
+    }
     dispatch({ type: 'ran', command, result, current });
     if (result.cat) void cat(result.cat);
     if (result.branch) onSwitchBranch(result.branch);
@@ -236,48 +279,55 @@ export function Terminal(props: Props) {
     if (isTouch()) input.current?.blur();
   };
 
-  const autoTyping = useRef<ReturnType<typeof setInterval>>(undefined);
-  useEffect(() => () => clearInterval(autoTyping.current), []);
+  const runAuto = useEffectEvent((command: string, keepsDraft: boolean) => {
+    setAuto(null);
+    run(command, { keepsDraft });
+  });
+  // 押したコマンドを、打ったように見せてから動かす。動かすのは、打ち終わったときの画面に対して
+  useEffect(() => {
+    if (!auto) return;
+    const { command, keepsDraft } = auto;
+    const step = reduced
+      ? command.length
+      : Math.ceil((command.length * AUTO_TYPE_INTERVAL) / AUTO_TYPE_TIME);
+    let length = 0;
+    const timer = setInterval(
+      () => {
+        length += step;
+        if (!reduced && length < command.length + step) {
+          dispatch({ type: 'typing', text: command.slice(0, length) });
+          return;
+        }
+        clearInterval(timer);
+        runAuto(command, keepsDraft);
+      },
+      reduced ? 0 : AUTO_TYPE_INTERVAL,
+    );
+    return () => clearInterval(timer);
+  }, [auto, reduced]);
 
-  /** 押したコマンドを、打ったように見せてから動かす */
   const typeAndRun = (command: string) => {
     if (busy) return;
-    if (reduced) return run(command);
-    const step = Math.ceil((command.length * AUTO_TYPE_INTERVAL) / AUTO_TYPE_TIME);
-    let length = 0;
     following.current = true;
-    // 最初の文字を待たずに受け付けを止める。続けて押されても、二重に打ち始めない
-    dispatch({ type: 'typing', text: '' });
-    const timer = setInterval(() => {
-      length += step;
-      if (length < command.length + step) {
-        dispatch({ type: 'typing', text: command.slice(0, length) });
-        return;
-      }
-      clearInterval(timer);
-      run(command);
-    }, AUTO_TYPE_INTERVAL);
-    autoTyping.current = timer;
+    setAuto({ command, keepsDraft: false });
   };
 
-  /** 外から頼まれて、まだ打っていないコマンド */
-  const requested = useRef<string | null>(null);
   useImperativeHandle(ref, () => ({
     run: (command) => {
-      if (!busy) return typeAndRun(command);
-      requested.current = command;
+      // 二度押しでは、打ち直さない
+      if (auto?.command === command) return;
       if (booting) finishBoot();
       if (playing) stopPlaying();
+      // コンテナの外にいたら、中に入ってから打つ。画面のボタンは、どこにいても効くようにする
+      if (shell.place === 'host') {
+        const keepsDraft = true;
+        if (!shell.up) run(UP_COMMAND, { keepsDraft });
+        run(ENTER_COMMAND, { from: { place: 'host', up: true }, keepsDraft });
+      }
+      following.current = true;
+      setAuto({ command, keepsDraft: true });
     },
   }));
-  const runRequested = useEffectEvent(() => {
-    const command = requested.current;
-    requested.current = null;
-    if (command) typeAndRun(command);
-  });
-  useEffect(() => {
-    if (!busy) runRequested();
-  }, [busy]);
 
   /** マウスで押したあとは、続けて打てるように打つ所へ戻す。キーボードで押したときと指では動かさない */
   const returnToInput = (event: MouseEvent) => {
@@ -295,10 +345,6 @@ export function Terminal(props: Props) {
     // 日本語の変換中のキーは、変換のためのもの。Safari は確定のキーを変換中と言わないので、番号でも見る
     if (event.nativeEvent.isComposing || event.keyCode === 229) return;
     const { key } = event;
-    if (playing && event.ctrlKey && key === 'c') {
-      event.preventDefault();
-      return stopPlaying();
-    }
     if (key === 'Tab' && !event.shiftKey && draft.trim() && !busy) {
       event.preventDefault();
       change(complete(draft, data, shell));
@@ -311,8 +357,8 @@ export function Terminal(props: Props) {
     }
   };
 
-  const shown = typing ?? draft;
-  const at = typing === null ? caret : typing.length;
+  const shown = typing ?? (auto ? '' : draft);
+  const at = typing?.length ?? (auto ? 0 : caret);
   const waiting = reading ?? loading;
   const idle = !shown && !busy;
 
@@ -336,7 +382,7 @@ export function Terminal(props: Props) {
           <div
             role="log"
             aria-label="ターミナルの出力"
-            aria-live={announcing && !playing ? 'polite' : 'off'}
+            aria-live={announcing && !quiet ? 'polite' : 'off'}
           >
             {state.lines.map(({ id, line }) => (
               <OutputRow key={id} line={line} onCommand={typeAndRun} disabled={busy} />
@@ -389,7 +435,7 @@ export function Terminal(props: Props) {
               spellCheck={false}
               enterKeyHint="go"
               onChange={(event) => {
-                if (typing !== null) return;
+                if (busy) return;
                 setRecalled(null);
                 change(event.target.value, event.target.selectionStart ?? undefined);
               }}

@@ -328,10 +328,6 @@ function runOnHost(context: CommandContext, name: string, args: string[]): Resul
       ],
     };
   }
-  // リポジトリは外にもあるので、この2つは外でも動く。画面のボタンからも打たれる
-  if (name === 'git' || name === 'python') {
-    return runJoke(name, args, context) ?? { lines: [] };
-  }
   if (name === 'exit') {
     return {
       lines: [text('これより外はありません。', 'muted'), row('戻る', ENTER_COMMAND, ENTER_COMMAND)],

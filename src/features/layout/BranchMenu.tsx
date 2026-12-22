@@ -46,7 +46,17 @@ export function BranchMenu({ data, onSwitch, onOpen }: Props) {
         aria-labelledby={titleId}
         onClick={closeOutside}
       >
-        <h2 id={titleId}>ブランチ</h2>
+        <div className="flex items-start justify-between">
+          <h2 id={titleId}>ブランチ</h2>
+          <button
+            type="button"
+            className="icon-button md:size-8"
+            aria-label="閉じる"
+            onClick={close}
+          >
+            <Icon name="close" size={16} />
+          </button>
+        </div>
         <ul>
           {branchNames(data).map((name) => (
             <li key={name}>

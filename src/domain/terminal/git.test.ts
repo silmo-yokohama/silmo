@@ -4,7 +4,7 @@ import { describe, expect, test } from 'vitest';
 import { BUGFIX_BRANCHES, filesOnlyOn } from '../branches';
 import { listFiles } from '../files';
 import { runCommand } from './commands';
-import type { OutputLine, Place, TerminalData } from './lines';
+import type { OutputLine, TerminalData } from './lines';
 
 const base: TerminalData = {
   files: listFiles([], []),
@@ -21,10 +21,10 @@ const base: TerminalData = {
   ],
   branch: 'feat/a',
 };
-const run = (input: string, branch = base.branch, place: Place = 'container') =>
+const run = (input: string, branch = base.branch) =>
   runCommand(input, {
     data: { ...base, branch, files: [...base.files, ...filesOnlyOn(branch)] },
-    shell: { place, up: true },
+    shell: { place: 'container', up: true },
     history: [],
     now: new Date('2026-12-22T00:00:00.000Z'),
     motd: 'ひとこと',
@@ -72,10 +72,6 @@ describe('ブランチ遊び', () => {
     const result = run('git checkout another-life');
     expect(result.branch).toBeUndefined();
     expect(result.lines[0]).toMatchObject({ tone: 'error' });
-  });
-
-  test('コンテナの外にいても、画面のボタンから切り替えられる', () => {
-    expect(run(`git checkout ${bugfix}`, base.branch, 'host').branch).toBe(bugfix);
   });
 
   test('ファイルの名前は、ほかのファイルと重ならない', () => {

@@ -137,12 +137,19 @@ export function EditorFrame({ data, motd, virtualSources, links, children }: Pro
     commandLine.current?.run(scriptCommand(script.name));
   };
 
+  /** タブを閉じる。前に出ているものを閉じたら左隣を開き、何も残らなければ README.md に戻る */
+  const closeTabs = (closing: readonly string[]) => {
+    const isLeft = (tab: string) => !closing.includes(tab);
+    const rest = tabs.filter(isLeft);
+    setTabs(rest);
+    if (isLeft(current)) return;
+    openFile(tabs.slice(0, tabs.indexOf(current)).findLast(isLeft) ?? rest[0] ?? 'README.md');
+  };
+
   /** ブランチを切り替える。前のブランチだけにあったファイルは、タブごと閉じる */
   const switchBranch = (name: string) => {
-    const gone = broken.map(({ file }) => file);
     setBranch(name);
-    setTabs((prev) => prev.filter((tab) => !gone.includes(tab)));
-    if (virtual && gone.includes(virtual)) setVirtual(null);
+    closeTabs(broken.map(({ file }) => file));
   };
 
   // 枠の中のリンクは、押したらタブで開く。ない住所のリンクは、ブラウザに任せる
@@ -152,18 +159,6 @@ export function EditorFrame({ data, motd, virtualSources, links, children }: Pro
     if (!item) return;
     event.preventDefault();
     openFile(item.file);
-  };
-
-  const closeTab = (file: string) => {
-    const index = tabs.indexOf(file);
-    const rest = tabs.filter((tab) => tab !== file);
-    setTabs(rest);
-    if (file !== current) return;
-    // 閉じたら左隣を開く。何も残らなければ README.md に戻る
-    const next =
-      files.find((item) => item.file === rest[Math.max(0, index - 1)]) ??
-      files.find((item) => item.path === '/');
-    if (next) openFile(next.file);
   };
 
   const reportFailure = useCallback(
@@ -295,7 +290,7 @@ export function EditorFrame({ data, motd, virtualSources, links, children }: Pro
               tabs={tabs.flatMap((tab) => files.find((item) => item.file === tab) ?? [])}
               current={current}
               onOpen={openFile}
-              onClose={closeTab}
+              onClose={(file) => closeTabs([file])}
             />
             <ModeSwitch mode={mode} onChange={setMode} className="pr-3 pl-2 max-md:hidden" />
           </div>
