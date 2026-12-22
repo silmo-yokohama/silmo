@@ -105,8 +105,8 @@ export function EditorFrame({ data, motd, virtualSources, links, children }: Pro
     addTab(file);
     setMenuOpen(false);
     if (item.path === null) return setVirtual(file);
-    setVirtual(null);
-    if (item.path === path) return;
+    if (item.path === path) return setVirtual(null);
+    // 住所のないファイルは、移り終わるまで出しておく。先に消すと、下にあるページが一瞬出る
     setTarget(file);
     const href = toHref(item.path);
     startTransition(() => router.push(href, { scroll: false }));
@@ -170,6 +170,7 @@ export function EditorFrame({ data, motd, virtualSources, links, children }: Pro
 
   const tree = useRef<HTMLDivElement>(null);
   const terminal = useRef<HTMLElement>(null);
+  const terminalButton = useRef<HTMLButtonElement>(null);
   const keyboard = useKeyboardArea(terminal);
   const sizes = {
     ...(keyboard && { top: keyboard.top, height: keyboard.height }),
@@ -322,7 +323,11 @@ export function EditorFrame({ data, motd, virtualSources, links, children }: Pro
                 type="button"
                 className="icon-button md:size-7"
                 aria-label="ターミナルを隠す"
-                onClick={() => setTerminalOpen(false)}
+                onClick={() => {
+                  setTerminalOpen(false);
+                  // このボタンも隠れるので、また出せるボタンへ移す
+                  terminalButton.current?.focus();
+                }}
               >
                 <Icon name="down" size={18} />
               </button>
@@ -351,6 +356,7 @@ export function EditorFrame({ data, motd, virtualSources, links, children }: Pro
         <span className="max-md:hidden">deployed {formatDateTime(build.deployedAt)}</span>
         <span className="flex-1" />
         <button
+          ref={terminalButton}
           type="button"
           className="status-button"
           aria-expanded={terminalOpen}

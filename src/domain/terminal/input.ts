@@ -74,6 +74,23 @@ export function candidates(draft: string, data: TerminalData, shell: Shell): str
     .slice(0, MAX_CANDIDATES);
 }
 
+/** ↑↓ で見ている履歴の番号と、見始める前に打ちかけていた文字 */
+export type Recalled = { index: number; draft: string };
+
+/** ↑↓ で履歴を動く。最後の ↓ で、打ちかけの文字に戻る。動けなければ `null` */
+export function recall(
+  history: readonly string[],
+  recalled: Recalled | null,
+  text: string,
+  step: 1 | -1,
+): { recalled: Recalled | null; text: string } | null {
+  const draft = recalled?.draft ?? text;
+  const index = (recalled?.index ?? history.length) + step;
+  if (index < 0 || index > history.length) return null;
+  if (index === history.length) return { recalled: null, text: draft };
+  return { recalled: { index, draft }, text: history[index] };
+}
+
 /** Tab の補完。候補が1つならそれに、いくつかあれば同じ所まで進める */
 export function complete(draft: string, data: TerminalData, shell: Shell): string {
   const found = matches(draft, data, shell);

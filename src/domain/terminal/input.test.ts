@@ -2,7 +2,7 @@
 import { describe, expect, test } from 'vitest';
 
 import { listFiles } from '../files';
-import { candidates, closest, complete, JOKE_BUTTON } from './input';
+import { candidates, closest, complete, JOKE_BUTTON, recall } from './input';
 import type { TerminalData } from './lines';
 
 const works = ['a1', 'a2', 'b1', 'b2', 'b3', 'b4', 'b5'].map((id) => ({
@@ -56,6 +56,27 @@ describe('Tab の補完', () => {
     expect(complete('code wo', data, inside)).toBe('code works/');
     expect(complete('code READ', data, inside)).toBe('code README.md');
     expect(complete('code read', data, inside)).toBe('code README.md');
+  });
+});
+
+describe('↑↓ の履歴', () => {
+  const history = ['ls', 'works'];
+
+  test('↑ で新しい順に遡り、一番古い所で止まる', () => {
+    const first = recall(history, null, 'cat', -1);
+    expect(first).toEqual({ recalled: { index: 1, draft: 'cat' }, text: 'works' });
+    const second = recall(history, first!.recalled, first!.text, -1);
+    expect(second?.text).toBe('ls');
+    expect(recall(history, second!.recalled, second!.text, -1)).toBeNull();
+  });
+
+  test('↓ で戻りきると、打ちかけの文字に戻る。履歴を見ていないときの ↓ は何もしない', () => {
+    expect(recall(history, { index: 1, draft: 'cat' }, 'works', 1)).toEqual({
+      recalled: null,
+      text: 'cat',
+    });
+    expect(recall(history, null, 'cat', 1)).toBeNull();
+    expect(recall([], null, 'cat', -1)).toBeNull();
   });
 });
 

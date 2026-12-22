@@ -6,6 +6,7 @@ import {
   useReducer,
   useRef,
   useState,
+  type FocusEvent,
   type KeyboardEvent,
   type MouseEvent,
 } from 'react';
@@ -13,7 +14,7 @@ import {
 import { languageOf } from '@/domain/files';
 import { bootSteps } from '@/domain/terminal/boot';
 import { runCommand } from '@/domain/terminal/commands';
-import { candidates, complete, JOKE_BUTTON } from '@/domain/terminal/input';
+import { candidates, complete, JOKE_BUTTON, recall, type Recalled } from '@/domain/terminal/input';
 import { JOKE_COMMANDS } from '@/domain/terminal/jokes';
 import type { TerminalData } from '@/domain/terminal/lines';
 
@@ -57,10 +58,18 @@ export function Terminal(props: Props) {
   const { booting, typing, shell, history } = state;
   const [draft, setDraft] = useState('');
   const [caret, setCaret] = useState(0);
-  /** ↑↓ で見ている履歴の番号。見ていなければ `null` */
-  const [recalled, setRecalled] = useState<number | null>(null);
+  /** ↑↓ で見ている履歴。見ていなければ `null` */
+  const [recalled, setRecalled] = useState<Recalled | null>(null);
   const [reading, setReading] = useState<string | null>(null);
   const busy = booting || typing !== null;
+
+  /** 出力の読み上げを始めたか。起動の行までまとめて読まれないように、その行が出たあとに始める */
+  const [announcing, setAnnouncing] = useState(false);
+  useEffect(() => {
+    if (booting) return;
+    const timer = setTimeout(() => setAnnouncing(true));
+    return () => clearTimeout(timer);
+  }, [booting]);
 
   // ツリー、タブ、戻る・進むでファイルが前に出たら、`code` を打った行を出す
   const [seenFile, setSeenFile] = useState(current);
@@ -121,6 +130,23 @@ export function Terminal(props: Props) {
     return () => observer.disconnect();
   }, []);
 
+  // フォーカスのある部品が消えたら、打つ所へ移す（「起動をスキップ」や、押すと消える候補）。
+  // 指で押したときは、キーボードがせり上がるので移さない
+  const focused = useRef<Element>(null);
+  const trackFocus = {
+    onFocus: (event: FocusEvent) => {
+      focused.current = event.target;
+    },
+    onBlur: () => {
+      focused.current = null;
+    },
+  };
+  useLayoutEffect(() => {
+    if (!focused.current || focused.current.isConnected) return;
+    focused.current = null;
+    if (!isTouch()) input.current?.focus({ preventScroll: true });
+  });
+
   const change = (value: string, at = value.length) => {
     setDraft(value);
     setCaret(at);
@@ -143,7 +169,8 @@ export function Terminal(props: Props) {
         ],
       });
     } finally {
-      setReading(null);
+      // 待っている間に別のファイルを読み始めていたら、そちらの表示を消さない
+      setReading((waiting) => (waiting === file ? null : waiting));
     }
   };
 
@@ -171,15 +198,18 @@ export function Terminal(props: Props) {
     const step = Math.ceil((command.length * AUTO_TYPE_INTERVAL) / AUTO_TYPE_TIME);
     let length = 0;
     following.current = true;
-    autoTyping.current = setInterval(() => {
+    // 最初の文字を待たずに受け付けを止める。続けて押されても、二重に打ち始めない
+    dispatch({ type: 'typing', text: '' });
+    const timer = setInterval(() => {
       length += step;
       if (length < command.length + step) {
         dispatch({ type: 'typing', text: command.slice(0, length) });
         return;
       }
-      clearInterval(autoTyping.current);
+      clearInterval(timer);
       run(command);
     }, AUTO_TYPE_INTERVAL);
+    autoTyping.current = timer;
   };
 
   /** マウスで押したあとは、続けて打てるように打つ所へ戻す。キーボードで押したときと指では動かさない */
@@ -187,23 +217,23 @@ export function Terminal(props: Props) {
     if (event.detail > 0 && !isTouch()) input.current?.focus({ preventScroll: true });
   };
 
-  const recall = (step: 1 | -1) => {
-    const index = (recalled ?? history.length) + step;
-    if (index < 0) return;
-    setRecalled(index < history.length ? index : null);
-    change(history[index] ?? '');
+  const moveHistory = (step: 1 | -1) => {
+    const next = recall(history, recalled, draft, step);
+    if (!next) return;
+    setRecalled(next.recalled);
+    change(next.text);
   };
 
   const pressKey = (event: KeyboardEvent<HTMLInputElement>) => {
-    // 日本語の変換中のキーは、変換のためのもの
-    if (event.nativeEvent.isComposing) return;
+    // 日本語の変換中のキーは、変換のためのもの。Safari は確定のキーを変換中と言わないので、番号でも見る
+    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
     const { key } = event;
     if (key === 'Tab' && !event.shiftKey && draft.trim() && !busy) {
       event.preventDefault();
       change(complete(draft, data, shell));
     } else if (key === 'ArrowUp' || key === 'ArrowDown') {
       event.preventDefault();
-      if (!busy) recall(key === 'ArrowUp' ? -1 : 1);
+      if (!busy) moveHistory(key === 'ArrowUp' ? -1 : 1);
     } else if (key === 'Escape') {
       // 打ちかけでも抜けられるように、次の部品（候補のボタン）へ移す
       chips.current?.querySelector('button')?.focus();
@@ -213,13 +243,14 @@ export function Terminal(props: Props) {
   const shown = typing ?? draft;
   const at = typing === null ? caret : typing.length;
   const waiting = reading ?? loading;
-  const idle = !shown && !booting;
+  const idle = !shown && !busy;
 
   return (
     <>
       <div
         ref={scroller}
         className="terminal-scroll"
+        {...trackFocus}
         onScroll={(event) => {
           const { scrollTop, clientHeight, scrollHeight } = event.currentTarget;
           following.current = scrollTop + clientHeight >= scrollHeight - FOLLOW_MARGIN;
@@ -231,7 +262,7 @@ export function Terminal(props: Props) {
       >
         <div ref={inner}>
           {/* 起動演出は読み上げず、済んだことだけを下の1行で伝える */}
-          <div role="log" aria-label="ターミナルの出力" aria-live={booting ? 'off' : 'polite'}>
+          <div role="log" aria-label="ターミナルの出力" aria-live={announcing ? 'polite' : 'off'}>
             {state.lines.map(({ id, line }) => (
               <OutputRow key={id} line={line} onCommand={typeAndRun} disabled={busy} />
             ))}
@@ -283,7 +314,13 @@ export function Terminal(props: Props) {
           </form>
         </div>
       </div>
-      <div ref={chips} role="group" aria-label="コマンドの候補" className="terminal-chips">
+      <div
+        ref={chips}
+        role="group"
+        aria-label="コマンドの候補"
+        className="terminal-chips"
+        {...trackFocus}
+      >
         {booting ? (
           <button
             type="button"

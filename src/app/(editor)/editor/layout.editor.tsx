@@ -36,25 +36,31 @@ function markSample(name: string, origin: Origin): string {
 }
 
 export default async function EditorLayout({ children }: { children: ReactNode }) {
-  const [works, projects, profile] = await Promise.all([getWorks(), getProjects(), getProfile()]);
+  const [allWorks, allProjects, profile] = await Promise.all([
+    getWorks(),
+    getProjects(),
+    getProfile(),
+  ]);
   // ブラウザに送る分を増やさないように、コマンドの返事に使う項目だけにする
+  const works = allWorks.map(({ id, origin, title, role, period }) => ({
+    id,
+    title: markSample(title, origin),
+    role,
+    period,
+  }));
+  const projects = allProjects.map(({ id, origin, name, status, period, stack }) => ({
+    id,
+    name: markSample(name, origin),
+    status,
+    period,
+    stack,
+  }));
   const data: TerminalData = {
     files: listFiles(works, projects),
-    works: works.map(({ id, origin, title, role, period }) => ({
-      id,
-      title: markSample(title, origin),
-      role,
-      period,
-    })),
-    projects: projects.map(({ id, origin, name, status, period, stack }) => ({
-      id,
-      name: markSample(name, origin),
-      status,
-      period,
-      stack,
-    })),
+    works,
+    projects,
     profile: { handle: profile.handle, title: profile.title },
-    years: toYears(countCareerMonths(works, toYearMonth(new Date()))),
+    years: toYears(countCareerMonths(allWorks, toYearMonth(new Date()))),
     build: getBuildInfo(),
   };
   return (
