@@ -17,6 +17,7 @@ import {
 import { BUGFIX_BRANCHES, filesOnlyOn } from '@/domain/branches';
 import { CodeView } from '@/components/ui/code/CodeView';
 import { Icon } from '@/components/ui/Icon';
+import { Markdown } from '@/components/ui/markdown/Markdown';
 import { countProblems, EDITOR_BASE, fromPathname, languageOf, toHref } from '@/domain/files';
 import { formatDateTime } from '@/domain/terminal/commands';
 import type { TerminalData } from '@/domain/terminal/lines';
@@ -126,6 +127,8 @@ export function EditorFrame({ data, motd, virtualSources, links, children }: Pro
 
   const current = virtual ?? pageFile ?? path.slice(1);
   const breadcrumb = current.split('/');
+  /** 前に出ているファイルのエラーと警告。バグったファイルにだけある */
+  const problems = broken.find(({ file }) => file === virtual)?.problems;
 
   /** ファイルをタブで開く。ツリー、タブ、本文のリンク、ターミナルのどれも、ここを通る */
   const openFile = (file: string) => {
@@ -321,13 +324,19 @@ export function EditorFrame({ data, motd, virtualSources, links, children }: Pro
             aria-label={current}
             onScroll={(event) => positions.current.set(view, event.currentTarget.scrollTop)}
           >
-            {virtual && (
-              <CodeView
-                source={sourceOf(virtual) ?? ''}
-                language={languageOf(virtual)}
-                problems={broken.find(({ file }) => file === virtual)?.problems}
-              />
-            )}
+            {virtual &&
+              // バグった Markdown は、エラーの波線を見せるため、プレビューでもソースで出す
+              (mode === 'preview' && languageOf(virtual) === 'markdown' && !problems ? (
+                <article className="preview">
+                  <Markdown source={sourceOf(virtual) ?? ''} toHref={() => null} />
+                </article>
+              ) : (
+                <CodeView
+                  source={sourceOf(virtual) ?? ''}
+                  language={languageOf(virtual)}
+                  problems={problems}
+                />
+              ))}
             <main hidden={virtual !== null}>
               <ReportFailureContext value={reportFailure}>
                 <ViewModeContext value={mode}>{children}</ViewModeContext>
