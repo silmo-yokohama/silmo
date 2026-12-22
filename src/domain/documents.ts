@@ -84,7 +84,7 @@ export function projectsSource(projects: readonly Project[]): string {
     '',
     ...projects.map((project) =>
       [
-        `- [${project.name}](projects/${project.id}.md)`,
+        `- [${markSample(project.name, project.origin)}](projects/${project.id}.md)`,
         [project.status, project.stack.join(', ')].filter(Boolean).join(' / '),
       ].join(' '),
     ),

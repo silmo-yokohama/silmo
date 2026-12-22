@@ -1,6 +1,8 @@
 // 仕様: SCR-play
 import { expect, test } from 'vitest';
 
+import { getProfile } from '@/data/profile';
+
 import { composeSource, packageSource } from './repository-files';
 import { text, upLines } from './terminal/lines';
 
@@ -15,6 +17,15 @@ test('package.json は、スキルを dependencies に並べ、版に経験年�
     version: '16.0.0',
     dependencies: { 'next.js': '^5.0.0', 'git-github': '^5.0.0', go: '2.0.0-beta' },
   });
+});
+
+test('スキルの名前は、英数字だけを残しても別の部品の名前に化けない', async () => {
+  const { skills } = await getProfile();
+  const names = Object.keys(JSON.parse(packageSource({ skills }, 16)).dependencies);
+  expect(names).toHaveLength(skills.length);
+  // 日本語の入った名前は、PACKAGE_NAMES で決める。決め忘れると `ai` のような切れ端になる
+  expect(names).toContain('ai-code-review');
+  expect(names).not.toContain('ai');
 });
 
 test('compose.yaml の名前は、起動演出に出る名前と合う', () => {

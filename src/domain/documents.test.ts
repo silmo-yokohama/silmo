@@ -4,6 +4,7 @@ import { describe, expect, test } from 'vitest';
 import {
   learningSource,
   projectSource,
+  projectsSource,
   readmeSource,
   skillsSource,
   toSkillRows,
@@ -166,6 +167,16 @@ describe('自己紹介', () => {
     const empty = readmeSource(PROFILE, [], CHANGES, '2026-12');
     expect(empty).not.toContain('最近の仕事');
     expect(empty).not.toContain('開発経験');
+  });
+
+  test('架空の見本には、一覧でも印を付ける', () => {
+    const works = [{ ...WORK, origin: 'sample' as const }];
+    const mark = `[${WORK.title}（見本）]`;
+    expect(readmeSource(PROFILE, works, CHANGES, '2026-12')).toContain(mark);
+    expect(worksSource(works)).toContain(mark);
+    expect(
+      projectsSource([{ id: 'a', origin: 'sample', name: 'アプリ', stack: [], links: {} }]),
+    ).toContain('[アプリ（見本）](projects/a.md)');
   });
 
   test('更新履歴を、最後に日付ごとに全部並べる', () => {
