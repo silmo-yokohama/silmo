@@ -84,7 +84,6 @@ test.each([
   ['ボットの判定で断られた', () => Response.json({}, { status: 403 }), '自動送信'],
   // 回数の制限は Vercel が返すので、中身は JSON ではない
   ['回数の制限で断られた', () => new Response('Too many', { status: 429 }), '10分ほど待って'],
-  ['サーバーが失敗した', () => Response.json({}, { status: 500 }), 'サーバー側の問題'],
 ])('%s ときは、理由を出して書きかけを残す', async (_, respond, message) => {
   fetchMock.mockImplementation(async () => respond());
   fill();
@@ -95,26 +94,38 @@ test.each([
   expect(state.values.message).toBe('見本の問い合わせです。');
 });
 
-test('返事がないまま時間が過ぎたら、送信中のまま止めずに、書きかけを残して失敗にする', async () => {
+test('返事がないまま時間が過ぎたら、送信中のまま止めずに、書きかけを残して分からないと伝える', async () => {
   const timer = new AbortController();
   vi.spyOn(AbortSignal, 'timeout').mockReturnValue(timer.signal);
   fetchMock.mockReturnValue(new Promise(() => {}));
   fill();
   const sent = store.submitContact();
+  await vi.waitFor(() => expect(fetchMock).toHaveBeenCalled());
   timer.abort();
   await sent;
   expect(store.getContactState()).toMatchObject({
-    phase: 'failed',
+    phase: 'unknown',
+    message: expect.stringContaining('通信が止まりました'),
     values: { name: '見本 太郎' },
   });
   // 次に送るときに読み込み直せるように、残ったスクリプトを外す
   expect(removeScript).toHaveBeenCalled();
 });
 
+test('送る準備のまま時間が過ぎたら、まだ送れていないと伝える', async () => {
+  const timer = new AbortController();
+  vi.spyOn(AbortSignal, 'timeout').mockReturnValue(timer.signal);
+  fill();
+  const sent = store.submitContact();
+  timer.abort();
+  expect(await sent).toBe('failed');
+  expect(store.getContactState().message).toContain('まだ送れていません');
+});
+
 test('送り始めたときだけ、結果を待てる約束を返す', async () => {
   expect(store.submitContact()).toBeNull();
 
-  fetchMock.mockResolvedValueOnce(Response.json({}, { status: 500 }));
+  fetchMock.mockResolvedValueOnce(Response.json({}, { status: 403 }));
   fill();
   const failed = store.submitContact();
   expect(store.submitContact()).toBeNull();
@@ -136,17 +147,29 @@ test('日本語がなくて断られたら、理由を出さない', async () =>
   expect(store.getContactState().message).toBe('入力した内容は、消さずに残しています。');
 });
 
-test('残していないと返ったときのほかは、届いたとみなす', async () => {
-  fetchMock.mockResolvedValue(new Response('ok'));
+test.each([
+  // 書けたあとで返事だけ失敗することがある
+  ['サーバーが失敗した', () => Response.json({}, { status: 500 })],
+  ['途中のサーバーが止めた', () => new Response('Bad Gateway', { status: 502 })],
+  // 通信フィルターの遮断の画面など
+  ['200 で知らない中身が返った', () => new Response('<html></html>')],
+  ['200 で stored のない中身が返った', () => Response.json({})],
+])('%s ときは、届いたか分からないと伝え、書きかけを残す', async (_, respond) => {
+  fetchMock.mockImplementation(async () => respond());
   fill();
-  expect(await store.submitContact()).toBe('sent');
+  expect(await store.submitContact()).toBe('unknown');
+  expect(store.getContactState()).toMatchObject({
+    phase: 'unknown',
+    message: expect.stringContaining('いつもと違う返事'),
+    values: { message: '見本の問い合わせです。' },
+  });
 });
 
 test('判定のスクリプトが止められたら、まだ送れていないと伝える', async () => {
   // BotID は、スクリプトを読み込めないと Event を投げる
   fetchMock.mockRejectedValue(new Event('error'));
   fill();
-  await store.submitContact();
+  expect(await store.submitContact()).toBe('failed');
   expect(store.getContactState().message).toContain('まだ送れていません');
 });
 
@@ -175,8 +198,8 @@ test('通信が切れたときも、理由を出して書きかけを残す', as
   fill();
   await store.submitContact();
   expect(store.getContactState()).toMatchObject({
-    phase: 'failed',
-    message: expect.stringContaining('届いたか確かめられません'),
+    phase: 'unknown',
+    message: expect.stringContaining('通信が止まりました'),
     values: { name: '見本 太郎' },
   });
 });

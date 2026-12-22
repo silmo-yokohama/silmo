@@ -6,7 +6,9 @@ const ENDPOINT = toHref('/api/contact');
 
 export type SendResult =
   | { type: 'sent'; stored: boolean }
-  | { type: 'failed'; message: string; errors?: ContactErrors };
+  | { type: 'failed'; message: string; errors?: ContactErrors }
+  /** 送ったかもしれないが、届いたか分からない */
+  | { type: 'unknown'; message: string };
 
 const KEPT = '入力した内容は、消さずに残しています。';
 
@@ -17,9 +19,10 @@ const MESSAGES: Record<number, string> = {
   422: KEPT,
   429: `短い間に何度も送られたので、いったん止めています。${KEPT}10分ほど待ってから、もう一度お試しください。`,
 };
-const SERVER_ERROR = `サーバー側の問題で、送れませんでした。${KEPT}少し待ってから、もう一度お試しください。`;
-const NOT_SENT = `送る準備ができず、まだ送れていません。${KEPT}広告を止める拡張機能を切るか、別のブラウザで、もう一度お試しください。`;
-const NETWORK_ERROR = `通信が途中で切れて、届いたか確かめられませんでした。${KEPT}つながっているのを確かめて、もう一度お試しください。`;
+/** 書けたあとで返事だけ失敗することもあるので、送れなかったとは言い切らない */
+const SERVER_ERROR = `サーバーから、いつもと違う返事が来ました。${KEPT}少し待ってから、もう一度お試しください。`;
+const NOT_SENT = `送る準備ができず、まだ送れていません。${KEPT}つながっているのを確かめて、もう一度お試しください。それでも送れなければ、広告を止める拡張機能を切ると送れることがあります。`;
+const NETWORK_ERROR = `返事が来る前に、通信が止まりました。${KEPT}つながっているのを確かめて、もう一度お試しください。`;
 
 /** 送り終わるのを待つ上限（ミリ秒）。サーバーが microCMS に書く時間より、十分に長くした */
 const TIMEOUT = 20_000;
@@ -84,21 +87,24 @@ export async function sendContact(
     const response = await Promise.race([post(), timeout]);
     const body: unknown = await response.json().catch(() => null);
     if (response.ok) {
-      // 「残していない」と返ったときだけ、届いていないと伝える
-      const trial =
-        typeof body === 'object' && body !== null && 'stored' in body && body.stored === false;
-      return { type: 'sent', stored: !trial };
+      const stored =
+        typeof body === 'object' && body !== null && 'stored' in body ? body.stored : undefined;
+      // 会社の通信フィルターなどが 200 で別の中身を返すことがある。知っている返事のときだけ、送れたとみなす
+      if (typeof stored === 'boolean') return { type: 'sent', stored };
+      return { type: 'unknown', message: SERVER_ERROR };
     }
+    const message = MESSAGES[response.status];
+    if (!message) return { type: 'unknown', message: SERVER_ERROR };
     return {
       type: 'failed',
-      message: MESSAGES[response.status] ?? SERVER_ERROR,
+      message,
       ...(response.status === 400 && { errors: readErrors(body) }),
     };
   } catch (error) {
     // 読み込みに失敗したスクリプトが残っていると、BotID は読み込めたと思って待ち続ける
     document.querySelector(BOT_SCRIPT)?.remove();
     // 判定のスクリプトが止められたとき、BotID は Error ではなく Event を投げる。本文はまだ送っていない
-    const notSent = !prepared || !(error instanceof Error);
-    return { type: 'failed', message: notSent ? NOT_SENT : NETWORK_ERROR };
+    if (!prepared || error instanceof Event) return { type: 'failed', message: NOT_SENT };
+    return { type: 'unknown', message: NETWORK_ERROR };
   }
 }

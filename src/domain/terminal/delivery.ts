@@ -1,8 +1,11 @@
 // 仕様: SCR-contact
 import { error, muted, ok, type OutputLine } from './lines';
 
-/** 送った結果。`trial` は、プレビューで試しただけで残していないもの */
-export type Outcome = 'sent' | 'trial' | 'failed';
+/** 送った結果。`trial` は、プレビューで試しただけで残していないもの。`unknown` は、届いたか分からないもの */
+export type Outcome = 'sent' | 'trial' | 'failed' | 'unknown';
+
+/** 最後まで進まずに終わったか */
+const stopped = (outcome: Outcome | null) => outcome === 'failed' || outcome === 'unknown';
 
 /** 進み具合のバーの幅（文字数）。スマホの幅でも、横の文と1行に収まる長さにした */
 const BAR_WIDTH = 16;
@@ -22,7 +25,7 @@ export const mailCommand = (subject: string) => `mail -s "${subject}" silmo`;
 
 /** 次に見せる進み具合。結果が出るまでは先に進めず、失敗したらそこで止める */
 export function advance(percent: number, step: number, outcome: Outcome | null): number {
-  if (outcome === 'failed') return percent;
+  if (stopped(outcome)) return percent;
   return Math.min(percent + step, outcome ? 100 : WAIT_AT);
 }
 
@@ -32,7 +35,7 @@ export function progressText(percent: number, outcome: Outcome | null): string {
   const bar = '#'.repeat(filled).padEnd(BAR_WIDTH, '-');
   const stage = STAGES.find(({ until }) => percent < until)?.label;
   const waiting = outcome === null && percent === WAIT_AT ? '返事を待っています' : undefined;
-  const label = outcome === 'failed' ? undefined : (stage ?? waiting);
+  const label = stopped(outcome) ? undefined : (stage ?? waiting);
   return `[${bar}] ${String(percent).padStart(3)}%${label ? ` ${label}` : ''}`;
 }
 
@@ -41,4 +44,5 @@ export const OUTCOME_LINES: Record<Outcome, OutputLine> = {
   sent: ok('✔ 送信しました'),
   trial: muted('✔ 送信の試しが済みました。プレビューなので、どこにも届いていません'),
   failed: error('✗ 送れませんでした'),
+  unknown: error('? 届いたか確かめられませんでした'),
 };

@@ -164,10 +164,12 @@ export function ContactForm({ children, onSend }: Props) {
           </div>
         </fieldset>
         {children}
-        {phase === 'failed' && (
+        {(phase === 'failed' || phase === 'unknown') && (
           <div className="form-result" data-tone="error" tabIndex={-1} role="alert">
             <p>
-              <strong>✗ 送れませんでした</strong>
+              <strong>
+                {phase === 'failed' ? '✗ 送れませんでした' : '? 届いたか確かめられませんでした'}
+              </strong>
             </p>
             <p>{state.message}</p>
           </div>

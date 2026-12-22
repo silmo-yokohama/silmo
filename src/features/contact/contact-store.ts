@@ -16,8 +16,8 @@ export type ContactState = {
   /** 隠し項目。人は触らないので、いつも空のはず */
   trap: string;
   errors: ContactErrors;
-  phase: 'editing' | 'sending' | 'sent' | 'failed';
-  /** 送れなかった理由 */
+  phase: 'editing' | 'sending' | 'sent' | 'failed' | 'unknown';
+  /** 送れなかった、または届いたか分からない理由 */
   message: string;
   /** 送れたとき、本当に残したか。プレビューでは残さない */
   stored: boolean;
@@ -89,13 +89,13 @@ async function send(): Promise<Outcome> {
   }
   // 隠し項目は見えないので、埋まったままだと人には直せない。断られたら空に戻す
   update({
-    phase: 'failed',
+    phase: result.type,
     trap: '',
     message: result.message,
-    errors: result.errors ?? {},
+    errors: result.type === 'failed' ? (result.errors ?? {}) : {},
     attempts,
   });
-  return 'failed';
+  return result.type;
 }
 
 /** 送れたあとに、もう1件書く */
