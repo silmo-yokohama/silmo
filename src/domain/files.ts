@@ -71,7 +71,7 @@ export function countProblems(files: readonly SiteFile[]) {
 const page = (file: string, label?: string): SiteFile => ({ file, path: toPath(file), label });
 const noPath = (file: string): SiteFile => ({ file, path: null });
 
-/** サイトの全部のファイル。並びがそのままツリーの並びになる */
+/** サイトの全部のファイル。ツリーの並びは toTree で決める */
 export function listFiles(
   works: readonly { id: string; title: string }[],
   projects: readonly { id: string; name: string }[],
@@ -88,7 +88,6 @@ export function listFiles(
     page('learning.md', '学習の記録'),
     page('PRIVACY.md', 'プライバシーポリシー'),
     page('TERMS.md', '利用規約'),
-    noPath('CHANGELOG.md'),
     noPath('compose.yaml'),
     noPath('Dockerfile'),
     noPath('package.json'),
@@ -101,21 +100,32 @@ export type TreeNode =
   | { type: 'folder'; name: string; children: SiteFile[] }
   | { type: 'file'; item: SiteFile };
 
-/** 並べたファイルをフォルダごとにまとめる。フォルダは1段だけ */
+const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
+
+/** 最初に読んでほしい README.md だけを一番上に置き、ほかは大文字と小文字を分けずに名前順にする */
+function compareNames(a: string, b: string): number {
+  const first = Number(b === 'README.md') - Number(a === 'README.md');
+  return first || collator.compare(a, b);
+}
+
+/** ファイルをフォルダごとにまとめ、フォルダを先にして名前順に並べる。フォルダは1段だけ */
 export function toTree(files: readonly SiteFile[]): TreeNode[] {
-  const nodes: TreeNode[] = [];
+  const folders = new Map<string, SiteFile[]>();
+  const rest: SiteFile[] = [];
   for (const item of files) {
     if (item.hidden) continue;
-    const [folder, rest] = item.file.split('/');
-    if (!rest) {
-      nodes.push({ type: 'file', item });
-      continue;
-    }
-    const found = nodes.find((node) => node.type === 'folder' && node.name === folder);
-    if (found?.type === 'folder') found.children.push(item);
-    else nodes.push({ type: 'folder', name: folder, children: [item] });
+    const [folder, name] = item.file.split('/');
+    if (name) folders.set(folder, [...(folders.get(folder) ?? []), item]);
+    else rest.push(item);
   }
-  return nodes;
+  const byName = (items: readonly SiteFile[]) =>
+    [...items].sort((a, b) => compareNames(baseName(a.file), baseName(b.file)));
+  return [
+    ...[...folders]
+      .sort(([a], [b]) => compareNames(a, b))
+      .map(([name, children]) => ({ type: 'folder' as const, name, children: byName(children) })),
+    ...byName(rest).map((item) => ({ type: 'file' as const, item })),
+  ];
 }
 
 /** ファイルの名前だけ（フォルダを外す） */

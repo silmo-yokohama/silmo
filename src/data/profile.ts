@@ -1,6 +1,6 @@
 // 設計: DAT-profile
 import type { Profile, Skill } from '@/domain/profile';
-import { PROFILE, SOCIAL_LINKS, TECH_SKILLS } from '@/lib/constants';
+import { HOBBIES, PROFILE, SOCIAL_LINKS, TECH_SKILLS } from '@/lib/constants';
 
 import { SAMPLE_LEARNING } from './samples';
 
@@ -12,11 +12,29 @@ const SKILL_NAMES: Record<string, string[]> = {
   'PHP / WordPress': ['WordPress'],
 };
 
+/** AI のスキル。今のサイトには出さないので、定数には足さずにここに置く */
+const AI_SKILLS: Skill[] = [
+  { name: 'Claude Code', category: 'ai', level: 4 },
+  {
+    name: 'AIコードレビュー',
+    category: 'ai',
+    level: 4,
+    comment: 'PRを自動で見る仕組みを作り、自分のリポジトリで動かしています',
+  },
+  { name: 'MCP', category: 'ai', level: 3 },
+];
+
+/** 分類の並び */
+const CATEGORIES = ['frontend', 'backend', 'ai', 'tools'];
+
 function toSkills(): Skill[] {
-  return Object.entries(TECH_SKILLS).flatMap(([category, { skills }]) =>
+  const skills = Object.entries(TECH_SKILLS).flatMap(([category, { skills }]) =>
     skills.flatMap(({ name, level }) =>
       (SKILL_NAMES[name] ?? [name]).map((skill) => ({ name: skill, category, level })),
     ),
+  );
+  return [...skills, ...AI_SKILLS].sort(
+    (a, b) => CATEGORIES.indexOf(a.category) - CATEGORIES.indexOf(b.category),
   );
 }
 
@@ -40,6 +58,8 @@ export async function getProfile(): Promise<Profile> {
     // 今のサイトの肩書きには、間に空白がある。画面の文の書き方（SCR-common）に合わせて詰める
     title: PROFILE.role.replace(' ', ''),
     bio: PROFILE.bio,
+    aside: '仕事と趣味に生きてます。愛猫（きなこ）に貢ぐため、一生懸命働いてます。',
+    avatar: '/images/avatar.png',
     location: PROFILE.location,
     links: [
       { label: 'GitHub', url: SOCIAL_LINKS.github.url },
@@ -48,6 +68,11 @@ export async function getProfile(): Promise<Profile> {
     freelanceSince: PROFILE.career.freelanceStartYear,
     motd: MOTD,
     skills: toSkills(),
+    hobbies: HOBBIES.map(({ label, icon, description }) => ({
+      name: label,
+      icon,
+      note: description,
+    })),
     learning: SAMPLE_LEARNING,
     learningOrigin: 'sample',
   };

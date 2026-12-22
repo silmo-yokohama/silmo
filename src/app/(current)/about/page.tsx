@@ -6,42 +6,8 @@ import { TechStackGrid } from '@/components/features/tech-stack-grid';
 import { Container } from '@/components/layout/container';
 import { Section } from '@/components/layout/section';
 import { SectionTitle } from '@/components/ui/section-title';
-import { PROFILE } from '@/lib/constants';
+import { HOBBIES, PROFILE } from '@/lib/constants';
 import { generateMetadata as genMeta } from '@/lib/seo/metadata';
-
-/** 趣味データ（ピクセルアートPNGアイコン付き） */
-const HOBBIES = [
-  {
-    icon: '/images/hobbies/game.png',
-    label: 'ゲーム',
-    name: 'GAME',
-    description: '一人で黙々とRPGするのも、みんなで一緒に狩りに行ったりパーティゲームするのも好き。',
-  },
-  {
-    icon: '/images/hobbies/baseball.png',
-    label: '野球',
-    name: 'BASEBALL',
-    description: '横浜DeNAベイスターズファンですが、プロ野球自体が好き。小中高と野球やってました。',
-  },
-  {
-    icon: '/images/hobbies/basketball.png',
-    label: 'バスケ',
-    name: 'BASKETBALL',
-    description: 'B.LEAGUEを見てます。横浜エクセレンスを応援。スラムダンクだとリョーちん推し。',
-  },
-  {
-    icon: '/images/hobbies/beer.png',
-    label: 'お酒',
-    name: 'SAKE',
-    description: '何でも飲みますが、カクテルが特に好きです。Bar巡りが趣味。',
-  },
-  {
-    icon: '/images/hobbies/cooking.png',
-    label: '料理',
-    name: 'COOKING',
-    description: '最近ハマりはじめました。色んな人のレシピを参考に作ってます。',
-  },
-] as const;
 
 export const metadata: Metadata = genMeta({
   title: 'プロフィール',
@@ -102,7 +68,11 @@ export default function AboutPage() {
               </div>
 
               {/* 自己紹介文 */}
-              <p className="leading-relaxed text-text-sub">神奈川県横浜市を拠点に活動するフロントエンドエンジニアです。仕事と趣味に生きてます。<br />愛猫（きなこ）に貢ぐため、一生懸命働いてます。</p>
+              <p className="leading-relaxed text-text-sub">
+                神奈川県横浜市を拠点に活動するフロントエンドエンジニアです。仕事と趣味に生きてます。
+                <br />
+                愛猫（きなこ）に貢ぐため、一生懸命働いてます。
+              </p>
 
               {/* ステータスパラメータ（RPGステータス画面風） */}
               <div className="grid gap-4 sm:grid-cols-3">
@@ -111,7 +81,8 @@ export default function AboutPage() {
                     EXP
                   </p>
                   <p className="font-[family-name:var(--font-pixel)] text-2xl text-primary">
-                    {totalExp}<span className="text-sm text-text-dark">年+</span>
+                    {totalExp}
+                    <span className="text-sm text-text-dark">年+</span>
                   </p>
                   <p className="mt-1 font-[family-name:var(--font-pixel)] text-[10px] text-text-dark">
                     開発経験
@@ -122,7 +93,8 @@ export default function AboutPage() {
                     FREE
                   </p>
                   <p className="font-[family-name:var(--font-pixel)] text-2xl text-accent">
-                    {freelanceExp}<span className="text-sm text-text-dark">年+</span>
+                    {freelanceExp}
+                    <span className="text-sm text-text-dark">年+</span>
                   </p>
                   <p className="mt-1 font-[family-name:var(--font-pixel)] text-[10px] text-text-dark">
                     フリーランス

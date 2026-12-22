@@ -38,27 +38,36 @@ describe('ファイルの道筋と住所', () => {
 describe('ツリー', () => {
   const files = listFiles([{ id: 'a', title: 'A' }], [{ id: 'b', name: 'B' }]);
 
-  test('フォルダを先に置き、中は README.md から始める', () => {
+  test('フォルダを先に置き、名前順に並べる。README.md だけは一番上に置く', () => {
     const tree = toTree(files);
     expect(tree.map((node) => (node.type === 'folder' ? node.name : node.item.file))).toEqual([
       '_script',
-      'works',
       'projects',
+      'works',
       'README.md',
-      'CONTACT.md',
-      'skills.yml',
-      'learning.md',
-      'PRIVACY.md',
-      'TERMS.md',
-      'CHANGELOG.md',
-      'compose.yaml',
-      'Dockerfile',
-      'package.json',
       '.gitignore',
+      'compose.yaml',
+      'CONTACT.md',
+      'Dockerfile',
+      'learning.md',
+      'package.json',
+      'PRIVACY.md',
+      'skills.yml',
+      'TERMS.md',
     ]);
-    expect(tree[1].type === 'folder' && tree[1].children.map(({ file }) => file)).toEqual([
+  });
+
+  test('フォルダの中と、あとから増えたファイルも名前順に並べる', () => {
+    const added = ['works/item10.md', 'works/Item2.md', 'works/a.md'].map((file) => ({
+      file,
+      path: null,
+    }));
+    const works = toTree([...added, { file: 'works/README.md', path: null }])[0];
+    expect(works.type === 'folder' && works.children.map(({ file }) => file)).toEqual([
       'works/README.md',
       'works/a.md',
+      'works/Item2.md',
+      'works/item10.md',
     ]);
   });
 
@@ -76,7 +85,6 @@ describe('ツリー', () => {
     expect(files.filter(({ path }) => path === null).map(({ file }) => file)).toEqual([
       '_script/soreppoi.py',
       '_script/neko.py',
-      'CHANGELOG.md',
       'compose.yaml',
       'Dockerfile',
       'package.json',

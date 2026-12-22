@@ -112,8 +112,10 @@ function ls({ data }: CommandContext, args: readonly string[]): Result {
   };
 
   if (target) {
-    const children = data.files.filter(({ file }) => file.startsWith(`${target}/`));
-    if (children.length > 0) return { lines: children.map(fileRow) };
+    const folder = toTree(data.files).find(
+      (node) => node.type === 'folder' && node.name === target,
+    );
+    if (folder?.type === 'folder') return { lines: folder.children.map(fileRow) };
     const file = data.files.find((item) => item.file === target);
     if (file) return { lines: [fileRow(file)] };
     return { lines: [text(`ls: ${target}: No such file or directory`, 'error')] };

@@ -14,7 +14,6 @@ import {
   workSource,
   worksSource,
 } from '@/domain/documents';
-import { changelogSource } from '@/domain/changelog';
 import { listFiles } from '@/domain/files';
 import { PRIVACY_SOURCE, TERMS_SOURCE } from '@/domain/legal';
 import type { Profile } from '@/domain/profile';
@@ -33,7 +32,6 @@ export function virtualSources(
   version: string,
 ): Record<string, string> {
   return {
-    'CHANGELOG.md': changelogSource(CHANGELOG),
     'compose.yaml': composeSource(version),
     Dockerfile: DOCKERFILE_SOURCE,
     'package.json': packageSource(profile, years),
@@ -52,7 +50,7 @@ export async function getSource(file: string): Promise<string | null> {
   const now = toYearMonth(new Date());
   switch (file) {
     case 'README.md':
-      return readmeSource(await getProfile(), await getWorks(), now);
+      return readmeSource(await getProfile(), await getWorks(), CHANGELOG, now);
     case 'CONTACT.md':
       return contactSource();
     case 'PRIVACY.md':

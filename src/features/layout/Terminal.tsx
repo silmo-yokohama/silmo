@@ -408,7 +408,6 @@ export function Terminal(props: Props) {
   const shown = typing ?? (auto ? '' : draft);
   const at = typing?.length ?? (auto ? 0 : caret);
   const waiting = reading ?? loading;
-  const idle = !shown && !busy;
 
   return (
     <>
@@ -464,14 +463,13 @@ export function Terminal(props: Props) {
                   <Prompt place={booting ? 'host' : shell.place} />
                   <span className="terminal-typed">
                     {shown.slice(0, at)}
-                    <span className="terminal-cursor">{shown[at] ?? ' '}</span>
+                    {/* 打つたびに描き直して、打った直後は点いた所から始める */}
+                    <span key={`${at}:${shown}`} className="terminal-cursor">
+                      {shown[at] ?? ' '}
+                    </span>
                     {shown.slice(at + 1)}
-                    {idle && (
-                      <span className="text-muted">
-                        {shell.place === 'host' && shell.up && !booting
-                          ? ' ← exec で中に戻れます'
-                          : ' ← ここに打てます'}
-                      </span>
+                    {!shown && !busy && shell.place === 'host' && shell.up && (
+                      <span className="text-muted"> ← exec で中に戻れます</span>
                     )}
                   </span>
                 </>

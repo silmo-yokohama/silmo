@@ -11,12 +11,10 @@ export type Change = {
   summary: string;
 };
 
-/** 更新履歴を、日付ごとにまとめた CHANGELOG.md にする */
-export function changelogSource(changes: readonly Change[]): string {
-  const dates = [...new Set(changes.map(({ date }) => date))];
-  const sections = dates.map((date) => {
-    const items = changes.filter((change) => change.date === date);
-    return `## ${date}\n\n${items.map(({ kind, summary }) => `- ${kind}: ${summary}`).join('\n')}\n`;
-  });
-  return ['# CHANGELOG\n', 'このサイトの変わったこと。新しい順。\n', ...sections].join('\n');
+/** 日付ごとにまとめる。並びは、渡したまま */
+export function groupByDate(changes: readonly Change[]): [string, Change[]][] {
+  const groups = new Map<string, Change[]>();
+  for (const change of changes)
+    groups.set(change.date, [...(groups.get(change.date) ?? []), change]);
+  return [...groups];
 }

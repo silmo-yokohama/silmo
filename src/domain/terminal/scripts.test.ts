@@ -46,7 +46,7 @@ describe('ジョークスクリプト', () => {
 
   test('ls に出て、押すと動く。cat では中身を出す', () => {
     expect(commands('ls')).toContain('ls _script');
-    expect(commands('ls _script')).toEqual(SCRIPTS.map(({ name }) => scriptCommand(name)));
+    expect(commands('ls _script')).toEqual(SCRIPTS.map(({ name }) => scriptCommand(name)).sort());
     expect(run('cat _script/neko.py').cat).toBe('_script/neko.py');
   });
 });

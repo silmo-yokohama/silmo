@@ -1,4 +1,5 @@
 // 仕様: SCR-common, SCR-readme, SCR-works, SCR-work, SCR-projects, SCR-project, SCR-skills, SCR-learning
+import { groupByDate, type Change } from './changelog';
 import {
   countMonths,
   countSkillUsage,
@@ -8,7 +9,7 @@ import {
 } from './experience';
 import type { LearningItem, Profile, Skill } from './profile';
 import type { Project } from './project';
-import { countableWorks, STACK_KINDS, type Work } from './work';
+import { countableWorks, STACK_KINDS, withoutSamples, type Work } from './work';
 import { field, scalar } from './yaml';
 import { formatPeriod, type YearMonth } from './year-month';
 
@@ -170,31 +171,104 @@ export const topSkills = (profile: Profile): string[] =>
     .slice(0, TOP_SKILLS)
     .map(({ name }) => name);
 
-export function readmeSource(profile: Profile, works: readonly Work[], now: YearMonth): string {
+/** README に「使っている技術」として出す、段階の下の限り */
+const README_LEVEL = 4;
+/** README に出す、新しい業務経歴の数 */
+const RECENT_WORKS = 3;
+
+/** README に出す中身。プレビューとソースの両方を、ここから作る */
+export function readmeContent(
+  profile: Profile,
+  works: readonly Work[],
+  changes: readonly Change[],
+  now: YearMonth,
+) {
   const months = countCareerMonths(works, now);
+  return {
+    facts: [
+      ...(months > 0 ? [{ label: '開発経験', value: formatYears(months) }] : []),
+      {
+        label: 'フリーランス',
+        value: `${Number(now.slice(0, 4)) - profile.freelanceSince}年`,
+      },
+      { label: '拠点', value: profile.location },
+    ],
+    skills: groupByCategory(profile.skills.filter(({ level }) => level >= README_LEVEL)),
+    works: withoutSamples(works).slice(0, RECENT_WORKS),
+    changes: groupByDate(changes),
+  };
+}
+
+export function readmeSource(
+  profile: Profile,
+  works: readonly Work[],
+  changes: readonly Change[],
+  now: YearMonth,
+): string {
+  const content = readmeContent(profile, works, changes, now);
   return join([
     '# silmo',
     '',
-    `**${profile.title}**`,
+    `![${profile.fullName}](${profile.avatar})`,
+    '',
+    `**${profile.fullName}（${profile.handle}）** / ${profile.title}`,
     '',
     profile.bio,
     '',
-    '## About',
+    profile.aside,
     '',
-    `- ${profile.fullName}（${profile.handle}）。${profile.location}で働いています`,
-    ...(months > 0
-      ? [`- 経験: ${formatYears(months)}（[業務経歴](works/README.md)の期間から計算）`]
-      : []),
-    `- 得意: ${topSkills(profile).join('、')}（[ほかのスキル](skills.yml)）`,
+    ...content.facts.map(({ label, value }) => `- ${label}: ${value}`),
     ...profile.links.map((link) => `- ${link.label}: [${link.url}](${link.url})`),
+    '- [お問い合わせ](CONTACT.md)',
+    '',
+    '## 使っている技術',
+    '',
+    ...content.skills.map(
+      ([category, skills]) => `- ${category}: ${skills.map(({ name }) => name).join(', ')}`,
+    ),
+    '',
+    '段階と経験年数は[skills.yml](skills.yml)にあります。',
+    ...(content.works.length > 0
+      ? [
+          '',
+          '## 最近の仕事',
+          '',
+          ...content.works.map(
+            (work) =>
+              `- [${work.title}](works/${work.id}.md) ${formatPeriod(work.period)} / ${work.role}`,
+          ),
+          '',
+          '[業務経歴を全部見る](works/README.md)',
+        ]
+      : []),
+    '',
+    '## 趣味',
+    '',
+    ...profile.hobbies.map(({ name, note }) => `- **${name}**: ${note}`),
     '',
     '## このサイトの歩き方',
     '',
-    '- [works](works/README.md): 業務経歴',
-    '- [projects](projects/README.md): 個人開発',
-    '- [skills.yml](skills.yml): スキルと経験年数',
-    '- [learning.md](learning.md): 学習の記録',
+    ...README_GUIDE.map(({ file, note }) => `- [${file}](${file}): ${note}`),
     '',
-    'ファイルを開くと、読みやすい「プレビュー」と、生の「ソース」を切り替えられます。',
+    README_HINT,
+    '',
+    '## CHANGELOG',
+    ...content.changes.flatMap(([date, items]) => [
+      '',
+      `### ${date}`,
+      '',
+      ...items.map(({ kind, summary }) => `- ${kind}: ${summary}`),
+    ]),
   ]);
 }
+
+/** README の「このサイトの歩き方」 */
+export const README_GUIDE = [
+  { file: 'works/README.md', note: '業務経歴' },
+  { file: 'projects/README.md', note: '個人開発' },
+  { file: 'skills.yml', note: 'スキルと経験年数' },
+  { file: 'learning.md', note: '学習の記録' },
+] as const;
+
+export const README_HINT =
+  'ファイルを開くと、読みやすい「プレビュー」と、生の「ソース」を切り替えられます。下のターミナルでも同じことができます。';

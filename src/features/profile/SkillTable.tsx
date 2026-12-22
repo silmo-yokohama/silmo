@@ -4,10 +4,11 @@ import { formatLastUsed, formatYears } from '@/domain/experience';
 
 const MAX_LEVEL = 5;
 
-const CATEGORY_LABELS: Record<string, string> = {
+export const CATEGORY_LABELS: Record<string, string> = {
   frontend: 'フロントエンド',
   backend: 'バックエンド',
   infra: 'インフラ',
+  ai: 'AI',
   tools: 'ツール',
 };
 

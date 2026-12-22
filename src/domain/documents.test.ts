@@ -10,6 +10,7 @@ import {
   workSource,
   worksSource,
 } from './documents';
+import type { Change } from './changelog';
 import type { Profile } from './profile';
 import type { Work } from './work';
 
@@ -102,12 +103,15 @@ const PROFILE: Profile = {
   fullName: '見本 太郎',
   title: 'エンジニア',
   bio: '紹介',
+  aside: '猫が好き',
+  avatar: '/images/avatar.png',
   location: '横浜',
   links: [{ label: 'GitHub', url: 'https://example.com/' }],
   skills: [
     { name: 'Go', category: 'backend', level: 2 },
     { name: 'Next.js', category: 'frontend', level: 5, comment: '好き' },
   ],
+  hobbies: [{ name: '野球', icon: '/images/hobbies/baseball.png', note: '見る' }],
   learning: [],
   freelanceSince: 2013,
   motd: [],
@@ -137,12 +141,40 @@ test('業務経歴に出てこないスキルは、使っていないと言い�
   expect(source).not.toContain('experience: ');
 });
 
-test('自己紹介に、氏名、住んでいる市、期間から数えた経験、段階の高い順の得意を出す', () => {
-  const source = readmeSource(PROFILE, [WORK], '2026-12');
-  expect(source).toContain('- 見本 太郎（handle）。横浜で働いています');
-  expect(source).toContain('- 経験: 1年（');
-  expect(source).toContain('- 得意: Next.js、Go（');
-  expect(readmeSource(PROFILE, [], '2026-12')).not.toContain('経験: ');
+describe('自己紹介', () => {
+  const CHANGES: Change[] = [
+    { date: '2026-12-22', kind: 'feat', summary: '画面を足す' },
+    { date: '2026-12-22', kind: 'fix', summary: '直す' },
+    { date: '2026-02-06', kind: 'init', summary: '作り始める' },
+  ];
+
+  test('似顔絵、氏名、数えた年数、段階の高い技術、趣味を出す', () => {
+    const source = readmeSource(PROFILE, [WORK], CHANGES, '2026-12');
+    expect(source).toContain('![見本 太郎](/images/avatar.png)');
+    expect(source).toContain('**見本 太郎（handle）** / エンジニア');
+    expect(source).toContain('- 開発経験: 1年\n- フリーランス: 13年\n- 拠点: 横浜\n');
+    expect(source).toContain('- frontend: Next.js\n');
+    expect(source).not.toContain('backend: ');
+    expect(source).toContain('- **野球**: 見る');
+  });
+
+  test('業務経歴は新しい3件だけを出し、1件もなければ、見出しと年数ごと出さない', () => {
+    const works = ['a', 'b', 'c', 'd'].map((id) => ({ ...WORK, id }));
+    const source = readmeSource(PROFILE, works, CHANGES, '2026-12');
+    expect(source).toContain('(works/c.md)');
+    expect(source).not.toContain('(works/d.md)');
+    const empty = readmeSource(PROFILE, [], CHANGES, '2026-12');
+    expect(empty).not.toContain('最近の仕事');
+    expect(empty).not.toContain('開発経験');
+  });
+
+  test('更新履歴を、最後に日付ごとに全部並べる', () => {
+    expect(
+      readmeSource(PROFILE, [], CHANGES, '2026-12').endsWith(
+        '## CHANGELOG\n\n### 2026-12-22\n\n- feat: 画面を足す\n- fix: 直す\n\n### 2026-02-06\n\n- init: 作り始める\n',
+      ),
+    ).toBe(true);
+  });
 });
 
 test('学習の記録は新しい順に並べ、メモとリンクは、あるときだけ出す', () => {
