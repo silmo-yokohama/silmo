@@ -1,4 +1,5 @@
 // 仕様: SCR-play
+import { claude } from './claude';
 import { git } from './git';
 import {
   error,
@@ -32,6 +33,7 @@ export const JOKE_COMMANDS = [
   'make coffee',
   'top',
   'curl silmo.jp',
+  'claude',
 ] as const;
 
 /** `???` のボタンが打つコマンド */
@@ -106,6 +108,8 @@ export function runJoke(name: string, args: string[], context: CommandContext): 
   switch (name) {
     case 'git':
       return git(args, context);
+    case 'claude':
+      return claude(args);
     case 'python':
     case 'python3':
       return python(args, context);

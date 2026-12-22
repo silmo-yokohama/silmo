@@ -7,8 +7,8 @@ import type { Period } from '../year-month';
 
 export type Tone = 'muted' | 'error' | 'ok' | 'strong';
 
-/** シェルのいる場所。経歴の入ったコンテナの中か、`exit` で出た外か */
-export type Place = 'container' | 'host';
+/** 打つ相手。経歴の入ったコンテナの中のシェルか、`exit` で出た外のシェルか、`claude` の入力欄か */
+export type Place = 'container' | 'host' | 'claude';
 
 /** コマンドの返事に使う業務経歴 */
 export type WorkItem = {
@@ -29,7 +29,9 @@ export type OutputLine =
   | { kind: 'source'; source: string; language: Language }
   | { kind: 'graph'; rows: readonly GraphRow<WorkItem>[] }
   | { kind: 'train' }
-  | { kind: 'logo' };
+  | { kind: 'logo' }
+  /** `claude` の起動画面 */
+  | { kind: 'claude' };
 
 /** ビルドしたときの実際の値 */
 export type BuildInfo = {

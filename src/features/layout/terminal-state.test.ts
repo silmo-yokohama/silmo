@@ -110,3 +110,29 @@ describe('ジョークスクリプト', () => {
     expect(after).toMatchObject({ playing: null, played: 'neko.py', held: [] });
   });
 });
+
+describe('claude の入力欄', () => {
+  const ran = (command: string, place?: 'claude' | 'container'): TerminalAction => ({
+    type: 'ran',
+    command,
+    result: { lines: [], shell: place && { place } },
+    current: 'README.md',
+  });
+
+  test('入力欄に打った文は、シェルの履歴に混ぜない', () => {
+    const state = play(
+      booted,
+      ran('claude', 'claude'),
+      ran('こんにちは'),
+      ran('/exit', 'container'),
+    );
+    expect(state.history).toEqual(['claude']);
+    expect(terminalReducer(state, ran('ls')).history).toEqual(['claude', 'ls']);
+  });
+
+  test('起動している間にツリーで開いても、入力欄に code の行は出さない', () => {
+    const state = play(booted, ran('claude', 'claude'), { type: 'opened', file: 'skills.yml' });
+    expect(inputs(state).at(-1)).toBe('claude');
+    expect(state.opening).toBeNull();
+  });
+});

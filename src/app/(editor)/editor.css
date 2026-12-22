@@ -333,6 +333,13 @@
   .terminal-prompt {
     @apply relative min-h-8 pt-1 md:min-h-[1.6em] md:pt-0;
   }
+  /* `claude` の入力欄。本物と同じで、上下に線を引く */
+  .terminal-prompt[data-place='claude'] {
+    @apply my-1.5 border-y border-line-strong py-1;
+  }
+  .claude-welcome {
+    @apply my-1.5 flex w-fit items-center gap-4 rounded-md border border-term-error px-4 py-2;
+  }
   .terminal-typed {
     @apply min-w-0 flex-1;
     white-space: pre-wrap;

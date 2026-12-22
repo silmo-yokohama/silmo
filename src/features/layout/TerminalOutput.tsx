@@ -11,6 +11,7 @@ import { useReducedMotion } from './useReducedMotion';
 
 /** プロンプト。スマホでは、打つ所を広く取るために短くする */
 export function Prompt({ place }: { place: Place }) {
+  if (place === 'claude') return <span className="shrink-0 whitespace-pre text-muted">❯ </span>;
   return (
     <span className="shrink-0 whitespace-pre">
       {place === 'container' ? (
@@ -33,6 +34,22 @@ const LOGO = [
   ' ___) | | | |  | | (_) |',
   '|____/|_|_|_|  |_|\\___/',
 ].join('\n');
+
+/** `claude` の起動画面。本物のマスコットは他社のものなので、猫のきなこを出す */
+function ClaudeWelcome() {
+  return (
+    <div className="claude-welcome">
+      <pre aria-hidden="true" className="leading-tight text-term-error">
+        {[' /\\_/\\', '( o.o )', ' > ^ <'].join('\n')}
+      </pre>
+      <div>
+        <p className="font-semibold text-bright">Claude Code</p>
+        <p>プラン: 切れています</p>
+        <p className="text-muted">~/yokohama</p>
+      </div>
+    </div>
+  );
+}
 
 const TRAIN = [' ____  ____', '|[]  ||[] |___', '|___________|_>', ' o-o    o-o'];
 /** 走り始めの位置（文字数）と、画面から出きるまでに進む数 */
@@ -120,6 +137,8 @@ export function OutputRow({ line, onCommand, disabled }: Props) {
           {LOGO}
         </pre>
       );
+    case 'claude':
+      return <ClaudeWelcome />;
     case 'train':
       return <Train />;
     case 'retry':

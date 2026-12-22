@@ -92,8 +92,11 @@ export function terminalReducer(state: TerminalState, action: TerminalAction): T
         typing: null,
         playing: result.play ?? null,
         shell: { ...state.shell, ...result.shell },
+        // `claude` に送った文は、シェルのコマンドではないので残さない
         history:
-          command && command !== state.history.at(-1) ? [...state.history, command] : state.history,
+          command && command !== state.history.at(-1) && state.shell.place !== 'claude'
+            ? [...state.history, command]
+            : state.history,
         opening: result.open && result.open !== current ? result.open : null,
       };
       if (result.clear) return { ...next, lines: [] };
@@ -103,7 +106,10 @@ export function terminalReducer(state: TerminalState, action: TerminalAction): T
       ]);
     }
     case 'opened': {
-      if (state.opening === action.file) return { ...state, opening: null };
+      // `claude` の入力欄に、シェルのコマンドの行は出さない
+      if (state.opening === action.file || state.shell.place === 'claude') {
+        return { ...state, opening: null };
+      }
       const line: TerminalLine = {
         kind: 'input',
         place: state.shell.place,

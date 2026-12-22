@@ -2,6 +2,7 @@
 import { baseName, toTree, type SiteFile } from '../files';
 import type { ProjectStatus } from '../project';
 import { formatPeriod, toMonthIndex, toYearMonth, type Period } from '../year-month';
+import { chat } from './claude';
 import { closest } from './input';
 import { runJoke } from './jokes';
 import {
@@ -349,6 +350,7 @@ function runOnHost(context: CommandContext, name: string, args: string[]): Resul
 
 /** コマンド1つの返事を決める。画面を動かすところ（開く、消すなど）は、呼んだ側がする */
 export function runCommand(input: string, context: CommandContext): Result {
+  if (context.shell.place === 'claude') return chat(input);
   const [name, ...args] = input.trim().split(/\s+/);
   if (!name) return { lines: [] };
   if (name === 'clear') return { lines: [], clear: true };

@@ -16,6 +16,7 @@ import {
 
 import { languageOf } from '@/domain/files';
 import { bootSteps } from '@/domain/terminal/boot';
+import { EXIT_CLAUDE } from '@/domain/terminal/claude';
 import { runCommand } from '@/domain/terminal/commands';
 import { candidates, complete, JOKE_BUTTON, recall, type Recalled } from '@/domain/terminal/input';
 import { RANDOM_COMMANDS } from '@/domain/terminal/jokes';
@@ -88,6 +89,7 @@ export function Terminal(props: Props) {
   /** 打ったように見せている途中のコマンド。`keepsDraft` なら、打ちかけの文字を残す */
   const [auto, setAuto] = useState<{ command: string; keepsDraft: boolean } | null>(null);
   const busy = booting || playing !== null || auto !== null;
+  const inClaude = shell.place === 'claude';
 
   /** 出力を読み上げるか。起動演出とスクリプトの行がまとめて読まれないように、その行が出たあとに始める */
   const [announcing, setAnnouncing] = useState(false);
@@ -318,14 +320,16 @@ export function Terminal(props: Props) {
       if (auto?.command === command) return;
       if (booting) finishBoot();
       if (playing) stopPlaying();
-      // コンテナの外にいたら、中に入ってから打つ。画面のボタンは、どこにいても効くようにする
+      // `claude` が動いていたら終わらせ、コンテナの外にいたら中に入ってから打つ。
+      // 画面のボタンは、どこにいても効くようにする
+      const keepsDraft = true;
+      if (inClaude) run(EXIT_CLAUDE, { keepsDraft });
       if (shell.place === 'host') {
-        const keepsDraft = true;
         if (!shell.up) run(UP_COMMAND, { keepsDraft });
         run(ENTER_COMMAND, { from: { place: 'host', up: true }, keepsDraft });
       }
       following.current = true;
-      setAuto({ command, keepsDraft: true });
+      setAuto({ command, keepsDraft });
     },
   }));
 
@@ -335,6 +339,7 @@ export function Terminal(props: Props) {
   };
 
   const moveHistory = (step: 1 | -1) => {
+    if (inClaude) return;
     const next = recall(history, recalled, draft, step);
     if (!next) return;
     setRecalled(next.recalled);
@@ -345,7 +350,14 @@ export function Terminal(props: Props) {
     // 日本語の変換中のキーは、変換のためのもの。Safari は確定のキーを変換中と言わないので、番号でも見る
     if (event.nativeEvent.isComposing || event.keyCode === 229) return;
     const { key } = event;
-    if (key === 'Tab' && !event.shiftKey && draft.trim() && !busy) {
+    if (inClaude && event.ctrlKey && key === 'c' && !busy) {
+      // 本物と同じで、打ちかけなら消し、何もなければ終わる。文字を選んでいるときは、写すほうを先にする
+      const { selectionStart, selectionEnd } = event.currentTarget;
+      if (selectionStart !== selectionEnd || window.getSelection()?.isCollapsed === false) return;
+      event.preventDefault();
+      if (draft) change('');
+      else run(EXIT_CLAUDE);
+    } else if (key === 'Tab' && !event.shiftKey && draft.trim() && !busy) {
       event.preventDefault();
       change(complete(draft, data, shell));
     } else if (key === 'ArrowUp' || key === 'ArrowDown') {
@@ -396,6 +408,7 @@ export function Terminal(props: Props) {
           </div>
           <form
             className="terminal-prompt"
+            data-place={shell.place}
             autoComplete="off"
             onSubmit={(event) => {
               event.preventDefault();
@@ -427,7 +440,7 @@ export function Terminal(props: Props) {
             <input
               ref={input}
               className="terminal-input"
-              aria-label="コマンドを入力"
+              aria-label={inClaude ? 'Claude Code に送る文を入力' : 'コマンドを入力'}
               value={draft}
               readOnly={booting || playing !== null}
               autoCapitalize="off"
