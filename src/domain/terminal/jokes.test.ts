@@ -13,7 +13,14 @@ const data: TerminalData = {
   profile: { handle: 'silmo', title: 'エンジニア' },
   years: 7,
   freelanceYears: 5,
-  build: { version: '1', framework: 'Next.js', branch: '', commit: '', deployedAt: '2026-12-20' },
+  build: {
+    version: '1',
+    framework: 'Next.js',
+    branch: 'main',
+    commit: '',
+    deployedAt: '2026-12-20',
+  },
+  branch: 'main',
 };
 const run = (input: string, place: Place = 'container') =>
   runCommand(input, {
@@ -22,6 +29,7 @@ const run = (input: string, place: Place = 'container') =>
     history: [],
     now: new Date('2026-12-22T00:00:00.000Z'),
     motd: 'ひとこと',
+    random: () => 0.5,
   });
 
 describe('普段打つコマンドへの返し', () => {
@@ -29,6 +37,8 @@ describe('普段打つコマンドへの返し', () => {
     ...JOKE_COMMANDS,
     ':q',
     'git log',
+    'git checkout nothing',
+    'python',
     'npm run dev',
     'kill 1',
     'man silmo',

@@ -2,11 +2,13 @@
 import {
   ENTER_COMMAND,
   text,
+  typingSteps,
   UP_COMMAND,
   upLines,
   welcome,
   type Greeting,
   type OutputLine,
+  type Step,
 } from './lines';
 
 /** 1文字を打つ間隔（ミリ秒）。人が速めに打つくらいで、読める速さにした */
@@ -18,25 +20,17 @@ const START_WAIT = 380;
 /** ログインの行が出てから打ち始めるまで（ミリ秒） */
 const LOGIN_WAIT = 500;
 
-/** 起動演出の1こま。`after` ミリ秒待ってから、打ちかけの文字か行を出す */
-export type BootStep = { after: number } & ({ typing: string } | { line: OutputLine });
-
 const input = (command: string): OutputLine => ({ kind: 'input', place: 'host', text: command });
 
 /** ターミナルを開いたときの行。`Last login: Tue Dec 22 on ttys001` の形 */
 const login = (now: Date) =>
   text(`Last login: ${now.toDateString().slice(0, 10)} on ttys001`, 'muted');
 
-const typed = (command: string, wait = TYPE_INTERVAL): BootStep[] => [
-  ...Array.from(command, (_, i) => ({
-    after: i === 0 ? wait : TYPE_INTERVAL,
-    typing: command.slice(0, i + 1),
-  })),
-  { after: ENTER_WAIT, line: input(command) },
-];
+const typed = (command: string, wait = TYPE_INTERVAL) =>
+  typingSteps(command, { place: 'host', wait, interval: TYPE_INTERVAL, enterWait: ENTER_WAIT });
 
 /** 起動演出の流れ。最後の1こまが済んだら、コンテナの中に入る */
-export function bootSteps(now: Date): BootStep[] {
+export function bootSteps(now: Date): Step[] {
   return [
     { after: 0, line: login(now) },
     ...typed(UP_COMMAND, LOGIN_WAIT),

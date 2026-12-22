@@ -6,8 +6,20 @@ import { formatUptime, projectStatus, runCommand } from './commands';
 import type { CommandContext, OutputLine, Shell, TerminalData } from './lines';
 
 const works = [
-  { id: 'ec-renewal', title: 'EC の刷新', role: 'リード', period: { start: '2024-04' } },
-  { id: 'old-tool', title: '古い道具', role: '開発', period: { start: '2020-01', end: '2021-12' } },
+  {
+    id: 'ec-renewal',
+    origin: 'full',
+    title: 'EC の刷新',
+    role: 'リード',
+    period: { start: '2024-04' },
+  },
+  {
+    id: 'old-tool',
+    origin: 'full',
+    title: '古い道具',
+    role: '開発',
+    period: { start: '2020-01', end: '2021-12' },
+  },
 ] as const;
 const projects = [{ id: 'app', name: 'アプリ', status: 'active', stack: ['Next.js'] }] as const;
 
@@ -25,6 +37,7 @@ const data: TerminalData = {
     commit: 'abc1234',
     deployedAt: '2026-12-20T00:00:00.000Z',
   },
+  branch: 'main',
 };
 
 const run = (input: string, shell: Partial<Shell> = {}, extra: Partial<CommandContext> = {}) =>
@@ -34,6 +47,7 @@ const run = (input: string, shell: Partial<Shell> = {}, extra: Partial<CommandCo
     history: [],
     now: new Date('2026-12-22T01:05:00.000Z'),
     motd: 'ひとこと',
+    random: () => 0.5,
     ...extra,
   });
 

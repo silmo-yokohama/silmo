@@ -58,3 +58,31 @@ export function Spinner({ label }: { label: string | null }) {
     </p>
   );
 }
+
+/** ジョークスクリプトが流れている間の1行に出す、2進数のこま */
+const BINARY_FRAMES = [
+  '010010',
+  '001100',
+  '100101',
+  '111010',
+  '111101',
+  '010111',
+  '101011',
+  '111000',
+  '110011',
+  '110101',
+];
+
+/** ジョークスクリプトが流れている間、プロンプトの代わりに出す */
+export function BinarySpinner({ label }: { label: string }) {
+  const [frame, setFrame] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(() => setFrame((prev) => prev + 1), FRAME_INTERVAL);
+    return () => clearInterval(timer);
+  }, []);
+  return (
+    <span className="text-term-ok">
+      {BINARY_FRAMES[frame % BINARY_FRAMES.length]} {label}
+    </span>
+  );
+}

@@ -1,5 +1,7 @@
 // 仕様: SCR-terminal
+import { branchNames } from './git';
 import { COMMANDS, ENTER_COMMAND, UP_COMMAND, type Shell, type TerminalData } from './lines';
+import { scriptCommand, SCRIPTS } from './scripts';
 
 /** 一度に並べる候補の数 */
 const MAX_CANDIDATES = 6;
@@ -55,6 +57,8 @@ function typeable(data: TerminalData, { place }: Shell): string[] {
     ...data.projects.map(({ id }) => `projects ${id}`),
     ...files.map((file) => `code ${file}`),
     ...files.map((file) => `cat ${file}`),
+    ...SCRIPTS.map(({ name }) => scriptCommand(name)),
+    ...branchNames(data).map((name) => `git checkout ${name}`),
     'cat /etc/os-release',
     'uname -a',
     'uptime',

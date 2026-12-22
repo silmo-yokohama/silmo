@@ -7,6 +7,7 @@ import type { TerminalData } from './lines';
 
 const works = ['a1', 'a2', 'b1', 'b2', 'b3', 'b4', 'b5'].map((id) => ({
   id,
+  origin: 'full' as const,
   title: id,
   role: '開発',
   period: { start: '2024-04' } as const,
@@ -19,7 +20,8 @@ const data: TerminalData = {
   profile: { handle: 'silmo', title: 'エンジニア' },
   years: 4,
   freelanceYears: 3,
-  build: { version: '1', framework: '', branch: '', commit: '', deployedAt: '2026-12-20' },
+  build: { version: '1', framework: '', branch: 'main', commit: '', deployedAt: '2026-12-20' },
+  branch: 'main',
 };
 const inside = { place: 'container', up: true } as const;
 
@@ -37,7 +39,7 @@ describe('候補', () => {
   });
 
   test('ジョークのコマンドは、候補にも補完にも出さない', () => {
-    for (const draft of ['sud', 'git', 'vim', 'cat .n']) {
+    for (const draft of ['sud', 'git s', 'vim', 'cat .n']) {
       expect(candidates(draft, data, inside)).toEqual([]);
       expect(complete(draft, data, inside)).toBe(draft);
     }
