@@ -39,6 +39,8 @@ const PROBLEM_SHARE = Number(
     css,
   )?.[1],
 );
+if (!(PROBLEM_SHARE > 0)) throw new Error('エラーのある行の背景の割合を読めません');
+
 function mix(color: string, background: string): string {
   const channels = [1, 3, 5].map((at) => {
     const [a, b] = [color, background].map((value) => parseInt(value.slice(at, at + 2), 16));

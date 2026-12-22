@@ -115,7 +115,9 @@ export function EditorFrame({ data, motd, virtualSources, links, children }: Pro
   const path = fromPathname(pathname);
   const pageFile = data.files.find((item) => item.path === path)?.file;
 
-  const [mode, setMode] = useState<ViewMode>('preview');
+  const [fileMode, setFileMode] = useState<ViewMode>('preview');
+  /** 設定の表示。ソースで読んでいる人にも選ぶ欄を見せ、戻ったらソースのままにするため、別に覚える */
+  const [settingsMode, setSettingsMode] = useState<ViewMode>('preview');
   const [virtual, setVirtual] = useState<string | null>(null);
   const [tabs, setTabs] = useState<string[]>(pageFile ? [pageFile] : []);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -137,6 +139,7 @@ export function EditorFrame({ data, motd, virtualSources, links, children }: Pro
 
   const current = virtual ?? pageFile ?? path.slice(1);
   const inSettings = virtual === SETTINGS_FILE;
+  const [mode, setMode] = inSettings ? [settingsMode, setSettingsMode] : [fileMode, setFileMode];
   const title = inSettings && mode === 'preview' ? '設定' : current;
   const breadcrumb = title.split('/');
   /** 前に出ているファイルのエラーと警告。バグったファイルにだけある */
@@ -148,8 +151,6 @@ export function EditorFrame({ data, motd, virtualSources, links, children }: Pro
     if (!item) return;
     addTab(file);
     setMenuOpen(false);
-    // ソースを読んでいた人が開いても、選ぶ欄のある画面から始める
-    if (file === SETTINGS_FILE && current !== file) setMode('preview');
     if (item.path === null) return setVirtual(file);
     if (item.path === path) return setVirtual(null);
     // 住所のないファイルは、移り終わるまで出しておく。先に消すと、下にあるページが一瞬出る
@@ -361,7 +362,7 @@ export function EditorFrame({ data, motd, virtualSources, links, children }: Pro
             <main hidden={virtual !== null}>
               <ReportFailureContext value={reportFailure}>
                 <ShowDeliveryContext value={showDelivery}>
-                  <ViewModeContext value={mode}>{children}</ViewModeContext>
+                  <ViewModeContext value={fileMode}>{children}</ViewModeContext>
                 </ShowDeliveryContext>
               </ReportFailureContext>
             </main>
