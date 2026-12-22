@@ -1,7 +1,7 @@
 // 仕様: SCR-play
 import type { CSSProperties } from 'react';
 
-import { commitHash, type GraphRow } from '@/domain/career-graph';
+import { commitHash, workBranch, type GraphRow } from '@/domain/career-graph';
 import type { WorkItem } from '@/domain/terminal/lines';
 import { formatPeriod } from '@/domain/year-month';
 
@@ -85,7 +85,10 @@ export function CommitGraph({ rows, onPick, disabled }: Props) {
               {lines}
               <span className="commit-text">
                 <span className="commit-hash">{commitHash(id)}</span>{' '}
-                {row.head && <span className="text-term-ok">(HEAD) </span>}
+                <span className="text-term-ok">
+                  ({row.head && 'HEAD -> '}
+                  {workBranch(id)})
+                </span>{' '}
                 <span className="commit-title">{title}</span>
                 <span className="block text-muted">
                   {formatPeriod(period)} / {role}

@@ -1,6 +1,6 @@
 // 仕様: SCR-play
 import { BUGFIX_BRANCHES, filesOnlyOn } from '../branches';
-import { careerGraph } from '../career-graph';
+import { careerGraph, workBranch } from '../career-graph';
 import { withoutSamples } from '../work';
 import { row, text, type CommandContext, type Result, type TerminalData } from './lines';
 
@@ -38,6 +38,13 @@ function listBranches(data: TerminalData): Result {
 function checkout(data: TerminalData, args: readonly string[]): Result {
   const typed = args.find((arg) => !arg.startsWith('-'));
   if (!typed) return listBranches(data);
+  const work = data.works.find(({ id }) => typed === workBranch(id));
+  if (work) {
+    return {
+      lines: [muted('このブランチの中身は経歴です。ファイルを開きます。')],
+      open: `works/${work.id}.md`,
+    };
+  }
   // 本番の外では実際のブランチが main ではないが、main と打っても戻れるようにする
   const name = typed === 'main' ? data.build.branch : typed;
   if (!branchNames(data).includes(name)) {

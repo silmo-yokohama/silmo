@@ -41,6 +41,22 @@ test('git log は、業務経歴を線つきのコミットログで出す。架
   expect(open).toBeUndefined();
 });
 
+test('ログに出る案件のブランチに切り替えようとすると、その業務経歴を開く', () => {
+  const work = {
+    id: 'a',
+    origin: 'full',
+    title: '仕事',
+    role: '開発',
+    period: { start: '2024-04' },
+  } as const;
+  const result = runCommand('git checkout work/a', {
+    ...context(),
+    data: { ...base, works: [work] },
+  });
+  expect(result.open).toBe('works/a.md');
+  expect(result.branch).toBeUndefined();
+});
+
 describe('ブランチ遊び', () => {
   const [{ name: bugfix, files }] = BUGFIX_BRANCHES;
 

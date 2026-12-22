@@ -87,6 +87,9 @@ export function careerGraph<T extends { id: string; period: Period }>(
   return rows;
 }
 
+/** 案件のブランチの名前。`works/` のファイル名とそろう */
+export const workBranch = (id: string) => `work/${id}`;
+
 /** コミットのように見せる7桁の番号（FNV-1a）。同じ文からは、いつも同じ番号になる */
 export function commitHash(value: string): string {
   let hash = 0x811c9dc5;
