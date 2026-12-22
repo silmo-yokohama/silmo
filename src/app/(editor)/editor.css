@@ -538,7 +538,7 @@
   }
   /* 問い合わせのフォーム */
   .contact-form {
-    @apply mt-6;
+    @apply mt-6 space-y-5;
   }
   .form-fields {
     @apply grid min-w-0 gap-5;
