@@ -32,7 +32,7 @@ import { useKeyboardArea } from './useKeyboardArea';
 /** ツリーの幅（px）。最初の幅はカンプに合わせ、下は README.md の名前が切れない所まで */
 const TREE = { initial: 260, min: 160, max: 480 };
 /** ターミナルの高さ（px）。最初の高さは画面の幅で変わるので CSS に置く。下は見出しと1行が残る所まで */
-const TERMINAL = { initial: 320, min: 96, max: 640 };
+const TERMINAL = { initial: 300, min: 96, max: 640 };
 /** 本文が見えなくならないように、画面の上に残す高さ（px） */
 const EDITOR_MIN = 200;
 
@@ -313,8 +313,12 @@ export function EditorFrame({ data, motd, virtualSources, links, children }: Pro
                 )
               }
             />
-            <div className="terminal-header">
-              <h2>ターミナル</h2>
+            <div className="flex h-9 shrink-0 items-center pr-1 pl-4 text-xs tracking-wide md:h-[35px] md:text-[11px]">
+              <h2 className="flex-1">
+                <span className="border-line-active text-bright md:border-b md:py-2">
+                  ターミナル
+                </span>
+              </h2>
               <button
                 type="button"
                 className="icon-button md:size-7"
