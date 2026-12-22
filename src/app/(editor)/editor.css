@@ -79,7 +79,8 @@
     @apply flex min-w-0 flex-1 flex-col;
   }
   .editor-pane {
-    @apply min-h-0 flex-1 overflow-y-auto overscroll-contain;
+    /* relative がないと、中に隠した要素がこの箱を抜けて、画面の下に余分な高さを作る */
+    @apply relative min-h-0 flex-1 overflow-y-auto overscroll-contain;
   }
   .status-bar {
     @apply flex h-8 shrink-0 items-center gap-3 border-t border-line bg-panel px-3 text-[11px] whitespace-nowrap text-muted md:h-6 md:gap-4 md:text-xs;
