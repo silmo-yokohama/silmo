@@ -72,6 +72,12 @@ type RunOptions = {
 };
 
 const random = <T,>(items: readonly T[]): T => items[Math.floor(Math.random() * items.length)];
+/** Ctrl+C か。文字を選んでいるときは、写すほうを先にする */
+const isInterrupt = ({ ctrlKey, key, target }: globalThis.KeyboardEvent) =>
+  ctrlKey &&
+  key === 'c' &&
+  window.getSelection()?.isCollapsed !== false &&
+  !(target instanceof HTMLInputElement && target.selectionStart !== target.selectionEnd);
 const isTouch = () => window.matchMedia('(pointer: coarse)').matches;
 
 /** 下のパネルに置くターミナルの中身。隠しても、行と打ちかけの文字は残る */
@@ -183,9 +189,7 @@ export function Terminal(props: Props) {
   useEffect(() => {
     if (!playing) return;
     const onKey = (event: globalThis.KeyboardEvent) => {
-      // 文字を選んでいるときは、写すほうを先にする
-      if (!event.ctrlKey || event.key !== 'c' || window.getSelection()?.isCollapsed === false)
-        return;
+      if (!isInterrupt(event)) return;
       event.preventDefault();
       stop();
     };
@@ -281,6 +285,24 @@ export function Terminal(props: Props) {
     if (isTouch()) input.current?.blur();
   };
 
+  const interruptClaude = useEffectEvent(() => {
+    if (busy) return;
+    // 本物と同じで、打ちかけなら消し、何もなければ終わる
+    if (draft) change('');
+    else run(EXIT_CLAUDE);
+  });
+  // 候補のボタンを押したあとは、フォーカスが打つ所にない。どこにあっても Ctrl+C で抜けられるようにする
+  useEffect(() => {
+    if (!inClaude) return;
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if (!isInterrupt(event)) return;
+      event.preventDefault();
+      interruptClaude();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [inClaude]);
+
   const runAuto = useEffectEvent((command: string, keepsDraft: boolean) => {
     setAuto(null);
     run(command, { keepsDraft });
@@ -350,14 +372,7 @@ export function Terminal(props: Props) {
     // 日本語の変換中のキーは、変換のためのもの。Safari は確定のキーを変換中と言わないので、番号でも見る
     if (event.nativeEvent.isComposing || event.keyCode === 229) return;
     const { key } = event;
-    if (inClaude && event.ctrlKey && key === 'c' && !busy) {
-      // 本物と同じで、打ちかけなら消し、何もなければ終わる。文字を選んでいるときは、写すほうを先にする
-      const { selectionStart, selectionEnd } = event.currentTarget;
-      if (selectionStart !== selectionEnd || window.getSelection()?.isCollapsed === false) return;
-      event.preventDefault();
-      if (draft) change('');
-      else run(EXIT_CLAUDE);
-    } else if (key === 'Tab' && !event.shiftKey && draft.trim() && !busy) {
+    if (key === 'Tab' && !event.shiftKey && draft.trim() && !busy) {
       event.preventDefault();
       change(complete(draft, data, shell));
     } else if (key === 'ArrowUp' || key === 'ArrowDown') {
