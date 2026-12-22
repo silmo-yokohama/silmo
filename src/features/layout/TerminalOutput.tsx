@@ -38,13 +38,13 @@ const LOGO = [
 
 /**
  * `claude` の起動画面。並びと英語は、本物の Claude Code の枠つきの画面に合わせた。
- * マスコットだけは他社のものなので、猫のきなこにする
+ * マスコットは他社のものなので、猫のきなこにする。版は、本物にない番号にする
  */
 function ClaudeWelcome() {
   return (
     <div className="claude-welcome">
       <p className="claude-title">
-        Claude Code <span className="text-muted">v2.1.71</span>
+        Claude Code <span className="text-muted">v127.0.0.1</span>
       </p>
       <div className="grid justify-items-center text-center">
         <p className="font-semibold text-bright">Welcome back!</p>
