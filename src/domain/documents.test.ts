@@ -129,6 +129,12 @@ frontend:
 `);
 });
 
+test('業務経歴に出てこないスキルは、使っていないと言い切らず、経験の行を出さない', () => {
+  const source = skillsSource(toSkillRows(PROFILE.skills, [], '2026-12'));
+  expect(source).toContain('  - name: Go\n    level: 2\nfrontend:');
+  expect(source).not.toContain('experience: ');
+});
+
 test('自己紹介に、氏名、住んでいる市、期間から数えた経験、段階の高い順の得意を出す', () => {
   const source = readmeSource(PROFILE, [WORK], '2026-12');
   expect(source).toContain('- 見本 太郎（handle）。横浜で働いています');

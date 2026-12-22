@@ -14,9 +14,8 @@ export function countMonths(periods: readonly Period[], now: YearMonth): number 
   return months.size;
 }
 
-/** 月数を年数の言葉にする。多めに見せないよう端数は切り捨てる */
+/** 1か月以上の月数を、年数の言葉にする。多めに見せないよう端数は切り捨てる */
 export function formatYears(months: number): string {
-  if (months === 0) return '業務では未使用';
   return months < 12 ? '1年未満' : `${Math.floor(months / 12)}年`;
 }
 

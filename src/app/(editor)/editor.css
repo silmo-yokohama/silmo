@@ -96,13 +96,13 @@
   .sidebar {
     @apply flex shrink-0 bg-panel;
     @media (width < 48rem) {
-      @apply invisible fixed inset-y-0 left-0 z-20 w-[304px] max-w-[85vw] -translate-x-full flex-col border-r border-line-strong shadow-[8px_0_24px_rgb(0_0_0/0.45)];
+      @apply invisible fixed inset-y-0 left-0 z-20 w-[304px] max-w-[85vw] -translate-x-full flex-col border-r border-line-strong;
       transition:
         transform 0.18s ease-out,
         visibility 0.18s;
       padding-bottom: env(safe-area-inset-bottom);
       &[data-open='true'] {
-        @apply visible translate-x-0;
+        @apply visible translate-x-0 shadow-[8px_0_24px_rgb(0_0_0/0.45)];
         /* 開くときはすぐ見えるようにする。隠れている間は、中のボタンへフォーカスを移せない */
         transition: transform 0.18s ease-out;
       }
@@ -148,7 +148,7 @@
     @apply pl-4 text-folder md:pl-5;
   }
   .tree-children .tree-row {
-    @apply pl-[38px] md:pl-10;
+    @apply pl-[54px] md:pl-[50px];
   }
   .resize-handle {
     @apply relative z-1 flex shrink-0 touch-none items-center justify-center;
@@ -211,6 +211,9 @@
   /* ソース */
   .code-view {
     @apply py-1.5 font-code text-[13px] leading-[1.5];
+    & > code {
+      font-family: inherit;
+    }
   }
   .code-line {
     @apply flex;
@@ -320,18 +323,25 @@
     @apply ml-2 rounded border border-[#5a4a1e] px-1.5 text-[11px] whitespace-nowrap text-[#e2c56b];
   }
   .skill-table {
-    @apply w-full text-left;
+    /* 分類ごとに表が分かれるので、列の幅を決めて縦をそろえる */
+    @apply w-full table-fixed text-left;
     & thead th {
       @apply border-b border-line pb-1 text-xs font-normal text-muted;
+      &:nth-child(1) {
+        @apply w-[32%] md:w-2/5;
+      }
+      &:nth-child(4) {
+        @apply w-[25%];
+      }
     }
     & :is(th, td) {
-      @apply pr-3 align-top last:pr-0;
+      @apply pr-2 align-top last:pr-0;
     }
     & tbody :is(th, td) {
       @apply border-b border-line py-1.5 font-normal;
     }
     & tbody th {
-      @apply w-2/5 text-bright;
+      @apply text-bright;
     }
   }
   .skill-comment {

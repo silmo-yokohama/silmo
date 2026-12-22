@@ -124,7 +124,7 @@ export function skillsSource(rows: readonly SkillRow[]): string {
       ...skills.flatMap((skill) => [
         `  - name: ${scalar(skill.name)}`,
         `    level: ${skill.level}`,
-        `    experience: ${scalar(formatYears(skill.months))}`,
+        ...(skill.months > 0 ? [`    experience: ${scalar(formatYears(skill.months))}`] : []),
         ...(skill.lastUsed ? [`    last_used: ${formatLastUsed(skill.lastUsed)}`] : []),
         ...field('    comment', skill.comment),
       ]),
