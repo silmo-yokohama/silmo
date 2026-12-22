@@ -84,10 +84,11 @@ function toStack(names: readonly string[]): Work['stack'] {
 /** 1行の要約にする長さの上限（文字） */
 const SUMMARY_LENGTH = 120;
 
-/** 本文の HTML から、最初の1文を要約として取り出す */
+/** 本文の HTML から、最初の1文を要約として取り出す。「きっかけ」のような見出しは飛ばす */
 export function toSummary(html = ''): string | undefined {
   const plain = html
-    .replace(/<\/(p|li|h[1-6]|div)>|<br\s*\/?>/gi, '\n')
+    .replace(/<h([1-6])\b[^>]*>[\s\S]*?<\/h\1>/gi, '\n')
+    .replace(/<\/(p|li|div)>|<br\s*\/?>/gi, '\n')
     .replace(/<[^>]*>/g, '')
     .replace(/&nbsp;/g, ' ')
     .replace(/&lt;/g, '<')

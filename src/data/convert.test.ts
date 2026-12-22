@@ -74,7 +74,8 @@ test('技術名は、書き方をそろえて重なりを消す', () => {
 });
 
 test('要約は、本文の最初の1文だけを文字にする。空なら出さない', () => {
-  expect(toSummary('<h2>概要</h2><p>中身</p>')).toBe('概要');
+  expect(toSummary('<h2 id="a">概要</h2><p>中身</p>')).toBe('中身');
+  expect(toSummary('<h2>概要</h2>')).toBeUndefined();
   expect(toSummary('<p>A &amp; B &lt;b&gt;</p>')).toBe('A & B <b>');
   expect(toSummary('<p></p>')).toBeUndefined();
   expect(toSummary(`<p>${'あ'.repeat(200)}</p>`)).toBe(`${'あ'.repeat(120)}…`);
