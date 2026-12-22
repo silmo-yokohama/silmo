@@ -1,0 +1,91 @@
+// 仕様: SCR-terminal
+import { describe, expect, test } from 'vitest';
+
+import { bootSteps } from '@/domain/terminal/boot';
+
+import { INITIAL_STATE, terminalReducer, type TerminalAction } from './terminal-state';
+
+const play = (...actions: TerminalAction[]) => actions.reduce(terminalReducer, INITIAL_STATE);
+const inputs = (state: typeof INITIAL_STATE) =>
+  state.lines.flatMap(({ line }) => (line.kind === 'input' ? [line.text] : []));
+
+const booted: TerminalAction = {
+  type: 'booted',
+  greeting: { years: 4, motd: 'ひとこと' },
+  now: new Date('2026-12-22T00:00:00'),
+};
+const open = (file: string, current: string): TerminalAction => ({
+  type: 'ran',
+  command: `code ${file}`,
+  result: { lines: [], open: file },
+  current,
+});
+
+describe('起動演出', () => {
+  test('最後まで流しても、スキップしても、同じ画面から始まる', () => {
+    const steps = bootSteps(new Date('2026-12-22T00:00:00')).map(
+      (step): TerminalAction => ({ type: 'boot', step }),
+    );
+    const lines = (state: typeof INITIAL_STATE) => state.lines.map(({ line }) => line);
+    const full = play(...steps, booted);
+    expect(lines(full)).toEqual(lines(play(booted)));
+    expect(inputs(full)).toEqual(['docker compose up -d', 'docker compose exec silmo sh']);
+    expect(full.typing).toBeNull();
+  });
+
+  test('流れている間にファイルを開いたら、済んだあとに行を出す', () => {
+    const during = play({ type: 'opened', file: 'skills.yml' });
+    expect(during.lines).toEqual([]);
+    expect(inputs(terminalReducer(during, booted)).at(-1)).toBe('code skills.yml');
+  });
+});
+
+describe('ツリーとの連動', () => {
+  test('ツリーかタブで開くと、code を打った行が出る', () => {
+    expect(inputs(play(booted, { type: 'opened', file: 'skills.yml' })).at(-1)).toBe(
+      'code skills.yml',
+    );
+  });
+
+  test('コマンドで開いたときは、打った行だけが残る', () => {
+    const state = play(booted, open('skills.yml', 'README.md'), {
+      type: 'opened',
+      file: 'skills.yml',
+    });
+    expect(inputs(state).filter((text) => text === 'code skills.yml')).toHaveLength(1);
+  });
+
+  test('もう開いているファイルをコマンドで開いても、次にツリーで開いた行は出る', () => {
+    const state = play(booted, open('README.md', 'README.md'), {
+      type: 'opened',
+      file: 'skills.yml',
+    });
+    expect(inputs(state).slice(-2)).toEqual(['code README.md', 'code skills.yml']);
+  });
+});
+
+describe('打ったコマンド', () => {
+  test('clear は行を全部消すが、履歴は残す', () => {
+    const state = play(booted, {
+      type: 'ran',
+      command: 'clear',
+      result: { lines: [], clear: true },
+      current: 'README.md',
+    });
+    expect(state.lines).toEqual([]);
+    expect(state.history).toEqual(['clear']);
+  });
+
+  test('同じコマンドを続けて打っても、履歴には1つだけ残す。空の行は残さない', () => {
+    const ran = (command: string): TerminalAction => ({
+      type: 'ran',
+      command,
+      result: { lines: [] },
+      current: 'README.md',
+    });
+    expect(play(booted, ran('ls'), ran('ls'), ran(''), ran('help')).history).toEqual([
+      'ls',
+      'help',
+    ]);
+  });
+});

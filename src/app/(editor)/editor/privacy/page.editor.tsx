@@ -4,11 +4,11 @@ import { FileView } from '@/features/layout/FileView';
 
 import { pageMetadata } from '../page-metadata';
 import { fileLink } from '../ReadmePage';
+import { PLACEHOLDER_SOURCES } from '../sources';
 
 export const metadata = pageMetadata('プライバシーポリシー', '/privacy');
 
-const SOURCE =
-  '# PRIVACY\n\nプライバシーポリシー。\n\n本文は、お問い合わせのフォームと一緒に入れます。\n';
+const SOURCE = PLACEHOLDER_SOURCES['PRIVACY.md'];
 
 export default function Page() {
   return (

@@ -11,13 +11,12 @@ import { FileBadge } from './FileBadge';
 type Props = {
   tabs: SiteFile[];
   current: string;
-  onOpenVirtual: (file: string) => void;
-  onSelect: () => void;
+  onOpen: (file: string) => void;
   onClose: (file: string) => void;
 };
 
 /** 開いているファイルのタブ。入りきらないときは横に送る */
-export function TabBar({ tabs, current, onOpenVirtual, onSelect, onClose }: Props) {
+export function TabBar({ tabs, current, onOpen, onClose }: Props) {
   const active = useRef<HTMLLIElement>(null);
   // 開いたタブが端に隠れていたら、見える所まで送る
   useEffect(() => {
@@ -50,11 +49,11 @@ export function TabBar({ tabs, current, onOpenVirtual, onSelect, onClose }: Prop
             data-active={selected}
           >
             {tab.path === null ? (
-              <button type="button" onClick={() => onOpenVirtual(tab.file)} {...shared}>
+              <button type="button" onClick={() => onOpen(tab.file)} {...shared}>
                 {content}
               </button>
             ) : (
-              <Link href={toHref(tab.path)} scroll={false} onClick={onSelect} {...shared}>
+              <Link href={toHref(tab.path)} scroll={false} {...shared}>
                 {content}
               </Link>
             )}

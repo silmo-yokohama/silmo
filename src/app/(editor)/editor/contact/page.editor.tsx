@@ -4,10 +4,11 @@ import { FileView } from '@/features/layout/FileView';
 
 import { pageMetadata } from '../page-metadata';
 import { fileLink } from '../ReadmePage';
+import { PLACEHOLDER_SOURCES } from '../sources';
 
 export const metadata = pageMetadata('お問い合わせ', '/contact');
 
-const SOURCE = '# CONTACT\n\nお問い合わせ。\n\nフォームは、このあと作ります。\n';
+const SOURCE = PLACEHOLDER_SOURCES['CONTACT.md'];
 
 export default function Page() {
   return (
