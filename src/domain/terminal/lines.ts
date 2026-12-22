@@ -5,7 +5,7 @@ import type { ProjectStatus } from '../project';
 import type { Origin } from '../work';
 import type { Period } from '../year-month';
 
-export type Tone = 'muted' | 'error' | 'warning' | 'ok' | 'strong';
+export type Tone = 'muted' | 'error' | 'ok' | 'strong';
 
 /** 打つ相手。経歴の入ったコンテナの中のシェルか、`exit` で出た外のシェルか、`claude` の入力欄か */
 export type Place = 'container' | 'host' | 'claude';
@@ -65,10 +65,7 @@ export type TerminalData = {
   branch: string;
 };
 
-/** `claude` を起動してからのこと。`turn` は送った回数、`resets` は上限が戻る時刻 */
-export type ClaudeSession = { turn: number; resets: string };
-
-export type Shell = { place: Place; up: boolean; session?: ClaudeSession };
+export type Shell = { place: Place; up: boolean };
 
 /** 流しながら見せる出力の1こま。`after` ミリ秒待ってから、打ちかけの文字か、考え中の言葉か、行を出す */
 export type Step = { after: number } & (

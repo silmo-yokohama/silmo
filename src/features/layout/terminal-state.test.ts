@@ -142,7 +142,7 @@ describe('claude の入力欄', () => {
       step: { after: 0, thinking: 'Pondering…' },
     });
     expect(thinking.thinking).toBe('Pondering…');
-    const line = { kind: 'text', text: '● 直しました！' } as const;
+    const line = { kind: 'text', text: '● エラー' } as const;
     expect(
       terminalReducer(thinking, { type: 'step', step: { after: 0, line } }).thinking,
     ).toBeNull();

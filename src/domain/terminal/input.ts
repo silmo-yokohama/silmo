@@ -1,5 +1,5 @@
 // 仕様: SCR-terminal
-import { claudeButtons } from './claude';
+import { CLAUDE_BUTTONS } from './claude';
 import { branchNames } from './git';
 import { COMMANDS, ENTER_COMMAND, UP_COMMAND, type Shell, type TerminalData } from './lines';
 import { scriptCommand, SCRIPTS } from './scripts';
@@ -39,8 +39,8 @@ export function closest(name: string, names: readonly string[]): string | undefi
 /** `???` のボタン。押すたびに、ジョークのコマンドのどれかを打つ */
 export const JOKE_BUTTON = '???';
 
-const idle = ({ place, up, session }: Shell): string[] => {
-  if (session && place === 'claude') return claudeButtons(session);
+const idle = ({ place, up }: Shell): string[] => {
+  if (place === 'claude') return [...CLAUDE_BUTTONS];
   if (place === 'container') {
     return ['help', 'whoami', 'works', 'projects', 'skills', 'contact', JOKE_BUTTON];
   }
@@ -48,8 +48,8 @@ const idle = ({ place, up, session }: Shell): string[] => {
 };
 
 /** 補完と候補に使う、打てるコマンドの全部。ジョークのコマンドは、知っている人だけのものなので入れない */
-function typeable(data: TerminalData, { place, session }: Shell): string[] {
-  if (session && place === 'claude') return claudeButtons(session);
+function typeable(data: TerminalData, { place }: Shell): string[] {
+  if (place === 'claude') return [...CLAUDE_BUTTONS];
   if (place === 'host') {
     return [ENTER_COMMAND, UP_COMMAND, 'docker compose down', 'docker ps', 'history', 'clear'];
   }
