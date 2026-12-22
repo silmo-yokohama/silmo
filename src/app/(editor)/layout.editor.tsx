@@ -1,4 +1,5 @@
 // 仕様: SCR-common
+import { Analytics } from '@vercel/analytics/next';
 import type { Metadata, Viewport } from 'next';
 import { JetBrains_Mono } from 'next/font/google';
 import type { ReactNode } from 'react';
@@ -38,7 +39,11 @@ export default function EditorRootLayout({ children }: { children: ReactNode }) 
         <meta name="theme-color" content="#181818" suppressHydrationWarning />
         <script dangerouslySetInnerHTML={{ __html: APPEARANCE_SCRIPT }} />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        {/* 本番でだけ数える。Cookie は使わない */}
+        {process.env.VERCEL_ENV === 'production' && <Analytics />}
+      </body>
     </html>
   );
 }
