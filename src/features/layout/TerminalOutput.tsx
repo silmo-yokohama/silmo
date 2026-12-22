@@ -6,6 +6,7 @@ import { CodeView } from '@/components/ui/code/CodeView';
 import { kinako, type Place } from '@/domain/terminal/lines';
 
 import { CommitGraph } from './CommitGraph';
+import { Delivery } from './Delivery';
 import type { TerminalLine } from './terminal-state';
 import { useReducedMotion } from './useReducedMotion';
 
@@ -45,9 +46,9 @@ function ClaudeWelcome() {
       <p className="claude-title">
         Claude Code <span className="text-muted">v2.1.71</span>
       </p>
-      <div className="grid justify-items-center gap-2 text-center">
+      <div className="grid justify-items-center text-center">
         <p className="font-semibold text-bright">Welcome back!</p>
-        <pre aria-hidden="true" className="text-left leading-tight text-term-error">
+        <pre aria-hidden="true" className="my-0.5 text-left leading-[1.15] text-term-error">
           {kinako()}
         </pre>
         <div className="text-muted">
@@ -156,6 +157,13 @@ export function OutputRow({ line, onCommand, disabled }: Props) {
       return <ClaudeWelcome />;
     case 'train':
       return <Train />;
+    case 'delivery':
+      return (
+        <Delivery
+          outcome={line.outcome}
+          renderLine={(item) => <OutputRow line={item} onCommand={onCommand} disabled={disabled} />}
+        />
+      );
     case 'retry':
       return (
         <button type="button" className="terminal-chip my-1" onClick={line.retry}>

@@ -177,7 +177,7 @@ export function readmeSource(profile: Profile, works: readonly Work[], now: Year
     '',
     `- ${profile.fullName}（${profile.handle}）。${profile.location}で働いています`,
     ...(months > 0
-      ? [`- 経験: ${formatYears(months)}（[業務経歴](works/README.md) の期間から計算）`]
+      ? [`- 経験: ${formatYears(months)}（[業務経歴](works/README.md)の期間から計算）`]
       : []),
     `- 得意: ${top.map((skill) => skill.name).join('、')}（[ほかのスキル](skills.yml)）`,
     ...profile.links.map((link) => `- ${link.label}: [${link.url}](${link.url})`),

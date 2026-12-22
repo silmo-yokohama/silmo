@@ -1,12 +1,17 @@
 // 仕様: SCR-terminal
 import { bootedLines } from '@/domain/terminal/boot';
+import type { Outcome } from '@/domain/terminal/delivery';
 import type { Greeting, OutputLine, Result, Shell, Step } from '@/domain/terminal/lines';
 
 /** 画面に残す行の上限。流し続けても、重くならない数にした */
 const MAX_LINES = 1000;
 
-/** 読み込みに失敗したときの「もう一度試す」。押すと、失敗した画面をその場で読み直す */
-export type TerminalLine = OutputLine | { kind: 'retry'; retry: () => void };
+export type TerminalLine =
+  | OutputLine
+  /** 読み込みに失敗したときの「もう一度試す」。押すと、失敗した画面をその場で読み直す */
+  | { kind: 'retry'; retry: () => void }
+  /** 問い合わせを送っている間の進み具合 */
+  | { kind: 'delivery'; outcome: Promise<Outcome> };
 
 export type TerminalState = {
   lines: { id: number; line: TerminalLine }[];

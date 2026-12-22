@@ -30,7 +30,7 @@ const centerDiv = (): Step[] => {
     ['text-align: center !important;', '[#          ]'],
   ];
   return [
-    say(200, 'div を真ん中に置きます'),
+    say(200, 'divを真ん中に置きます'),
     ...tries.map(([css, box]) => say(520, `${box.padEnd(14)}${css}`)),
     say(1400, '[     #     ] display: grid; place-items: center;', 'ok'),
     say(600, '横は真ん中になりました。', 'ok'),
@@ -47,7 +47,7 @@ const fridayDeploy = (): Step[] => [
   say(700, '本当に？ [y/N] y'),
   say(700, '今日、金曜ですよ？ [y/N] y'),
   say(900, 'このあとの予定は？ [飲みに行く / 朝まで見守る] 飲みに行く'),
-  say(900, 'デプロイを中止しました。酔うと直せないので、月曜の 10:00 に出します。', 'error'),
+  say(900, 'デプロイを中止しました。酔うと直せないので、月曜の10:00に出します。', 'error'),
   say(500, 'お疲れさまでした。よい週末を。', 'muted'),
 ];
 
@@ -87,7 +87,7 @@ import time
 
 from underground import vpn
 
-TARGET = "203.0.113.7"  # SilMo 本社 統合基盤
+TARGET = "203.0.113.7"  # SilMo本社 統合基盤
 STEPS = ["偵察", "侵入", "権限取得", "データ収集", "持ち出し"]
 
 
@@ -107,7 +107,7 @@ if __name__ == "__main__":
     name: 'center_div.py',
     run: centerDiv,
     source: `#!/usr/bin/env python3
-# div を真ん中に置く。2008年からの課題
+# divを真ん中に置く。2008年からの課題
 from css import tricks
 
 div = "#"
@@ -117,7 +117,7 @@ for trick in tricks:
         print("できた")
         break
 else:
-    print("table で組みます")
+    print("tableで組みます")
 `,
   },
   {

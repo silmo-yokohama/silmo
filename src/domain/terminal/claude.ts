@@ -106,7 +106,7 @@ export function claude(args: readonly string[], context: CommandContext): Result
   if (once) return { lines: [error(prompt ? sessionLimit(context.now) : NO_PROMPT)] };
   const welcome: OutputLine[] = [
     { kind: 'claude' },
-    muted('本物のClaudeにはつながっていません。打った文字は、どこにも送りません。'),
+    muted('本物のClaudeではありません。入力は送信しません。'),
   ];
   const shell = { place: 'claude' } as const;
   if (!prompt) return { lines: welcome, shell };

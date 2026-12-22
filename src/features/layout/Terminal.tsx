@@ -18,6 +18,7 @@ import { languageOf } from '@/domain/files';
 import { bootSteps } from '@/domain/terminal/boot';
 import { EXIT_CLAUDE } from '@/domain/terminal/claude';
 import { runCommand } from '@/domain/terminal/commands';
+import { mailCommand } from '@/domain/terminal/delivery';
 import {
   candidates,
   complete,
@@ -35,6 +36,7 @@ import {
   type TerminalData,
 } from '@/domain/terminal/lines';
 
+import type { ShowDelivery } from './editor-context';
 import { BinarySpinner, Spinner, ThinkingSpinner } from './Spinner';
 import { INITIAL_STATE, terminalReducer } from './terminal-state';
 import { OutputRow, Prompt } from './TerminalOutput';
@@ -51,6 +53,8 @@ const FOLLOW_MARGIN = 16;
 export type TerminalHandle = {
   /** コマンドを打って動かす。何か流れていたら、それを終わらせてから打つ */
   run: (command: string) => void;
+  /** 問い合わせを送る進み具合を出す。打つ所はふさがない */
+  deliver: ShowDelivery;
 };
 
 export type Failure = { file: string; retry: () => void };
@@ -355,6 +359,17 @@ export function Terminal(props: Props) {
       }
       following.current = true;
       setAuto({ command, keepsDraft });
+    },
+    deliver: (subject, outcome) => {
+      following.current = true;
+      dispatch({
+        type: 'printed',
+        lines: [
+          // コンテナの外では `mail` が動かないので、外にいるときも中で打ったことにする
+          { kind: 'input', place: 'container', text: mailCommand(subject) },
+          { kind: 'delivery', outcome },
+        ],
+      });
     },
   }));
 

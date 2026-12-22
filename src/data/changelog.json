@@ -7,6 +7,11 @@
   {
     "date": "2026-12-22",
     "kind": "feat",
+    "summary": "お問い合わせのフォームをエディタの中に追加"
+  },
+  {
+    "date": "2026-12-22",
+    "kind": "feat",
     "summary": "ジョークスクリプトとブランチを追加。git log で経歴を見られるように"
   },
   {
@@ -27,7 +32,7 @@
   {
     "date": "2026-12-18",
     "kind": "chore",
-    "summary": "Next.js をセキュリティ修正の入った 16.5.2 に上げる"
+    "summary": "Next.jsをセキュリティ修正の入った16.5.2に上げる"
   },
   {
     "date": "2026-02-08",
@@ -52,6 +57,6 @@
   {
     "date": "2026-02-06",
     "kind": "init",
-    "summary": "Laravel から Next.js へ移行"
+    "summary": "LaravelからNext.jsへ移行"
   }
 ]

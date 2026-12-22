@@ -250,6 +250,7 @@ function runInContainer(context: CommandContext, name: string, args: string[]): 
     case 'learning':
       return { lines: [], open: 'learning.md' };
     case 'contact':
+    case 'mail':
       return { lines: [], open: 'CONTACT.md' };
     case 'sheet':
       return { lines: [text('スキルシートは、このあと作ります。', 'muted')] };
@@ -337,7 +338,7 @@ function runOnHost(context: CommandContext, name: string, args: string[]): Resul
   return {
     lines: [
       text(`zsh: command not found: ${name}`, 'error'),
-      ...(name === 'silmo' ? [text('silmo はコンテナの中にいます。', 'muted')] : []),
+      ...(name === 'silmo' ? [text('silmoはコンテナの中にいます。', 'muted')] : []),
       ...(COMMANDS.some((item) => item.name === name)
         ? [text(`${name} はコンテナの中にあります。`, 'muted')]
         : []),

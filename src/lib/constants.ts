@@ -103,13 +103,7 @@ export const TECH_SKILLS = {
 } as const;
 
 /** お問い合わせの件名選択肢 */
-export const CONTACT_SUBJECTS = [
-  { value: 'general', label: '一般的なお問い合わせ' },
-  { value: 'consultation', label: '案件のご相談' },
-  { value: 'estimate', label: 'お見積もりのご依頼' },
-  { value: 'bug', label: '不具合のご報告' },
-  { value: 'other', label: 'その他' },
-] as const;
+export { CONTACT_SUBJECTS } from '@/domain/contact';
 
 /** ブログカテゴリ */
 export const BLOG_CATEGORIES = [

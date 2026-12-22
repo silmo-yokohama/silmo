@@ -26,7 +26,7 @@ export const careerLog = ({ works }: Pick<TerminalData, 'works'>) =>
 function log(data: TerminalData): Result {
   return {
     lines: [
-      muted('案件ごとにブランチを切り、終わったら main にマージしています。押すと開きます'),
+      muted('案件ごとにブランチを切り、終わったらmainにマージしています。押すと開きます'),
       { kind: 'graph', rows: careerLog(data) },
     ],
   };
@@ -112,14 +112,14 @@ export function git([sub = '', ...rest]: string[], { data }: CommandContext): Re
       return {
         lines: [
           text('^a1c9e2f (SilMo 2008-04-01) すべての行'),
-          muted('書いたのは全部 SilMo です。責任も取ります。'),
+          muted('書いたのは全部SilMoです。責任も取ります。'),
         ],
       };
     case 'push':
       if (rest.some((arg) => arg === '-f' || arg.startsWith('--force'))) {
         return {
           lines: [
-            error('! [rejected] main -> main (force push は禁止されています)'),
+            error('! [rejected] main -> main (force pushは禁止されています)'),
             muted('力ずくはやめて、話し合いで解決しましょう。'),
           ],
         };
