@@ -148,6 +148,8 @@ export function EditorFrame({ data, motd, virtualSources, links, children }: Pro
     if (!item) return;
     addTab(file);
     setMenuOpen(false);
+    // ソースを読んでいた人が開いても、選ぶ欄のある画面から始める
+    if (file === SETTINGS_FILE && current !== file) setMode('preview');
     if (item.path === null) return setVirtual(file);
     if (item.path === path) return setVirtual(null);
     // 住所のないファイルは、移り終わるまで出しておく。先に消すと、下にあるページが一瞬出る

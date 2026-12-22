@@ -57,7 +57,7 @@ function onStorage({ key }: StorageEvent) {
   if (key === SETTINGS_KEY || key === null) update(parseSettings(read()));
 }
 
-function subscribe(listener: () => void) {
+export function subscribeSettings(listener: () => void) {
   if (listeners.size === 0) window.addEventListener('storage', onStorage);
   listeners.add(listener);
   return () => {
@@ -67,4 +67,4 @@ function subscribe(listener: () => void) {
 }
 
 export const useSettings = () =>
-  useSyncExternalStore(subscribe, getSettings, () => DEFAULT_SETTINGS);
+  useSyncExternalStore(subscribeSettings, getSettings, () => DEFAULT_SETTINGS);

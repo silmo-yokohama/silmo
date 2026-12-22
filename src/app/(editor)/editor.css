@@ -31,8 +31,10 @@
   --color-field: #222222;
   --color-chip: #262626;
   --color-code: #2b2b2b;
+  --color-input: #2b2b2b;
+  --color-shadow: #00000073;
   --color-field-line: #6e6e6e;
-  --color-line-number: #8b8b8b;
+  --color-line-number: #8d8d8d;
   --color-level-off: #4a4a4a;
   --color-note: #2b2613;
   --color-note-line: #5a4a1e;
@@ -84,7 +86,9 @@
     --color-button-ink: #ffffff;
     --color-field: #ffffff;
     --color-chip: #f8f8f8;
-    --color-code: #ffffff;
+    --color-code: #e8e8e8;
+    --color-input: #ffffff;
+    --color-shadow: #00000026;
     --color-field-line: #767676;
     --color-line-number: #6a717c; /* ★ */
     --color-level-off: #cecece;
@@ -94,7 +98,7 @@
     --color-tok-key: #0451a5;
     --color-tok-string: #a31515;
     --color-tok-number: #098155; /* ★ */
-    --color-tok-comment: #008000;
+    --color-tok-comment: #008000; /* ★ */
     --color-tok-heading: #800000;
   }
   [data-theme='monokai'] {
@@ -117,23 +121,25 @@
     --color-file-docker: #ae81ff;
     --color-term-ok: #a6e22e;
     --color-term-path: #ae81ff;
-    --color-term-error: #fa4e8c; /* ★ */
+    --color-term-error: #fa5591; /* ★ */
     --color-term-warning: #e2e22e;
     --color-button: #75715e;
     --color-button-ink: #ffffff;
     --color-field: #414339;
     --color-chip: #34352f;
     --color-code: #414339;
+    --color-input: #414339;
+    --color-shadow: #00000073;
     --color-field-line: #90908a;
-    --color-line-number: #90908a;
+    --color-line-number: #989892; /* ★ */
     --color-level-off: #5b5a4e;
     --color-note: #34352f;
     --color-note-line: #75715e;
     --color-note-ink: #e6db74;
-    --color-tok-key: #fa4e8c; /* ★ */
+    --color-tok-key: #fb5f97; /* ★ */
     --color-tok-string: #e6db74;
-    --color-tok-number: #ae81ff;
-    --color-tok-comment: #94907c; /* ★ */
+    --color-tok-number: #ae81ff; /* ★ */
+    --color-tok-comment: #9b9885; /* ★ */
     --color-tok-heading: #a6e22e;
   }
   [data-theme='dracula'] {
@@ -163,8 +169,10 @@
     --color-field: #343746;
     --color-chip: #343746;
     --color-code: #343746;
+    --color-input: #343746;
+    --color-shadow: #00000073;
     --color-field-line: #6272a4;
-    --color-line-number: #8692b9; /* ★ */
+    --color-line-number: #909cbf; /* ★ */
     --color-level-off: #6272a4;
     --color-note: #343746;
     --color-note-line: #6272a4;
@@ -172,7 +180,7 @@
     --color-tok-key: #8be9fd;
     --color-tok-string: #f1fa8c;
     --color-tok-number: #bd93f9;
-    --color-tok-comment: #8692b9; /* ★ */
+    --color-tok-comment: #909cbf; /* ★ */
     --color-tok-heading: #bd93f9;
   }
 }
@@ -262,7 +270,7 @@
         visibility 0.18s;
       padding-bottom: env(safe-area-inset-bottom);
       &[data-open='true'] {
-        @apply visible translate-x-0 shadow-[8px_0_24px_rgb(0_0_0/0.45)];
+        @apply visible translate-x-0 shadow-[8px_0_24px_var(--color-shadow)];
         /* 開くときはすぐ見えるようにする。隠れている間は、中のボタンへフォーカスを移せない */
         transition: transform 0.18s ease-out;
       }
@@ -307,8 +315,16 @@
       outline-offset: -1px;
     }
   }
-  .tree-row[data-problem] {
+  .tree-row[data-problem]:not(:hover, [aria-current]) {
     @apply text-term-error;
+  }
+  /* 選んだ行とマウスを載せた行は背景が明るいので、印と名前を一番明るい色にそろえる */
+  .tree-row:is(:hover, [aria-current]) {
+    @apply text-bright;
+    & > span[aria-hidden] {
+      /* 印の色は Tailwind のクラスで付けてあり、そのままでは負ける */
+      color: inherit !important;
+    }
   }
   .tree-folder {
     @apply pl-4 text-folder md:pl-5;
@@ -442,7 +458,7 @@
     height: var(--terminal-height, 300px);
     max-height: 70dvh;
     @media (width < 48rem) {
-      @apply border-line-strong shadow-[0_-8px_24px_rgb(0_0_0/0.45)];
+      @apply border-line-strong shadow-[0_-8px_24px_var(--color-shadow)];
       height: var(--terminal-height, 38dvh);
       animation: terminal-rise 0.2s ease-out;
     }
@@ -583,7 +599,7 @@
     --problem: var(--color-term-warning);
   }
   .code-line[data-problem] {
-    background: color-mix(in srgb, var(--problem) 9%, transparent);
+    background: color-mix(in srgb, var(--problem) 5%, transparent);
   }
   .code-squiggle {
     text-decoration: underline wavy var(--problem) 1px;
@@ -617,6 +633,10 @@
   /* プレビュー */
   .file-note {
     @apply mx-5 mt-4 max-w-[720px] rounded border border-note-line bg-note px-3 py-2 text-xs leading-relaxed text-note-ink md:mx-12;
+  }
+  /* 本文の外にある注意書き。中にあるものは、本文と一緒に大きさが変わる */
+  main > .file-note {
+    zoom: var(--text-zoom);
   }
   .preview {
     @apply max-w-[720px] px-5 pt-4.5 pb-12 text-sm leading-[1.75] md:mx-12 md:px-0 md:pt-5;
@@ -735,7 +755,7 @@
     }
     & :is(input, select, textarea) {
       /* iPhone の Safari は、16px より小さい入力欄を選ぶと画面を拡大する。横向きの幅は PC と重なるので、幅では分けない */
-      @apply block w-full rounded border border-field-line bg-code px-3 text-ink;
+      @apply block w-full rounded border border-field-line bg-input px-3 text-ink;
       font-size: var(--input-size);
       &[aria-invalid='true'] {
         @apply border-term-error;
@@ -794,7 +814,7 @@
       @apply mt-6;
     }
     & :is(select, .settings-search) {
-      @apply h-11 rounded border border-field-line bg-code px-3 text-ink md:h-8;
+      @apply h-11 rounded border border-field-line bg-input px-3 text-ink md:h-8;
       font-size: var(--input-size);
       @media (width >= 48rem) and (pointer: fine) {
         font-size: inherit;

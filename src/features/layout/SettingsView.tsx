@@ -34,12 +34,9 @@ function SettingRow({ item, settings }: { item: SettingItem; settings: Settings 
             id={id}
             type="checkbox"
             checked={value}
-            aria-describedby={`${id}-note`}
             onChange={(event) => changeSettings({ [item.id]: event.target.checked })}
           />
-          <label id={`${id}-note`} htmlFor={id}>
-            {description}
-          </label>
+          <label htmlFor={id}>{description}</label>
         </p>
       ) : (
         <>
@@ -94,7 +91,12 @@ export function SettingsView() {
             <button
               key={name}
               type="button"
-              onClick={() => document.getElementById(`${base}-${name}`)?.scrollIntoView()}
+              onClick={() => {
+                const heading = document.getElementById(`${base}-${name}`);
+                heading?.scrollIntoView();
+                // 続けて Tab で、その分類の設定へ進めるようにする
+                heading?.focus({ preventScroll: true });
+              }}
             >
               {name}
             </button>
@@ -103,7 +105,9 @@ export function SettingsView() {
         <div className="min-w-0">
           {categories.map((name) => (
             <section key={name} aria-labelledby={`${base}-${name}`}>
-              <h2 id={`${base}-${name}`}>{name}</h2>
+              <h2 id={`${base}-${name}`} tabIndex={-1}>
+                {name}
+              </h2>
               {found
                 .filter(({ category }) => category === name)
                 .map((item) => (

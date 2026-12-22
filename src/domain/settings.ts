@@ -21,10 +21,16 @@ export const DEFAULT_SETTINGS: Settings = {
   bootAnimation: true,
 };
 
+/** settings.json に書く名前 */
+const KEYS: Record<keyof Settings, string> = {
+  theme: 'appearance.theme',
+  fontSize: 'appearance.fontSize',
+  indent: 'editor.indent',
+  bootAnimation: 'terminal.bootAnimation',
+};
+
 type Item<Id extends keyof Settings> = {
   id: Id;
-  /** settings.json に書く名前 */
-  key: string;
   category: string;
   title: string;
   description: string;
@@ -36,7 +42,6 @@ export type SettingItem = { [Id in keyof Settings]: Item<Id> }[keyof Settings];
 export const SETTING_ITEMS: readonly SettingItem[] = [
   {
     id: 'theme',
-    key: 'appearance.theme',
     category: '表示',
     title: '配色テーマ',
     description: '画面全体の色を選びます。',
@@ -50,7 +55,6 @@ export const SETTING_ITEMS: readonly SettingItem[] = [
   },
   {
     id: 'fontSize',
-    key: 'appearance.fontSize',
     category: '表示',
     title: '文字の大きさ',
     description: '本文の文字の大きさ（px）です。ソースとターミナルも一緒に変わります。',
@@ -58,7 +62,6 @@ export const SETTING_ITEMS: readonly SettingItem[] = [
   },
   {
     id: 'indent',
-    key: 'editor.indent',
     category: 'エディタ',
     title: 'インデント',
     description: 'ソースの字下げをそろえます。Markdownはそのままです。',
@@ -71,7 +74,6 @@ export const SETTING_ITEMS: readonly SettingItem[] = [
   },
   {
     id: 'bootAnimation',
-    key: 'terminal.bootAnimation',
     category: 'ターミナル',
     title: '起動演出',
     description: 'サイトを開いたときに、docker composeの起動演出を流します。',
@@ -84,31 +86,43 @@ export const SETTING_ITEMS: readonly SettingItem[] = [
 
 /** settings.json の形にする。ブラウザに残すのも、ソースに出すのも同じ文にする */
 export function settingsSource(settings: Settings): string {
-  const entries = SETTING_ITEMS.map(({ id, key }) => [key, settings[id]]);
+  const entries = SETTING_ITEMS.map(({ id }) => [KEYS[id], settings[id]]);
   return `${JSON.stringify(Object.fromEntries(entries), null, 2)}\n`;
 }
 
 /** 残した文を読む。壊れた文や、もうない選択肢は、最初の値に戻す */
 export function parseSettings(source: string | null): Settings {
-  let saved: unknown;
+  let file: unknown;
   try {
-    saved = JSON.parse(source ?? '');
+    file = JSON.parse(source ?? '');
   } catch {
     return DEFAULT_SETTINGS;
   }
-  if (typeof saved !== 'object' || saved === null) return DEFAULT_SETTINGS;
-  const values = new Map(Object.entries(saved));
-  const valid = SETTING_ITEMS.flatMap(({ id, key, choices }) =>
-    choices.some(({ value }) => value === values.get(key)) ? [[id, values.get(key)]] : [],
-  );
+  if (typeof file !== 'object' || file === null) return DEFAULT_SETTINGS;
+  const values = new Map(Object.entries(file));
+  const valid = SETTING_ITEMS.flatMap(({ id, choices }) => {
+    const saved = values.get(KEYS[id]);
+    return choices.some(({ value }) => value === saved) ? [[id, saved]] : [];
+  });
   return { ...DEFAULT_SETTINGS, ...Object.fromEntries(valid) };
 }
+
+/**
+ * 残してある配色と文字の大きさを、画面を描く前に効かせるスクリプト。React を待つと、ダークの色が一瞬見える。
+ * 知らない値が入っていても、CSS に当たらないだけなので確かめない。このあと枠が読み直して整える
+ */
+export const APPEARANCE_SCRIPT = `try {
+  const saved = JSON.parse(localStorage.getItem(${JSON.stringify(SETTINGS_KEY)}));
+  const root = document.documentElement;
+  root.dataset.theme = saved[${JSON.stringify(KEYS.theme)}];
+  root.style.setProperty('--font-size', saved[${JSON.stringify(KEYS.fontSize)}]);
+} catch {}`;
 
 /** 題、説明、選択肢、settings.json の名前のどれかに、打った言葉が全部入っている設定 */
 export function searchSettings(query: string): SettingItem[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  return SETTING_ITEMS.filter(({ key, category, title, description, choices }) => {
-    const text = [key, category, title, description, ...choices.map(({ label }) => label)]
+  return SETTING_ITEMS.filter(({ id, category, title, description, choices }) => {
+    const text = [KEYS[id], category, title, description, ...choices.map(({ label }) => label)]
       .join(' ')
       .toLowerCase();
     return words.every((word) => text.includes(word));
