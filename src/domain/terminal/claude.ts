@@ -15,7 +15,7 @@ export const EXIT_CLAUDE = EXITS[0];
 
 /** 入力欄の下に並べる候補。押すだけでも抜けられるように、スマホの幅で `/exit` が見える並びにする */
 export const CLAUDE_BUTTONS: readonly string[] = [
-  'div を真ん中に置いて',
+  'divを真ん中に置いて',
   '/login',
   EXIT_CLAUDE,
   '二日酔いに効くコードを書いて',
@@ -41,7 +41,7 @@ export function claude(args: readonly string[]): Result {
   return {
     lines: [
       { kind: 'claude' },
-      muted('本物の Claude にはつながっていません。打った文字は、どこにも送りません。'),
+      muted('本物のClaudeにはつながっていません。打った文字は、どこにも送りません。'),
       ...(prompt ? [{ kind: 'input', place: 'claude', text: prompt } as const] : []),
       ...(prompt ? chat(prompt).lines : []),
     ],
