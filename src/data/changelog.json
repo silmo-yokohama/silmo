@@ -1,0 +1,62 @@
+[
+  {
+    "date": "2026-12-22",
+    "kind": "feat",
+    "summary": "ジョークスクリプト、ブランチ、更新履歴を追加",
+    "file": "_script/soreppoi.py"
+  },
+  {
+    "date": "2026-12-22",
+    "kind": "feat",
+    "summary": "ターミナルを追加。docker compose up で立ち上がる",
+    "file": "compose.yaml"
+  },
+  {
+    "date": "2026-12-22",
+    "kind": "style",
+    "summary": "サイト全体をコードエディタ風に作り直し",
+    "file": "README.md"
+  },
+  {
+    "date": "2026-12-22",
+    "kind": "feat",
+    "summary": "プライバシーポリシーと利用規約を追加",
+    "file": "PRIVACY.md"
+  },
+  {
+    "date": "2026-12-18",
+    "kind": "chore",
+    "summary": "Next.js をセキュリティ修正の入った 16.5.2 に上げる",
+    "file": "package.json"
+  },
+  {
+    "date": "2026-02-08",
+    "kind": "style",
+    "summary": "サイトのアイコンを猫のロゴに変える",
+    "file": "README.md"
+  },
+  {
+    "date": "2026-02-08",
+    "kind": "fix",
+    "summary": "プロフィールとスキルの段階を今に合わせる",
+    "file": "skills.yml"
+  },
+  {
+    "date": "2026-02-07",
+    "kind": "content",
+    "summary": "業務経歴を見本から本物に入れ替える",
+    "file": "works/README.md"
+  },
+  {
+    "date": "2026-02-07",
+    "kind": "style",
+    "summary": "サイトをレトロゲーム風にする",
+    "file": "README.md"
+  },
+  {
+    "date": "2026-02-06",
+    "kind": "init",
+    "summary": "ポートフォリオサイトを作り始める",
+    "file": "README.md"
+  }
+]

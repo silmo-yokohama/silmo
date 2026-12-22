@@ -16,6 +16,7 @@ import {
   type Result,
   type TerminalData,
 } from './lines';
+import { SCRIPT_FOLDER, scriptCommand, scriptOf } from './scripts';
 
 /** 打った道筋を、一覧と同じ書き方にそろえる */
 function normalize(file: string): string {
@@ -102,8 +103,11 @@ function projects({ data, now }: CommandContext, key?: string): Result {
 function ls({ data }: CommandContext, args: readonly string[]): Result {
   const all = args.some((arg) => /^-\w*a/.test(arg));
   const target = normalize(args.find((arg) => !arg.startsWith('-')) ?? '').replace(/^\.$/, '');
-  const fileRow = (item: SiteFile) =>
-    row('file', baseName(item.file), `code ${item.file}`, { note: item.label });
+  const fileRow = (item: SiteFile) => {
+    const script = scriptOf(item.file);
+    if (script) return row('exec', `${script.name}*`, scriptCommand(script.name));
+    return row('file', baseName(item.file), `code ${item.file}`, { note: item.label });
+  };
 
   if (target) {
     const children = data.files.filter(({ file }) => file.startsWith(`${target}/`));
@@ -138,7 +142,7 @@ function code({ data }: CommandContext, arg?: string): Result {
   return {
     lines: [
       text(`code: ${arg}: No such file or directory`, 'error'),
-      row('ls', '一覧を出す', 'ls'),
+      row('ls', '一覧を出す', name === SCRIPT_FOLDER ? `ls ${name}` : 'ls'),
     ],
   };
 }
@@ -323,6 +327,10 @@ function runOnHost(context: CommandContext, name: string, args: string[]): Resul
           : []),
       ],
     };
+  }
+  // リポジトリは外にもあるので、この2つは外でも動く。画面のボタンからも打たれる
+  if (name === 'git' || name === 'python') {
+    return runJoke(name, args, context) ?? { lines: [] };
   }
   if (name === 'exit') {
     return {

@@ -19,6 +19,8 @@
   --color-folder: #dcb67a;
   --color-file-md: #519aba;
   --color-file-yml: #cbcb41;
+  --color-file-py: #7fb0dc;
+  --color-file-docker: #4fb3d9;
   --color-term-ok: #73c991;
   --color-term-path: #c586c0;
   --color-term-error: #f48771;
@@ -147,6 +149,9 @@
       outline-offset: -1px;
     }
   }
+  .tree-row[data-broken] {
+    @apply text-term-ok;
+  }
   .tree-folder {
     @apply pl-4 text-folder md:pl-5;
   }
@@ -179,6 +184,36 @@
       &:focus-visible > span {
         @apply opacity-100;
       }
+    }
+  }
+
+  /* ブランチの一覧と更新履歴。PC では左下に、スマホでは下からせり上げて出す */
+  .branch-dialog {
+    @apply fixed top-auto bottom-0 left-0 m-0 max-h-[75dvh] w-full max-w-none overflow-y-auto overscroll-contain border-t border-line-strong bg-panel pb-3 text-ink md:bottom-7 md:left-2 md:w-[460px] md:rounded-md md:border;
+    padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+    &::backdrop {
+      @apply bg-black/40 md:bg-transparent;
+    }
+    & h2 {
+      @apply px-4 pt-3 pb-1.5 text-[11px] tracking-wider text-muted;
+    }
+  }
+  .branch-row {
+    @apply flex min-h-11 w-full items-center gap-2.5 px-4 text-left font-code text-xs hover:bg-hover hover:text-bright md:min-h-7;
+    &[aria-current] {
+      @apply text-bright;
+    }
+  }
+  .commit-row {
+    @apply relative grid w-full grid-cols-[4.5rem_1fr] gap-x-2 py-2 pr-4 pl-9 text-left text-xs leading-5 hover:bg-hover hover:text-bright md:py-1;
+    /* コミットの点と、それをつなぐ線 */
+    &::before {
+      @apply absolute inset-y-0 left-[19px] w-px bg-line-strong;
+      content: '';
+    }
+    &::after {
+      @apply absolute top-[15px] left-4 size-[7px] rounded-full bg-link md:top-[11px];
+      content: '';
     }
   }
 
@@ -315,6 +350,25 @@
     @apply min-w-0 flex-1 pr-4;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+  }
+  /* バグったファイル。行と行番号をわざとずらす */
+  .broken-file {
+    @apply overflow-x-hidden;
+    & .code-line:nth-child(3n) {
+      transform: translateX(7px) skewX(-8deg);
+    }
+    & .code-line:nth-child(5n + 2) {
+      transform: translateX(-4px);
+      text-shadow:
+        2px 0 #f4877199,
+        -2px 0 #4daafc99;
+    }
+    & .code-line:nth-child(4n) .code-number::before {
+      content: 'NaN';
+    }
+    & .code-line:nth-child(7n) .code-number::before {
+      content: '-1';
+    }
   }
   .tok-key {
     color: #569cd6;

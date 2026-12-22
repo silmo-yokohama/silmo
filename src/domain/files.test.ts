@@ -30,6 +30,7 @@ describe('ツリー', () => {
   test('フォルダを先に置き、中は README.md から始める', () => {
     const tree = toTree(files);
     expect(tree.map((node) => (node.type === 'folder' ? node.name : node.item.file))).toEqual([
+      '_script',
       'works',
       'projects',
       'README.md',
@@ -38,19 +39,28 @@ describe('ツリー', () => {
       'learning.md',
       'PRIVACY.md',
       'TERMS.md',
+      'compose.yaml',
+      'Dockerfile',
       'package.json',
       '.gitignore',
     ]);
-    expect(tree[0].type === 'folder' && tree[0].children.map(({ file }) => file)).toEqual([
+    expect(tree[1].type === 'folder' && tree[1].children.map(({ file }) => file)).toEqual([
       'works/README.md',
       'works/a.md',
     ]);
   });
 
-  test('住所は重ならず、package.json と .gitignore には住所がない', () => {
+  test('住所は重ならず、遊びのファイルには住所がない', () => {
     const paths = files.map(({ path }) => path).filter((path) => path !== null);
     expect(new Set(paths).size).toBe(paths.length);
     expect(files.filter(({ path }) => path === null).map(({ file }) => file)).toEqual([
+      '_script/soreppoi.py',
+      '_script/center_div.py',
+      '_script/estimate.py',
+      '_script/friday_deploy.py',
+      '_script/neko.py',
+      'compose.yaml',
+      'Dockerfile',
       'package.json',
       '.gitignore',
     ]);

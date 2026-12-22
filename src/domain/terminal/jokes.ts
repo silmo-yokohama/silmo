@@ -1,4 +1,5 @@
 // 仕様: SCR-play
+import { git } from './git';
 import {
   row,
   text,
@@ -7,8 +8,10 @@ import {
   type Result,
   type TerminalData,
 } from './lines';
+import { python, runDirectly } from './python';
+import { scriptCommand, SCRIPTS } from './scripts';
 
-/** `???` のボタンが打つコマンド */
+/** 返事をするだけのジョークのコマンド */
 export const JOKE_COMMANDS = [
   'git status',
   'git blame',
@@ -28,55 +31,17 @@ export const JOKE_COMMANDS = [
   'curl silmo.jp',
 ] as const;
 
+/** `???` のボタンが打つコマンド */
+export const RANDOM_COMMANDS: readonly string[] = [
+  ...JOKE_COMMANDS,
+  ...SCRIPTS.map(({ name }) => scriptCommand(name)),
+];
+
 const muted = (value: string) => text(value, 'muted');
 const error = (value: string) => text(value, 'error');
 const ok = (value: string) => text(value, 'ok');
 
 const CAT = [' /\\_/\\', '( o.o )  きなこ', ' > ^ <   にゃ'].join('\n');
-
-function git([sub = '', ...rest]: string[], { freelanceYears }: TerminalData): OutputLine[] {
-  switch (sub) {
-    case 'status':
-      return [
-        text('On branch freelance'),
-        text(`Your branch is ahead of 'origin/kaisha' by ${freelanceYears} years.`),
-        muted('  (use "git push" to publish your career)'),
-        ok('nothing to commit, working tree clean'),
-      ];
-    case 'log':
-    case 'branch':
-    case 'checkout':
-    case 'switch':
-      // 更新履歴とブランチ遊びは「遊び」のまとまりで作る（docs/roadmap.md の7）
-      return [muted(`git ${sub} は、このあと作ります。`)];
-    case 'blame':
-      return [
-        text('^a1c9e2f (SilMo 2008-04-01) すべての行'),
-        muted('書いたのは全部 SilMo です。責任も取ります。'),
-      ];
-    case 'push':
-      if (rest.some((arg) => arg === '-f' || arg.startsWith('--force'))) {
-        return [
-          error('! [rejected] main -> main (force push は禁止されています)'),
-          muted('力ずくはやめて、話し合いで解決しましょう。'),
-        ];
-      }
-      return [text('Everything up-to-date'), muted('経歴は最新です。')];
-    case 'pull':
-      return [text('Already up to date.')];
-    case 'commit':
-      return [
-        text('On branch freelance'),
-        ok('nothing to commit, working tree clean'),
-        muted('今日の分はもう働きました。'),
-      ];
-    default:
-      return [
-        error(`git: '${sub}' is not a git command. See 'git --help'.`),
-        muted('使えるのは status / blame / push / pull / commit あたりです。'),
-      ];
-  }
-}
 
 function npm(name: string, [sub = '', ...rest]: string[], data: TerminalData): OutputLine[] {
   const { years, build } = data;
@@ -141,7 +106,10 @@ export function runJoke(name: string, args: string[], context: CommandContext): 
   const lines = (...items: OutputLine[]): Result => ({ lines: items });
   switch (name) {
     case 'git':
-      return { lines: git(args, data) };
+      return git(args, context);
+    case 'python':
+    case 'python3':
+      return python(args, context);
     case 'npm':
     case 'pnpm':
     case 'yarn':
@@ -234,6 +202,6 @@ export function runJoke(name: string, args: string[], context: CommandContext): 
         row('SEE ALSO', 'help', 'help'),
       );
     default:
-      return null;
+      return runDirectly(name, context);
   }
 }

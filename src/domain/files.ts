@@ -1,4 +1,5 @@
 // 仕様: SCR-common
+import { scriptFile, SCRIPTS } from './terminal/scripts';
 
 /**
  * エディタの画面を置く住所。作っている間は仮の住所に置き、公開のときに空にする。
@@ -6,10 +7,16 @@
  */
 export const EDITOR_BASE = '/editor';
 
-export type Language = 'markdown' | 'yaml' | 'json' | 'text';
+export type Language = 'markdown' | 'yaml' | 'json' | 'python' | 'docker' | 'text';
 
 /** ツリーに並ぶファイル。`path` は住所で、住所のないファイルは `null` */
-export type SiteFile = { file: string; path: string | null; label?: string };
+export type SiteFile = {
+  file: string;
+  path: string | null;
+  label?: string;
+  /** ブランチ遊びで増えた、バグったファイル */
+  broken?: true;
+};
 
 /** ファイルの道筋から住所を作る。`.md` だけ外し、フォルダの README.md はフォルダの住所にする */
 export function toPath(file: string): string {
@@ -35,11 +42,14 @@ export function fromPathname(pathname: string): string {
 
 export function languageOf(file: string): Language {
   if (file.endsWith('.md')) return 'markdown';
-  if (file.endsWith('.yml')) return 'yaml';
+  if (/\.ya?ml$/.test(file)) return 'yaml';
+  if (file.endsWith('.py')) return 'python';
+  if (file === 'Dockerfile') return 'docker';
   return file.endsWith('.json') ? 'json' : 'text';
 }
 
 const page = (file: string, label?: string): SiteFile => ({ file, path: toPath(file), label });
+const noPath = (file: string): SiteFile => ({ file, path: null });
 
 /** サイトの全部のファイル。並びがそのままツリーの並びになる */
 export function listFiles(
@@ -47,6 +57,7 @@ export function listFiles(
   projects: readonly { id: string; name: string }[],
 ): SiteFile[] {
   return [
+    ...SCRIPTS.map(({ name }) => noPath(scriptFile(name))),
     page('works/README.md', '業務経歴の一覧'),
     ...works.map((work) => page(`works/${work.id}.md`, work.title)),
     page('projects/README.md', '個人開発の一覧'),
@@ -57,8 +68,10 @@ export function listFiles(
     page('learning.md', '学習の記録'),
     page('PRIVACY.md', 'プライバシーポリシー'),
     page('TERMS.md', '利用規約'),
-    { file: 'package.json', path: null },
-    { file: '.gitignore', path: null },
+    noPath('compose.yaml'),
+    noPath('Dockerfile'),
+    noPath('package.json'),
+    noPath('.gitignore'),
   ];
 }
 

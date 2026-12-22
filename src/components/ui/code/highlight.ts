@@ -4,7 +4,7 @@
 export type TokenKind = 'key' | 'string' | 'number' | 'comment' | 'heading' | 'link' | 'text';
 export type Token = { kind: TokenKind; text: string };
 
-export type CodeLanguage = 'markdown' | 'yaml' | 'json' | 'text';
+export type CodeLanguage = 'markdown' | 'yaml' | 'json' | 'python' | 'docker' | 'text';
 
 const text = (value: string): Token[] => (value ? [{ kind: 'text', text: value }] : []);
 
@@ -73,6 +73,31 @@ function jsonLine(line: string): Token[] {
   return tokens;
 }
 
+const PYTHON_WORDS =
+  'import|from|as|def|return|for|in|if|else|elif|while|with|try|except|raise|break|not|and|or|is|None|True|False';
+const PYTHON = new RegExp(
+  `(#.*$)|(f?"(?:[^"\\\\]|\\\\.)*")|\\b(${PYTHON_WORDS})\\b|\\b(\\d+(?:\\.\\d+)?)\\b`,
+  'g',
+);
+
+function pythonLine(line: string): Token[] {
+  const tokens: Token[] = [];
+  let last = 0;
+  for (const match of line.matchAll(PYTHON)) {
+    const [whole, comment, quoted, word] = match;
+    const kind = comment ? 'comment' : quoted ? 'string' : word ? 'key' : 'number';
+    tokens.push(...text(line.slice(last, match.index)), { kind, text: whole });
+    last = match.index + whole.length;
+  }
+  return [...tokens, ...text(line.slice(last))];
+}
+
+function dockerLine(line: string): Token[] {
+  if (line.startsWith('#')) return [{ kind: 'comment', text: line }];
+  const [, instruction, rest] = /^([A-Z]+)( .*)$/.exec(line) ?? [];
+  return instruction ? [{ kind: 'key', text: instruction }, ...text(rest)] : text(line);
+}
+
 /** 1行ごとに色分けする。文字は増やしも減らしもしない */
 export function highlight(source: string, language: CodeLanguage): Token[][] {
   const lines = source.replace(/\n$/, '').split('\n');
@@ -85,6 +110,8 @@ export function highlight(source: string, language: CodeLanguage): Token[][] {
     if (language === 'markdown') return markdownLine(line);
     if (language === 'yaml') return yamlLine(line);
     if (language === 'json') return jsonLine(line);
+    if (language === 'python') return pythonLine(line);
+    if (language === 'docker') return dockerLine(line);
     return line.startsWith('#') ? [{ kind: 'comment', text: line }] : text(line);
   });
 }

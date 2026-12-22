@@ -14,19 +14,22 @@ import {
   type ReactNode,
 } from 'react';
 
+import { BUGFIX_BRANCHES, filesOnlyOn } from '@/domain/branches';
 import { CodeView } from '@/components/ui/code/CodeView';
 import { Icon } from '@/components/ui/Icon';
 import { EDITOR_BASE, fromPathname, languageOf, toHref } from '@/domain/files';
 import { formatDateTime } from '@/domain/terminal/commands';
 import type { TerminalData } from '@/domain/terminal/lines';
+import { scriptCommand, scriptFile, scriptOf, SCRIPTS } from '@/domain/terminal/scripts';
 
+import { BranchMenu } from './BranchMenu';
 import { ReportFailureContext, ViewModeContext, type ViewMode } from './editor-context';
 import { ModeSwitch } from './ModeSwitch';
 import { readSource } from './read-source';
 import { ResizeHandle } from './ResizeHandle';
 import { Sidebar, type SiteLinks } from './Sidebar';
 import { TabBar } from './TabBar';
-import { Terminal, type Failure } from './Terminal';
+import { Terminal, type Failure, type TerminalHandle } from './Terminal';
 import { useKeyboardArea } from './useKeyboardArea';
 
 /** ツリーの幅（px）。最初の幅はカンプに合わせ、下は README.md の名前が切れない所まで */
@@ -36,14 +39,20 @@ const TERMINAL = { initial: 300, min: 96, max: 640 };
 /** 本文が見えなくならないように、画面の上に残す高さ（px） */
 const EDITOR_MIN = 200;
 
+/** 住所のないファイルのうち、いつも同じ中身のもの */
+const FIXED_SOURCES: Record<string, string> = Object.fromEntries([
+  ...SCRIPTS.map(({ name, source }) => [scriptFile(name), source]),
+  ...BUGFIX_BRANCHES.flatMap(({ files }) => files.map(({ file, source }) => [file, source])),
+]);
+
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 
 type Props = {
   /** 全部のファイルと、コマンドの返事に使う中身 */
-  data: TerminalData;
+  data: Omit<TerminalData, 'branch'>;
   /** ターミナルが起動したときのひとこと */
   motd: string[];
-  /** 住所のないファイルの中身 */
+  /** 住所のないファイルのうち、データから作るものの中身 */
   virtualSources: Record<string, string>;
   links: SiteLinks;
   children: ReactNode;
@@ -64,7 +73,12 @@ function linkedPath(event: MouseEvent): string | null {
 
 /** エディタの枠。ファイルを移っても作り直されないので、タブ、大きさ、表示の切り替えが残る */
 export function EditorFrame({ data, motd, virtualSources, links, children }: Props) {
-  const { files, build } = data;
+  const { build } = data;
+  // ブランチ遊び。読み直すと元に戻る
+  const [branch, setBranch] = useState(build.branch);
+  const broken = filesOnlyOn(branch);
+  const files = [...data.files, ...broken];
+  const sourceOf = (file: string) => virtualSources[file] ?? FIXED_SOURCES[file];
   const pathname = usePathname();
   const router = useRouter();
   const offline = useOffline();
@@ -73,7 +87,7 @@ export function EditorFrame({ data, motd, virtualSources, links, children }: Pro
   const [target, setTarget] = useState<string | null>(null);
   const [failure, setFailure] = useState<Failure | null>(null);
   const path = fromPathname(pathname);
-  const pageFile = files.find((item) => item.path === path)?.file;
+  const pageFile = data.files.find((item) => item.path === path)?.file;
 
   const [mode, setMode] = useState<ViewMode>('preview');
   const [virtual, setVirtual] = useState<string | null>(null);
@@ -110,6 +124,25 @@ export function EditorFrame({ data, motd, virtualSources, links, children }: Pro
     setTarget(file);
     const href = toHref(item.path);
     startTransition(() => router.push(href, { scroll: false }));
+  };
+
+  const commandLine = useRef<TerminalHandle>(null);
+
+  /** ツリーで押したとき。スクリプトは、開くのに加えてターミナルで動かす */
+  const openFromTree = (file: string) => {
+    openFile(file);
+    const script = scriptOf(file);
+    if (!script) return;
+    setTerminalOpen(true);
+    commandLine.current?.run(scriptCommand(script.name));
+  };
+
+  /** ブランチを切り替える。前のブランチだけにあったファイルは、タブごと閉じる */
+  const switchBranch = (name: string) => {
+    const gone = broken.map(({ file }) => file);
+    setBranch(name);
+    setTabs((prev) => prev.filter((tab) => !gone.includes(tab)));
+    if (virtual && gone.includes(virtual)) setVirtual(null);
   };
 
   // 枠の中のリンクは、押したらタブで開く。ない住所のリンクは、ブラウザに任せる
@@ -239,7 +272,7 @@ export function EditorFrame({ data, motd, virtualSources, links, children }: Pro
             links={links}
             treeOpen={treeOpen}
             onToggleTree={() => setTreeOpen((open) => !open)}
-            onOpen={openFile}
+            onOpen={openFromTree}
           />
         </div>
         {treeOpen && (
@@ -279,7 +312,11 @@ export function EditorFrame({ data, motd, virtualSources, links, children }: Pro
             onScroll={(event) => positions.current.set(view, event.currentTarget.scrollTop)}
           >
             {virtual && (
-              <CodeView source={virtualSources[virtual] ?? ''} language={languageOf(virtual)} />
+              <div
+                className={broken.some(({ file }) => file === virtual) ? 'broken-file' : undefined}
+              >
+                <CodeView source={sourceOf(virtual) ?? ''} language={languageOf(virtual)} />
+              </div>
             )}
             <main hidden={virtual !== null}>
               <ReportFailureContext value={reportFailure}>
@@ -333,25 +370,27 @@ export function EditorFrame({ data, motd, virtualSources, links, children }: Pro
               </button>
             </div>
             <Terminal
-              data={data}
+              ref={commandLine}
+              data={{ ...data, files, branch }}
               motd={motd}
               current={current}
               loading={pending ? target : null}
               offline={offline}
               failure={failure}
-              readSource={async (file) => virtualSources[file] ?? readSource(file)}
+              readSource={async (file) => sourceOf(file) ?? readSource(file)}
               onOpen={openFile}
+              onSwitchBranch={switchBranch}
             />
           </section>
         </div>
       </div>
 
       <footer className="status-bar" inert={menuOpen}>
-        <span className="flex items-center gap-1">
-          <Icon name="branch" size={12} />
-          <span className="sr-only">ブランチ</span>
-          {build.branch}
-        </span>
+        <BranchMenu
+          data={{ ...data, branch }}
+          onSwitch={(name) => commandLine.current?.run(`git checkout ${name}`)}
+          onOpen={openFile}
+        />
         <span title="最後にビルドしたコミット">✓ {build.commit}</span>
         <span className="max-md:hidden">deployed {formatDateTime(build.deployedAt)}</span>
         <span className="flex-1" />

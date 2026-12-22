@@ -25,6 +25,8 @@ const data: TerminalData = {
     commit: 'abc1234',
     deployedAt: '2026-12-20T00:00:00.000Z',
   },
+  changelog: [{ date: '2026-12-22', kind: 'feat', summary: '画面を足す', file: 'README.md' }],
+  branch: 'main',
 };
 
 const run = (input: string, shell: Partial<Shell> = {}, extra: Partial<CommandContext> = {}) =>
@@ -34,6 +36,7 @@ const run = (input: string, shell: Partial<Shell> = {}, extra: Partial<CommandCo
     history: [],
     now: new Date('2026-12-22T01:05:00.000Z'),
     motd: 'ひとこと',
+    random: () => 0.5,
     ...extra,
   });
 

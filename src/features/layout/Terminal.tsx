@@ -3,6 +3,7 @@
 import {
   useEffect,
   useEffectEvent,
+  useImperativeHandle,
   useLayoutEffect,
   useReducer,
   useRef,
@@ -10,16 +11,17 @@ import {
   type FocusEvent,
   type KeyboardEvent,
   type MouseEvent,
+  type Ref,
 } from 'react';
 
 import { languageOf } from '@/domain/files';
 import { bootSteps } from '@/domain/terminal/boot';
 import { runCommand } from '@/domain/terminal/commands';
 import { candidates, complete, JOKE_BUTTON, recall, type Recalled } from '@/domain/terminal/input';
-import { JOKE_COMMANDS } from '@/domain/terminal/jokes';
-import type { TerminalData } from '@/domain/terminal/lines';
+import { RANDOM_COMMANDS } from '@/domain/terminal/jokes';
+import { text, type OutputLine, type TerminalData } from '@/domain/terminal/lines';
 
-import { Spinner } from './Spinner';
+import { BinarySpinner, Spinner } from './Spinner';
 import { INITIAL_STATE, terminalReducer } from './terminal-state';
 import { OutputRow, Prompt } from './TerminalOutput';
 import { useReducedMotion } from './useReducedMotion';
@@ -31,9 +33,16 @@ const AUTO_TYPE_INTERVAL = 20;
 /** 一番下からこのくらいのずれなら、下に付いていく（px） */
 const FOLLOW_MARGIN = 16;
 
+/** ターミナルの外から頼めること */
+export type TerminalHandle = {
+  /** コマンドを打って動かす。何か流れていたら、それを終わらせてから打つ */
+  run: (command: string) => void;
+};
+
 export type Failure = { file: string; retry: () => void };
 
 type Props = {
+  ref: Ref<TerminalHandle>;
   data: TerminalData;
   /** 起動のときに1つ選んで出すひとこと */
   motd: readonly string[];
@@ -46,6 +55,7 @@ type Props = {
   failure: Failure | null;
   readSource: (file: string) => Promise<string>;
   onOpen: (file: string) => void;
+  onSwitchBranch: (branch: string) => void;
 };
 
 const random = <T,>(items: readonly T[]): T => items[Math.floor(Math.random() * items.length)];
@@ -53,16 +63,17 @@ const isTouch = () => window.matchMedia('(pointer: coarse)').matches;
 
 /** 下のパネルに置くターミナルの中身。隠しても、行と打ちかけの文字は残る */
 export function Terminal(props: Props) {
-  const { data, motd, current, loading, offline, failure, readSource, onOpen } = props;
+  const { ref, data, motd, current, loading, offline, failure } = props;
+  const { readSource, onOpen, onSwitchBranch } = props;
   const reduced = useReducedMotion();
   const [state, dispatch] = useReducer(terminalReducer, INITIAL_STATE);
-  const { booting, typing, shell, history } = state;
+  const { booting, playing, typing, shell, history } = state;
   const [draft, setDraft] = useState('');
   const [caret, setCaret] = useState(0);
   /** ↑↓ で見ている履歴。見ていなければ `null` */
   const [recalled, setRecalled] = useState<Recalled | null>(null);
   const [reading, setReading] = useState<string | null>(null);
-  const busy = booting || typing !== null;
+  const busy = booting || playing !== null || typing !== null;
 
   /** 出力の読み上げを始めたか。起動の行までまとめて読まれないように、その行が出たあとに始める */
   const [announcing, setAnnouncing] = useState(false);
@@ -110,13 +121,34 @@ export function Terminal(props: Props) {
       const step = steps[index];
       timer = setTimeout(() => {
         if (!step) return finish();
-        dispatch({ type: 'boot', step });
+        dispatch({ type: 'step', step });
         next(index + 1);
       }, step?.after ?? 0);
     };
     next(0);
     return () => clearTimeout(timer);
   }, [booting, reduced]);
+
+  // ジョークスクリプト。視差効果を減らす設定のときは、流さずに全部の行を一度に出す
+  useEffect(() => {
+    if (!playing) return;
+    const { steps } = playing;
+    const linesFrom = (index: number): OutputLine[] =>
+      steps.slice(index).flatMap((step) => ('line' in step ? [step.line] : []));
+    let timer: ReturnType<typeof setTimeout>;
+    const next = (index: number) => {
+      const step = steps[index];
+      timer = setTimeout(() => {
+        if (!step || reduced) return dispatch({ type: 'played', rest: linesFrom(index) });
+        dispatch({ type: 'step', step });
+        next(index + 1);
+      }, step?.after ?? 0);
+    };
+    next(0);
+    return () => clearTimeout(timer);
+  }, [playing, reduced]);
+  const stopPlaying = () =>
+    dispatch({ type: 'played', rest: [text('^C', 'muted'), text('KeyboardInterrupt', 'error')] });
 
   const scroller = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
@@ -190,12 +222,14 @@ export function Terminal(props: Props) {
       history,
       now: new Date(),
       motd: random(motd),
+      random: Math.random,
     });
     following.current = true;
     setRecalled(null);
     change('');
     dispatch({ type: 'ran', command, result, current });
     if (result.cat) void cat(result.cat);
+    if (result.branch) onSwitchBranch(result.branch);
     if (!result.open) return;
     onOpen(result.open);
     // スマホでは、開いたファイルが見えるようにキーボードをしまう
@@ -226,6 +260,25 @@ export function Terminal(props: Props) {
     autoTyping.current = timer;
   };
 
+  /** 外から頼まれて、まだ打っていないコマンド */
+  const requested = useRef<string | null>(null);
+  useImperativeHandle(ref, () => ({
+    run: (command) => {
+      if (!busy) return typeAndRun(command);
+      requested.current = command;
+      if (booting) finishBoot();
+      if (playing) stopPlaying();
+    },
+  }));
+  const runRequested = useEffectEvent(() => {
+    const command = requested.current;
+    requested.current = null;
+    if (command) typeAndRun(command);
+  });
+  useEffect(() => {
+    if (!busy) runRequested();
+  }, [busy]);
+
   /** マウスで押したあとは、続けて打てるように打つ所へ戻す。キーボードで押したときと指では動かさない */
   const returnToInput = (event: MouseEvent) => {
     if (event.detail > 0 && !isTouch()) input.current?.focus({ preventScroll: true });
@@ -242,6 +295,10 @@ export function Terminal(props: Props) {
     // 日本語の変換中のキーは、変換のためのもの。Safari は確定のキーを変換中と言わないので、番号でも見る
     if (event.nativeEvent.isComposing || event.keyCode === 229) return;
     const { key } = event;
+    if (playing && event.ctrlKey && key === 'c') {
+      event.preventDefault();
+      return stopPlaying();
+    }
     if (key === 'Tab' && !event.shiftKey && draft.trim() && !busy) {
       event.preventDefault();
       change(complete(draft, data, shell));
@@ -276,7 +333,11 @@ export function Terminal(props: Props) {
       >
         <div ref={inner}>
           {/* 起動演出は読み上げず、済んだことだけを下の1行で伝える */}
-          <div role="log" aria-label="ターミナルの出力" aria-live={announcing ? 'polite' : 'off'}>
+          <div
+            role="log"
+            aria-label="ターミナルの出力"
+            aria-live={announcing && !playing ? 'polite' : 'off'}
+          >
             {state.lines.map(({ id, line }) => (
               <OutputRow key={id} line={line} onCommand={typeAndRun} disabled={busy} />
             ))}
@@ -296,19 +357,25 @@ export function Terminal(props: Props) {
             }}
           >
             <div aria-hidden="true" className="flex">
-              <Prompt place={booting ? 'host' : shell.place} />
-              <span className="terminal-typed">
-                {shown.slice(0, at)}
-                <span className="terminal-cursor">{shown[at] ?? ' '}</span>
-                {shown.slice(at + 1)}
-                {idle && (
-                  <span className="text-muted">
-                    {shell.place === 'host' && shell.up && !booting
-                      ? ' ← exec で中に戻れます'
-                      : ' ← ここに打てます'}
+              {playing && typing === null ? (
+                <BinarySpinner label={`running ${playing.name} ...`} />
+              ) : (
+                <>
+                  <Prompt place={booting ? 'host' : shell.place} />
+                  <span className="terminal-typed">
+                    {shown.slice(0, at)}
+                    <span className="terminal-cursor">{shown[at] ?? ' '}</span>
+                    {shown.slice(at + 1)}
+                    {idle && (
+                      <span className="text-muted">
+                        {shell.place === 'host' && shell.up && !booting
+                          ? ' ← exec で中に戻れます'
+                          : ' ← ここに打てます'}
+                      </span>
+                    )}
                   </span>
-                )}
-              </span>
+                </>
+              )}
             </div>
             {/* 16px より小さい入力欄では iPhone の画面が拡大されるので、透明な欄を重ねて文字は上で描く */}
             <input
@@ -316,7 +383,7 @@ export function Terminal(props: Props) {
               className="terminal-input"
               aria-label="コマンドを入力"
               value={draft}
-              readOnly={booting}
+              readOnly={booting || playing !== null}
               autoCapitalize="off"
               autoCorrect="off"
               spellCheck={false}
@@ -345,6 +412,10 @@ export function Terminal(props: Props) {
           <button type="button" className="terminal-chip" onClick={finishBoot}>
             起動をスキップ
           </button>
+        ) : playing ? (
+          <button type="button" className="terminal-chip" onClick={stopPlaying}>
+            ^C 止める
+          </button>
         ) : (
           <>
             {draft.trim() && (
@@ -367,7 +438,7 @@ export function Terminal(props: Props) {
                 aria-label={command === JOKE_BUTTON ? 'おまかせで何か打つ' : undefined}
                 aria-disabled={busy}
                 onClick={(event) => {
-                  typeAndRun(command === JOKE_BUTTON ? random(JOKE_COMMANDS) : command);
+                  typeAndRun(command === JOKE_BUTTON ? random(RANDOM_COMMANDS) : command);
                   returnToInput(event);
                 }}
               >
@@ -378,7 +449,11 @@ export function Terminal(props: Props) {
         )}
       </div>
       <p role="status" className="sr-only">
-        {booting ? '' : 'ターミナルが起動しました'}
+        {booting || playing
+          ? ''
+          : state.played
+            ? `${state.played} が終わりました`
+            : 'ターミナルが起動しました'}
       </p>
     </>
   );

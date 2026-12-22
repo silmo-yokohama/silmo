@@ -1,0 +1,88 @@
+// 仕様: SCR-play
+import { describe, expect, test } from 'vitest';
+
+import { BUGFIX_BRANCHES, filesOnlyOn } from '../branches';
+import { listFiles } from '../files';
+import { runCommand } from './commands';
+import type { OutputLine, Place, TerminalData } from './lines';
+
+const base: TerminalData = {
+  files: listFiles([], []),
+  works: [],
+  projects: [],
+  profile: { handle: 'silmo', title: 'エンジニア' },
+  years: 7,
+  freelanceYears: 5,
+  // 本番の外では、実際のブランチは main ではない
+  build: { version: '1', framework: '', branch: 'feat/a', commit: '', deployedAt: '2026-12-20' },
+  changelog: [
+    { date: '2026-12-22', kind: 'feat', summary: '画面を足す', file: 'skills.yml' },
+    { date: '2026-02-06', kind: 'init', summary: '作り始める', file: 'README.md' },
+  ],
+  branch: 'feat/a',
+};
+const run = (input: string, branch = base.branch, place: Place = 'container') =>
+  runCommand(input, {
+    data: { ...base, branch, files: [...base.files, ...filesOnlyOn(branch)] },
+    shell: { place, up: true },
+    history: [],
+    now: new Date('2026-12-22T00:00:00.000Z'),
+    motd: 'ひとこと',
+    random: () => 0.5,
+  });
+const rows = (lines: readonly OutputLine[]) => lines.filter((line) => line.kind === 'row');
+
+test('git log は更新履歴を出し、押すと関係するファイルを開く', () => {
+  expect(rows(run('git log').lines)).toMatchObject([
+    { text: 'feat: 画面を足す', note: '2026-12-22', command: 'code skills.yml' },
+    { text: 'init: 作り始める', note: '2026-02-06', command: 'code README.md' },
+  ]);
+});
+
+describe('ブランチ遊び', () => {
+  const [{ name: bugfix, files }] = BUGFIX_BRANCHES;
+
+  test('git branch は、いまのブランチに印を付け、押すと切り替わる行で出す', () => {
+    const branches = rows(run('git branch', bugfix).lines);
+    expect(branches.map(({ command }) => command)).toEqual([
+      'git checkout feat/a',
+      ...BUGFIX_BRANCHES.map(({ name }) => `git checkout ${name}`),
+    ]);
+    expect(branches.filter(({ label }) => label === '*').map(({ text }) => text)).toEqual([bugfix]);
+  });
+
+  test.each(['git checkout', 'git switch'])('%s で切り替え、増えたファイルを出す', (command) => {
+    const result = run(`${command} ${bugfix}`);
+    expect(result.branch).toBe(bugfix);
+    expect(rows(result.lines).map((row) => row.command)).toEqual([`code ${files[0].file}`]);
+    expect(result.open).toBeUndefined();
+  });
+
+  test('増えたファイルは、切り替えている間だけ開ける', () => {
+    expect(run(`code ${files[0].file}`, bugfix).open).toBe(files[0].file);
+    expect(run(`code ${files[0].file}`).open).toBeUndefined();
+  });
+
+  test('main と打つと、ビルドしたときの実際のブランチに戻る', () => {
+    expect(run('git checkout main', bugfix).branch).toBe('feat/a');
+    expect(run('git checkout main').branch).toBeUndefined();
+  });
+
+  test('ないブランチには切り替えない', () => {
+    const result = run('git checkout another-life');
+    expect(result.branch).toBeUndefined();
+    expect(result.lines[0]).toMatchObject({ tone: 'error' });
+  });
+
+  test('コンテナの外にいても、画面のボタンから切り替えられる', () => {
+    expect(run(`git checkout ${bugfix}`, base.branch, 'host').branch).toBe(bugfix);
+  });
+
+  test('ファイルの名前は、ほかのファイルと重ならない', () => {
+    const names = [
+      ...base.files.map(({ file }) => file),
+      ...BUGFIX_BRANCHES.flatMap((item) => item.files.map(({ file }) => file)),
+    ];
+    expect(new Set(names).size).toBe(names.length);
+  });
+});

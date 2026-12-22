@@ -24,7 +24,7 @@ const open = (file: string, current: string): TerminalAction => ({
 describe('起動演出', () => {
   test('最後まで流しても、スキップしても、同じ画面から始まる', () => {
     const steps = bootSteps(new Date('2026-12-22T00:00:00')).map(
-      (step): TerminalAction => ({ type: 'boot', step }),
+      (step): TerminalAction => ({ type: 'step', step }),
     );
     const lines = (state: typeof INITIAL_STATE) => state.lines.map(({ line }) => line);
     const full = play(...steps, booted);
@@ -87,5 +87,26 @@ describe('打ったコマンド', () => {
       'ls',
       'help',
     ]);
+  });
+});
+
+describe('ジョークスクリプト', () => {
+  const started: TerminalAction = {
+    type: 'ran',
+    command: 'python _script/neko.py',
+    result: { lines: [], play: { name: 'neko.py', steps: [] } },
+    current: 'README.md',
+  };
+  const opened: TerminalAction = { type: 'opened', file: 'skills.yml' };
+
+  test('流れている間に開いたファイルの行は、終わったあとに出す', () => {
+    const during = play(booted, started, opened);
+    expect(inputs(during).at(-1)).toBe('python _script/neko.py');
+    const after = terminalReducer(during, { type: 'played', rest: [{ kind: 'text', text: '^C' }] });
+    expect(after.lines.slice(-2).map(({ line }) => 'text' in line && line.text)).toEqual([
+      '^C',
+      'code skills.yml',
+    ]);
+    expect(after).toMatchObject({ playing: null, played: 'neko.py', held: [] });
   });
 });

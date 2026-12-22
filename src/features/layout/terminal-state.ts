@@ -1,6 +1,6 @@
 // 仕様: SCR-terminal
-import { bootedLines, type BootStep } from '@/domain/terminal/boot';
-import type { Greeting, OutputLine, Result, Shell } from '@/domain/terminal/lines';
+import { bootedLines } from '@/domain/terminal/boot';
+import type { Greeting, OutputLine, Result, Shell, Step } from '@/domain/terminal/lines';
 
 /** 画面に残す行の上限。流し続けても、重くならない数にした */
 const MAX_LINES = 1000;
@@ -15,7 +15,11 @@ export type TerminalState = {
   history: string[];
   /** 起動演出を流しているか */
   booting: boolean;
-  /** 起動演出の間に出ようとした行。演出が済んだら出す */
+  /** 流しているジョークスクリプト。流していなければ `null` */
+  playing: { name: string; steps: readonly Step[] } | null;
+  /** 最後に流し終わったスクリプトの名前。読み上げで伝える */
+  played: string | null;
+  /** 起動演出かスクリプトの間に出ようとした行。済んだら出す */
   held: TerminalLine[];
   /** 自動で打っている途中の文字。打っていなければ `null` */
   typing: string | null;
@@ -29,14 +33,19 @@ export const INITIAL_STATE: TerminalState = {
   shell: { place: 'container', up: true },
   history: [],
   booting: true,
+  playing: null,
+  played: null,
   held: [],
   typing: null,
   opening: null,
 };
 
 export type TerminalAction =
-  | { type: 'boot'; step: BootStep }
+  /** 起動演出かスクリプトを1こま進める */
+  | { type: 'step'; step: Step }
   | { type: 'booted'; greeting: Greeting; now: Date }
+  /** スクリプトを終える。`rest` は、まだ出していない行 */
+  | { type: 'played'; rest: readonly OutputLine[] }
   | { type: 'typing'; text: string | null }
   | { type: 'ran'; command: string; result: Result; current: string }
   | { type: 'opened'; file: string }
@@ -53,7 +62,7 @@ function append(state: TerminalState, lines: readonly TerminalLine[]): TerminalS
 
 export function terminalReducer(state: TerminalState, action: TerminalAction): TerminalState {
   switch (action.type) {
-    case 'boot':
+    case 'step':
       return 'typing' in action.step
         ? { ...state, typing: action.step.typing }
         : append({ ...state, typing: null }, [action.step.line]);
@@ -63,6 +72,17 @@ export function terminalReducer(state: TerminalState, action: TerminalAction): T
         ...bootedLines(action.greeting, action.now),
         ...state.held,
       ]);
+    case 'played':
+      return append(
+        {
+          ...state,
+          playing: null,
+          played: state.playing?.name ?? null,
+          typing: null,
+          held: [],
+        },
+        [...action.rest, ...state.held],
+      );
     case 'typing':
       return { ...state, typing: action.text };
     case 'ran': {
@@ -70,6 +90,7 @@ export function terminalReducer(state: TerminalState, action: TerminalAction): T
       const next: TerminalState = {
         ...state,
         typing: null,
+        playing: result.play ?? null,
         shell: { ...state.shell, ...result.shell },
         history:
           command && command !== state.history.at(-1) ? [...state.history, command] : state.history,
@@ -95,7 +116,9 @@ export function terminalReducer(state: TerminalState, action: TerminalAction): T
   }
 }
 
-/** 起動演出の間は、演出に割り込まないように取っておく */
+/** 起動演出とスクリプトの間は、割り込まないように取っておく */
 function print(state: TerminalState, lines: TerminalLine[]): TerminalState {
-  return state.booting ? { ...state, held: [...state.held, ...lines] } : append(state, lines);
+  return state.booting || state.playing
+    ? { ...state, held: [...state.held, ...lines] }
+    : append(state, lines);
 }

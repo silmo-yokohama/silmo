@@ -1,4 +1,5 @@
 // 仕様: SCR-terminal
+import type { Change } from '../changelog';
 import type { Language, SiteFile } from '../files';
 import type { ProjectStatus } from '../project';
 import type { Period } from '../year-month';
@@ -47,9 +48,16 @@ export type TerminalData = {
   /** フリーランスになってからの年数 */
   freelanceYears: number;
   build: BuildInfo;
+  /** サイトの更新履歴。新しい順 */
+  changelog: readonly Change[];
+  /** いまのブランチ。ブランチ遊びをしていなければ、ビルドしたときの実際のブランチ */
+  branch: string;
 };
 
 export type Shell = { place: Place; up: boolean };
+
+/** 流しながら見せる出力の1こま。`after` ミリ秒待ってから、打ちかけの文字か行を出す */
+export type Step = { after: number } & ({ typing: string } | { line: OutputLine });
 
 export type Result = {
   lines: OutputLine[];
@@ -59,6 +67,10 @@ export type Result = {
   cat?: string;
   clear?: true;
   shell?: Partial<Shell>;
+  /** 切り替えるブランチ */
+  branch?: string;
+  /** 流すジョークスクリプト */
+  play?: { name: string; steps: Step[] };
 };
 
 export type CommandContext = {
@@ -68,6 +80,8 @@ export type CommandContext = {
   now: Date;
   /** ひとこと。打つたびに1つ選ばれている */
   motd: string;
+  /** 0以上1未満の乱数 */
+  random: () => number;
 };
 
 export const text = (value: string, tone?: Tone): OutputLine => ({
@@ -98,6 +112,8 @@ export const COMMANDS = [
   { name: 'ls', summary: 'ファイルの一覧' },
   { name: 'code', summary: 'code {ファイル} で、タブに開く', example: 'code README.md' },
   { name: 'cat', summary: 'cat {ファイル} で、ここに中身を出す', example: 'cat skills.yml' },
+  { name: 'git log', summary: 'サイトの更新履歴' },
+  { name: 'git branch', summary: 'ブランチの一覧。git checkout {ブランチ} で切り替える' },
   { name: 'history', summary: '打ったコマンドの一覧' },
   { name: 'clear', summary: '画面をきれいにする' },
   { name: 'exit', summary: 'コンテナの外に出る' },

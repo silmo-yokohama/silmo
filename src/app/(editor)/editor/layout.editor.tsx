@@ -2,6 +2,7 @@
 import nextPackage from 'next/package.json';
 import type { ReactNode } from 'react';
 
+import { CHANGELOG } from '@/data/changelog';
 import { getProfile } from '@/data/profile';
 import { getProjects } from '@/data/projects';
 import { getWorks } from '@/data/works';
@@ -15,7 +16,7 @@ import { EditorFrame } from '@/features/layout/EditorFrame';
 import { SOCIAL_LINKS } from '@/lib/constants';
 
 import sitePackage from '../../../../package.json';
-import { VIRTUAL_SOURCES } from './sources';
+import { virtualSources } from './sources';
 
 const REPOSITORY_URL = `${SOCIAL_LINKS.github.url}/silmo`;
 
@@ -55,20 +56,23 @@ export default async function EditorLayout({ children }: { children: ReactNode }
     period,
     stack,
   }));
-  const data: TerminalData = {
+  const years = toYears(countCareerMonths(allWorks, toYearMonth(new Date())));
+  const build = getBuildInfo();
+  const data: Omit<TerminalData, 'branch'> = {
     files: listFiles(works, projects),
     works,
     projects,
     profile: { handle: profile.handle, title: profile.title },
-    years: toYears(countCareerMonths(allWorks, toYearMonth(new Date()))),
+    years,
     freelanceYears: new Date().getFullYear() - profile.freelanceSince,
-    build: getBuildInfo(),
+    build,
+    changelog: CHANGELOG,
   };
   return (
     <EditorFrame
       data={data}
       motd={profile.motd}
-      virtualSources={VIRTUAL_SOURCES}
+      virtualSources={virtualSources(profile, years, build.version)}
       links={{ repository: REPOSITORY_URL, social: SOCIAL_LINKS.twitter.url }}
     >
       {children}

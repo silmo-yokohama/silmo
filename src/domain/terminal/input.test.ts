@@ -19,7 +19,9 @@ const data: TerminalData = {
   profile: { handle: 'silmo', title: 'エンジニア' },
   years: 4,
   freelanceYears: 3,
-  build: { version: '1', framework: '', branch: '', commit: '', deployedAt: '2026-12-20' },
+  build: { version: '1', framework: '', branch: 'main', commit: '', deployedAt: '2026-12-20' },
+  changelog: [{ date: '2026-12-22', kind: 'feat', summary: '画面を足す', file: 'README.md' }],
+  branch: 'main',
 };
 const inside = { place: 'container', up: true } as const;
 
@@ -37,7 +39,7 @@ describe('候補', () => {
   });
 
   test('ジョークのコマンドは、候補にも補完にも出さない', () => {
-    for (const draft of ['sud', 'git', 'vim', 'cat .n']) {
+    for (const draft of ['sud', 'git s', 'vim', 'cat .n']) {
       expect(candidates(draft, data, inside)).toEqual([]);
       expect(complete(draft, data, inside)).toBe(draft);
     }
