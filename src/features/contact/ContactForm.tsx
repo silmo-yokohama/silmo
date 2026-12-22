@@ -176,7 +176,7 @@ export function ContactForm({ children, onSend }: Props) {
           {sending ? '送信中…' : '送信する'}
         </button>
         <noscript>
-          <p className="form-error">送信には JavaScript が要ります。</p>
+          <p className="form-error">送信にはJavaScriptが要ります。</p>
         </noscript>
       </form>
     </div>

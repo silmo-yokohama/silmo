@@ -142,7 +142,7 @@ export function Sidebar({ links, treeOpen, onToggleTree, ...tree }: Props) {
         >
           <Icon name="files" size={22} />
         </button>
-        <BarLink icon="repository" label="GitHub のリポジトリ" href={links.repository} external />
+        <BarLink icon="repository" label="GitHubのリポジトリ" href={links.repository} external />
         <BarLink icon="social" label="X（SNS）" href={links.social} external />
         <BarLink icon="mail" label="お問い合わせ" href={toHref('/contact')} />
         <span className="bar-item opacity-60 md:mt-auto" title="スキルシート（準備中）">
