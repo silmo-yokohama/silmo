@@ -258,6 +258,11 @@ export function Terminal(props: Props) {
   const at = typing === null ? caret : typing.length;
   const waiting = reading ?? loading;
   const idle = !shown && !busy;
+  const suggestions = candidates(draft, data, shell);
+  let caption = '候補（打たなくても、タップで動きます）';
+  if (draft.trim()) {
+    caption = suggestions.length ? '候補（タップで実行）' : 'Enter か ↵ で実行。候補はありません';
+  }
 
   return (
     <>
@@ -332,50 +337,45 @@ export function Terminal(props: Props) {
               onKeyDown={pressKey}
             />
           </form>
-        </div>
-      </div>
-      <div
-        ref={chips}
-        role="group"
-        aria-label="コマンドの候補"
-        className="terminal-chips"
-        {...trackFocus}
-      >
-        {booting ? (
-          <button type="button" className="terminal-chip" onClick={finishBoot}>
-            起動をスキップ
-          </button>
-        ) : (
-          <>
-            {draft.trim() && (
-              <button
-                type="button"
-                className="terminal-chip terminal-run"
-                onClick={(event) => {
-                  if (!busy) run(draft);
-                  returnToInput(event);
-                }}
-              >
-                ↵ 実行
+          <div ref={chips} role="group" aria-label="コマンドの候補" className="terminal-chips">
+            {booting ? (
+              <button type="button" className="terminal-chip" onClick={finishBoot}>
+                起動をスキップ
               </button>
+            ) : (
+              <>
+                <p className="terminal-caption">{caption}</p>
+                {draft.trim() && (
+                  <button
+                    type="button"
+                    className="terminal-chip terminal-run"
+                    onClick={(event) => {
+                      if (!busy) run(draft);
+                      returnToInput(event);
+                    }}
+                  >
+                    ↵ 実行
+                  </button>
+                )}
+                {suggestions.map((command) => (
+                  <button
+                    key={command}
+                    type="button"
+                    className="terminal-chip"
+                    aria-label={command === JOKE_BUTTON ? 'おまかせで何か打つ' : undefined}
+                    aria-disabled={busy}
+                    onClick={(event) => {
+                      typeAndRun(command === JOKE_BUTTON ? random(JOKE_COMMANDS) : command);
+                      returnToInput(event);
+                    }}
+                  >
+                    {command}
+                  </button>
+                ))}
+              </>
             )}
-            {candidates(draft, data, shell).map((command) => (
-              <button
-                key={command}
-                type="button"
-                className="terminal-chip"
-                aria-label={command === JOKE_BUTTON ? 'おまかせで何か打つ' : undefined}
-                aria-disabled={busy}
-                onClick={(event) => {
-                  typeAndRun(command === JOKE_BUTTON ? random(JOKE_COMMANDS) : command);
-                  returnToInput(event);
-                }}
-              >
-                {command}
-              </button>
-            ))}
-          </>
-        )}
+          </div>
+        </div>
       </div>
       <p role="status" className="sr-only">
         {booting ? '' : 'ターミナルが起動しました'}

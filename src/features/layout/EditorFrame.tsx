@@ -313,12 +313,8 @@ export function EditorFrame({ data, motd, virtualSources, links, children }: Pro
                 )
               }
             />
-            <div className="flex h-9 shrink-0 items-center pr-1 pl-4 text-xs tracking-wide md:h-[35px] md:text-[11px]">
-              <h2 className="flex-1">
-                <span className="border-line-active text-bright md:border-b md:py-2">
-                  ターミナル
-                </span>
-              </h2>
+            <div className="terminal-header">
+              <h2>ターミナル</h2>
               <button
                 type="button"
                 className="icon-button md:size-7"

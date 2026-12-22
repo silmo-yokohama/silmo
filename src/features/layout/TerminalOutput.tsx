@@ -11,15 +11,15 @@ import { useReducedMotion } from './useReducedMotion';
 /** プロンプト。スマホでは、打つ所を広く取るために短くする */
 export function Prompt({ place }: { place: Place }) {
   return (
-    <span className="shrink-0 whitespace-pre">
+    <span className="shrink-0 whitespace-pre text-term-ok">
       {place === 'container' ? (
-        <span className="text-term-ok">silmo</span>
+        'silmo'
       ) : (
-        <span className="text-link">
+        <>
           guest<span className="max-md:hidden">@silmo.jp</span>
-        </span>
+        </>
       )}
-      :<span className="text-term-path">~</span>${' '}
+      :~${' '}
     </span>
   );
 }
@@ -78,7 +78,7 @@ export function OutputRow({ line, onCommand, disabled }: Props) {
       );
     case 'header':
       return (
-        <p className="terminal-row text-muted">
+        <p className="terminal-row mt-2 font-bold text-term-head">
           <span>{line.label}</span>
           <span>{line.text}</span>
           <span className="terminal-note">{line.note}</span>
@@ -106,7 +106,7 @@ export function OutputRow({ line, onCommand, disabled }: Props) {
         <pre
           role="img"
           aria-label="SilMo"
-          className="my-1.5 overflow-hidden leading-[1.15] font-bold text-link"
+          className="my-1.5 overflow-hidden text-xs leading-[1.15] font-bold text-term-head"
         >
           {LOGO}
         </pre>

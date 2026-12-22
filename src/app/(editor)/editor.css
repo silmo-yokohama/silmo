@@ -20,7 +20,7 @@
   --color-file-md: #519aba;
   --color-file-yml: #cbcb41;
   --color-term-ok: #73c991;
-  --color-term-path: #c586c0;
+  --color-term-head: #ff8fab;
   --color-term-error: #f48771;
 
   --font-sans:
@@ -204,8 +204,22 @@
   }
 
   /* ターミナル */
+  /* ターミナルだけは、企画の見本（デザイン3案のターミナル）の紫にする。中の色は、ここで置き換える */
   .terminal {
-    @apply relative flex shrink-0 flex-col border-t border-line bg-panel;
+    --color-panel: #1b1530;
+    --color-hover: #2a2348;
+    --color-line: #2e2550;
+    --color-line-strong: #4a3f6b;
+    --color-line-active: #ffd166;
+    --color-ink: #e9e4f5;
+    --color-muted: #a79cc7;
+    --color-link: #ffd166;
+    --color-term-ok: #7ee0b5;
+    --color-term-error: #ff8fab;
+    --terminal-deep: #150f27;
+    --terminal-raised: #241c40;
+    --terminal-dash: #3a3060;
+    @apply relative flex shrink-0 flex-col border-t border-line bg-panel text-ink;
     height: var(--terminal-height, 300px);
     max-height: 70dvh;
     @media (width < 48rem) {
@@ -214,16 +228,36 @@
       animation: terminal-rise 0.2s ease-out;
     }
   }
+  .terminal-header {
+    @apply flex h-9 shrink-0 items-center border-b border-line pr-1 pl-3.5 text-xs text-muted md:h-[35px];
+    background: var(--terminal-deep);
+    & h2 {
+      @apply flex flex-1 items-center;
+      /* 窓の3つの丸。飾りなので、1つの丸の影で残りを描く */
+      &::before {
+        @apply mr-[47px] size-2.5 rounded-full;
+        background: #ff8fab;
+        box-shadow:
+          17px 0 #ffd166,
+          34px 0 #7ee0b5;
+        content: '';
+      }
+    }
+  }
   .terminal-scroll {
-    @apply min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-1 pb-2 font-code text-xs leading-[1.6] md:px-5 md:text-[13px];
+    @apply min-h-0 flex-1 overflow-y-auto overscroll-contain px-3.5 pt-2.5 pb-3 font-code text-[13px] leading-[1.65];
+    scrollbar-color: var(--color-line-strong) transparent;
     overflow-wrap: anywhere;
   }
   .terminal-input-line,
   .terminal-text {
     white-space: pre-wrap;
   }
+  .terminal-input-line {
+    @apply mt-1.5;
+  }
   .terminal-text {
-    @apply min-h-[1.6em];
+    @apply min-h-[1.65em];
     &[data-tone='muted'] {
       @apply text-muted;
     }
@@ -234,7 +268,7 @@
       @apply text-term-ok;
     }
     &[data-tone='strong'] {
-      @apply font-semibold text-bright;
+      @apply font-bold text-term-head;
     }
   }
   /* 名前、中身、おまけの3列。スマホでは、おまけを中身の下に回す */
@@ -248,13 +282,15 @@
     @apply text-muted max-md:col-start-2;
   }
   .terminal-link {
-    @apply hover:bg-hover hover:text-bright max-md:py-2;
-    & > :nth-child(2) {
-      @apply underline decoration-line-strong underline-offset-4;
-    }
+    @apply min-h-10 content-center border-b border-dashed py-1 hover:bg-hover hover:text-bright md:min-h-8;
+    border-color: var(--terminal-dash);
   }
   .terminal-prompt {
-    @apply relative min-h-8 pt-1 md:min-h-[1.6em] md:pt-0;
+    @apply relative mt-1.5 min-h-7.5 rounded-sm py-1;
+    &:focus-within {
+      background: var(--terminal-raised);
+      box-shadow: 0 0 0 2px var(--terminal-raised);
+    }
   }
   .terminal-typed {
     @apply min-w-0 flex-1;
@@ -272,14 +308,19 @@
     @apply bg-ink text-panel outline-none;
   }
   .terminal-chips {
-    @apply flex shrink-0 gap-1.5 overflow-x-auto px-4 pt-1 pb-2.5 md:flex-wrap md:px-5 md:pb-3;
-    scrollbar-width: none;
+    @apply mt-2 flex flex-wrap gap-1.5 border-t border-dashed pt-2 pb-1;
+    border-color: var(--terminal-dash);
+  }
+  .terminal-caption {
+    @apply w-full font-sans text-[11px] text-muted;
   }
   .terminal-chip {
-    @apply h-9 max-w-64 shrink-0 truncate rounded-md border border-line-strong bg-[#222] px-3 font-code text-xs text-ink hover:bg-hover hover:text-bright md:h-[26px] md:rounded md:px-2.5;
+    @apply h-10 max-w-full truncate rounded-full border border-line-strong px-3.5 font-code text-[13px] text-ink hover:bg-hover hover:text-bright md:h-8;
+    background: var(--terminal-raised);
   }
   .terminal-run {
-    @apply border-line-active bg-line-active text-bright hover:bg-line-active;
+    border-color: var(--color-link);
+    background: #4a3a12;
   }
   /* キーボードが出ている間は、見えている範囲の全部をターミナルに使う */
   .editor-frame[data-keyboard='true'] {
@@ -334,6 +375,22 @@
   }
   .tok-link {
     color: #9d9d9d;
+  }
+  .terminal .code-view {
+    @apply my-1 border-l-2 border-[#6ec3ff];
+    background: var(--terminal-deep);
+    & :is(.tok-key, .tok-heading) {
+      color: #6ec3ff;
+    }
+    & .tok-string {
+      color: var(--color-ink);
+    }
+    & .tok-number {
+      color: #ffd166;
+    }
+    & :is(.tok-comment, .tok-link, .code-number) {
+      color: var(--color-muted);
+    }
   }
 
   /* プレビュー */
