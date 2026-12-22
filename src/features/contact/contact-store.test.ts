@@ -82,7 +82,6 @@ test('プレビューで残さなかったときは、届いていないと分�
 
 test.each([
   ['ボットの判定で断られた', () => Response.json({}, { status: 403 }), '自動送信'],
-  ['理由を出さずに断られた', () => Response.json({}, { status: 422 }), '入力した内容は、消さずに'],
   // 回数の制限は Vercel が返すので、中身は JSON ではない
   ['回数の制限で断られた', () => new Response('Too many', { status: 429 }), '10分ほど待って'],
   ['サーバーが失敗した', () => Response.json({}, { status: 500 }), 'サーバー側の問題'],
@@ -127,6 +126,39 @@ test('送り始めたときだけ、結果を待てる約束を返す', async ()
   store.restartContact();
   fetchMock.mockResolvedValueOnce(Response.json({ stored: true }));
   fill();
+  expect(await store.submitContact()).toBe('sent');
+});
+
+test('日本語がなくて断られたら、理由を出さない', async () => {
+  fetchMock.mockResolvedValue(Response.json({}, { status: 422 }));
+  fill();
+  await store.submitContact();
+  expect(store.getContactState().message).toBe('入力した内容は、消さずに残しています。');
+});
+
+test('残していないと返ったときのほかは、届いたとみなす', async () => {
+  fetchMock.mockResolvedValue(new Response('ok'));
+  fill();
+  expect(await store.submitContact()).toBe('sent');
+});
+
+test('判定のスクリプトが止められたら、まだ送れていないと伝える', async () => {
+  // BotID は、スクリプトを読み込めないと Event を投げる
+  fetchMock.mockRejectedValue(new Event('error'));
+  fill();
+  await store.submitContact();
+  expect(store.getContactState().message).toContain('まだ送れていません');
+});
+
+test('判定の用意に失敗したら、送らずに伝え、次に送るときにやり直す', async () => {
+  initBotId.mockImplementationOnce(() => {
+    throw new Error('ChunkLoadError');
+  });
+  fetchMock.mockResolvedValue(Response.json({ stored: true }));
+  fill();
+  expect(await store.submitContact()).toBe('failed');
+  expect(store.getContactState().message).toContain('まだ送れていません');
+  expect(fetchMock).not.toHaveBeenCalled();
   expect(await store.submitContact()).toBe('sent');
 });
 

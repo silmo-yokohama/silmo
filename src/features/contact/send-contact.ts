@@ -18,6 +18,7 @@ const MESSAGES: Record<number, string> = {
   429: `短い間に何度も送られたので、いったん止めています。${KEPT}10分ほど待ってから、もう一度お試しください。`,
 };
 const SERVER_ERROR = `サーバー側の問題で、送れませんでした。${KEPT}少し待ってから、もう一度お試しください。`;
+const NOT_SENT = `送る準備ができず、まだ送れていません。${KEPT}広告を止める拡張機能を切るか、別のブラウザで、もう一度お試しください。`;
 const NETWORK_ERROR = `通信が途中で切れて、届いたか確かめられませんでした。${KEPT}つながっているのを確かめて、もう一度お試しください。`;
 
 /** 送り終わるのを待つ上限（ミリ秒）。サーバーが microCMS に書く時間より、十分に長くした */
@@ -68,8 +69,10 @@ export async function sendContact(
   const timeout = new Promise<never>((_, reject) => {
     signal.addEventListener('abort', () => reject(signal.reason), { once: true });
   });
+  let prepared = false;
   const post = async () => {
     await prepareBotCheck();
+    prepared = true;
     return fetch(ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -91,9 +94,11 @@ export async function sendContact(
       message: MESSAGES[response.status] ?? SERVER_ERROR,
       ...(response.status === 400 && { errors: readErrors(body) }),
     };
-  } catch {
+  } catch (error) {
     // 読み込みに失敗したスクリプトが残っていると、BotID は読み込めたと思って待ち続ける
     document.querySelector(BOT_SCRIPT)?.remove();
-    return { type: 'failed', message: NETWORK_ERROR };
+    // 判定のスクリプトが止められたとき、BotID は Error ではなく Event を投げる。本文はまだ送っていない
+    const notSent = !prepared || !(error instanceof Error);
+    return { type: 'failed', message: notSent ? NOT_SENT : NETWORK_ERROR };
   }
 }

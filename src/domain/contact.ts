@@ -140,7 +140,7 @@ export function contactSource(): string {
     '---',
     'form:',
     `  name: { label: ${CONTACT_LABELS.name}, required: true, max: ${NAME_MAX} }`,
-    `  email: { label: ${CONTACT_LABELS.email}, required: true }`,
+    `  email: { label: ${CONTACT_LABELS.email}, required: true, max: ${EMAIL_MAX} }`,
     `  subject: { label: ${CONTACT_LABELS.subject}, required: true, options: ${flowList(CONTACT_SUBJECTS.map(({ label }) => label))} }`,
     `  message: { label: ${CONTACT_LABELS.message}, required: true, min: ${MESSAGE_MIN}, max: ${MESSAGE_MAX} }`,
     '---',

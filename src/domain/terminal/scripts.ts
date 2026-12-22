@@ -87,7 +87,7 @@ import time
 
 from underground import vpn
 
-TARGET = "203.0.113.7"  # SilMo 本社 統合基盤
+TARGET = "203.0.113.7"  # SilMo本社 統合基盤
 STEPS = ["偵察", "侵入", "権限取得", "データ収集", "持ち出し"]
 
 

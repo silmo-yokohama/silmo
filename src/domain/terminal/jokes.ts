@@ -82,7 +82,7 @@ function sudo(args: readonly string[]): Result {
     return { lines: [text('okay. ……と言いたいところですが、料理は好きなので自分で作ります。')] };
   }
   return {
-    lines: [error('silmo は sudoers ファイルに入っていません。この件は報告されます。')],
+    lines: [error('silmoはsudoersファイルに入っていません。この件は報告されます。')],
   };
 }
 

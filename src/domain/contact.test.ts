@@ -3,6 +3,9 @@ import { describe, expect, test } from 'vitest';
 
 import { checkContact, contactSource, readContact, type ContactValues } from './contact';
 
+/** 長さを決めて作るメールアドレス */
+const emailOf = (length: number) => '@example.com'.padStart(length, 'a');
+
 const VALID: ContactValues = {
   name: '見本 太郎',
   email: 'taro@example.com',
@@ -23,6 +26,7 @@ describe('入力の確かめ', () => {
     ['メールアドレスに @ がない', { email: 'taro.example.com' }, 'email'],
     ['メールアドレスのドメインに点がない', { email: 'taro@example' }, 'email'],
     ['メールアドレスに空白がある', { email: 'ta ro@example.com' }, 'email'],
+    ['メールアドレスが255文字', { email: emailOf(255) }, 'email'],
     ['件名が選択肢にない', { subject: 'nope' }, 'subject'],
     ['件名が空', { subject: '' }, 'subject'],
     ['メッセージが9文字', { message: 'あ'.repeat(9) }, 'message'],
@@ -35,6 +39,7 @@ describe('入力の確かめ', () => {
   test.each([
     ['お名前100文字', { name: 'あ'.repeat(100) }],
     ['メッセージ5000文字', { message: 'あ'.repeat(5000) }],
+    ['メールアドレス254文字', { email: emailOf(254) }],
     ['記号の入ったメールアドレス', { email: "o'neil+silmo_1@mail.example.co.jp" }],
   ])('%s は通す', (_, change) => {
     expect(checkContact({ ...VALID, ...change })).toEqual({});
