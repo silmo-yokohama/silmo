@@ -17,6 +17,7 @@ const data: TerminalData = {
   projects,
   profile: { handle: 'silmo', title: 'エンジニア' },
   years: 4,
+  freelanceYears: 3,
   build: {
     version: '1.0.0',
     framework: 'Next.js 16',
@@ -32,6 +33,7 @@ const run = (input: string, shell: Partial<Shell> = {}, extra: Partial<CommandCo
     shell: { place: 'container', up: true, ...shell },
     history: [],
     now: new Date('2026-12-22T01:05:00.000Z'),
+    motd: 'ひとこと',
     ...extra,
   });
 

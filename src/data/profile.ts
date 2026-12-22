@@ -44,6 +44,7 @@ export async function getProfile(): Promise<Profile> {
       { label: 'GitHub', url: SOCIAL_LINKS.github.url },
       { label: 'X', url: SOCIAL_LINKS.twitter.url },
     ],
+    freelanceSince: PROFILE.career.freelanceStartYear,
     motd: MOTD,
     skills: toSkills(),
     learning: SAMPLE_LEARNING,

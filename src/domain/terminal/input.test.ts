@@ -18,6 +18,7 @@ const data: TerminalData = {
   projects: [],
   profile: { handle: 'silmo', title: 'エンジニア' },
   years: 4,
+  freelanceYears: 3,
   build: { version: '1', framework: '', branch: '', commit: '', deployedAt: '2026-12-20' },
 };
 const inside = { place: 'container', up: true } as const;

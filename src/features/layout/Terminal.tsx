@@ -2,6 +2,7 @@
 // 仕様: SCR-terminal, SCR-play
 import {
   useEffect,
+  useEffectEvent,
   useLayoutEffect,
   useReducer,
   useRef,
@@ -93,22 +94,29 @@ export function Terminal(props: Props) {
     }
   }
 
+  const finishBoot = () =>
+    dispatch({
+      type: 'booted',
+      greeting: { years: data.years, motd: random(motd) },
+      now: new Date(),
+    });
+  const finish = useEffectEvent(finishBoot);
   // 起動演出。開くたびに毎回流す
   useEffect(() => {
     if (!booting) return;
-    const steps = reduced ? [] : bootSteps();
+    const steps = reduced ? [] : bootSteps(new Date());
     let timer: ReturnType<typeof setTimeout>;
     const next = (index: number) => {
       const step = steps[index];
       timer = setTimeout(() => {
-        if (!step) return dispatch({ type: 'booted', motd: random(motd) });
+        if (!step) return finish();
         dispatch({ type: 'boot', step });
         next(index + 1);
       }, step?.after ?? 0);
     };
     next(0);
     return () => clearTimeout(timer);
-  }, [booting, reduced, motd]);
+  }, [booting, reduced]);
 
   const scroller = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
@@ -176,7 +184,13 @@ export function Terminal(props: Props) {
 
   const run = (raw: string) => {
     const command = raw.trim();
-    const result = runCommand(command, { data, shell, history, now: new Date() });
+    const result = runCommand(command, {
+      data,
+      shell,
+      history,
+      now: new Date(),
+      motd: random(motd),
+    });
     following.current = true;
     setRecalled(null);
     change('');
@@ -287,7 +301,13 @@ export function Terminal(props: Props) {
                 {shown.slice(0, at)}
                 <span className="terminal-cursor">{shown[at] ?? ' '}</span>
                 {shown.slice(at + 1)}
-                {idle && <span className="text-muted"> ← ここに打てます</span>}
+                {idle && (
+                  <span className="text-muted">
+                    {shell.place === 'host' && shell.up && !booting
+                      ? ' ← exec で中に戻れます'
+                      : ' ← ここに打てます'}
+                  </span>
+                )}
               </span>
             </div>
             {/* 16px より小さい入力欄では iPhone の画面が拡大されるので、透明な欄を重ねて文字は上で描く */}
@@ -322,11 +342,7 @@ export function Terminal(props: Props) {
         {...trackFocus}
       >
         {booting ? (
-          <button
-            type="button"
-            className="terminal-chip"
-            onClick={() => dispatch({ type: 'booted', motd: random(motd) })}
-          >
+          <button type="button" className="terminal-chip" onClick={finishBoot}>
             起動をスキップ
           </button>
         ) : (

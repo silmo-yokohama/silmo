@@ -32,14 +32,14 @@ const muted = (value: string) => text(value, 'muted');
 const error = (value: string) => text(value, 'error');
 const ok = (value: string) => text(value, 'ok');
 
-const CAT = [' /\\_/\\', '( o.o )', ' > ^ <   にゃ'].join('\n');
+const CAT = [' /\\_/\\', '( o.o )  きなこ', ' > ^ <   にゃ'].join('\n');
 
-function git([sub = '', ...rest]: string[], { years }: TerminalData): OutputLine[] {
+function git([sub = '', ...rest]: string[], { freelanceYears }: TerminalData): OutputLine[] {
   switch (sub) {
     case 'status':
       return [
         text('On branch freelance'),
-        text(`Your branch is ahead of 'origin/career' by ${years} years.`),
+        text(`Your branch is ahead of 'origin/kaisha' by ${freelanceYears} years.`),
         muted('  (use "git push" to publish your career)'),
         ok('nothing to commit, working tree clean'),
       ];
@@ -51,8 +51,8 @@ function git([sub = '', ...rest]: string[], { years }: TerminalData): OutputLine
       return [muted(`git ${sub} は、このあと作ります。`)];
     case 'blame':
       return [
-        text('^0000001 (silmo) 全部の行'),
-        muted('書いたのは全部このサイトの持ち主です。責任も取ります。'),
+        text('^a1c9e2f (SilMo 2008-04-01) すべての行'),
+        muted('書いたのは全部 SilMo です。責任も取ります。'),
       ];
     case 'push':
       if (rest.some((arg) => arg === '-f' || arg.startsWith('--force'))) {
@@ -62,6 +62,8 @@ function git([sub = '', ...rest]: string[], { years }: TerminalData): OutputLine
         ];
       }
       return [text('Everything up-to-date'), muted('経歴は最新です。')];
+    case 'pull':
+      return [text('Already up to date.')];
     case 'commit':
       return [
         text('On branch freelance'),
@@ -71,7 +73,7 @@ function git([sub = '', ...rest]: string[], { years }: TerminalData): OutputLine
     default:
       return [
         error(`git: '${sub}' is not a git command. See 'git --help'.`),
-        muted('使えるのは status / blame / push / commit あたりです。'),
+        muted('使えるのは status / blame / push / pull / commit あたりです。'),
       ];
   }
 }
@@ -113,10 +115,10 @@ function sudo(args: readonly string[]): Result {
     return { lines: [ok('Permission granted.')], open: 'CONTACT.md' };
   }
   if (command === 'make me a sandwich') {
-    return { lines: [text('Okay. と言いたいところですが、自分で作ってください。')] };
+    return { lines: [text('okay. ……と言いたいところですが、料理は好きなので自分で作ります。')] };
   }
   return {
-    lines: [error('guest は sudoers ファイルに入っていません。この件は報告されます。')],
+    lines: [error('silmo は sudoers ファイルに入っていません。この件は報告されます。')],
   };
 }
 
@@ -135,7 +137,7 @@ function cd([to]: string[]): Result {
 
 /** 普段打つコマンドへの返し。知らないコマンドなら `null` */
 export function runJoke(name: string, args: string[], context: CommandContext): Result | null {
-  const { data, now } = context;
+  const { data, now, motd } = context;
   const lines = (...items: OutputLine[]): Result => ({ lines: items });
   switch (name) {
     case 'git':
@@ -150,7 +152,7 @@ export function runJoke(name: string, args: string[], context: CommandContext): 
     case 'emacs':
       return lines(
         text('-- INSERT --'),
-        muted('と見せかけて、開いていません。'),
+        muted('……と見せかけて、開いていません。'),
         muted('ちなみに終わるときは :q です。迷子になる人が多いので念のため。'),
       );
     case ':q':
@@ -160,14 +162,14 @@ export function runJoke(name: string, args: string[], context: CommandContext): 
     case 'ping':
       return lines(
         text(`PING ${args[0] ?? 'silmo'} (yokohama): 56 data bytes`),
-        text('64 bytes from yokohama: time=だいたい翌営業日'),
+        text('64 bytes from yokohama: time=当日〜翌営業日'),
         row('contact', '返事はフォームからがいちばん確実です', 'contact'),
       );
     case 'curl':
     case 'wget':
       return lines(
-        text('<!doctype html><title>silmo</title>'),
-        muted('いま見ているこの画面です。'),
+        text('<!doctype html><title>SilMo</title>'),
+        muted('……いま見ているこの画面です。'),
       );
     case 'docker':
       return lines(
@@ -203,7 +205,14 @@ export function runJoke(name: string, args: string[], context: CommandContext): 
     case 'echo':
       return lines(text(args.join(' ')));
     case 'date':
-      return lines(text(now.toString()));
+      return lines(text(now.toString()), muted(`Web の仕事を始めて${data.years}年目です。`));
+    case 'fortune':
+      return lines(ok(motd));
+    case 'silmo':
+      return lines(
+        muted('silmo はこのコンテナそのものです。'),
+        row('help', 'コマンドの一覧を出す', 'help'),
+      );
     case 'top':
       return lines(
         text('  PID COMMAND     %CPU'),
@@ -221,7 +230,7 @@ export function runJoke(name: string, args: string[], context: CommandContext): 
       return lines(
         text('SILMO(1)', 'strong'),
         text(`NAME      silmo - ${data.profile.title}`),
-        text('SYNOPSIS  silmo [--next] [--nuxt] problem'),
+        text('SYNOPSIS  silmo [--next] [--nuxt] [--lead] problem'),
         row('SEE ALSO', 'help', 'help'),
       );
     default:

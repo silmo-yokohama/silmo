@@ -286,7 +286,12 @@ function runOnHost(context: CommandContext, name: string, args: string[]): Resul
   const { shell, data } = context;
   const command = [name, ...args].join(' ');
   if (/^docker compose exec( silmo( (sh|bash))?)?$/.test(command)) {
-    if (shell.up) return { lines: welcome(), shell: { place: 'container' } };
+    if (shell.up) {
+      return {
+        lines: welcome({ years: data.years, motd: context.motd }),
+        shell: { place: 'container' },
+      };
+    }
     return {
       lines: [text('service "silmo" is not running', 'error'), row('先に', UP_COMMAND, UP_COMMAND)],
     };
@@ -327,6 +332,7 @@ function runOnHost(context: CommandContext, name: string, args: string[]): Resul
   return {
     lines: [
       text(`zsh: command not found: ${name}`, 'error'),
+      ...(name === 'silmo' ? [text('silmo はコンテナの中にいます。', 'muted')] : []),
       ...(COMMANDS.some((item) => item.name === name)
         ? [text(`${name} はコンテナの中にあります。`, 'muted')]
         : []),

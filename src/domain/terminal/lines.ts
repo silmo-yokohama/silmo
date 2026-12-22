@@ -44,6 +44,8 @@ export type TerminalData = {
   profile: { handle: string; title: string };
   /** 業務経歴の期間から数えた、経験の年数 */
   years: number;
+  /** フリーランスになってからの年数 */
+  freelanceYears: number;
   build: BuildInfo;
 };
 
@@ -64,6 +66,8 @@ export type CommandContext = {
   shell: Shell;
   history: readonly string[];
   now: Date;
+  /** ひとこと。打つたびに1つ選ばれている */
+  motd: string;
 };
 
 export const text = (value: string, tone?: Tone): OutputLine => ({
@@ -103,13 +107,16 @@ export const COMMANDS = [
 export const upLines = (): OutputLine[] => [
   text('[+] Running 3/3', 'muted'),
   text(' ✔ Network silmo_default   Created', 'ok'),
-  text(' ✔ Volume  silmo_data      Created', 'ok'),
+  text(' ✔ Volume  silmo_career    Created', 'ok'),
   text(' ✔ Container silmo         Started', 'ok'),
 ];
 
+export type Greeting = { years: number; motd: string };
+
 /** コンテナの中に入ったときのあいさつ */
-export const welcome = (motd?: string): OutputLine[] => [
+export const welcome = ({ years, motd }: Greeting): OutputLine[] => [
   { kind: 'logo' },
-  ...(motd ? [text(motd, 'ok')] : []),
+  text(`Webのフロントを${years}年。いまはテックリード。`),
+  text(motd, 'ok'),
   text('Welcome. help でコマンド一覧。下の候補やファイルを押しても動きます。', 'muted'),
 ];

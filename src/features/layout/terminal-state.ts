@@ -1,6 +1,6 @@
 // 仕様: SCR-terminal
 import { bootedLines, type BootStep } from '@/domain/terminal/boot';
-import type { OutputLine, Result, Shell } from '@/domain/terminal/lines';
+import type { Greeting, OutputLine, Result, Shell } from '@/domain/terminal/lines';
 
 /** 画面に残す行の上限。流し続けても、重くならない数にした */
 const MAX_LINES = 1000;
@@ -36,7 +36,7 @@ export const INITIAL_STATE: TerminalState = {
 
 export type TerminalAction =
   | { type: 'boot'; step: BootStep }
-  | { type: 'booted'; motd: string }
+  | { type: 'booted'; greeting: Greeting; now: Date }
   | { type: 'typing'; text: string | null }
   | { type: 'ran'; command: string; result: Result; current: string }
   | { type: 'opened'; file: string }
@@ -60,7 +60,7 @@ export function terminalReducer(state: TerminalState, action: TerminalAction): T
     case 'booted':
       // 番号を最初から振り直す。もう出ている行は同じ番号になるので、作り直されず、読み上げもされない
       return append({ ...state, booting: false, typing: null, lines: [], nextId: 0, held: [] }, [
-        ...bootedLines(action.motd),
+        ...bootedLines(action.greeting, action.now),
         ...state.held,
       ]);
     case 'typing':

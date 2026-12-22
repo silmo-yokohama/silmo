@@ -19,6 +19,8 @@ export type Profile = {
   bio: string;
   location: string;
   links: { label: string; url: string }[];
+  /** フリーランスになった年 */
+  freelanceSince: number;
   /** ターミナルのひとこと */
   motd: string[];
   skills: Skill[];

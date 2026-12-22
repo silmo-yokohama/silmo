@@ -9,7 +9,11 @@ const play = (...actions: TerminalAction[]) => actions.reduce(terminalReducer, I
 const inputs = (state: typeof INITIAL_STATE) =>
   state.lines.flatMap(({ line }) => (line.kind === 'input' ? [line.text] : []));
 
-const booted: TerminalAction = { type: 'booted', motd: 'ひとこと' };
+const booted: TerminalAction = {
+  type: 'booted',
+  greeting: { years: 4, motd: 'ひとこと' },
+  now: new Date('2026-12-22T00:00:00'),
+};
 const open = (file: string, current: string): TerminalAction => ({
   type: 'ran',
   command: `code ${file}`,
@@ -19,7 +23,9 @@ const open = (file: string, current: string): TerminalAction => ({
 
 describe('起動演出', () => {
   test('最後まで流しても、スキップしても、同じ画面から始まる', () => {
-    const steps = bootSteps().map((step): TerminalAction => ({ type: 'boot', step }));
+    const steps = bootSteps(new Date('2026-12-22T00:00:00')).map(
+      (step): TerminalAction => ({ type: 'boot', step }),
+    );
     const lines = (state: typeof INITIAL_STATE) => state.lines.map(({ line }) => line);
     const full = play(...steps, booted);
     expect(lines(full)).toEqual(lines(play(booted)));

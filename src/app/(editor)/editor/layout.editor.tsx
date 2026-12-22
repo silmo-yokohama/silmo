@@ -61,6 +61,7 @@ export default async function EditorLayout({ children }: { children: ReactNode }
     projects,
     profile: { handle: profile.handle, title: profile.title },
     years: toYears(countCareerMonths(allWorks, toYearMonth(new Date()))),
+    freelanceYears: new Date().getFullYear() - profile.freelanceSince,
     build: getBuildInfo(),
   };
   return (

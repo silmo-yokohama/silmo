@@ -101,6 +101,7 @@ stack:
 | `full_name`              | テキスト                                            | 氏名。公開。README とスキルシートに出す                                                    |
 | `location`               | テキスト                                            | 市まで                                                                                     |
 | `links`                  | 繰り返し                                            | SNS などのリンク                                                                           |
+| `freelance_since`        | 数値                                                | フリーランスになった年。ターミナルの `git status` に使う                                   |
 | `motd`                   | 繰り返し                                            | ターミナルのひとこと                                                                       |
 | `skills`                 | 繰り返し（`name`、`category`、`level`、`comment`）  | `level` は1〜5。`comment` は任意。経験年数と最後に使った時期は持たず、`careers` から数える |
 | `learning`               | 繰り返し（`date`、`topic`、`kind`、`note`、`link`） | 学習の記録                                                                                 |
