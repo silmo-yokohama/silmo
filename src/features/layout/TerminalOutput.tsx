@@ -44,7 +44,6 @@ function ClaudeWelcome() {
       </pre>
       <div>
         <p className="font-semibold text-bright">Claude Code</p>
-        <p>プラン: 切れています</p>
         <p className="text-muted">~/yokohama</p>
       </div>
     </div>

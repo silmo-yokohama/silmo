@@ -135,4 +135,20 @@ describe('claude の入力欄', () => {
     expect(inputs(state).at(-1)).toBe('claude');
     expect(state.opening).toBeNull();
   });
+
+  test('考え中の言葉は、行が出たら消える。返事が済んでも、スクリプトが終わったとは伝えない', () => {
+    const thinking = play(booted, ran('claude', 'claude'), {
+      type: 'step',
+      step: { after: 0, thinking: 'Pondering…' },
+    });
+    expect(thinking.thinking).toBe('Pondering…');
+    const line = { kind: 'text', text: '● 直しました！' } as const;
+    expect(
+      terminalReducer(thinking, { type: 'step', step: { after: 0, line } }).thinking,
+    ).toBeNull();
+    expect(terminalReducer(thinking, { type: 'played', rest: [] })).toMatchObject({
+      thinking: null,
+      played: null,
+    });
+  });
 });

@@ -5,7 +5,7 @@ import type { ProjectStatus } from '../project';
 import type { Origin } from '../work';
 import type { Period } from '../year-month';
 
-export type Tone = 'muted' | 'error' | 'ok' | 'strong';
+export type Tone = 'muted' | 'error' | 'warning' | 'ok' | 'strong';
 
 /** 打つ相手。経歴の入ったコンテナの中のシェルか、`exit` で出た外のシェルか、`claude` の入力欄か */
 export type Place = 'container' | 'host' | 'claude';
@@ -65,10 +65,17 @@ export type TerminalData = {
   branch: string;
 };
 
-export type Shell = { place: Place; up: boolean };
+/** `claude` を起動してからのこと。`turn` は送った回数、`resets` は上限が戻る時刻 */
+export type ClaudeSession = { turn: number; resets: string };
 
-/** 流しながら見せる出力の1こま。`after` ミリ秒待ってから、打ちかけの文字か行を出す */
-export type Step = { after: number } & ({ typing: string } | { line: OutputLine });
+export type Shell = { place: Place; up: boolean; session?: ClaudeSession };
+
+/** 流しながら見せる出力の1こま。`after` ミリ秒待ってから、打ちかけの文字か、考え中の言葉か、行を出す */
+export type Step = { after: number } & (
+  | { typing: string }
+  | { thinking: string }
+  | { line: OutputLine }
+);
 
 export type Result = {
   lines: OutputLine[];
@@ -80,7 +87,7 @@ export type Result = {
   shell?: Partial<Shell>;
   /** 切り替えるブランチ */
   branch?: string;
-  /** 流すジョークスクリプト */
+  /** 流すジョークスクリプトか、`claude` の返事 */
   play?: { name: string; steps: Step[] };
 };
 

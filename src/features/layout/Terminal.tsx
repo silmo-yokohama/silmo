@@ -28,7 +28,7 @@ import {
   type TerminalData,
 } from '@/domain/terminal/lines';
 
-import { BinarySpinner, Spinner } from './Spinner';
+import { BinarySpinner, Spinner, ThinkingSpinner } from './Spinner';
 import { INITIAL_STATE, terminalReducer } from './terminal-state';
 import { OutputRow, Prompt } from './TerminalOutput';
 import { useReducedMotion } from './useReducedMotion';
@@ -86,7 +86,7 @@ export function Terminal(props: Props) {
   const { readSource, onOpen, onSwitchBranch } = props;
   const reduced = useReducedMotion();
   const [state, dispatch] = useReducer(terminalReducer, INITIAL_STATE);
-  const { booting, playing, typing, shell, history } = state;
+  const { booting, playing, typing, thinking, shell, history } = state;
   const [draft, setDraft] = useState('');
   const [caret, setCaret] = useState(0);
   /** ↑↓ で見ている履歴。見ていなければ `null` */
@@ -99,7 +99,7 @@ export function Terminal(props: Props) {
 
   /** 出力を読み上げるか。起動演出とスクリプトの行がまとめて読まれないように、その行が出たあとに始める */
   const [announcing, setAnnouncing] = useState(false);
-  const quiet = booting || playing !== null;
+  const quiet = booting || (playing !== null && !inClaude);
   useEffect(() => {
     if (quiet) return;
     const timer = setTimeout(() => setAnnouncing(true));
@@ -183,7 +183,10 @@ export function Terminal(props: Props) {
     return () => clearTimeout(timer);
   }, [playing, reduced]);
   const stopPlaying = () =>
-    dispatch({ type: 'played', rest: [text('^C', 'muted'), text('KeyboardInterrupt', 'error')] });
+    dispatch({
+      type: 'played',
+      rest: [text('^C', 'muted'), ...(inClaude ? [] : [text('KeyboardInterrupt', 'error')])],
+    });
   const stop = useEffectEvent(stopPlaying);
   // ツリーから流したときは、フォーカスが打つ所にない。どこにあっても Ctrl+C で止められるようにする
   useEffect(() => {
@@ -414,6 +417,7 @@ export function Terminal(props: Props) {
             {state.lines.map(({ id, line }) => (
               <OutputRow key={id} line={line} onCommand={typeAndRun} disabled={busy} />
             ))}
+            {thinking && <ThinkingSpinner word={thinking} />}
             <Spinner
               label={
                 waiting &&
@@ -431,7 +435,7 @@ export function Terminal(props: Props) {
             }}
           >
             <div aria-hidden="true" className="flex">
-              {playing && typing === null ? (
+              {playing && !inClaude && typing === null ? (
                 <BinarySpinner label={`running ${playing.name} ...`} />
               ) : (
                 <>
@@ -523,11 +527,7 @@ export function Terminal(props: Props) {
         )}
       </div>
       <p role="status" className="sr-only">
-        {booting || playing
-          ? ''
-          : state.played
-            ? `${state.played} が終わりました`
-            : 'ターミナルが起動しました'}
+        {quiet ? '' : state.played ? `${state.played} が終わりました` : 'ターミナルが起動しました'}
       </p>
     </>
   );

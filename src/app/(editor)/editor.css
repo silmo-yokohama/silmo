@@ -307,6 +307,9 @@
     &[data-tone='error'] {
       @apply text-term-error;
     }
+    &[data-tone='warning'] {
+      @apply text-term-warning;
+    }
     &[data-tone='ok'] {
       @apply text-term-ok;
     }

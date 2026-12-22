@@ -109,7 +109,7 @@ export function runJoke(name: string, args: string[], context: CommandContext): 
     case 'git':
       return git(args, context);
     case 'claude':
-      return claude(args);
+      return claude(args, context);
     case 'python':
     case 'python3':
       return python(args, context);
