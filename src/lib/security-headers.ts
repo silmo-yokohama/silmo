@@ -57,8 +57,11 @@ export const CURRENT_SITE_CSP: Header = {
   }),
 };
 
+/** Microsoft Clarity の住所。送り先が何台にも分かれている */
+const CLARITY = 'https://*.clarity.ms';
+
 /**
- * エディタの画面のヘッダー。外のサイトからは何も読み込まない。
+ * エディタの画面のヘッダー。外のサイトから読み込むのは、Microsoft Clarity だけ。
  * ページを先に作っておくので、開くたびに変わる印（nonce）は使えず、画面に直接書いたスクリプトを認める
  */
 export function editorHeaders({ development }: { development: boolean }): Header[] {
@@ -68,11 +71,17 @@ export function editorHeaders({ development }: { development: boolean }): Header
       value: csp({
         'default-src': ["'self'"],
         // eval は、開発のときの React だけが使う
-        'script-src': ["'self'", "'unsafe-inline'", ...(development ? ["'unsafe-eval'"] : [])],
+        'script-src': [
+          "'self'",
+          "'unsafe-inline'",
+          CLARITY,
+          ...(development ? ["'unsafe-eval'"] : []),
+        ],
         'style-src': ["'self'", "'unsafe-inline'"],
-        'img-src': ["'self'", 'data:'],
+        // Clarity は、Bing の住所の小さな画像でも Cookie をそろえる
+        'img-src': ["'self'", 'data:', CLARITY, 'https://c.bing.com'],
         'font-src': ["'self'"],
-        'connect-src': ["'self'"],
+        'connect-src': ["'self'", CLARITY, 'https://c.bing.com'],
         'frame-src': ["'none'"],
         'frame-ancestors': ["'none'"],
         'object-src': ["'none'"],

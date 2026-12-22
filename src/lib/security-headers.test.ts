@@ -22,8 +22,10 @@ describe('エディタの画面のヘッダー', () => {
     );
   });
 
-  test('外のサイトからは読み込まず、eval も認めない', () => {
-    expect(cspOf(false)).not.toMatch(/https?:|\*|unsafe-eval/);
+  test('外のサイトは Clarity が使う所だけにし、eval は認めない', () => {
+    const outside = cspOf(false).match(/https?:[^ ;]*|(?<!\.)\*(?!\.)/g);
+    expect(new Set(outside)).toEqual(new Set(['https://*.clarity.ms', 'https://c.bing.com']));
+    expect(cspOf(false)).not.toContain('unsafe-eval');
     expect(cspOf(false)).toContain("frame-ancestors 'none'");
   });
 

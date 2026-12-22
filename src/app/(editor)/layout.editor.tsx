@@ -4,6 +4,7 @@ import type { Metadata, Viewport } from 'next';
 import { JetBrains_Mono } from 'next/font/google';
 import type { ReactNode } from 'react';
 
+import { ClarityInit } from '@/components/layout/clarity';
 import { EDITOR_BASE } from '@/domain/files';
 import { APPEARANCE_SCRIPT } from '@/domain/settings';
 import { SITE } from '@/lib/constants';
@@ -29,7 +30,10 @@ export const viewport: Viewport = {
   colorScheme: 'dark',
 };
 
-/** エディタの画面の一番外側。公開中のサイトとは、見た目も部品も混ぜない */
+const production = process.env.VERCEL_ENV === 'production';
+const clarityId = process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID;
+
+/** エディタの画面の一番外側。公開中のサイトとは、見た目も部品も混ぜない（Clarity の読み込みだけは同じものを使う） */
 export default function EditorRootLayout({ children }: { children: ReactNode }) {
   return (
     // 下のスクリプトが React より先に html の属性を足すので、その食い違いだけは知らせない
@@ -41,8 +45,9 @@ export default function EditorRootLayout({ children }: { children: ReactNode }) 
       </head>
       <body>
         {children}
-        {/* 本番でだけ数える。Cookie は使わない */}
-        {process.env.VERCEL_ENV === 'production' && <Analytics />}
+        {/* 本番でだけ動かす。Vercel は Cookie を使わず、Clarity は使う */}
+        {production && <Analytics />}
+        {production && clarityId && <ClarityInit projectId={clarityId} />}
       </body>
     </html>
   );

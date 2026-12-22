@@ -6,7 +6,8 @@
 
 ### app（サイトの作り）
 
-| 番号                                     | 題                                                             | 状態 | 今の形                                           |
-| ---------------------------------------- | -------------------------------------------------------------- | ---- | ------------------------------------------------ |
-| [0001](app/0001-contact-bot-check.md)    | 問い合わせの自動送信は、Vercel の BotID の無料の段階で見分ける | 決定 | [ARC-guards](../design/architecture.md)          |
-| [0002](app/0002-analytics-and-uptime.md) | アクセス解析は Vercel、死活監視は UptimeRobot を使う           | 決定 | [environments.md](../operations/environments.md) |
+| 番号                                     | 題                                                             | 状態             | 今の形                                             |
+| ---------------------------------------- | -------------------------------------------------------------- | ---------------- | -------------------------------------------------- |
+| [0001](app/0001-contact-bot-check.md)    | 問い合わせの自動送信は、Vercel の BotID の無料の段階で見分ける | 決定             | [ARC-guards](../design/architecture.md)            |
+| [0002](app/0002-analytics-and-uptime.md) | アクセス解析は Vercel、死活監視は UptimeRobot を使う           | 一部変更（0003） | [environments.md](../operations/environments.md)   |
+| [0003](app/0003-clarity.md)              | 画面の使われ方は、Microsoft Clarity で見る                     | 決定             | [ARC-guards](../design/architecture.md)、SCR-legal |

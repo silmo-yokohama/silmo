@@ -27,9 +27,13 @@ export const PRIVACY_SOURCE = `# プライバシーポリシー
 
 ## アクセス解析
 
-どのページが見られているかを、Vercel Web Analyticsで調べています。Cookieは使いません。見たページ、どこから来たか、ブラウザや端末の種類、おおまかな地域などを、Vercelが集計しています。誰が見たかは、こちらには分かりません。お問い合わせの内容は送りません。
+どのページが見られているかを、Vercel Web Analyticsで調べています。Cookieは使いません。見たページ、どこから来たか、ブラウザや端末の種類、おおまかな地域などを、Vercelが集計しています。くわしくは[Vercelの説明（英語）](https://vercel.com/docs/analytics/privacy-policy)をご覧ください。
 
-くわしくは[Vercelの説明（英語）](https://vercel.com/docs/analytics/privacy-policy)をご覧ください。
+画面の使われ方を見て直すために、Microsoft Clarityも使っています。こちらはCookieを使います。見たページ、クリックやスクロール、マウスの動き、ブラウザや端末の種類などがMicrosoftに送られ、私はその動きを録画のように再生して見られます。記録が残るのは、長くて9か月です。Microsoftは、受け取った情報を広告や自社のサービスの改善にも使います。くわしくは[Microsoftのプライバシーに関する声明](https://www.microsoft.com/privacy/privacystatement)をご覧ください。
+
+どちらを見ても、誰が見たかは、こちらには分かりません。お問い合わせフォームに書いた内容と、ターミナルに入力した内容は、どちらにも送りません。
+
+Cookieを使われたくないときは、ブラウザの設定で止められます。
 
 ## サーバーの記録
 
@@ -37,7 +41,7 @@ export const PRIVACY_SOURCE = `# プライバシーポリシー
 
 ## 第三者への提供
 
-microCMSとVercelのほかには、法律で求められた場合を除いて、ご本人の同意なしに情報を渡しません。売ることもありません。
+microCMS、Vercel、Microsoftのほかには、法律で求められた場合を除いて、ご本人の同意なしに情報を渡しません。売ることもありません。
 
 これらのサービスは、日本国外のサーバーで情報を扱うことがあります。
 

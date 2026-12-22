@@ -25,7 +25,7 @@
 ## やらないこと
 
 - **ブログ:** 書かない。/blog 以下はトップへ転送する
-- **Cookie を使うアクセス解析:** Google アナリティクスと Microsoft Clarity は使わない
+- **Google アナリティクス:** 使わない。見られたページは Vercel の解析で、画面の使われ方は Microsoft Clarity で分かるため
 - **メールアドレスを出すこと:** 窓口はフォームだけにする
 - **経歴データを公開リポジトリに置くこと:** YAML などの書き出しもしない。正本は microCMS にだけ置く
 - **業務のスクリーンショットとリポジトリを載せること:** 守秘のため
@@ -58,7 +58,7 @@
 - 見る人が見て分かる細部を、作り終えたかの条件に入れる
   - **SEO と共有:** ページごとのタイトル、説明、canonical。OGP と X のカード。案件ごとのエディタ風の OGP 画像。sitemap.xml、robots.txt、JSON-LD の Person、`lang="ja"`
   - **セキュリティ:** CSP、HSTS、X-Content-Type-Options、Referrer-Policy、Permissions-Policy。`/.well-known/security.txt`
-  - **運用:** エラーの監視、死活監視、Cookie を使わないアクセス解析を無料の枠で。microCMS の中身の定期的な控え
+  - **運用:** エラーの監視、死活監視、アクセス解析を無料の枠で。microCMS の中身の定期的な控え
   - **同業向け:** コンソールのひとこと、HTML のコメント、`/humans.txt`、README の「作り方と判断の理由」
 - Lighthouse や axe は毎回の CI では回さない。`measure` のラベルを付けた PR か、手で回すときだけ動かす
 
