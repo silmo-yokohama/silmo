@@ -1,8 +1,12 @@
 // 仕様: SCR-play
 import type { Profile } from './profile';
 
+/** 日本語の入った名前。英数字だけを残すと `ai` になり、実在する別の部品と同じ名前になる */
+const PACKAGE_NAMES: Record<string, string> = { AIコードレビュー: 'ai-code-review' };
+
 /** スキルの名前を、パッケージの名前の書き方にする。例: `Git / GitHub` は `git-github` */
 const toPackageName = (skill: string) =>
+  PACKAGE_NAMES[skill] ??
   skill
     .toLowerCase()
     .replace(/[^a-z0-9.]+/g, '-')

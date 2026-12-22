@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import { getProfile } from '@/data/profile';
 import { getProjects } from '@/data/projects';
 import { getWorks } from '@/data/works';
-import { countCareerMonths } from '@/domain/documents';
+import { countCareerMonths, countFreelanceYears } from '@/domain/documents';
 import { toYears } from '@/domain/experience';
 import { listFiles } from '@/domain/files';
 import type { BuildInfo, TerminalData } from '@/domain/terminal/lines';
@@ -51,7 +51,8 @@ export default async function EditorLayout({ children }: { children: ReactNode }
     period,
     stack,
   }));
-  const years = toYears(countCareerMonths(allWorks, toYearMonth(new Date())));
+  const now = toYearMonth(new Date());
+  const years = toYears(countCareerMonths(allWorks, now));
   const build = getBuildInfo();
   const data: Omit<TerminalData, 'branch'> = {
     files: listFiles(works, projects),
@@ -59,7 +60,7 @@ export default async function EditorLayout({ children }: { children: ReactNode }
     projects,
     profile: { handle: profile.handle, title: profile.title },
     years,
-    freelanceYears: new Date().getFullYear() - profile.freelanceSince,
+    freelanceYears: countFreelanceYears(profile, now),
     build,
   };
   return (

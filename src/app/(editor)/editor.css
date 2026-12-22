@@ -561,7 +561,7 @@
     @apply outline outline-muted;
     outline-offset: -1px;
   }
-  .terminal-prompt:focus-within .terminal-cursor {
+  .terminal-prompt[data-busy='false']:focus-within .terminal-cursor {
     @apply bg-ink text-panel outline-none;
     animation: cursor-blink 1.1s step-end infinite;
     @media (prefers-reduced-motion: reduce) {

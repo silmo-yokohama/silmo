@@ -449,6 +449,7 @@ export function Terminal(props: Props) {
           <form
             className="terminal-prompt"
             data-place={shell.place}
+            data-busy={busy}
             autoComplete="off"
             onSubmit={(event) => {
               event.preventDefault();

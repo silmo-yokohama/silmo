@@ -19,6 +19,12 @@ test('公開してよい項目だけを出す。生年月日は出さない', as
   ]);
 });
 
+test('スキルは、段階の高い順に5つまで伝える', async () => {
+  const skills = [1, 5, 3, 2, 4, 5].map((level, i) => ({ name: `${i}`, category: 'a', level }));
+  const person = personJsonLd({ ...(await getProfile()), skills }, 'https://example.com');
+  expect(person.knowsAbout).toEqual(['1', '5', '4', '2', '3']);
+});
+
 test('中の文では、script のタグを閉じられない', () => {
   const json = toScriptJson({ name: '</script><script>alert(1)</script>' });
   expect(json).not.toContain('<');

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { README_GUIDE, README_HINT, type readmeContent } from '@/domain/documents';
 import { toHref, toPath } from '@/domain/files';
 import type { Profile } from '@/domain/profile';
-import { formatPeriod } from '@/domain/year-month';
+import { WorkItems } from '@/features/works/WorkList';
 
 import { CATEGORY_LABELS } from './SkillTable';
 
@@ -79,20 +79,7 @@ export function ReadmePreview({ profile, content }: Props) {
       {content.works.length > 0 && (
         <>
           <h2>最近の仕事</h2>
-          <ul className="entry-list">
-            {content.works.map((work) => (
-              <li key={work.id}>
-                <Link href={toHref(`/works/${work.id}`)} scroll={false}>
-                  <span className="entry-meta">{formatPeriod(work.period)}</span>
-                  <span className="entry-title">
-                    {work.title}
-                    {work.origin === 'sample' && <span className="sample-mark">見本</span>}
-                  </span>
-                  <span className="entry-sub">{work.role}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <WorkItems works={content.works} />
           <p>
             <Link href={toHref('/works')} scroll={false}>
               業務経歴を全部見る

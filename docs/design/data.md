@@ -104,7 +104,7 @@ stack:
 | `full_name`              | テキスト                                            | 氏名。公開。README とスキルシートに出す                                                    |
 | `location`               | テキスト                                            | 市まで                                                                                     |
 | `links`                  | 繰り返し                                            | SNS などのリンク                                                                           |
-| `freelance_since`        | 数値                                                | フリーランスになった年。ターミナルの `git status` に使う                                   |
+| `freelance_since`        | 数値                                                | フリーランスになった年。README とターミナルの `git status` の年数に使う                    |
 | `motd`                   | 繰り返し                                            | ターミナルのひとこと                                                                       |
 | `skills`                 | 繰り返し（`name`、`category`、`level`、`comment`）  | `level` は1〜5。`comment` は任意。経験年数と最後に使った時期は持たず、`careers` から数える |
 | `learning`               | 繰り返し（`date`、`topic`、`kind`、`note`、`link`） | 学習の記録                                                                                 |
@@ -141,7 +141,7 @@ stack:
 
 ## DAT-changelog 更新履歴
 
-仕様: SCR-play, PRC-career
+仕様: SCR-readme, PRC-career
 
 リポジトリに置く JSON（`src/data/changelog.json`）。1件が、サイトの変わったこと1つを表す。新しい順に並べる。ビルドのときに読み、日付ごとにまとめて README.md の最後に見せる。
 

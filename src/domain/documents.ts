@@ -9,7 +9,7 @@ import {
 } from './experience';
 import type { LearningItem, Profile, Skill } from './profile';
 import type { Project } from './project';
-import { countableWorks, STACK_KINDS, withoutSamples, type Work } from './work';
+import { countableWorks, markSample, STACK_KINDS, withoutSamples, type Work } from './work';
 import { field, scalar } from './yaml';
 import { formatPeriod, type YearMonth } from './year-month';
 
@@ -46,17 +46,12 @@ export function workSource(work: Work): string {
   ]);
 }
 
+/** 一覧の中の1件。架空の見本には印を付ける */
+const workRow = ({ id, title, origin, period, role }: Work) =>
+  `- [${markSample(title, origin)}](works/${id}.md) ${formatPeriod(period)} / ${role}`;
+
 export function worksSource(works: readonly Work[]): string {
-  return join([
-    '# works',
-    '',
-    '業務経歴。新しい順に並べています。',
-    '',
-    ...works.map(
-      (work) =>
-        `- [${work.title}](works/${work.id}.md) ${formatPeriod(work.period)} / ${work.role}`,
-    ),
-  ]);
+  return join(['# works', '', '業務経歴。新しい順に並べています。', '', ...works.map(workRow)]);
 }
 
 export function projectSource(project: Project): string {
@@ -154,9 +149,6 @@ export function learningSource(items: readonly LearningItem[]): string {
   ]);
 }
 
-/** README に「得意」として並べるスキルの数。1行に収まる数にした */
-const TOP_SKILLS = 5;
-
 /** 業務経歴の全部の期間から数えた、経験の月数 */
 export const countCareerMonths = (works: readonly Work[], now: YearMonth) =>
   countMonths(
@@ -164,17 +156,14 @@ export const countCareerMonths = (works: readonly Work[], now: YearMonth) =>
     now,
   );
 
-/** 段階の高い順に、得意なスキルの名前 */
-export const topSkills = (profile: Profile): string[] =>
-  [...profile.skills]
-    .sort((a, b) => b.level - a.level)
-    .slice(0, TOP_SKILLS)
-    .map(({ name }) => name);
-
 /** README に「使っている技術」として出す、段階の下の限り */
 const README_LEVEL = 4;
 /** README に出す、新しい業務経歴の数 */
 const RECENT_WORKS = 3;
+
+/** フリーランスになった年から数えた年数 */
+export const countFreelanceYears = (profile: Profile, now: YearMonth) =>
+  Number(now.slice(0, 4)) - profile.freelanceSince;
 
 /** README に出す中身。プレビューとソースの両方を、ここから作る */
 export function readmeContent(
@@ -189,7 +178,7 @@ export function readmeContent(
       ...(months > 0 ? [{ label: '開発経験', value: formatYears(months) }] : []),
       {
         label: 'フリーランス',
-        value: `${Number(now.slice(0, 4)) - profile.freelanceSince}年`,
+        value: `${countFreelanceYears(profile, now)}年`,
       },
       { label: '拠点', value: profile.location },
     ],
@@ -233,10 +222,7 @@ export function readmeSource(
           '',
           '## 最近の仕事',
           '',
-          ...content.works.map(
-            (work) =>
-              `- [${work.title}](works/${work.id}.md) ${formatPeriod(work.period)} / ${work.role}`,
-          ),
+          ...content.works.map(workRow),
           '',
           '[業務経歴を全部見る](works/README.md)',
         ]
