@@ -87,15 +87,21 @@ export function interrupt({
   busy,
   place,
   draft,
+  elsewhere,
+  repeated,
 }: {
   playing: boolean;
   /** 起動演出か、押したコマンドを打っている間 */
   busy: boolean;
   place: Shell['place'];
   draft: string;
+  /** ターミナルの外の入力欄に打っているか */
+  elsewhere: boolean;
+  /** 押しっぱなしで繰り返されたキーか。止めるつもりが、終わらせてしまわないように見分ける */
+  repeated: boolean;
 }): 'stop' | 'erase' | 'exit' | null {
   if (playing) return 'stop';
-  if (busy || place !== 'claude') return null;
+  if (busy || elsewhere || repeated || place !== 'claude') return null;
   return draft ? 'erase' : 'exit';
 }
 

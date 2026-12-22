@@ -26,6 +26,7 @@ export function sessionLimit(now: Date): string {
 /** 考えている間に出す言葉。本物の Claude Code が出すものから選んだ */
 const THOUGHTS = [
   'Pondering',
+  'Sussing',
   'Moonwalking',
   'Noodling',
   'Combobulating',
@@ -81,17 +82,22 @@ export const CLAUDE_BUTTONS: readonly string[] = [
 const WORDS = /"[^"]*"|'[^']*'|“[^”]*”|\S+/g;
 const isQuoted = (word: string) => /^(".*"|'.*'|“.*”)$/.test(word);
 
+/** 後ろの語を値に取るオプション。その値は、送る文ではない */
+const OPTIONS_WITH_VALUE = [
+  '--model',
+  '--output-format',
+  '--permission-mode',
+  '--system-prompt',
+  '--append-system-prompt',
+];
+
 /** 送る文と、1回で終わるかを読み取る。引用符の中は、`-` で始まる語があっても文として扱う */
 function parse(args: readonly string[]): { prompt: string; once: boolean } {
-  const words = args.join(' ').match(WORDS) ?? [];
-  const isOption = (word?: string) => word?.startsWith('-') ?? false;
-  const isOnce = (word?: string) => word === '-p' || word === '--print';
-  // `--model opus` の opus のように、オプションのすぐ後ろの語は、その値と見なす
-  const isValue = (i: number) => isOption(words[i - 1]) && !isOnce(words[i - 1]);
+  const all = args.join(' ').match(WORDS) ?? [];
+  const words = all.filter((_, i) => !OPTIONS_WITH_VALUE.includes(all[i - 1]));
   const prompt =
-    words.find(isQuoted)?.slice(1, -1) ??
-    words.filter((word, i) => !isOption(word) && !isValue(i)).join(' ');
-  return { prompt: prompt.trim(), once: words.some(isOnce) };
+    words.find(isQuoted)?.slice(1, -1) ?? words.filter((word) => !word.startsWith('-')).join(' ');
+  return { prompt: prompt.trim(), once: words.includes('-p') || words.includes('--print') };
 }
 
 /** `claude`。考えるだけ考えて、使用量の上限に当たる。本物の Claude にはつながない */

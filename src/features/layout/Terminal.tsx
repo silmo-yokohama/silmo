@@ -285,10 +285,15 @@ export function Terminal(props: Props) {
 
   const pressInterrupt = useEffectEvent((event: globalThis.KeyboardEvent) => {
     if (!event.ctrlKey || event.key !== 'c' || isCopying(event.target)) return;
-    const elsewhere = isEditable(event.target) && event.target !== input.current;
-    const action = interrupt({ playing: playing !== null, busy, place: shell.place, draft });
-    // ほかの入力欄に打っている間は、`claude` を終わらせない
-    if (!action || (elsewhere && action !== 'stop')) return;
+    const action = interrupt({
+      playing: playing !== null,
+      busy,
+      place: shell.place,
+      draft,
+      elsewhere: isEditable(event.target) && event.target !== input.current,
+      repeated: event.repeat,
+    });
+    if (!action) return;
     event.preventDefault();
     if (action === 'stop') stopPlaying();
     else if (action === 'erase') change('');

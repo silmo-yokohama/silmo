@@ -35,16 +35,32 @@ const LOGO = [
   '|____/|_|_|_|  |_|\\___/',
 ].join('\n');
 
-/** `claude` の起動画面。本物のマスコットは他社のものなので、猫のきなこを出す */
+/**
+ * `claude` の起動画面。並びと英語は、本物の Claude Code の枠つきの画面に合わせた。
+ * マスコットだけは他社のものなので、猫のきなこにする
+ */
 function ClaudeWelcome() {
   return (
     <div className="claude-welcome">
-      <pre aria-hidden="true" className="leading-tight text-term-error">
-        {kinako()}
-      </pre>
-      <div>
-        <p className="font-semibold text-bright">Claude Code</p>
-        <p className="text-muted">~/yokohama</p>
+      <p className="claude-title">
+        Claude Code <span className="text-muted">v2.1.71</span>
+      </p>
+      <div className="grid justify-items-center gap-2 text-center">
+        <p className="font-semibold text-bright">Welcome back!</p>
+        <pre aria-hidden="true" className="text-left leading-tight text-term-error">
+          {kinako()}
+        </pre>
+        <div className="text-muted">
+          <p>Opus · Claude Max</p>
+          <p>/home/silmo/yokohama</p>
+        </div>
+      </div>
+      <div className="claude-tips">
+        <p className="font-semibold text-term-error">Tips for getting started</p>
+        <p>Run /init to create a CLAUDE.md file with instructions for Claude</p>
+        <hr />
+        <p className="font-semibold text-term-error">Recent activity</p>
+        <p className="text-muted">No recent activity</p>
       </div>
     </div>
   );

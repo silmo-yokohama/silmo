@@ -84,7 +84,14 @@ describe('↑↓ の履歴', () => {
 });
 
 describe('Ctrl+C', () => {
-  const idle = { playing: false, busy: false, place: 'claude', draft: '' } as const;
+  const idle = {
+    playing: false,
+    busy: false,
+    place: 'claude',
+    draft: '',
+    elsewhere: false,
+    repeated: false,
+  } as const;
 
   test('流れている間は止めるだけで、claude は終わらせない', () => {
     expect(interrupt({ ...idle, playing: true, busy: true })).toBe('stop');
@@ -95,6 +102,13 @@ describe('Ctrl+C', () => {
     expect(interrupt({ ...idle, draft: '書きかけ' })).toBe('erase');
     expect(interrupt(idle)).toBe('exit');
     expect(interrupt({ ...idle, busy: true })).toBeNull();
+  });
+
+  test('ほかの入力欄に打っている間と、押しっぱなしのときは、止めるだけで終わらせない', () => {
+    for (const other of [{ elsewhere: true }, { repeated: true }]) {
+      expect(interrupt({ ...idle, ...other })).toBeNull();
+      expect(interrupt({ ...idle, ...other, playing: true })).toBe('stop');
+    }
   });
 
   test('シェルで何も流れていなければ、何もしない', () => {

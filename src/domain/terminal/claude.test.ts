@@ -48,13 +48,21 @@ describe('claude', () => {
     expect(result.play?.steps.at(-1)).toMatchObject({ line: refused });
   });
 
-  test('オプションの値は、送らない', () => {
-    expect(run('claude --model opus', 'container').play).toBeUndefined();
-  });
+  test.each(['claude --model opus', 'claude --model "opus"', 'claude -c'])(
+    '%s は、送る文がないので起動するだけ',
+    (input) => {
+      const result = run(input, 'container');
+      expect(result.shell).toEqual({ place: 'claude' });
+      expect(result.play).toBeUndefined();
+    },
+  );
 
   test.each([
     ['claude "git add -p の使い方"', 'git add -p の使い方'],
     ['claude --model opus "hi"', 'hi'],
+    ['claude --model "opus" hi', 'hi'],
+    ['claude --model=opus hi', 'hi'],
+    ['claude -c hi', 'hi'],
     ['claude “こんにちは”', 'こんにちは'],
     ['claude こんにちは', 'こんにちは'],
   ])('%s は、引用符の中をそのまま送る', (input, text) => {
@@ -130,6 +138,7 @@ describe('claude -p', () => {
   test.each([
     'claude -p "hoge hoge"',
     'claude --print hoge',
+    'claude -p --verbose hoge',
     'claude "hoge" -p',
     'claude -p “hoge”',
   ])('%s は、エラーを1回出して終わる', (input) => {
