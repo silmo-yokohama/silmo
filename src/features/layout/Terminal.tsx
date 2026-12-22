@@ -85,10 +85,16 @@ type RunOptions = {
 const random = <T,>(items: readonly T[]): T => items[Math.floor(Math.random() * items.length)];
 const isEditable = (target: EventTarget | null) =>
   target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement;
-/** 文字を選んでいるか。選んでいるときの Ctrl+C は、写すほうを先にする */
+/**
+ * 文字を選んでいるか。選んでいるときの Ctrl+C は、写すほうを先にする。
+ * メールアドレスの欄は、選んでいる範囲が `null` で分からないので、選んでいることにする
+ */
 const isCopying = (target: EventTarget | null) =>
   window.getSelection()?.isCollapsed === false ||
-  (isEditable(target) && target.selectionStart !== target.selectionEnd);
+  (isEditable(target) &&
+    (target.selectionStart === null || target.selectionStart !== target.selectionEnd));
+/** 日本語の変換のためのキーか。Safari は確定のキーを変換中と言わないので、番号でも見る */
+const isComposing = (event: globalThis.KeyboardEvent) => event.isComposing || event.keyCode === 229;
 const isTouch = () => window.matchMedia('(pointer: coarse)').matches;
 
 /** 下のパネルに置くターミナルの中身。隠しても、行と打ちかけの文字は残る */
@@ -288,13 +294,16 @@ export function Terminal(props: Props) {
   };
 
   const pressInterrupt = useEffectEvent((event: globalThis.KeyboardEvent) => {
+    if (isComposing(event)) return;
     if (!event.ctrlKey || event.key !== 'c' || isCopying(event.target)) return;
+    // 隠している間は、見えない所で打ちかけの文を消さない
+    const hidden = Boolean(scroller.current?.closest('[hidden]'));
     const action = interrupt({
       playing: playing !== null,
       busy,
       place: shell.place,
       draft,
-      elsewhere: isEditable(event.target) && event.target !== input.current,
+      elsewhere: hidden || (isEditable(event.target) && event.target !== input.current),
       repeated: event.repeat,
     });
     if (!action) return;
@@ -387,8 +396,7 @@ export function Terminal(props: Props) {
   };
 
   const pressKey = (event: KeyboardEvent<HTMLInputElement>) => {
-    // 日本語の変換中のキーは、変換のためのもの。Safari は確定のキーを変換中と言わないので、番号でも見る
-    if (event.nativeEvent.isComposing || event.keyCode === 229) return;
+    if (isComposing(event.nativeEvent)) return;
     const { key } = event;
     if (key === 'Tab' && !event.shiftKey && draft.trim() && !busy) {
       event.preventDefault();
@@ -474,7 +482,7 @@ export function Terminal(props: Props) {
             <input
               ref={input}
               className="terminal-input"
-              aria-label={inClaude ? 'Claude Code に送る文を入力' : 'コマンドを入力'}
+              aria-label={inClaude ? 'Claude Codeに送る文を入力' : 'コマンドを入力'}
               value={draft}
               readOnly={booting || playing !== null}
               autoCapitalize="off"

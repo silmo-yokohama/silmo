@@ -64,6 +64,7 @@ describe('claude', () => {
     ['claude --model=opus hi', 'hi'],
     ['claude -c hi', 'hi'],
     ['claude “こんにちは”', 'こんにちは'],
+    ['claude ‘git add -p の使い方’', 'git add -p の使い方'],
     ['claude こんにちは', 'こんにちは'],
   ])('%s は、引用符の中をそのまま送る', (input, text) => {
     expect(run(input, 'container').lines).toContainEqual({ kind: 'input', place: 'claude', text });
@@ -108,13 +109,13 @@ describe('入力欄', () => {
       sessionLimit(new Date(2026, 11, 22, hour, minute)).split('resets ')[1];
     expect([at(5, 59), at(6, 0), at(18, 5), at(23, 15)]).toEqual([
       '11:59am',
-      '12:00pm',
+      '12pm',
       '12:05am',
       '5:15am',
     ]);
   });
 
-  test('何も打たずに送ったときは、何も起きない', () => {
+  test('何も打たずに送ったときは、考えも弾きもしない', () => {
     expect(run('  ')).toEqual({ lines: [] });
   });
 
@@ -147,13 +148,16 @@ describe('claude -p', () => {
     });
   });
 
-  test.each(['claude -p', 'claude -p ""'])('%s は、文がないことを伝える', (input) => {
-    expect(run(input, 'container').lines).toEqual([
-      {
-        kind: 'text',
-        text: 'Error: Input must be provided either through stdin or as a prompt argument when using --print',
-        tone: 'error',
-      },
-    ]);
-  });
+  test.each(['claude -p', 'claude -p ""', 'claude -p ‘’'])(
+    '%s は、文がないことを伝える',
+    (input) => {
+      expect(run(input, 'container').lines).toEqual([
+        {
+          kind: 'text',
+          text: 'Error: Input must be provided either through stdin or as a prompt argument when using --print',
+          tone: 'error',
+        },
+      ]);
+    },
+  );
 });

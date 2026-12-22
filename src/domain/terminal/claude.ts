@@ -19,8 +19,10 @@ const HOURS_TO_RESET = 6;
 export function sessionLimit(now: Date): string {
   const resets = new Date(now.getTime() + HOURS_TO_RESET * 60 * 60 * 1000);
   const hour = resets.getHours();
-  const minute = String(resets.getMinutes()).padStart(2, '0');
-  return `You've hit your session limit · resets ${hour % 12 || 12}:${minute}${hour < 12 ? 'am' : 'pm'}`;
+  // ちょうどの時刻では、本物と同じように分を省く
+  const minutes = resets.getMinutes();
+  const minute = minutes ? `:${String(minutes).padStart(2, '0')}` : '';
+  return `You've hit your session limit · resets ${hour % 12 || 12}${minute}${hour < 12 ? 'am' : 'pm'}`;
 }
 
 /** 考えている間に出す言葉。本物の Claude Code が出すものから選んだ */
@@ -78,9 +80,9 @@ export const CLAUDE_BUTTONS: readonly string[] = [
   EXIT_CLAUDE,
 ];
 
-/** 引用符で囲んだ文か、空白で区切った語。iPhone は引用符を “ ” に変えることがある */
-const WORDS = /"[^"]*"|'[^']*'|“[^”]*”|\S+/g;
-const isQuoted = (word: string) => /^(".*"|'.*'|“.*”)$/.test(word);
+/** 引用符で囲んだ文か、空白で区切った語。iPhone は引用符を “ ” や ‘ ’ に変えることがある */
+const WORDS = /"[^"]*"|'[^']*'|“[^”]*”|‘[^’]*’|\S+/g;
+const isQuoted = (word: string) => /^(".*"|'.*'|“.*”|‘.*’)$/.test(word);
 
 /** 後ろの語を値に取るオプション。その値は、送る文ではない */
 const OPTIONS_WITH_VALUE = [

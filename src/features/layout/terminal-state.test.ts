@@ -136,6 +136,18 @@ describe('claude の入力欄', () => {
     expect(state.opening).toBeNull();
   });
 
+  test('前に流したスクリプトの名前は、claude の返事が済んでも変えない', () => {
+    const script: TerminalAction = {
+      type: 'ran',
+      command: 'python _script/neko.py',
+      result: { lines: [], play: { name: 'neko.py', steps: [] } },
+      current: 'README.md',
+    };
+    const done: TerminalAction = { type: 'played', rest: [] };
+    const state = play(booted, script, done, ran('claude', 'claude'), ran('こんにちは'), done);
+    expect(state.played).toBe('neko.py');
+  });
+
   test('考え中の言葉は、行が出たら消える。返事が済んでも、スクリプトが終わったとは伝えない', () => {
     const thinking = play(booted, ran('claude', 'claude'), {
       type: 'step',
