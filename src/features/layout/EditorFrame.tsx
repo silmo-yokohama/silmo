@@ -14,14 +14,15 @@ import {
   type ReactNode,
 } from 'react';
 
-import { BUGFIX_BRANCHES, filesOnlyOn } from '@/domain/branches';
+import { filesOnlyOn } from '@/domain/branches';
 import { CodeView } from '@/components/ui/code/CodeView';
 import { Icon } from '@/components/ui/Icon';
 import { Markdown } from '@/components/ui/markdown/Markdown';
 import { countProblems, EDITOR_BASE, fromPathname, languageOf, toHref } from '@/domain/files';
+import { FIXED_SOURCES } from '@/domain/fixed-sources';
 import { formatDateTime } from '@/domain/terminal/commands';
 import type { TerminalData } from '@/domain/terminal/lines';
-import { scriptCommand, scriptFile, scriptOf, SCRIPTS } from '@/domain/terminal/scripts';
+import { scriptCommand, scriptOf } from '@/domain/terminal/scripts';
 
 import { BranchMenu } from './BranchMenu';
 import { ReportFailureContext, ViewModeContext, type ViewMode } from './editor-context';
@@ -39,12 +40,6 @@ const TREE = { initial: 260, min: 160, max: 480 };
 const TERMINAL = { initial: 300, min: 96, max: 640 };
 /** 本文が見えなくならないように、画面の上に残す高さ（px） */
 const EDITOR_MIN = 200;
-
-/** 住所のないファイルのうち、いつも同じ中身のもの */
-const FIXED_SOURCES: Record<string, string> = Object.fromEntries([
-  ...SCRIPTS.map(({ name, source }) => [scriptFile(name), source]),
-  ...BUGFIX_BRANCHES.flatMap(({ files }) => files.map(({ file, source }) => [file, source])),
-]);
 
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 

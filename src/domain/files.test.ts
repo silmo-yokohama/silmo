@@ -1,7 +1,17 @@
 // 仕様: SCR-common
 import { describe, expect, test } from 'vitest';
 
-import { EDITOR_BASE, fromPathname, listFiles, toHref, toPath, toTree } from './files';
+import {
+  countProblems,
+  EDITOR_BASE,
+  fromPathname,
+  languageOf,
+  listFiles,
+  toHref,
+  toPath,
+  toTree,
+  type Problem,
+} from './files';
 
 describe('ファイルの道筋と住所', () => {
   test.each([
@@ -67,4 +77,39 @@ describe('ツリー', () => {
       '.gitignore',
     ]);
   });
+});
+
+test.each([
+  ['works/a.md', 'markdown'],
+  ['skills.yml', 'yaml'],
+  ['compose.yaml', 'yaml'],
+  ['_script/neko.py', 'python'],
+  ['undefined.ts', 'typescript'],
+  ['Dockerfile', 'docker'],
+  ['package.json', 'json'],
+  ['.gitignore', 'text'],
+])('%s の色分けは %s', (file, language) => {
+  expect(languageOf(file)).toBe(language);
+});
+
+test('エラーと警告を、ファイルをまたいで別々に数える', () => {
+  const problem = (level: Problem['level']): Problem => ({
+    level,
+    line: 1,
+    text: 'a',
+    message: '',
+    rule: '',
+  });
+  const item = { path: null, file: 'a.ts' };
+  expect(countProblems([])).toEqual({ errors: 0, warnings: 0 });
+  expect(countProblems([item, { ...item, problems: [problem('error')] }])).toEqual({
+    errors: 1,
+    warnings: 0,
+  });
+  expect(
+    countProblems([
+      { ...item, problems: [problem('error'), problem('warning')] },
+      { ...item, problems: [problem('error')] },
+    ]),
+  ).toEqual({ errors: 2, warnings: 1 });
 });

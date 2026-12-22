@@ -2,6 +2,7 @@
 import {
   ENTER_COMMAND,
   text,
+  typingSteps,
   UP_COMMAND,
   upLines,
   welcome,
@@ -25,13 +26,8 @@ const input = (command: string): OutputLine => ({ kind: 'input', place: 'host', 
 const login = (now: Date) =>
   text(`Last login: ${now.toDateString().slice(0, 10)} on ttys001`, 'muted');
 
-const typed = (command: string, wait = TYPE_INTERVAL): Step[] => [
-  ...Array.from(command, (_, i) => ({
-    after: i === 0 ? wait : TYPE_INTERVAL,
-    typing: command.slice(0, i + 1),
-  })),
-  { after: ENTER_WAIT, line: input(command) },
-];
+const typed = (command: string, wait = TYPE_INTERVAL) =>
+  typingSteps(command, { place: 'host', wait, interval: TYPE_INTERVAL, enterWait: ENTER_WAIT });
 
 /** 起動演出の流れ。最後の1こまが済んだら、コンテナの中に入る */
 export function bootSteps(now: Date): Step[] {

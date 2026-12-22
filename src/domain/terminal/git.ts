@@ -2,11 +2,16 @@
 import { BUGFIX_BRANCHES, filesOnlyOn } from '../branches';
 import { careerGraph, workBranch } from '../career-graph';
 import { withoutSamples } from '../work';
-import { row, text, type CommandContext, type Result, type TerminalData } from './lines';
-
-const muted = (value: string) => text(value, 'muted');
-const error = (value: string) => text(value, 'error');
-const ok = (value: string) => text(value, 'ok');
+import {
+  error,
+  muted,
+  ok,
+  row,
+  text,
+  type CommandContext,
+  type Result,
+  type TerminalData,
+} from './lines';
 
 /** 打てるブランチの名前。先頭は、ビルドしたときの実際のブランチ（公開中は main） */
 export const branchNames = ({ build }: TerminalData) => [

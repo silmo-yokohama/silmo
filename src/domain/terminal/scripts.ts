@@ -1,5 +1,5 @@
 // 仕様: SCR-play
-import type { OutputLine, Step, TerminalData, Tone } from './lines';
+import { typingSteps, type Step, type TerminalData, type Tone } from './lines';
 import { soreppoi } from './soreppoi';
 
 /** `_script/` のジョークスクリプト。`source` はエディタに出す見た目で、動くのは `run` のほう */
@@ -14,17 +14,9 @@ const say = (after: number, text: string, tone?: Tone): Step => ({
   line: { kind: 'text', text, tone },
 });
 
-/** 1文字ずつ打って、最後に打った行として残す */
-function type(text: string, interval: number, wait: number): Step[] {
-  const line: OutputLine = { kind: 'input', place: 'container', text };
-  return [
-    ...Array.from(text, (_, i) => ({
-      after: i === 0 ? wait : interval,
-      typing: text.slice(0, i + 1),
-    })),
-    { after: 400, line },
-  ];
-}
+/** 猫が打つ文字 */
+const type = (text: string, interval: number, wait: number) =>
+  typingSteps(text, { place: 'container', wait, interval, enterWait: 400 });
 
 const centerDiv = (): Step[] => {
   const tries: [string, string][] = [
@@ -49,13 +41,13 @@ const centerDiv = (): Step[] => {
 const fridayDeploy = (): Step[] => [
   say(200, '現在時刻: 金曜日 17:58'),
   say(500, '✔ テスト         128件 合格', 'ok'),
-  say(400, '✔ レビュー       「ちょっと直すだけ」なので省略', 'ok'),
-  say(400, '✔ バックアップ   たぶんある', 'ok'),
+  say(400, '✔ レビュー       「ちょっと直すだけ」を3回見直した', 'ok'),
+  say(400, '✔ バックアップ   3か所にある', 'ok'),
   say(700, 'デプロイしますか？ [y/N] y'),
   say(700, '本当に？ [y/N] y'),
   say(700, '今日、金曜ですよ？ [y/N] y'),
   say(900, 'このあとの予定は？ [飲みに行く / 朝まで見守る] 飲みに行く'),
-  say(900, 'デプロイを中止しました。月曜の 10:00 に入れ直しておきます。', 'error'),
+  say(900, 'デプロイを中止しました。酔うと直せないので、月曜の 10:00 に出します。', 'error'),
   say(500, 'お疲れさまでした。よい週末を。', 'muted'),
 ];
 

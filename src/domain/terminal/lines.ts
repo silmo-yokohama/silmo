@@ -98,6 +98,29 @@ export const text = (value: string, tone?: Tone): OutputLine => ({
   text: value,
   tone,
 });
+export const muted = (value: string) => text(value, 'muted');
+export const error = (value: string) => text(value, 'error');
+export const ok = (value: string) => text(value, 'ok');
+
+/** 1文字ずつ打って見せ、最後に打った行として残す。間はどれもミリ秒 */
+export function typingSteps(
+  command: string,
+  {
+    place,
+    wait,
+    interval,
+    enterWait,
+  }: { place: Place; wait: number; interval: number; enterWait: number },
+): Step[] {
+  return [
+    ...Array.from(command, (_, i) => ({
+      after: i === 0 ? wait : interval,
+      typing: command.slice(0, i + 1),
+    })),
+    { after: enterWait, line: { kind: 'input', place, text: command } },
+  ];
+}
+
 export const row = (
   label: string,
   value: string,

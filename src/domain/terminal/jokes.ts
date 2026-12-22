@@ -1,6 +1,9 @@
 // 仕様: SCR-play
 import { git } from './git';
 import {
+  error,
+  muted,
+  ok,
   row,
   text,
   type CommandContext,
@@ -36,10 +39,6 @@ export const RANDOM_COMMANDS: readonly string[] = [
   ...JOKE_COMMANDS,
   ...SCRIPTS.map(({ name }) => scriptCommand(name)),
 ];
-
-const muted = (value: string) => text(value, 'muted');
-const error = (value: string) => text(value, 'error');
-const ok = (value: string) => text(value, 'ok');
 
 const CAT = [' /\\_/\\', '( o.o )  きなこ', ' > ^ <   にゃ'].join('\n');
 

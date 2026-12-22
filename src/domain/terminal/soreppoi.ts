@@ -9,9 +9,9 @@ const HOST = 'silmo.jp';
 /** 1行ごとの間（ミリ秒）。200行ほどが、12秒ほどで流れる速さにした */
 const LINE_WAIT = 22;
 const PACKET_WAIT = 12;
-const COMMAND_WAIT = 260;
-const HEADING_WAIT = 300;
-const REFUSED_WAIT = 300;
+const COMMAND_WAIT = 200;
+const HEADING_WAIT = 250;
+const REFUSED_WAIT = 200;
 
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
 
