@@ -80,8 +80,8 @@ export const CLAUDE_BUTTONS: readonly string[] = [
   EXIT_CLAUDE,
 ];
 
-/** 引用符で囲んだ文か、空白で区切った語。iPhone は引用符を “ ” や ‘ ’ に変えることがある */
-const WORDS = /"[^"]*"|'[^']*'|“[^”]*”|‘[^’]*’|\S+/g;
+/** 引用符で囲んだ文か、空白で区切った語。iPhone は引用符を “ ” や ‘ ’ に変えることがある。don’t の ’ では閉じない */
+const WORDS = /"[^"]*"|'[^']*'|“[^”]*”|‘.*?’(?=\s|$)|\S+/g;
 const isQuoted = (word: string) => /^(".*"|'.*'|“.*”|‘.*’)$/.test(word);
 
 /** 後ろの語を値に取るオプション。その値は、送る文ではない */

@@ -90,7 +90,11 @@ describe('Ctrl+C', () => {
     place: 'claude',
     draft: '',
     elsewhere: false,
+    hidden: false,
     repeated: false,
+    composing: false,
+    selected: false,
+    field: { start: 0, end: 0 },
   } as const;
 
   test('流れている間は止めるだけで、claude は終わらせない', () => {
@@ -104,11 +108,26 @@ describe('Ctrl+C', () => {
     expect(interrupt({ ...idle, busy: true })).toBeNull();
   });
 
-  test('ほかの入力欄に打っている間と、押しっぱなしのときは、止めるだけで終わらせない', () => {
-    for (const other of [{ elsewhere: true }, { repeated: true }]) {
+  test('ほかの入力欄に打っている間、隠している間、押しっぱなしのときは、止めるだけで、消しも終わらせもしない', () => {
+    for (const other of [{ elsewhere: true }, { hidden: true }, { repeated: true }]) {
       expect(interrupt({ ...idle, ...other })).toBeNull();
+      expect(interrupt({ ...idle, ...other, draft: '書きかけ' })).toBeNull();
       expect(interrupt({ ...idle, ...other, playing: true })).toBe('stop');
     }
+  });
+
+  test.each([
+    ['変換中', { composing: true }],
+    ['画面の文字を選んでいる', { selected: true }],
+    ['欄の文字を選んでいる', { field: { start: 0, end: 3 } }],
+    ['選んでいるか分からない欄にいる', { field: { start: null, end: null } }],
+  ])('%sときは、止めも消しもしない', (_, other) => {
+    expect(interrupt({ ...idle, ...other, draft: '書きかけ' })).toBeNull();
+    expect(interrupt({ ...idle, ...other, playing: true })).toBeNull();
+  });
+
+  test('欄の外で押しても、止められる', () => {
+    expect(interrupt({ ...idle, field: null, playing: true })).toBe('stop');
   });
 
   test('シェルで何も流れていなければ、何もしない', () => {

@@ -64,6 +64,7 @@ describe('claude', () => {
     ['claude --model=opus hi', 'hi'],
     ['claude -c hi', 'hi'],
     ['claude “こんにちは”', 'こんにちは'],
+    ['claude ‘don’t do it’', 'don’t do it'],
     ['claude ‘git add -p の使い方’', 'git add -p の使い方'],
     ['claude こんにちは', 'こんにちは'],
   ])('%s は、引用符の中をそのまま送る', (input, text) => {

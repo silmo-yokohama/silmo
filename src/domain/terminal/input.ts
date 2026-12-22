@@ -88,7 +88,11 @@ export function interrupt({
   place,
   draft,
   elsewhere,
+  hidden,
   repeated,
+  composing,
+  selected,
+  field,
 }: {
   playing: boolean;
   /** 起動演出か、押したコマンドを打っている間 */
@@ -97,11 +101,22 @@ export function interrupt({
   draft: string;
   /** ターミナルの外の入力欄に打っているか */
   elsewhere: boolean;
+  /** ターミナルを隠しているか。見えない所で、打ちかけの文を消さないように見分ける */
+  hidden: boolean;
   /** 押しっぱなしで繰り返されたキーか。止めるつもりが、終わらせてしまわないように見分ける */
   repeated: boolean;
+  /** 日本語の変換中か */
+  composing: boolean;
+  /** 画面の文字を選んでいるか */
+  selected: boolean;
+  /** 打っている欄で選んでいる範囲。欄の外なら `null`。メールアドレスの欄は、始まりも終わりも `null` になる */
+  field: { start: number | null; end: number | null } | null;
 }): 'stop' | 'erase' | 'exit' | null {
+  // 選んでいるか分からない欄では、選んでいることにして、写すほうを先にする
+  const copying = selected || (field && (field.start === null || field.start !== field.end));
+  if (composing || copying) return null;
   if (playing) return 'stop';
-  if (busy || elsewhere || repeated || place !== 'claude') return null;
+  if (busy || elsewhere || hidden || repeated || place !== 'claude') return null;
   return draft ? 'erase' : 'exit';
 }
 

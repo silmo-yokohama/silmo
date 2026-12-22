@@ -85,14 +85,6 @@ type RunOptions = {
 const random = <T,>(items: readonly T[]): T => items[Math.floor(Math.random() * items.length)];
 const isEditable = (target: EventTarget | null) =>
   target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement;
-/**
- * 文字を選んでいるか。選んでいるときの Ctrl+C は、写すほうを先にする。
- * メールアドレスの欄は、選んでいる範囲が `null` で分からないので、選んでいることにする
- */
-const isCopying = (target: EventTarget | null) =>
-  window.getSelection()?.isCollapsed === false ||
-  (isEditable(target) &&
-    (target.selectionStart === null || target.selectionStart !== target.selectionEnd));
 /** 日本語の変換のためのキーか。Safari は確定のキーを変換中と言わないので、番号でも見る */
 const isComposing = (event: globalThis.KeyboardEvent) => event.isComposing || event.keyCode === 229;
 const isTouch = () => window.matchMedia('(pointer: coarse)').matches;
@@ -294,17 +286,19 @@ export function Terminal(props: Props) {
   };
 
   const pressInterrupt = useEffectEvent((event: globalThis.KeyboardEvent) => {
-    if (isComposing(event)) return;
-    if (!event.ctrlKey || event.key !== 'c' || isCopying(event.target)) return;
-    // 隠している間は、見えない所で打ちかけの文を消さない
-    const hidden = Boolean(scroller.current?.closest('[hidden]'));
+    if (!event.ctrlKey || event.key !== 'c') return;
+    const field = isEditable(event.target) ? event.target : null;
     const action = interrupt({
       playing: playing !== null,
       busy,
       place: shell.place,
       draft,
-      elsewhere: hidden || (isEditable(event.target) && event.target !== input.current),
+      elsewhere: field !== null && field !== input.current,
+      hidden: Boolean(scroller.current?.closest('[hidden]')),
       repeated: event.repeat,
+      composing: isComposing(event),
+      selected: window.getSelection()?.isCollapsed === false,
+      field: field && { start: field.selectionStart, end: field.selectionEnd },
     });
     if (!action) return;
     event.preventDefault();
