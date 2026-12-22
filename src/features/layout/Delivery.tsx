@@ -19,7 +19,7 @@ type Props = {
 
 /**
  * 問い合わせを送っている間の進み具合。ほかのコマンドを打っても、裏で進み続ける。
- * 結果はフォームの側が読み上げるので、ここは読み上げない
+ * 刻々と変わるバーは読み上げない。結果の行は、ほかのファイルへ移ったあとでも届くように読み上げる
  */
 export function Delivery({ outcome, renderLine }: Props) {
   const reduced = useReducedMotion();
@@ -43,8 +43,10 @@ export function Delivery({ outcome, renderLine }: Props) {
   }, [next, percent, reduced]);
 
   return (
-    <div aria-hidden="true">
-      {renderLine({ kind: 'text', text: progressText(percent, result) })}
+    <div>
+      <div aria-hidden="true">
+        {renderLine({ kind: 'text', text: progressText(percent, result) })}
+      </div>
       {result && next === percent && renderLine(OUTCOME_LINES[result])}
     </div>
   );

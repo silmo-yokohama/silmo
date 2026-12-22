@@ -336,7 +336,8 @@ export function Terminal(props: Props) {
       dispatch({
         type: 'printed',
         lines: [
-          { kind: 'input', place: shell.place, text: mailCommand(subject) },
+          // コンテナの外では `mail` が動かないので、外にいるときも中で打ったことにする
+          { kind: 'input', place: 'container', text: mailCommand(subject) },
           { kind: 'delivery', outcome },
         ],
       });

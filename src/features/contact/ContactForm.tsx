@@ -80,12 +80,16 @@ export function ContactForm({ children, onSend }: Props) {
   const ready = useReady();
   const sending = phase === 'sending';
 
-  // 結果が出たら、直す項目か、結果の文へ移す。もう1件書くときは、最初の項目へ移す。タブを開き直しただけでは移さない
+  // 結果が出たら、直す項目か、結果の文へ移す。もう1件書くときは、最初の項目へ移す。
+  // タブを開き直しただけのときと、待つ間にほかの所（ターミナルなど）を触っているときは移さない
   const root = useRef<HTMLDivElement>(null);
   const seen = useRef(attempts);
   useEffect(() => {
     if (seen.current === attempts) return;
     seen.current = attempts;
+    const active = document.activeElement;
+    // Safari はボタンを押してもフォーカスが移らず、外側の箱に付く。外側の箱なら、ほかを触っているとはみなさない
+    if (active && !root.current?.contains(active) && !active.contains(root.current)) return;
     const target =
       root.current?.querySelector<HTMLElement>('[aria-invalid="true"]') ??
       root.current?.querySelector<HTMLElement>('.form-result') ??

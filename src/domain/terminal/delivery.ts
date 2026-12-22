@@ -26,14 +26,13 @@ export function advance(percent: number, step: number, outcome: Outcome | null):
   return Math.min(percent + step, outcome ? 100 : WAIT_AT);
 }
 
-/** 進み具合の1行 */
+/** 進み具合の1行。失敗したら、まだ動いて見えないように、していることの文を消す */
 export function progressText(percent: number, outcome: Outcome | null): string {
   const filled = Math.floor((percent / 100) * BAR_WIDTH);
   const bar = '#'.repeat(filled).padEnd(BAR_WIDTH, '-');
-  const label =
-    outcome === null && percent === WAIT_AT
-      ? '返事を待っています'
-      : STAGES.find(({ until }) => percent < until)?.label;
+  const stage = STAGES.find(({ until }) => percent < until)?.label;
+  const waiting = outcome === null && percent === WAIT_AT ? '返事を待っています' : undefined;
+  const label = outcome === 'failed' ? undefined : (stage ?? waiting);
   return `[${bar}] ${String(percent).padStart(3)}%${label ? ` ${label}` : ''}`;
 }
 
