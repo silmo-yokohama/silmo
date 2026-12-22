@@ -1,0 +1,12 @@
+# 文書の地図
+
+このリポジトリの文書は、ここに並べたものが正本。置き場所の意味と書き方の決まりは、共通の [文書と決定記録の決まり](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/docs.md#doc-02) にある。
+
+## 一覧
+
+| 置き場所                   | このリポジトリでの中身                                                                                           |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| [specs/](specs/)           | 全体（overview）、画面とターミナル（screens）、問い合わせと経歴の更新（flows）、microCMS から呼ばれる API（api） |
+| [design/](design/)         | つながりとページの作り（architecture）、microCMS と更新履歴のデータ（data）                                      |
+| [roadmap.md](roadmap.md)   | 作る順番、確かめること、作りながら決めること                                                                     |
+| [operations/](operations/) | 使っているサービス、鍵の置き場所、自動で動くもの、お金（environments）                                           |
