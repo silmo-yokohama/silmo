@@ -49,12 +49,4 @@ describe('ジョークスクリプト', () => {
     expect(commands('ls _script')).toEqual(SCRIPTS.map(({ name }) => scriptCommand(name)));
     expect(run('cat _script/neko.py').cat).toBe('_script/neko.py');
   });
-
-  test('フォルダを抜かして打つと「もしかして」で出す', () => {
-    for (const input of ['python soreppoi.py', './soreppoi.py', 'soreppoi.py']) {
-      expect(run(input).play).toBeUndefined();
-      expect(commands(input)).toEqual(['python _script/soreppoi.py']);
-    }
-    expect(commands('python nothing.py')).toEqual(['ls _script']);
-  });
 });

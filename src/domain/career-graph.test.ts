@@ -19,8 +19,6 @@ describe('業務経歴のコミットログ', () => {
   test('重ならない案件は、1つずつブランチを切ってマージする。進行中の案件はマージしない', () => {
     const works = [work('b', '2024-04'), work('a', '2023-01', '2024-03')];
     expect(outline(works)).toEqual(['b@1', '-1', '+1', 'a@1', '-1', '2023-01']);
-    const heads = careerGraph(works).map((row) => row.kind === 'commit' && row.head);
-    expect(heads.filter(Boolean)).toHaveLength(1);
   });
 
   test('長い案件の間に始まって終わった案件は、外側の列に並べる', () => {
@@ -43,6 +41,21 @@ describe('業務経歴のコミットログ', () => {
     ]);
     const row = careerGraph(works).find((item) => item.kind === 'commit' && item.work.id === 'b');
     expect(row?.lines.map(({ lane }) => lane)).toEqual([0, 1, 2]);
+  });
+
+  test.each([
+    ['進行中が2件なら、始まりの新しいほう', [work('a', '2024-01'), work('b', '2025-01')], ['b']],
+    [
+      '終わった案件のほうが新しくても、進行中のほう',
+      [work('a', '2024-01'), work('b', '2025-01', '2025-03')],
+      ['a'],
+    ],
+    ['進行中がなければ、どれにも付けない', [work('a', '2024-01', '2024-03')], []],
+  ])('HEAD は、%s', (_, works, expected) => {
+    const heads = careerGraph(works).flatMap((row) =>
+      row.kind === 'commit' && row.head ? [row.work.id] : [],
+    );
+    expect(heads).toEqual(expected);
   });
 
   test('業務経歴がなければ、何も描かない', () => {
