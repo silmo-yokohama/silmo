@@ -7,6 +7,7 @@ import {
   type ContactField,
   type ContactValues,
 } from '@/domain/contact';
+import type { Outcome } from '@/domain/terminal/delivery';
 
 import { sendContact } from './send-contact';
 
@@ -67,17 +68,24 @@ export function editContact(field: ContactField, value: string) {
 
 export const editTrap = (trap: string) => update({ trap });
 
-export async function submitContact() {
-  if (state.phase === 'sending') return;
+/** 送る。送り始めたら、結果を待てる約束を返す。直す所があるか、もう送っている途中なら `null` */
+export function submitContact(): Promise<Outcome> | null {
+  if (state.phase === 'sending') return null;
   const errors = checkContact(state.values);
   if (Object.keys(errors).length > 0) {
-    return update({ errors, phase: 'editing', attempts: state.attempts + 1 });
+    update({ errors, phase: 'editing', attempts: state.attempts + 1 });
+    return null;
   }
   update({ errors: {}, phase: 'sending' });
+  return send();
+}
+
+async function send(): Promise<Outcome> {
   const result = await sendContact({ ...state.values, [TRAP_FIELD]: state.trap });
   const attempts = state.attempts + 1;
   if (result.type === 'sent') {
-    return update({ ...INITIAL, phase: 'sent', stored: result.stored, attempts });
+    update({ ...INITIAL, phase: 'sent', stored: result.stored, attempts });
+    return result.stored ? 'sent' : 'trial';
   }
   // 隠し項目は見えないので、埋まったままだと人には直せない。断られたら空に戻す
   update({
@@ -87,6 +95,7 @@ export async function submitContact() {
     errors: result.errors ?? {},
     attempts,
   });
+  return 'failed';
 }
 
 /** 送れたあとに、もう1件書く */

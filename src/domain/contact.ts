@@ -53,6 +53,9 @@ export const EMPTY_CONTACT: ContactValues = {
 const EMAIL =
   /^[\w.!#$%&'*+/=?^`{|}~-]+@[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?(?:\.[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?)+$/i;
 
+/** ひらがなかカタカナがあれば日本語とみなす。漢字だけだと、中国語と区別できない */
+const JAPANESE = /[\p{Script=Hiragana}\p{Script=Katakana}]/u;
+
 const isSubject = (value: string): value is ContactSubject =>
   CONTACT_SUBJECTS.some((subject) => subject.value === value);
 
@@ -90,7 +93,9 @@ export function checkContact(values: ContactValues): ContactErrors {
 export type ContactRequest =
   | { type: 'valid'; contact: Contact }
   | { type: 'invalid'; errors: ContactErrors }
-  | { type: 'trapped' };
+  | { type: 'trapped' }
+  /** メッセージに日本語がない。受け付けない */
+  | { type: 'foreign' };
 
 /** 受け取った中身を確かめる。画面を通さずに送られることもあるので、知らない項目は捨て、形も疑う */
 export function readContact(body: unknown): ContactRequest {
@@ -109,9 +114,9 @@ export function readContact(body: unknown): ContactRequest {
   };
   const errors = checkContact(values);
   const { subject } = values;
-  return Object.keys(errors).length > 0 || !isSubject(subject)
-    ? { type: 'invalid', errors }
-    : { type: 'valid', contact: { ...values, subject } };
+  if (Object.keys(errors).length > 0 || !isSubject(subject)) return { type: 'invalid', errors };
+  if (!JAPANESE.test(values.message)) return { type: 'foreign' };
+  return { type: 'valid', contact: { ...values, subject } };
 }
 
 /** 返事までの目安。フォームの前と、送ったあとの両方に出す */

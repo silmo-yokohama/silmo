@@ -57,6 +57,7 @@ test('プレビューでは、同じように確かめてから、残さずに�
 test.each([
   ['ボットと判定した', VALID, true, 403],
   ['隠し項目に入っている', { ...VALID, memo: 'x' }, false, 403],
+  ['日本語が入っていない', { ...VALID, message: 'We offer SEO services.' }, false, 422],
   ['項目が足りない', { name: '見本' }, false, 400],
   ['JSON ではない', 'name=x', false, 400],
 ])('%s ものは、残さずに断る', async (_, body, isBot, status) => {

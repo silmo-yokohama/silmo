@@ -15,6 +15,8 @@ export async function POST(request: Request) {
 
     const received = readContact(await request.json().catch(() => null));
     if (received.type === 'trapped') return Response.json({}, { status: 403 });
+    // 断った理由は返さない。画面には「送れませんでした」とだけ出る
+    if (received.type === 'foreign') return Response.json({}, { status: 422 });
     if (received.type === 'invalid') {
       return Response.json({ errors: received.errors }, { status: 400 });
     }

@@ -2,11 +2,11 @@
 import { Markdown } from '@/components/ui/markdown/Markdown';
 import { storesContacts } from '@/data/contacts';
 import { CONTACT_HEAD, CONTACT_USE, contactSource } from '@/domain/contact';
-import { ContactForm } from '@/features/contact/ContactForm';
 import { FileView } from '@/features/layout/FileView';
 
 import { pageMetadata } from '../page-metadata';
 import { fileLink } from '../ReadmePage';
+import { ContactSection } from './ContactSection';
 
 export const metadata = pageMetadata('お問い合わせ', '/contact');
 
@@ -19,9 +19,9 @@ export default function Page() {
           プレビューです。送ると本番と同じ確かめ方で試せますが、どこにも届きません。
         </p>
       )}
-      <ContactForm>
+      <ContactSection>
         <Markdown source={CONTACT_USE} toHref={fileLink} />
-      </ContactForm>
+      </ContactSection>
     </FileView>
   );
 }

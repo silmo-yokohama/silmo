@@ -249,6 +249,7 @@ function runInContainer(context: CommandContext, name: string, args: string[]): 
     case 'learning':
       return { lines: [], open: 'learning.md' };
     case 'contact':
+    case 'mail':
       return { lines: [], open: 'CONTACT.md' };
     case 'sheet':
       return { lines: [text('スキルシートは、このあと作ります。', 'muted')] };

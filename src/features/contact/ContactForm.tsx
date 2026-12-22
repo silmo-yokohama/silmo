@@ -11,6 +11,7 @@ import {
   type ContactErrors,
   type ContactField,
 } from '@/domain/contact';
+import type { Outcome } from '@/domain/terminal/delivery';
 
 import {
   editContact,
@@ -68,10 +69,12 @@ function Row(props: { field: ContactField; errors: ContactErrors; children: Reac
 type Props = {
   /** フォームのそばに出す、使いみちの一言 */
   children: ReactNode;
+  /** 送り始めたときに呼ぶ。件名と、送った結果の約束を渡す */
+  onSend: (subject: string, outcome: Promise<Outcome>) => void;
 };
 
 /** 問い合わせのフォーム。書きかけと結果は contact-store が持つので、ほかのファイルを開いても残る */
-export function ContactForm({ children }: Props) {
+export function ContactForm({ children, onSend }: Props) {
   const state = useSyncExternalStore(subscribeContact, getContactState, getServerContactState);
   const { errors, phase, attempts } = state;
   const ready = useReady();
@@ -92,7 +95,9 @@ export function ContactForm({ children }: Props) {
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    void submitContact();
+    const subject = CONTACT_SUBJECTS.find(({ value }) => value === state.values.subject);
+    const outcome = submitContact();
+    if (outcome && subject) onSend(subject.label, outcome);
   };
 
   if (phase === 'sent') {

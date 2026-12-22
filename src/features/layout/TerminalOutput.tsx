@@ -6,6 +6,7 @@ import { CodeView } from '@/components/ui/code/CodeView';
 import type { Place } from '@/domain/terminal/lines';
 
 import { CommitGraph } from './CommitGraph';
+import { Delivery } from './Delivery';
 import type { TerminalLine } from './terminal-state';
 import { useReducedMotion } from './useReducedMotion';
 
@@ -122,6 +123,13 @@ export function OutputRow({ line, onCommand, disabled }: Props) {
       );
     case 'train':
       return <Train />;
+    case 'delivery':
+      return (
+        <Delivery
+          outcome={line.outcome}
+          renderLine={(item) => <OutputRow line={item} onCommand={onCommand} disabled={disabled} />}
+        />
+      );
     case 'retry':
       return (
         <button type="button" className="terminal-chip my-1" onClick={line.retry}>

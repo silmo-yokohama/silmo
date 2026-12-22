@@ -82,6 +82,7 @@ test('プレビューで残さなかったときは、届いていないと分�
 
 test.each([
   ['ボットの判定で断られた', () => Response.json({}, { status: 403 }), '自動送信'],
+  ['理由を出さずに断られた', () => Response.json({}, { status: 422 }), '入力した内容は、消さずに'],
   // 回数の制限は Vercel が返すので、中身は JSON ではない
   ['回数の制限で断られた', () => new Response('Too many', { status: 429 }), '10分ほど待って'],
   ['サーバーが失敗した', () => Response.json({}, { status: 500 }), 'サーバー側の問題'],
@@ -109,6 +110,24 @@ test('返事がないまま時間が過ぎたら、送信中のまま止めず�
   });
   // 次に送るときに読み込み直せるように、残ったスクリプトを外す
   expect(removeScript).toHaveBeenCalled();
+});
+
+test('送り始めたときだけ、結果を待てる約束を返す', async () => {
+  expect(store.submitContact()).toBeNull();
+
+  fetchMock.mockResolvedValueOnce(Response.json({}, { status: 500 }));
+  fill();
+  const failed = store.submitContact();
+  expect(store.submitContact()).toBeNull();
+  expect(await failed).toBe('failed');
+
+  fetchMock.mockResolvedValueOnce(Response.json({ stored: false }));
+  expect(await store.submitContact()).toBe('trial');
+
+  store.restartContact();
+  fetchMock.mockResolvedValueOnce(Response.json({ stored: true }));
+  fill();
+  expect(await store.submitContact()).toBe('sent');
 });
 
 test('隠し項目が埋まって断られたら、次は通るように空に戻す', async () => {

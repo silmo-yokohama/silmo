@@ -52,6 +52,15 @@ describe('受け取った中身', () => {
     expect(readContact({ ...VALID, memo: '' }).type).toBe('valid');
   });
 
+  test.each([
+    ['英語だけ', 'We offer SEO services for your website.', 'foreign'],
+    ['漢字だけ', '我們提供網站優化服務請與我們聯繫', 'foreign'],
+    ['英語に日本語が混ざる', 'Next.js の改修をお願いしたいです', 'valid'],
+    ['半角カタカナ', 'ｻｲﾄﾉｿｳﾀﾞﾝﾃﾞｽ', 'valid'],
+  ])('メッセージが%s', (_, message, type) => {
+    expect(readContact({ ...VALID, message }).type).toBe(type);
+  });
+
   test.each([[null], ['文字'], [[]], [{}], [{ ...VALID, message: { length: 20 } }]])(
     '形の違うもの（%j）でも落ちずに断る',
     (body) => {
