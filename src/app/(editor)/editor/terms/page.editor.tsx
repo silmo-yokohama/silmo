@@ -6,7 +6,11 @@ import { FileView } from '@/features/layout/FileView';
 import { pageMetadata } from '../page-metadata';
 import { fileLink } from '../ReadmePage';
 
-export const metadata = pageMetadata('利用規約', '/terms');
+export const metadata = pageMetadata({
+  title: '利用規約',
+  path: '/terms',
+  description: 'silmo.jpをお使いいただくときの決まりです。',
+});
 
 export default function Page() {
   return (

@@ -75,9 +75,6 @@ describe('ツリー', () => {
     expect(new Set(paths).size).toBe(paths.length);
     expect(files.filter(({ path }) => path === null).map(({ file }) => file)).toEqual([
       '_script/soreppoi.py',
-      '_script/center_div.py',
-      '_script/estimate.py',
-      '_script/friday_deploy.py',
       '_script/neko.py',
       'CHANGELOG.md',
       'compose.yaml',

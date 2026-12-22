@@ -3,11 +3,17 @@ import type { Metadata } from 'next';
 
 import { SITE } from '@/lib/constants';
 
+import { pageMetadata } from './page-metadata';
 import { ReadmePage } from './ReadmePage';
 
 export const metadata: Metadata = {
+  ...pageMetadata({
+    title: SITE.title,
+    path: '/',
+    description:
+      'フリーランスフロントエンドエンジニア、SilMo（清水陽平）のサイトです。業務経歴、個人開発、スキルを、コードエディタ風の画面とターミナルで見られます。',
+  }),
   title: { absolute: SITE.title },
-  alternates: { canonical: '/' },
 };
 
 export default ReadmePage;

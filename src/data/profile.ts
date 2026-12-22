@@ -37,7 +37,8 @@ export async function getProfile(): Promise<Profile> {
   return {
     handle: PROFILE.handle,
     fullName: PROFILE.name,
-    title: PROFILE.role,
+    // 今のサイトの肩書きには、間に空白がある。画面の文の書き方（SCR-common）に合わせて詰める
+    title: PROFILE.role.replace(' ', ''),
     bio: PROFILE.bio,
     location: PROFILE.location,
     links: [

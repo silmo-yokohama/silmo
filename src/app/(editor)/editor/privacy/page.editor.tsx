@@ -6,7 +6,11 @@ import { FileView } from '@/features/layout/FileView';
 import { pageMetadata } from '../page-metadata';
 import { fileLink } from '../ReadmePage';
 
-export const metadata = pageMetadata('プライバシーポリシー', '/privacy');
+export const metadata = pageMetadata({
+  title: 'プライバシーポリシー',
+  path: '/privacy',
+  description: 'silmo.jpでお預かりする情報と、その使いみちです。',
+});
 
 export default function Page() {
   return (

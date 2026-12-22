@@ -8,11 +8,11 @@ import { SkillTable } from '@/features/profile/SkillTable';
 
 import { pageMetadata } from '../page-metadata';
 
-export const metadata = pageMetadata(
-  'スキル',
-  '/skills.yml',
-  'スキルと、業務経歴の期間から数えた経験年数。',
-);
+export const metadata = pageMetadata({
+  title: 'スキル',
+  path: '/skills.yml',
+  description: '使える技術と、業務経歴の期間から数えた経験年数の一覧です。',
+});
 
 export default async function SkillsPage() {
   const [profile, works] = await Promise.all([getProfile(), getWorks()]);

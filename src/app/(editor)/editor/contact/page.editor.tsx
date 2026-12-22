@@ -8,7 +8,11 @@ import { pageMetadata } from '../page-metadata';
 import { fileLink } from '../ReadmePage';
 import { ContactSection } from './ContactSection';
 
-export const metadata = pageMetadata('お問い合わせ', '/contact');
+export const metadata = pageMetadata({
+  title: 'お問い合わせ',
+  path: '/contact',
+  description: 'お仕事のご相談や、サイトの不具合のご連絡は、こちらのフォームからどうぞ。',
+});
 
 export default function Page() {
   return (

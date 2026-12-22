@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 
 import { getProjects } from '@/data/projects';
 import { projectSource } from '@/domain/documents';
+import { projectDescription } from '@/domain/share';
 import { FileView } from '@/features/layout/FileView';
 import { ProjectPreview } from '@/features/projects/ProjectPreview';
 
@@ -22,7 +23,16 @@ async function findProject({ params }: Props) {
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const project = await findProject(props);
-  return pageMetadata(project.name, `/projects/${project.id}`, project.summary);
+  return pageMetadata({
+    title: project.name,
+    path: `/projects/${project.id}`,
+    description: projectDescription(project),
+    hidden: project.origin === 'sample',
+    image: {
+      path: `/projects/${project.id}/share.png`,
+      alt: 'コードエディタ風の画面に、個人開発の名前と、使った技術が出ている',
+    },
+  });
 }
 
 export default async function ProjectPage(props: Props) {
