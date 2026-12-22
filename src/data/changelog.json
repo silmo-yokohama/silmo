@@ -47,6 +47,6 @@
   {
     "date": "2026-02-06",
     "kind": "init",
-    "summary": "ポートフォリオサイトを作り始める"
+    "summary": "Laravel から Next.js へ移行"
   }
 ]
