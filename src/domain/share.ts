@@ -2,7 +2,7 @@
 import type { Profile } from './profile';
 import type { Project } from './project';
 import { LOGO } from './terminal/lines';
-import { STACK_KINDS, type Work } from './work';
+import { markSample, STACK_KINDS, type Work } from './work';
 import { formatPeriod } from './year-month';
 
 /** 共有したときの画像に描く中身。エディタで `file` を開いた画面に見せる */
@@ -22,9 +22,12 @@ const stackNames = (work: Work) => STACK_KINDS.flatMap((kind) => work.stack[kind
 
 const stackText = (names: readonly string[]) => names.slice(0, STACK_MAX).join('、');
 
+/** 絵文字を外す。入っていると、画像を描く道具が知らないサイトへ絵を取りに行くため */
+const plain = (value: string) => value.replace(/\p{Extended_Pictographic}|\uFE0F|\u200D/gu, '');
+
 /** 中身のある行だけにする */
-const facts = (rows: [string, string | undefined][]) =>
-  rows.filter((row): row is [string, string] => Boolean(row[1]));
+const facts = (rows: [string, string | undefined][]): [string, string][] =>
+  rows.flatMap(([name, value]) => (value ? [[name, plain(value)]] : []));
 
 export function profileCard(profile: Profile): ShareCard {
   return {
@@ -41,7 +44,7 @@ export function profileCard(profile: Profile): ShareCard {
 export function workCard(work: Work): ShareCard {
   return {
     file: `works/${work.id}.md`,
-    heading: work.title,
+    heading: plain(markSample(work.title, work.origin)),
     facts: facts([
       ['period', formatPeriod(work.period)],
       ['role', work.role],
@@ -53,7 +56,7 @@ export function workCard(work: Work): ShareCard {
 export function projectCard(project: Project): ShareCard {
   return {
     file: `projects/${project.id}.md`,
-    heading: project.name,
+    heading: plain(markSample(project.name, project.origin)),
     facts: facts([
       ['period', project.period && formatPeriod(project.period)],
       ['purpose', project.purpose],

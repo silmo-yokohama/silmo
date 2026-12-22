@@ -28,9 +28,25 @@ describe('共有用の画像の中身', () => {
     });
   });
 
-  test('社名は、画像にも説明にも出さない', () => {
+  test('社名の項目は、画像にも説明にも使わない', () => {
     const named = { ...work, client: '見本商事' };
     expect(JSON.stringify([workCard(named), workDescription(named)])).not.toContain('見本商事');
+  });
+
+  test('架空の見本には、印を付ける', () => {
+    expect(workCard({ ...work, origin: 'sample' }).heading).toBe('題（見本）');
+    expect(projectCard({ ...project, origin: 'sample' }).heading).toBe('名前（見本）');
+  });
+
+  test('絵文字は外す。外のサイトへ絵を取りに行かせないため', () => {
+    expect(workCard({ ...work, title: '題🚀1', role: '開発✌️' })).toMatchObject({
+      heading: '題1',
+      facts: [
+        ['period', '2024-04 → 現在'],
+        ['role', '開発'],
+        ['stack', expect.any(String)],
+      ],
+    });
   });
 
   test('中身のない行は出さない', () => {

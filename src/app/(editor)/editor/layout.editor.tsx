@@ -9,7 +9,7 @@ import { countCareerMonths } from '@/domain/documents';
 import { toYears } from '@/domain/experience';
 import { listFiles } from '@/domain/files';
 import type { BuildInfo, TerminalData } from '@/domain/terminal/lines';
-import type { Origin } from '@/domain/work';
+import { markSample } from '@/domain/work';
 import { toYearMonth } from '@/domain/year-month';
 import { EditorFrame } from '@/features/layout/EditorFrame';
 import { SOCIAL_LINKS } from '@/lib/constants';
@@ -28,11 +28,6 @@ function getBuildInfo(): BuildInfo {
     commit: process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? 'local',
     deployedAt: process.env.BUILD_TIME ?? new Date().toISOString(),
   };
-}
-
-/** 一覧だけを見た人が実績と取り違えないように、見本には印を付ける */
-function markSample(name: string, origin: Origin): string {
-  return origin === 'sample' ? `${name}（見本）` : name;
 }
 
 export default async function EditorLayout({ children }: { children: ReactNode }) {
