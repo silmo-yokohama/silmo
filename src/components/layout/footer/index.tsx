@@ -1,5 +1,7 @@
+import Link from 'next/link';
+
 import { SocialLinks } from '@/components/features/social-links';
-import { PROFILE, SITE } from '@/lib/constants';
+import { LEGAL_ITEMS, PROFILE, SITE } from '@/lib/constants';
 
 /**
  * サイトフッター
@@ -43,6 +45,19 @@ export function Footer() {
           &copy; {currentYear} {SITE.name}
           <span className="ml-2 text-text-dark/50">ALL RIGHTS RESERVED</span>
         </p>
+
+        {/* 文書ページへのリンク */}
+        <nav className="flex flex-wrap justify-center gap-4" aria-label="サイトの決まり">
+          {LEGAL_ITEMS.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="font-[family-name:var(--font-pixel)] text-xs text-text-sub transition-colors hover:text-primary"
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
 
         {/* SNSリンク */}
         <SocialLinks size="sm" />

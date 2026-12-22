@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -96,6 +98,14 @@ export function ContactForm() {
           {result.message}
         </div>
       )}
+
+      <p className="text-sm text-text-sub">
+        いただいた情報の扱いは、
+        <Link href="/privacy" className="text-primary-light transition-colors hover:text-accent">
+          プライバシーポリシー
+        </Link>
+        にまとめています。
+      </p>
 
       {/* 送信ボタン */}
       <Button type="submit" variant="primary" size="lg" pixel disabled={isSubmitting}>

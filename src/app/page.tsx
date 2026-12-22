@@ -8,6 +8,7 @@ import { Section } from '@/components/layout/section';
 import { Button } from '@/components/ui/button';
 import { SectionTitle } from '@/components/ui/section-title';
 
+import { CLOUD_ADMIN_APP } from '@/lib/constants';
 import { getBlogs } from '@/lib/microcms/blogs';
 import { getSandboxes } from '@/lib/microcms/sandboxes';
 import { getPersonJsonLd, getWebSiteJsonLd } from '@/lib/seo/json-ld';
@@ -16,7 +17,7 @@ export const revalidate = 3600; // 1時間
 
 /**
  * ホームページ
- * ヒーローセクション → サンドボックスショーケース → 最新ブログを表示
+ * ヒーローセクション → サンドボックスショーケース → 最新ブログ → 自分専用アプリの説明を表示
  */
 export default async function HomePage() {
   // microCMSからデータ取得（並行実行）
@@ -56,6 +57,23 @@ export default async function HomePage() {
             <Link href="/blog">
               <Button variant="outline">すべての記事を見る</Button>
             </Link>
+          </div>
+        </Container>
+      </Section>
+
+      {/* 自分専用アプリの説明（Google の OAuth アプリのホームページとして、用途とポリシーへのリンクが要る） */}
+      <Section>
+        <Container size="sm">
+          <div className="rpg-box p-4">
+            <span className="rpg-label">INFO</span>
+            <p className="pt-1 text-sm leading-relaxed text-text-sub">
+              自分の Google Cloud を Claude から管理する、自分専用のアプリ「{CLOUD_ADMIN_APP.name}
+              」も動かしています。{CLOUD_ADMIN_APP.notice}Google のデータの扱いは、
+              <Link href="/privacy" className="text-primary-light transition-colors hover:text-accent">
+                プライバシーポリシー
+              </Link>
+              に書いています。
+            </p>
           </div>
         </Container>
       </Section>

@@ -53,6 +53,19 @@ export const NAV_ITEMS = [
   { href: '/contact', label: 'お問い合わせ' },
 ] as const;
 
+/** フッターに置く文書ページへのリンク */
+export const LEGAL_ITEMS = [
+  { href: '/privacy', label: 'プライバシーポリシー' },
+  { href: '/terms', label: '利用規約' },
+] as const;
+
+/** Google Cloud を管理する自分専用アプリ（Google の同意画面のアプリ名と同じにする） */
+export const CLOUD_ADMIN_APP = {
+  name: 'Claude Duet',
+  /** Anthropic の同じ名前のアプリとまちがわれないための断り書き */
+  notice: 'Google への登録名が「Claude Duet」です。Anthropic の公式アプリではありません。',
+} as const;
+
 /** 技術スキル一覧 */
 export const TECH_SKILLS = {
   frontend: {
