@@ -24,7 +24,7 @@ import {
 
 const noSubscribe = () => () => {};
 
-/** JavaScript が動き始めたか。動く前に送ると、ブラウザがページごと読み直してしまう */
+/** JavaScript が動き始めたか */
 const useReady = () =>
   useSyncExternalStore(
     noSubscribe,
@@ -76,7 +76,7 @@ export function ContactForm({ children }: Props) {
   const ready = useReady();
   const sending = phase === 'sending';
 
-  // 結果が出たら、直す項目か、結果の文へ移す。タブを開き直しただけでは移さない
+  // 結果が出たら、直す項目か、結果の文へ移す。もう1件書くときは、最初の項目へ移す。タブを開き直しただけでは移さない
   const root = useRef<HTMLDivElement>(null);
   const seen = useRef(attempts);
   useEffect(() => {
@@ -84,7 +84,8 @@ export function ContactForm({ children }: Props) {
     seen.current = attempts;
     const target =
       root.current?.querySelector<HTMLElement>('[aria-invalid="true"]') ??
-      root.current?.querySelector<HTMLElement>('.form-result');
+      root.current?.querySelector<HTMLElement>('.form-result') ??
+      root.current?.querySelector<HTMLElement>('input');
     target?.focus();
   }, [attempts]);
 
@@ -115,9 +116,9 @@ export function ContactForm({ children }: Props) {
 
   return (
     <div ref={root}>
-      <form onSubmit={submit} method="post" noValidate className="contact-form">
-        {/* 送っている間は触れなくする。直しても、送った中身には入らないため */}
-        <fieldset disabled={sending} className="form-fields">
+      <form onSubmit={submit} method="post" noValidate className="contact-form" aria-busy={sending}>
+        {/* 動き始める前に打った文字は消え、送っている間に直しても入らないので、どちらも触れなくする */}
+        <fieldset disabled={!ready || sending} className="form-fields">
           <Row field="name" errors={errors}>
             <input {...bind('name', state)} type="text" autoComplete="name" />
           </Row>

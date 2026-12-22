@@ -20,7 +20,7 @@ export type ContactState = {
   message: string;
   /** 送れたとき、本当に残したか。プレビューでは残さない */
   stored: boolean;
-  /** 結果が出た回数。増えたら、結果へフォーカスを移す */
+  /** フォームの形が変わった回数。増えたら、フォーカスを移す */
   attempts: number;
 };
 
@@ -79,8 +79,15 @@ export async function submitContact() {
   if (result.type === 'sent') {
     return update({ ...INITIAL, phase: 'sent', stored: result.stored, attempts });
   }
-  update({ phase: 'failed', message: result.message, errors: result.errors ?? {}, attempts });
+  // 隠し項目は見えないので、埋まったままだと人には直せない。断られたら空に戻す
+  update({
+    phase: 'failed',
+    trap: '',
+    message: result.message,
+    errors: result.errors ?? {},
+    attempts,
+  });
 }
 
 /** 送れたあとに、もう1件書く */
-export const restartContact = () => update({ ...INITIAL, attempts: state.attempts });
+export const restartContact = () => update({ ...INITIAL, attempts: state.attempts + 1 });

@@ -72,9 +72,12 @@ test('ボットの判定か microCMS が失敗したら500を返し、中身を�
   const log = vi.spyOn(console, 'error').mockImplementation(() => {});
   checkBotId.mockRejectedValueOnce(new Error('unavailable'));
   expect((await send(VALID)).status).toBe(500);
+  // 判定のサービスがエラーを返したとき、部品は投げずに、判定のない結果を返す
+  checkBotId.mockResolvedValueOnce({ isHuman: true, isBot: undefined });
+  expect((await send(VALID)).status).toBe(500);
   expect(cms).not.toHaveBeenCalled();
 
-  cms.mockResolvedValue(Response.json({ message: 'bad request' }, { status: 400 }));
+  cms.mockResolvedValue(Response.json({ message: `${VALID.email} が違う` }, { status: 400 }));
   expect((await send(VALID)).status).toBe(500);
   expect(JSON.stringify(log.mock.calls)).not.toMatch(/taro|見本/);
 });

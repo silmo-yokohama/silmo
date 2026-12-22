@@ -10,6 +10,8 @@ export async function POST(request: Request) {
     // 有料の判定に切り替わらないように、無料の段階（basic）を名指しする。画面の側と同じにする
     const { isBot } = await checkBotId({ advancedOptions: { checkLevel: 'basic' } });
     if (isBot) return Response.json({}, { status: 403 });
+    // 判定のサービスがエラーを返すと、投げずに undefined になる。人と決まったときだけ通す
+    if (isBot !== false) throw new Error('ボットの判定が返ってこない');
 
     const received = readContact(await request.json().catch(() => null));
     if (received.type === 'trapped') return Response.json({}, { status: 403 });
@@ -21,8 +23,9 @@ export async function POST(request: Request) {
     if (stored) await createContact(received.contact);
     return Response.json({ stored });
   } catch (error) {
-    // 問い合わせの中身は個人情報なので、記録に残さない
-    console.error('問い合わせを受け取れませんでした:', error instanceof Error ? error.message : '');
+    // 問い合わせの中身は個人情報なので、記録に残さない。microCMS の説明は2行目からなので、1行目だけにする
+    const reason = error instanceof Error ? error.message.split('\n')[0] : '';
+    console.error('問い合わせを受け取れませんでした:', reason);
     return Response.json({}, { status: 500 });
   }
 }

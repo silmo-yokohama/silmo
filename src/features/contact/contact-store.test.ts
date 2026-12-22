@@ -4,16 +4,20 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 vi.mock('botid/client/core', () => ({ initBotId: vi.fn() }));
 
 const fetchMock = vi.fn();
+const removeScript = vi.fn();
 let store: typeof import('./contact-store');
 
 beforeEach(async () => {
   vi.stubGlobal('fetch', fetchMock);
+  vi.stubGlobal('document', { querySelector: () => ({ remove: removeScript }) });
   // 書きかけは部品の外に置いてあるので、テストごとに読み込み直して空にする
   vi.resetModules();
   store = await import('./contact-store');
 });
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  removeScript.mockReset();
   fetchMock.mockReset();
 });
 
@@ -78,6 +82,30 @@ test.each([
   expect(state.phase).toBe('failed');
   expect(state.message).toContain(message);
   expect(state.values.message).toBe('見本の問い合わせです。');
+});
+
+test('返事がないまま時間が過ぎたら、送信中のまま止めずに、書きかけを残して失敗にする', async () => {
+  const timer = new AbortController();
+  vi.spyOn(AbortSignal, 'timeout').mockReturnValue(timer.signal);
+  fetchMock.mockReturnValue(new Promise(() => {}));
+  fill();
+  const sent = store.submitContact();
+  timer.abort();
+  await sent;
+  expect(store.getContactState()).toMatchObject({
+    phase: 'failed',
+    values: { name: '見本 太郎' },
+  });
+  // 次に送るときに読み込み直せるように、残ったスクリプトを外す
+  expect(removeScript).toHaveBeenCalled();
+});
+
+test('隠し項目が埋まって断られたら、次は通るように空に戻す', async () => {
+  fetchMock.mockResolvedValue(Response.json({}, { status: 403 }));
+  fill();
+  store.editTrap('自動入力');
+  await store.submitContact();
+  expect(store.getContactState().trap).toBe('');
 });
 
 test('通信が切れたときも、理由を出して書きかけを残す', async () => {

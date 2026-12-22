@@ -446,7 +446,7 @@
   }
   .form-fields {
     @apply grid min-w-0 gap-5;
-    &:disabled {
+    .contact-form[aria-busy='true'] & {
       @apply opacity-60;
     }
   }
@@ -455,8 +455,8 @@
       @apply mb-1.5 flex items-center gap-2 text-[13px] text-bright;
     }
     & :is(input, select, textarea) {
-      /* iPhone の Safari は、16px より小さい入力欄を選ぶと画面を拡大する */
-      @apply block w-full rounded border border-[#6e6e6e] bg-[#2b2b2b] px-3 text-base text-ink md:text-sm;
+      /* iPhone の Safari は、16px より小さい入力欄を選ぶと画面を拡大する。横向きの幅は PC と重なるので、幅では分けない */
+      @apply block w-full rounded border border-[#6e6e6e] bg-[#2b2b2b] px-3 text-base text-ink;
       &[aria-invalid='true'] {
         @apply border-term-error;
       }

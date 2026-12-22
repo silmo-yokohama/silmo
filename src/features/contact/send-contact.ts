@@ -19,6 +19,12 @@ const MESSAGES: Record<number, string> = {
 const SERVER_ERROR = `サーバー側の問題で、送れませんでした。${KEPT}少し待ってから、もう一度お試しください。`;
 const NETWORK_ERROR = `通信が途中で切れて、届いたか確かめられませんでした。${KEPT}つながっているのを確かめて、もう一度お試しください。`;
 
+/** 送り終わるのを待つ上限（ミリ秒）。サーバーが microCMS に書く時間より、十分に長くした */
+const TIMEOUT = 20_000;
+
+/** BotID が差し込むスクリプトの住所の終わり */
+const BOT_SCRIPT = 'script[src*="/a-4-a/c.js"]';
+
 let botCheck: Promise<void> | undefined;
 
 /**
@@ -56,13 +62,22 @@ function readErrors(body: unknown): ContactErrors {
 export async function sendContact(
   values: ContactValues & Record<string, string>,
 ): Promise<SendResult> {
-  try {
+  // 判定の用意で止まると fetch の打ち切りだけでは抜けられないので、全体を時間で打ち切る
+  const signal = AbortSignal.timeout(TIMEOUT);
+  const timeout = new Promise<never>((_, reject) => {
+    signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+  });
+  const post = async () => {
     await prepareBotCheck();
-    const response = await fetch(ENDPOINT, {
+    return fetch(ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(values),
+      signal,
     });
+  };
+  try {
+    const response = await Promise.race([post(), timeout]);
     const body: unknown = await response.json().catch(() => null);
     if (response.ok) {
       // 「残していない」と返ったときだけ、届いていないと伝える
@@ -76,6 +91,8 @@ export async function sendContact(
       ...(response.status === 400 && { errors: readErrors(body) }),
     };
   } catch {
+    // 読み込みに失敗したスクリプトが残っていると、BotID は読み込めたと思って待ち続ける
+    document.querySelector(BOT_SCRIPT)?.remove();
     return { type: 'failed', message: NETWORK_ERROR };
   }
 }
