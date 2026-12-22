@@ -2,11 +2,11 @@
 // 仕様: SCR-common
 import type { ReactNode } from 'react';
 
-import { CodeView } from '@/components/ui/code/CodeView';
 import type { Language } from '@/domain/files';
 import type { Origin } from '@/domain/work';
 
 import { useViewMode } from './editor-context';
+import { SourceView } from './SourceView';
 
 const NOTES: Record<Exclude<Origin, 'full'>, string> = {
   sample: '見本です。中身は架空で、実在の仕事や記録ではありません。',
@@ -29,7 +29,7 @@ export function FileView({ source, language, origin = 'full', children }: Props)
     <>
       {origin !== 'full' && <p className="file-note">{NOTES[origin]}</p>}
       {mode === 'source' ? (
-        <CodeView source={source} language={language} />
+        <SourceView source={source} language={language} />
       ) : (
         <article className="preview">{children}</article>
       )}

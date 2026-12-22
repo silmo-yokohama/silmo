@@ -15,11 +15,11 @@ import {
 } from 'react';
 
 import { filesOnlyOn } from '@/domain/branches';
-import { CodeView } from '@/components/ui/code/CodeView';
 import { Icon } from '@/components/ui/Icon';
 import { Markdown } from '@/components/ui/markdown/Markdown';
 import { countProblems, EDITOR_BASE, fromPathname, languageOf, toHref } from '@/domain/files';
 import { FIXED_SOURCES } from '@/domain/fixed-sources';
+import { SETTINGS_FILE, settingsSource } from '@/domain/settings';
 import { formatDateTime } from '@/domain/terminal/commands';
 import type { TerminalData } from '@/domain/terminal/lines';
 import { scriptCommand, scriptOf } from '@/domain/terminal/scripts';
@@ -35,7 +35,10 @@ import {
 import { ModeSwitch } from './ModeSwitch';
 import { readSource } from './read-source';
 import { ResizeHandle } from './ResizeHandle';
+import { applyAppearance, getSettings, useSettings } from './settings-store';
+import { SettingsView } from './SettingsView';
 import { Sidebar, type SiteLinks } from './Sidebar';
+import { SourceView } from './SourceView';
 import { TabBar } from './TabBar';
 import { Terminal, type Failure, type TerminalHandle } from './Terminal';
 import { useKeyboardArea } from './useKeyboardArea';
@@ -95,7 +98,13 @@ export function EditorFrame({ data, motd, virtualSources, links, children }: Pro
   const [branch, setBranch] = useState(build.branch);
   const broken = filesOnlyOn(branch);
   const files = [...data.files, ...broken];
-  const sourceOf = (file: string) => virtualSources[file] ?? FIXED_SOURCES[file];
+  const settings = useSettings();
+  const sourceOf = (file: string) =>
+    file === SETTINGS_FILE
+      ? settingsSource(settings)
+      : (virtualSources[file] ?? FIXED_SOURCES[file]);
+  // 画面を描く前の1回では、上のバーの色までは変えられないので、ここで合わせる
+  useEffect(() => applyAppearance(getSettings()), []);
   const pathname = usePathname();
   const router = useRouter();
   const offline = useOffline();
@@ -127,7 +136,9 @@ export function EditorFrame({ data, motd, virtualSources, links, children }: Pro
   }
 
   const current = virtual ?? pageFile ?? path.slice(1);
-  const breadcrumb = current.split('/');
+  const inSettings = virtual === SETTINGS_FILE;
+  const title = inSettings && mode === 'preview' ? '設定' : current;
+  const breadcrumb = title.split('/');
   /** 前に出ているファイルのエラーと警告。バグったファイルにだけある */
   const problems = broken.find(({ file }) => file === virtual)?.problems;
 
@@ -258,7 +269,7 @@ export function EditorFrame({ data, motd, virtualSources, links, children }: Pro
           silmo — silmo.jp
         </p>
         <p className="min-w-0 flex-1 truncate font-code text-[13px] text-muted md:hidden">
-          silmo › <span className="text-bright">{current}</span>
+          silmo › <span className="text-bright">{title}</span>
         </p>
         <ModeSwitch mode={mode} onChange={setMode} className="pr-1.5 md:hidden" />
       </header>
@@ -327,17 +338,19 @@ export function EditorFrame({ data, motd, virtualSources, links, children }: Pro
             // 中身が長いとき、キーボードだけでも送れるようにする
             tabIndex={0}
             role="region"
-            aria-label={current}
+            aria-label={title}
             onScroll={(event) => positions.current.set(view, event.currentTarget.scrollTop)}
           >
+            {inSettings && mode === 'preview' && <SettingsView />}
             {virtual &&
+              title === virtual &&
               // バグった Markdown は、エラーの波線を見せるため、プレビューでもソースで出す
               (mode === 'preview' && languageOf(virtual) === 'markdown' && !problems ? (
                 <article className="preview">
                   <Markdown source={sourceOf(virtual) ?? ''} toHref={() => null} />
                 </article>
               ) : (
-                <CodeView
+                <SourceView
                   source={sourceOf(virtual) ?? ''}
                   language={languageOf(virtual)}
                   problems={problems}
@@ -404,6 +417,7 @@ export function EditorFrame({ data, motd, virtualSources, links, children }: Pro
               loading={pending ? target : null}
               offline={offline}
               failure={failure}
+              bootAnimation={settings.bootAnimation}
               readSource={async (file) => sourceOf(file) ?? readSource(file)}
               onOpen={openFile}
               onSwitchBranch={switchBranch}

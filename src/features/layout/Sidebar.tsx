@@ -5,6 +5,7 @@ import { useState } from 'react';
 
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { baseName, toHref, toTree, type SiteFile } from '@/domain/files';
+import { SETTINGS_FILE } from '@/domain/settings';
 import { SCRIPT_FOLDER } from '@/domain/terminal/scripts';
 
 import { FileBadge } from './FileBadge';
@@ -145,10 +146,16 @@ export function Sidebar({ links, treeOpen, onToggleTree, ...tree }: Props) {
         <BarLink icon="repository" label="GitHubのリポジトリ" href={links.repository} external />
         <BarLink icon="social" label="X（SNS）" href={links.social} external />
         <BarLink icon="mail" label="お問い合わせ" href={toHref('/contact')} />
-        <span className="bar-item opacity-60 md:mt-auto" title="スキルシート（準備中）">
-          <Icon name="lock" size={22} className="shrink-0 max-md:size-5" />
-          <span className="md:sr-only">スキルシート（準備中）</span>
-        </span>
+        <button
+          type="button"
+          className="bar-item md:mt-auto"
+          title="設定"
+          aria-current={tree.current === SETTINGS_FILE ? 'page' : undefined}
+          onClick={() => tree.onOpen(SETTINGS_FILE)}
+        >
+          <Icon name="settings" size={22} className="shrink-0 max-md:size-5" />
+          <span className="md:sr-only">設定</span>
+        </button>
       </nav>
       <nav id="file-tree" aria-label="ファイル" className="file-tree" hidden={!treeOpen}>
         <p className="px-4 pt-3 pb-1.5 text-[11px] tracking-wider text-muted md:px-5 md:py-2.5">

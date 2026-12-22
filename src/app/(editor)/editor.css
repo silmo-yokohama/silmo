@@ -26,6 +26,22 @@
   --color-term-path: #c586c0;
   --color-term-error: #f48771;
   --color-term-warning: #cca700;
+  --color-button: #0078d4;
+  --color-button-ink: #ffffff;
+  --color-field: #222222;
+  --color-chip: #262626;
+  --color-code: #2b2b2b;
+  --color-field-line: #6e6e6e;
+  --color-line-number: #8b8b8b;
+  --color-level-off: #4a4a4a;
+  --color-note: #2b2613;
+  --color-note-line: #5a4a1e;
+  --color-note-ink: #e2c56b;
+  --color-tok-key: #569cd6;
+  --color-tok-string: #ce9178;
+  --color-tok-number: #b5cea8;
+  --color-tok-comment: #7cae66;
+  --color-tok-heading: #4daafc;
 
   --font-sans:
     'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, system-ui,
@@ -34,9 +50,139 @@
     var(--font-jetbrains-mono), ui-monospace, 'SFMono-Regular', Menlo, Consolas, var(--font-sans);
 }
 
+/*
+ * 見る人が選ぶ配色（SCR-settings）。何も付かないときは、上のダークになる。
+ * 色は次の MIT ライセンスのテーマから取った。★ の色は、元の色だと AA に届かないので明るさだけを変えた
+ * - ライト: microsoft/vscode の extensions/theme-defaults（light_modern、light_plus、light_vs）
+ * - Monokai: microsoft/vscode の extensions/theme-monokai
+ * - Dracula: dracula/visual-studio-code
+ */
+@layer theme {
+  [data-theme='light'] {
+    --color-editor: #ffffff;
+    --color-panel: #f8f8f8;
+    --color-selected: #e8e8e8;
+    --color-hover: #f2f2f2;
+    --color-line: #e5e5e5;
+    --color-line-strong: #cecece;
+    --color-line-active: #005fb8;
+    --color-ink: #3b3b3b;
+    --color-bright: #1f1f1f;
+    --color-muted: #616161;
+    --color-link: #005fb8;
+    --color-folder: #895503;
+    --color-file-md: #0451a5;
+    --color-file-yml: #795e26;
+    --color-file-py: #24778f; /* ★ */
+    --color-file-ts: #0451a5;
+    --color-file-docker: #24778f; /* ★ */
+    --color-term-ok: #008000;
+    --color-term-path: #af00db;
+    --color-term-error: #c72e0f;
+    --color-term-warning: #895503;
+    --color-button: #005fb8;
+    --color-button-ink: #ffffff;
+    --color-field: #ffffff;
+    --color-chip: #f8f8f8;
+    --color-code: #ffffff;
+    --color-field-line: #767676;
+    --color-line-number: #6a717c; /* ★ */
+    --color-level-off: #cecece;
+    --color-note: #fff8e5;
+    --color-note-line: #e2c56b;
+    --color-note-ink: #795e26;
+    --color-tok-key: #0451a5;
+    --color-tok-string: #a31515;
+    --color-tok-number: #098155; /* ★ */
+    --color-tok-comment: #008000;
+    --color-tok-heading: #800000;
+  }
+  [data-theme='monokai'] {
+    --color-editor: #272822;
+    --color-panel: #1e1f1c;
+    --color-selected: #414339;
+    --color-hover: #3e3d32;
+    --color-line: #414339;
+    --color-line-strong: #75715e;
+    --color-line-active: #99947c;
+    --color-ink: #f8f8f2;
+    --color-bright: #ffffff;
+    --color-muted: #b2afa2; /* ★ */
+    --color-link: #66d9ef;
+    --color-folder: #e6db74;
+    --color-file-md: #66d9ef;
+    --color-file-yml: #e6db74;
+    --color-file-py: #a6e22e;
+    --color-file-ts: #66d9ef;
+    --color-file-docker: #ae81ff;
+    --color-term-ok: #a6e22e;
+    --color-term-path: #ae81ff;
+    --color-term-error: #fa4e8c; /* ★ */
+    --color-term-warning: #e2e22e;
+    --color-button: #75715e;
+    --color-button-ink: #ffffff;
+    --color-field: #414339;
+    --color-chip: #34352f;
+    --color-code: #414339;
+    --color-field-line: #90908a;
+    --color-line-number: #90908a;
+    --color-level-off: #5b5a4e;
+    --color-note: #34352f;
+    --color-note-line: #75715e;
+    --color-note-ink: #e6db74;
+    --color-tok-key: #fa4e8c; /* ★ */
+    --color-tok-string: #e6db74;
+    --color-tok-number: #ae81ff;
+    --color-tok-comment: #94907c; /* ★ */
+    --color-tok-heading: #a6e22e;
+  }
+  [data-theme='dracula'] {
+    --color-editor: #282a36;
+    --color-panel: #21222c;
+    --color-selected: #44475a;
+    --color-hover: #343746;
+    --color-line: #424450;
+    --color-line-strong: #6272a4;
+    --color-line-active: #ff79c6;
+    --color-ink: #f8f8f2;
+    --color-bright: #ffffff;
+    --color-muted: #97a2c3; /* ★ */
+    --color-link: #8be9fd;
+    --color-folder: #ffb86c;
+    --color-file-md: #8be9fd;
+    --color-file-yml: #f1fa8c;
+    --color-file-py: #50fa7b;
+    --color-file-ts: #8be9fd;
+    --color-file-docker: #bd93f9;
+    --color-term-ok: #50fa7b;
+    --color-term-path: #ff79c6;
+    --color-term-error: #ff6e6e;
+    --color-term-warning: #f1fa8c;
+    --color-button: #44475a;
+    --color-button-ink: #f8f8f2;
+    --color-field: #343746;
+    --color-chip: #343746;
+    --color-code: #343746;
+    --color-field-line: #6272a4;
+    --color-line-number: #8692b9; /* ★ */
+    --color-level-off: #6272a4;
+    --color-note: #343746;
+    --color-note-line: #6272a4;
+    --color-note-ink: #f1fa8c;
+    --color-tok-key: #8be9fd;
+    --color-tok-string: #f1fa8c;
+    --color-tok-number: #bd93f9;
+    --color-tok-comment: #8692b9; /* ★ */
+    --color-tok-heading: #bd93f9;
+  }
+}
+
 @layer base {
   html {
     color-scheme: dark;
+    &[data-theme='light'] {
+      color-scheme: light;
+    }
     /* 端末の向きを変えても、文字が勝手に大きくならないようにする */
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
@@ -59,6 +205,12 @@
 }
 
 @layer components {
+  .editor-frame {
+    /* 選んだ文字の大きさ（px）を、いまの14px に対する倍率にする */
+    --text-zoom: calc(var(--font-size, 14) / 14);
+    /* 縮めても、iPhone の Safari が拡大しない16px を割らないようにする */
+    --input-size: max(16px, calc(16px / var(--text-zoom)));
+  }
   /* 枠 */
   .editor-frame {
     display: flex;
@@ -70,7 +222,7 @@
     @apply relative flex h-12 shrink-0 items-center gap-1 border-b border-line bg-panel px-1 md:h-[35px] md:px-3.5;
   }
   .title-box {
-    @apply absolute inset-0 m-auto flex h-6 w-[420px] max-w-[50%] items-center justify-center gap-1.5 rounded-md border border-line-strong bg-[#222] text-xs text-muted;
+    @apply absolute inset-0 m-auto flex h-6 w-[420px] max-w-[50%] items-center justify-center gap-1.5 rounded-md border border-line-strong bg-field text-xs text-muted;
   }
   .editor-body {
     @apply relative flex min-h-0 flex-1;
@@ -96,7 +248,7 @@
   .mode-button {
     @apply h-8 rounded px-2.5 text-xs text-muted hover:text-bright md:h-6;
     &[aria-pressed='true'] {
-      @apply bg-line-active text-bright;
+      @apply bg-button text-button-ink;
     }
   }
 
@@ -131,6 +283,9 @@
     @apply flex h-11 items-center gap-3 px-4 text-sm text-ink hover:text-bright md:justify-center md:border-l-2 md:border-transparent md:px-0 md:text-muted;
     &[aria-expanded='true'] {
       @apply border-line-active text-bright;
+    }
+    &[aria-current] {
+      @apply text-bright;
     }
   }
   .file-tree {
@@ -180,7 +335,7 @@
     &[data-orientation='horizontal'] {
       @apply h-[18px] cursor-row-resize md:absolute md:inset-x-0 md:-top-1 md:h-2;
       & > span {
-        @apply h-1 w-10 bg-[#6e6e6e] opacity-100 md:h-0.5 md:w-full md:bg-line-active md:opacity-0;
+        @apply h-1 w-10 bg-field-line opacity-100 md:h-0.5 md:w-full md:bg-line-active md:opacity-0;
       }
       &:hover > span,
       &:active > span,
@@ -296,6 +451,13 @@
     @apply min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-1 pb-2 font-code text-xs leading-[1.6] md:px-5 md:text-[13px];
     overflow-wrap: anywhere;
   }
+  .terminal-scroll > div {
+    zoom: var(--text-zoom);
+    /* `cat` の中のソースは、もう大きさを変えてある */
+    & .code-view {
+      zoom: 1;
+    }
+  }
   .terminal-input-line,
   .terminal-text {
     white-space: pre-wrap;
@@ -357,7 +519,7 @@
   }
   .terminal-input {
     @apply absolute inset-0 h-full w-full cursor-text opacity-0;
-    font-size: 16px;
+    font-size: var(--input-size);
   }
   .terminal-cursor {
     @apply outline outline-muted;
@@ -371,10 +533,10 @@
     scrollbar-width: none;
   }
   .terminal-chip {
-    @apply h-9 max-w-64 shrink-0 truncate rounded-md border border-line-strong bg-[#222] px-3 font-code text-xs text-ink hover:bg-hover hover:text-bright md:h-[26px] md:rounded md:px-2.5;
+    @apply h-9 max-w-64 shrink-0 truncate rounded-md border border-line-strong bg-field px-3 font-code text-xs text-ink hover:bg-hover hover:text-bright md:h-[26px] md:rounded md:px-2.5;
   }
   .terminal-run {
-    @apply border-line-active bg-line-active text-bright hover:bg-line-active;
+    @apply border-button bg-button text-button-ink hover:bg-button hover:text-button-ink;
   }
   /* キーボードが出ている間は、見えている範囲の全部をターミナルに使う */
   .editor-frame[data-keyboard='true'] {
@@ -393,6 +555,8 @@
   /* ソース */
   .code-view {
     @apply py-1.5 font-code text-[13px] leading-[1.5];
+    zoom: var(--text-zoom);
+    tab-size: 4;
     & > code {
       font-family: inherit;
     }
@@ -401,7 +565,7 @@
     @apply flex;
   }
   .code-number {
-    @apply w-11 shrink-0 pr-3 text-right text-[#8b8b8b] select-none md:w-14 md:pr-[18px];
+    @apply w-11 shrink-0 pr-3 text-right text-line-number select-none md:w-14 md:pr-[18px];
     &::before {
       content: attr(data-line);
     }
@@ -431,33 +595,34 @@
     color: var(--problem);
   }
   .tok-key {
-    color: #569cd6;
+    color: var(--color-tok-key);
   }
   .tok-string {
-    color: #ce9178;
+    color: var(--color-tok-string);
   }
   .tok-number {
-    color: #b5cea8;
+    color: var(--color-tok-number);
   }
   .tok-comment {
-    color: #7cae66;
+    color: var(--color-tok-comment);
   }
   .tok-heading {
-    color: #4daafc;
+    color: var(--color-tok-heading);
     font-weight: 600;
   }
   .tok-link {
-    color: #9d9d9d;
+    color: var(--color-muted);
   }
 
   /* プレビュー */
   .file-note {
-    @apply mx-5 mt-4 max-w-[720px] rounded border border-[#5a4a1e] bg-[#2b2613] px-3 py-2 text-xs leading-relaxed text-[#e2c56b] md:mx-12;
+    @apply mx-5 mt-4 max-w-[720px] rounded border border-note-line bg-note px-3 py-2 text-xs leading-relaxed text-note-ink md:mx-12;
   }
   .preview {
     @apply max-w-[720px] px-5 pt-4.5 pb-12 text-sm leading-[1.75] md:mx-12 md:px-0 md:pt-5;
     /* 長い住所や英単語で、横にはみ出さない */
     overflow-wrap: anywhere;
+    zoom: var(--text-zoom);
     & :is(h1, h2) {
       @apply border-b border-line font-semibold text-bright;
     }
@@ -478,7 +643,7 @@
       @apply text-[15px] font-semibold text-bright;
     }
     & code {
-      @apply rounded bg-[#2b2b2b] px-1.5 py-0.5 font-code text-[13px];
+      @apply rounded bg-code px-1.5 py-0.5 font-code text-[13px];
     }
     & a {
       @apply text-link hover:underline;
@@ -491,7 +656,7 @@
     }
   }
   .retry-button {
-    @apply rounded bg-line-active px-4 py-2 text-bright;
+    @apply rounded bg-button px-4 py-2 text-button-ink;
   }
   .facts {
     @apply my-4 divide-y divide-line border-y border-line;
@@ -505,7 +670,7 @@
   .chips {
     @apply flex flex-wrap gap-1.5;
     & li {
-      @apply rounded border border-line-strong bg-[#262626] px-2 font-code text-xs leading-6;
+      @apply rounded border border-line-strong bg-chip px-2 font-code text-xs leading-6;
     }
   }
   .entry-list {
@@ -521,7 +686,7 @@
     @apply text-xs leading-5 text-muted md:col-start-2;
   }
   .sample-mark {
-    @apply ml-2 rounded border border-[#5a4a1e] px-1.5 text-[11px] whitespace-nowrap text-[#e2c56b];
+    @apply ml-2 rounded border border-note-line px-1.5 text-[11px] whitespace-nowrap text-note-ink;
   }
   .skill-table {
     /* 分類ごとに表が分かれるので、列の幅を決めて縦をそろえる */
@@ -551,7 +716,7 @@
   .skill-level {
     @apply text-[11px] tracking-wider text-line-active;
     & > span {
-      color: #4a4a4a;
+      color: var(--color-level-off);
     }
   }
   /* 問い合わせのフォーム */
@@ -570,7 +735,8 @@
     }
     & :is(input, select, textarea) {
       /* iPhone の Safari は、16px より小さい入力欄を選ぶと画面を拡大する。横向きの幅は PC と重なるので、幅では分けない */
-      @apply block w-full rounded border border-[#6e6e6e] bg-[#2b2b2b] px-3 text-base text-ink;
+      @apply block w-full rounded border border-field-line bg-code px-3 text-ink;
+      font-size: var(--input-size);
       &[aria-invalid='true'] {
         @apply border-term-error;
       }
@@ -609,13 +775,63 @@
     @apply h-11 rounded px-6 text-bright md:h-9;
   }
   .form-submit {
-    @apply w-full bg-line-active md:w-auto;
+    @apply w-full bg-button text-button-ink md:w-auto;
     &:disabled {
       @apply cursor-default opacity-60;
     }
   }
   .form-secondary {
     @apply border border-line-strong hover:bg-hover;
+  }
+  /* 設定 */
+  .settings {
+    @apply mx-auto max-w-[860px] px-4 pt-3.5 pb-12 text-[13px] leading-[1.7] md:px-6;
+    zoom: var(--text-zoom);
+    & h2 {
+      @apply mb-1.5 pl-3.5 text-[19px] font-semibold text-bright;
+    }
+    & section + section {
+      @apply mt-6;
+    }
+    & :is(select, .settings-search) {
+      @apply h-11 rounded border border-field-line bg-code px-3 text-ink md:h-8;
+      font-size: var(--input-size);
+      @media (width >= 48rem) and (pointer: fine) {
+        font-size: inherit;
+      }
+    }
+  }
+  .settings-search {
+    @apply block w-full;
+    &::placeholder {
+      @apply text-muted opacity-100;
+    }
+  }
+  .settings-body {
+    @apply mt-5 grid gap-7 md:grid-cols-[8.5rem_1fr];
+    & nav button {
+      @apply block py-1 text-muted hover:text-bright;
+    }
+  }
+  /* 変えた設定には、左に線を引く */
+  .setting {
+    @apply mb-1 border-l-2 border-transparent px-3 pt-2 pb-3.5;
+    &[data-changed='true'] {
+      @apply border-line-active;
+    }
+    & h3 {
+      @apply font-semibold text-bright;
+    }
+    & select {
+      @apply mt-2 w-80 max-w-full;
+    }
+  }
+  .setting-check {
+    @apply mt-1 flex gap-2.5 max-md:py-2;
+    & input {
+      @apply mt-0.5 size-[18px] shrink-0;
+      accent-color: var(--color-line-active);
+    }
   }
   .learning-list > li {
     @apply my-6;

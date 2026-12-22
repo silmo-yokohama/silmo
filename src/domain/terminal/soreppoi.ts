@@ -79,7 +79,6 @@ export function soreppoi(data: TerminalData, random: () => number): Step[] {
     ['/server-status', 403],
     ['/readme', 200],
     ['/works/', 200],
-    ['/sheet', 401],
   ] as const) {
     say(`  GET ${path.padEnd(18)} -> ${status}`, status === 200 ? 'ok' : 'muted');
   }
@@ -125,7 +124,6 @@ export function soreppoi(data: TerminalData, random: () => number): Step[] {
   say('-rw-r--r--  1 www-data www-data  1203 Dec 21 03:14 README.md');
   say('drwxr-xr-x  2 www-data www-data  4096 Dec 21 03:14 works');
   say('-rw-r--r--  1 www-data www-data   861 Dec 21 03:14 skills.yml');
-  say('-rw-r--r--  1 www-data www-data 98304 Dec 21 03:14 sheet');
   say('-rw-------  1 root     root      2048 Dec 21 03:14 config.php');
 
   heading('[4/5] データ収集');
@@ -149,12 +147,7 @@ export function soreppoi(data: TerminalData, random: () => number): Step[] {
 
   heading('[5/5] 持ち出し');
   type(`scp www-data@${TARGET}:/var/www/html/* ./loot/`);
-  const loot = [
-    'README.md',
-    ...data.works.map(({ id }) => `works/${id}.md`),
-    'skills.yml',
-    'sheet',
-  ];
+  const loot = ['README.md', ...data.works.map(({ id }) => `works/${id}.md`), 'skills.yml'];
   for (const file of loot) {
     say(`${file.padEnd(24)}  50% [#####.....]`, 'ok', 0);
     say(`${file.padEnd(24)} 100% [##########]`, 'ok', 40);
@@ -169,7 +162,6 @@ export function soreppoi(data: TerminalData, random: () => number): Step[] {
     ['README.md（プロフィール）', 'code README.md'],
     [`works/（業務経歴 ${data.works.length}件）`, 'works'],
     ['skills.yml（スキル）', 'code skills.yml'],
-    ['スキルシート', 'sheet'],
   ]) {
     put({ kind: 'row', label: 'loot', text, command }, 120);
   }

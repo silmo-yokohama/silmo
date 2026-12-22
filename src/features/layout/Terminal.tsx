@@ -71,6 +71,8 @@ type Props = {
   offline: boolean;
   /** 開くのに失敗したファイル */
   failure: Failure | null;
+  /** 起動演出を流すか。見る人が設定で選ぶ */
+  bootAnimation: boolean;
   readSource: (file: string) => Promise<string>;
   onOpen: (file: string) => void;
   onSwitchBranch: (branch: string) => void;
@@ -92,7 +94,7 @@ const isTouch = () => window.matchMedia('(pointer: coarse)').matches;
 /** 下のパネルに置くターミナルの中身。隠しても、行と打ちかけの文字は残る */
 export function Terminal(props: Props) {
   const { ref, data, motd, current, loading, offline, failure } = props;
-  const { readSource, onOpen, onSwitchBranch } = props;
+  const { bootAnimation, readSource, onOpen, onSwitchBranch } = props;
   const reduced = useReducedMotion();
   const [state, dispatch] = useReducer(terminalReducer, INITIAL_STATE);
   const { booting, playing, typing, thinking, shell, history } = state;
@@ -147,10 +149,11 @@ export function Terminal(props: Props) {
       now: new Date(),
     });
   const finish = useEffectEvent(finishBoot);
+  const skipsBoot = reduced || !bootAnimation;
   // 起動演出。開くたびに毎回流す
   useEffect(() => {
     if (!booting) return;
-    const steps = reduced ? [] : bootSteps(new Date());
+    const steps = skipsBoot ? [] : bootSteps(new Date());
     let timer: ReturnType<typeof setTimeout>;
     const next = (index: number) => {
       const step = steps[index];
@@ -162,7 +165,7 @@ export function Terminal(props: Props) {
     };
     next(0);
     return () => clearTimeout(timer);
-  }, [booting, reduced]);
+  }, [booting, skipsBoot]);
 
   /** スクリプトをどこまで出したか。途中で視差効果の設定が変わっても、続きから出す */
   const progress = useRef<{ playing: typeof playing; index: number }>({ playing: null, index: 0 });

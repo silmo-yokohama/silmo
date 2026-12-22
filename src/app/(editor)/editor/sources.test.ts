@@ -26,7 +26,8 @@ describe('cat で出すソース', () => {
 test('住所のないファイルは、バグったファイルも含めて、全部に中身がある', async () => {
   const sources = { ...FIXED_SOURCES, ...virtualSources(await getProfile(), 1, '1.0.0') };
   const files = [
-    ...listFiles([], []).filter(({ path }) => path === null),
+    // 設定（hidden）の中身は、見る人ごとに違うので、画面で作る
+    ...listFiles([], []).filter(({ path, hidden }) => path === null && !hidden),
     ...BUGFIX_BRANCHES.flatMap(({ name }) => filesOnlyOn(name)),
   ];
   expect(files.length).toBeGreaterThan(0);

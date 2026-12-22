@@ -1,4 +1,5 @@
 // 仕様: SCR-common
+import { SETTINGS_FILE } from './settings';
 import { scriptFile, SCRIPTS } from './terminal/scripts';
 
 /**
@@ -23,6 +24,8 @@ export type SiteFile = {
   file: string;
   path: string | null;
   label?: string;
+  /** ツリーと `ls` に出さないもの。サイトの中身ではなく、見る人ごとの設定なので */
+  hidden?: true;
   /** ブランチ遊びで増えた、バグったファイルにだけある */
   problems?: readonly Problem[];
 };
@@ -90,6 +93,7 @@ export function listFiles(
     noPath('Dockerfile'),
     noPath('package.json'),
     noPath('.gitignore'),
+    { ...noPath(SETTINGS_FILE), label: '設定', hidden: true },
   ];
 }
 
@@ -101,6 +105,7 @@ export type TreeNode =
 export function toTree(files: readonly SiteFile[]): TreeNode[] {
   const nodes: TreeNode[] = [];
   for (const item of files) {
+    if (item.hidden) continue;
     const [folder, rest] = item.file.split('/');
     if (!rest) {
       nodes.push({ type: 'file', item });
@@ -115,3 +120,7 @@ export function toTree(files: readonly SiteFile[]): TreeNode[] {
 
 /** ファイルの名前だけ（フォルダを外す） */
 export const baseName = (file: string) => file.slice(file.lastIndexOf('/') + 1);
+
+/** タブなどに出す名前。ツリーに出ないものは、ファイルの名前だと何か分からないので呼び名で出す */
+export const displayName = ({ file, label, hidden }: SiteFile) =>
+  hidden && label ? label : baseName(file);
