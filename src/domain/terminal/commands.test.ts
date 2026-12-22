@@ -62,6 +62,7 @@ describe('ファイルを開くコマンド', () => {
     ['skills', 'skills.yml'],
     ['learning', 'learning.md'],
     ['contact', 'CONTACT.md'],
+    ['mail -s "案件のご相談" silmo', 'CONTACT.md'],
     ['works ec-renewal', 'works/ec-renewal.md'],
     ['works 2', 'works/old-tool.md'],
     ['projects app', 'projects/app.md'],

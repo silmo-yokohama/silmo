@@ -37,8 +37,8 @@ export function soreppoi(data: TerminalData, random: () => number): Step[] {
     say(`==== ${text} ====`, 'strong', HEADING_WAIT);
   };
 
-  say('[*] VPN 経由で接続中: Tokyo -> Reykjavik -> Lagos -> Yokohama', 'muted', 300);
-  say(`[*] ターゲット: SilMo 本社 統合基盤 (${HOST})`, 'muted', 350);
+  say('[*] VPN経由で接続中: Tokyo -> Reykjavik -> Lagos -> Yokohama', 'muted', 300);
+  say(`[*] ターゲット: SilMo本社 統合基盤 (${HOST})`, 'muted', 350);
 
   heading('[1/5] 偵察');
   type(`ping -c 4 ${HOST}`);

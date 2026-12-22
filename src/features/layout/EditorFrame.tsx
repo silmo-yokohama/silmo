@@ -25,7 +25,13 @@ import type { TerminalData } from '@/domain/terminal/lines';
 import { scriptCommand, scriptOf } from '@/domain/terminal/scripts';
 
 import { BranchMenu } from './BranchMenu';
-import { ReportFailureContext, ViewModeContext, type ViewMode } from './editor-context';
+import {
+  ReportFailureContext,
+  ShowDeliveryContext,
+  ViewModeContext,
+  type ShowDelivery,
+  type ViewMode,
+} from './editor-context';
 import { ModeSwitch } from './ModeSwitch';
 import { readSource } from './read-source';
 import { ResizeHandle } from './ResizeHandle';
@@ -177,6 +183,11 @@ export function EditorFrame({ data, motd, virtualSources, links, children }: Pro
   const reportFailure = useCallback(
     (retry: () => void) => setFailure({ file: current, retry }),
     [current],
+  );
+
+  const showDelivery = useCallback<ShowDelivery>(
+    (subject, outcome) => commandLine.current?.deliver(subject, outcome),
+    [],
   );
 
   // 表示の位置は、ファイルと表示ごとに覚えて自分で戻す。ブラウザは本文の箱の位置までは戻さない
@@ -334,7 +345,9 @@ export function EditorFrame({ data, motd, virtualSources, links, children }: Pro
               ))}
             <main hidden={virtual !== null}>
               <ReportFailureContext value={reportFailure}>
-                <ViewModeContext value={mode}>{children}</ViewModeContext>
+                <ShowDeliveryContext value={showDelivery}>
+                  <ViewModeContext value={mode}>{children}</ViewModeContext>
+                </ShowDeliveryContext>
               </ReportFailureContext>
             </main>
           </div>

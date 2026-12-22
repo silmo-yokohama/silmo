@@ -8,5 +8,6 @@
 | -------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | [specs/](specs/)           | 全体（overview）、画面とターミナル（screens）、問い合わせと経歴の更新（flows）、microCMS から呼ばれる API（api） |
 | [design/](design/)         | つながりとページの作り（architecture）、microCMS と更新履歴のデータ（data）                                      |
+| [decisions/](decisions/)   | 決定記録。なぜそう決めたか                                                                                       |
 | [roadmap.md](roadmap.md)   | 作る順番、確かめること、作りながら決めること                                                                     |
 | [operations/](operations/) | 使っているサービス、鍵の置き場所、自動で動くもの、お金（environments）                                           |

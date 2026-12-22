@@ -79,7 +79,8 @@
     @apply flex min-w-0 flex-1 flex-col;
   }
   .editor-pane {
-    @apply min-h-0 flex-1 overflow-y-auto overscroll-contain;
+    /* relative がないと、中に隠した要素がこの箱を抜けて、画面の下に余分な高さを作る */
+    @apply relative min-h-0 flex-1 overflow-y-auto overscroll-contain;
   }
   .status-bar {
     @apply flex h-8 shrink-0 items-center gap-3 border-t border-line bg-panel px-3 text-[11px] whitespace-nowrap text-muted md:h-6 md:gap-4 md:text-xs;
@@ -535,6 +536,69 @@
     & > span {
       color: #4a4a4a;
     }
+  }
+  /* 問い合わせのフォーム */
+  .contact-form {
+    @apply mt-6 space-y-5;
+  }
+  .form-fields {
+    @apply grid min-w-0 gap-5;
+    .contact-form[aria-busy='true'] & {
+      @apply opacity-60;
+    }
+  }
+  .form-row {
+    & label {
+      @apply mb-1.5 flex items-center gap-2 text-[13px] text-bright;
+    }
+    & :is(input, select, textarea) {
+      /* iPhone の Safari は、16px より小さい入力欄を選ぶと画面を拡大する。横向きの幅は PC と重なるので、幅では分けない */
+      @apply block w-full rounded border border-[#6e6e6e] bg-[#2b2b2b] px-3 text-base text-ink;
+      &[aria-invalid='true'] {
+        @apply border-term-error;
+      }
+    }
+    & :is(input, select) {
+      @apply h-11 md:h-9;
+    }
+    & textarea {
+      @apply resize-y py-2 leading-relaxed;
+    }
+  }
+  .form-required {
+    @apply text-[11px] text-muted;
+  }
+  .form-error {
+    @apply mt-1.5 text-[13px] text-term-error;
+  }
+  .form-count {
+    @apply mt-1 text-right font-code text-xs text-muted;
+  }
+  .form-trap {
+    @apply absolute size-px overflow-hidden;
+    clip-path: inset(50%);
+  }
+  .form-result {
+    @apply my-5 border-l-4 bg-panel px-4 py-3;
+    &[data-tone='ok'] {
+      @apply border-term-ok;
+    }
+    &[data-tone='error'] {
+      @apply border-term-error;
+    }
+  }
+  .form-submit,
+  .form-secondary {
+    @apply h-11 rounded px-6 text-bright md:h-9;
+  }
+  .form-submit {
+    @apply w-full bg-line-active md:w-auto;
+    &:disabled {
+      @apply cursor-default opacity-60;
+    }
+  }
+  .form-secondary {
+    @apply border border-line-strong hover:bg-hover;
   }
   .learning-list > li {
     @apply my-6;

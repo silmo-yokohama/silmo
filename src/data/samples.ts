@@ -11,7 +11,7 @@ export const SAMPLE_WORK: Work = {
   id: 'sample-ec-renewal',
   origin: 'sample',
   period: { start: '2024-04', end: '2025-03' },
-  title: '大規模 EC サイトのフロント刷新',
+  title: '大規模ECサイトのフロント刷新',
   industry: 'EC',
   contract: '常駐',
   role: 'フロントエンドリード',

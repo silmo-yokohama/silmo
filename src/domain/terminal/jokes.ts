@@ -82,7 +82,7 @@ function sudo(args: readonly string[]): Result {
     return { lines: [text('okay. ……と言いたいところですが、料理は好きなので自分で作ります。')] };
   }
   return {
-    lines: [error('silmo は sudoers ファイルに入っていません。この件は報告されます。')],
+    lines: [error('silmoはsudoersファイルに入っていません。この件は報告されます。')],
   };
 }
 
@@ -153,7 +153,7 @@ export function runJoke(name: string, args: string[], context: CommandContext): 
       return lines(
         error(`make: *** No rule to make target '${args[0] ?? 'all'}'.  Stop.`),
         muted(
-          args[0] === 'coffee' ? "418 I'm a teapot. お茶なら淹れられます。" : '作るのは Web です。',
+          args[0] === 'coffee' ? "418 I'm a teapot. お茶なら淹れられます。" : '作るのはWebです。',
         ),
       );
     case 'cat':
@@ -170,12 +170,12 @@ export function runJoke(name: string, args: string[], context: CommandContext): 
     case 'echo':
       return lines(text(args.join(' ')));
     case 'date':
-      return lines(text(now.toString()), muted(`Web の仕事を始めて${data.years}年目です。`));
+      return lines(text(now.toString()), muted(`Webの仕事を始めて${data.years}年目です。`));
     case 'fortune':
       return lines(ok(motd));
     case 'silmo':
       return lines(
-        muted('silmo はこのコンテナそのものです。'),
+        muted('silmoはこのコンテナそのものです。'),
         row('help', 'コマンドの一覧を出す', 'help'),
       );
     case 'top':

@@ -153,9 +153,9 @@ frontend:
 any: any
 # NO（ノルウェー）と書いたはずでした
 country: false
-# 22:22 と書いたはずでした
+# 22:22と書いたはずでした
 meeting: 1342
-# 1.10 と書いたはずでした
+# 1.10と書いたはずでした
 version: 1.1
 フロント:
       - name: 上と同じ
@@ -172,12 +172,12 @@ const FINAL_PROBLEMS = [
     'ファイルが見つかりません。消したので。',
     'silmo-lint(no-dead-link)',
   ),
-  warning(5, 'TypeScript', '2つ目の TypeScript です。', 'silmo-lint(no-dupe)'),
-  error(7, 'ＴｙｐｅＳｃｒｉｐｔ', '全角です。3つ目の TypeScript です。', 'silmo-lint(no-zenkaku)'),
+  warning(5, 'TypeScript', '2つ目のTypeScriptです。', 'silmo-lint(no-dupe)'),
+  error(7, 'ＴｙｐｅＳｃｒｉｐｔ', '全角です。3つ目のTypeScriptです。', 'silmo-lint(no-zenkaku)'),
   error(8, '"５"', '数字に見えますが、文字です。', 'silmo-lint(no-zenkaku)'),
   warning(11, 'false', 'ノルウェーが「いいえ」になっています。', 'silmo-lint(norway)'),
   warning(13, '1342', '22時22分が、1342分になっています。', 'silmo-lint(sexagesimal)'),
-  warning(15, '1.1', '1.10 が 1.1 に下がりました。', 'silmo-lint(semver)'),
+  warning(15, '1.1', '1.10が1.1に下がりました。', 'silmo-lint(semver)'),
   // yamllint の行は、本物の yamllint が出す文
   error(
     17,
