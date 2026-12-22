@@ -1,0 +1,113 @@
+// 仕様: SCR-terminal
+import type { Language, SiteFile } from '../files';
+import type { ProjectStatus } from '../project';
+import type { Period } from '../year-month';
+
+export type Tone = 'muted' | 'error' | 'ok' | 'strong';
+
+/** シェルのいる場所。経歴の入ったコンテナの中か、`exit` で出た外か */
+export type Place = 'container' | 'host';
+
+/** ターミナルに出す1行（`source` だけは、ファイル1つ分） */
+export type OutputLine =
+  | { kind: 'input'; place: Place; text: string }
+  | { kind: 'text'; text: string; tone?: Tone }
+  | { kind: 'header'; label: string; text: string; note?: string }
+  /** 押すと `command` を打ったのと同じになる行 */
+  | { kind: 'row'; label: string; text: string; note?: string; command: string; narrow?: boolean }
+  | { kind: 'source'; source: string; language: Language }
+  | { kind: 'train' };
+
+/** ビルドしたときの実際の値 */
+export type BuildInfo = {
+  /** サイトの版 */
+  version: string;
+  framework: string;
+  branch: string;
+  commit: string;
+  /** 最後にデプロイした日時。`2026-12-22T08:36:22.000Z` の形 */
+  deployedAt: string;
+};
+
+/** コマンドの返事に使う、サイトの中身 */
+export type TerminalData = {
+  files: readonly SiteFile[];
+  works: readonly { id: string; title: string; role: string; period: Period }[];
+  projects: readonly {
+    id: string;
+    name: string;
+    status?: ProjectStatus;
+    period?: Period;
+    stack: readonly string[];
+  }[];
+  profile: { handle: string; title: string };
+  /** 業務経歴の期間から数えた、経験の年数 */
+  years: number;
+  build: BuildInfo;
+};
+
+export type Shell = { place: Place; up: boolean };
+
+export type Result = {
+  lines: OutputLine[];
+  /** タブで開くファイル */
+  open?: string;
+  /** 中身をターミナルに出すファイル */
+  cat?: string;
+  clear?: true;
+  shell?: Partial<Shell>;
+};
+
+export type CommandContext = {
+  data: TerminalData;
+  shell: Shell;
+  history: readonly string[];
+  now: Date;
+};
+
+export const text = (value: string, tone?: Tone): OutputLine => ({
+  kind: 'text',
+  text: value,
+  tone,
+});
+export const row = (
+  label: string,
+  value: string,
+  command: string,
+  extra: { note?: string; narrow?: boolean } = {},
+): OutputLine => ({ kind: 'row', label, text: value, command, ...extra });
+
+export const ENTER_COMMAND = 'docker compose exec silmo sh';
+export const UP_COMMAND = 'docker compose up -d';
+
+/** `help` に出すコマンド。並びがそのまま `help` と候補の並びになる */
+export const COMMANDS = [
+  { name: 'help', summary: 'コマンドの一覧' },
+  { name: 'whoami', summary: '自己紹介を開く' },
+  { name: 'works', summary: '業務経歴の一覧。works {id} で1件を開く' },
+  { name: 'projects', summary: '個人開発の一覧。projects {id} で1件を開く' },
+  { name: 'skills', summary: 'スキルを開く' },
+  { name: 'learning', summary: '学習の記録を開く' },
+  { name: 'contact', summary: 'お問い合わせを開く' },
+  { name: 'sheet', summary: 'スキルシートを開く' },
+  { name: 'ls', summary: 'ファイルの一覧' },
+  { name: 'code', summary: 'code {ファイル} で、タブに開く', example: 'code README.md' },
+  { name: 'cat', summary: 'cat {ファイル} で、ここに中身を出す', example: 'cat skills.yml' },
+  { name: 'history', summary: '打ったコマンドの一覧' },
+  { name: 'clear', summary: '画面をきれいにする' },
+  { name: 'exit', summary: 'コンテナの外に出る' },
+] as const satisfies readonly { name: string; summary: string; example?: string }[];
+
+/** コンテナが立ち上がるときの行 */
+export const upLines = (): OutputLine[] => [
+  text('[+] Running 3/3', 'muted'),
+  text(' ✔ Network silmo_default   Created', 'ok'),
+  text(' ✔ Volume  silmo_data      Created', 'ok'),
+  text(' ✔ Container silmo         Started', 'ok'),
+];
+
+/** コンテナの中に入ったときのあいさつ */
+export const welcome = (motd?: string): OutputLine[] => [
+  ...(motd ? [text(motd, 'ok')] : []),
+  text('Welcome. help でコマンド一覧。下の候補やファイルを押しても動きます。', 'muted'),
+];

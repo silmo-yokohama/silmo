@@ -156,11 +156,15 @@ export function learningSource(items: readonly LearningItem[]): string {
 /** README に「得意」として並べるスキルの数。1行に収まる数にした */
 const TOP_SKILLS = 5;
 
-export function readmeSource(profile: Profile, works: readonly Work[], now: YearMonth): string {
-  const months = countMonths(
+/** 業務経歴の全部の期間から数えた、経験の月数 */
+export const countCareerMonths = (works: readonly Work[], now: YearMonth) =>
+  countMonths(
     countableWorks(works).map((work) => work.period),
     now,
   );
+
+export function readmeSource(profile: Profile, works: readonly Work[], now: YearMonth): string {
+  const months = countCareerMonths(works, now);
   const top = [...profile.skills].sort((a, b) => b.level - a.level).slice(0, TOP_SKILLS);
   return join([
     '# silmo',

@@ -20,6 +20,15 @@ function toSkills(): Skill[] {
   );
 }
 
+/** ターミナルのひとこと。microCMS に profile の API ができたら、そちらに移す */
+const MOTD = [
+  '動いているコードには触るな。と言いながら今日も触る。',
+  '「ちょっと直すだけ」は、だいたいちょっとじゃない。',
+  'テストが一発で通ったら、まずテストを疑え。',
+  '金曜の夕方にデプロイしない。絶対に。',
+  '命名に迷ったら、5分後の自分に聞け。たぶん迷ってる。',
+];
+
 /**
  * プロフィール。microCMS に profile の API ができるまでは、公開中のサイトの定数から組み立てる。
  * 学習の記録はまだないので、架空の見本を出す
@@ -35,6 +44,7 @@ export async function getProfile(): Promise<Profile> {
       { label: 'GitHub', url: SOCIAL_LINKS.github.url },
       { label: 'X', url: SOCIAL_LINKS.twitter.url },
     ],
+    motd: MOTD,
     skills: toSkills(),
     learning: SAMPLE_LEARNING,
     learningOrigin: 'sample',

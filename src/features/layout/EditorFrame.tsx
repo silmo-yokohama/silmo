@@ -1,24 +1,33 @@
 'use client';
 // 仕様: SCR-common
 import { usePathname, useRouter } from 'next/navigation';
+import { useOffline } from 'next/offline';
 import {
+  useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
   useState,
+  useTransition,
   type CSSProperties,
+  type MouseEvent,
   type ReactNode,
 } from 'react';
 
 import { CodeView } from '@/components/ui/code/CodeView';
 import { Icon } from '@/components/ui/Icon';
-import { fromPathname, languageOf, toHref, type SiteFile } from '@/domain/files';
+import { EDITOR_BASE, fromPathname, languageOf, toHref } from '@/domain/files';
+import { formatDateTime } from '@/domain/terminal/commands';
+import type { TerminalData } from '@/domain/terminal/lines';
 
-import { ViewModeContext, type ViewMode } from './editor-context';
+import { ReportFailureContext, ViewModeContext, type ViewMode } from './editor-context';
 import { ModeSwitch } from './ModeSwitch';
+import { readSource } from './read-source';
 import { ResizeHandle } from './ResizeHandle';
 import { Sidebar, type SiteLinks } from './Sidebar';
 import { TabBar } from './TabBar';
+import { Terminal, type Failure } from './Terminal';
+import { useKeyboardArea } from './useKeyboardArea';
 
 /** ツリーの幅（px）。最初の幅はカンプに合わせ、下は README.md の名前が切れない所まで */
 const TREE = { initial: 260, min: 160, max: 480 };
@@ -29,21 +38,40 @@ const EDITOR_MIN = 200;
 
 const clamp = (value: number, min: number, max: number) => Math.min(Math.max(value, min), max);
 
-export type BuildInfo = { branch: string; commit: string; deployedAt: string };
-
 type Props = {
-  files: SiteFile[];
+  /** 全部のファイルと、コマンドの返事に使う中身 */
+  data: TerminalData;
+  /** ターミナルが起動したときのひとこと */
+  motd: string[];
   /** 住所のないファイルの中身 */
   virtualSources: Record<string, string>;
   links: SiteLinks;
-  build: BuildInfo;
   children: ReactNode;
 };
 
+/** 開くのを枠が引き受けてよいリンク。新しいタブで開くなど、ブラウザに任せるものは `null` */
+function linkedPath(event: MouseEvent): string | null {
+  if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+    return null;
+  }
+  const link = event.target instanceof Element ? event.target.closest('a') : null;
+  if (!link || link.target === '_blank' || link.origin !== window.location.origin) return null;
+  const { pathname } = link;
+  return pathname === toHref('/') || pathname.startsWith(`${EDITOR_BASE}/`)
+    ? fromPathname(pathname)
+    : null;
+}
+
 /** エディタの枠。ファイルを移っても作り直されないので、タブ、大きさ、表示の切り替えが残る */
-export function EditorFrame({ files, virtualSources, links, build, children }: Props) {
+export function EditorFrame({ data, motd, virtualSources, links, children }: Props) {
+  const { files, build } = data;
   const pathname = usePathname();
   const router = useRouter();
+  const offline = useOffline();
+  const [pending, startTransition] = useTransition();
+  /** 最後に開こうとしたファイル */
+  const [target, setTarget] = useState<string | null>(null);
+  const [failure, setFailure] = useState<Failure | null>(null);
   const path = fromPathname(pathname);
   const pageFile = files.find((item) => item.path === path)?.file;
 
@@ -70,14 +98,27 @@ export function EditorFrame({ files, virtualSources, links, build, children }: P
   const current = virtual ?? pageFile ?? path.slice(1);
   const breadcrumb = current.split('/');
 
-  const openVirtual = (file: string) => {
-    setVirtual(file);
+  /** ファイルをタブで開く。ツリー、タブ、本文のリンク、ターミナルのどれも、ここを通る */
+  const openFile = (file: string) => {
+    const item = files.find((candidate) => candidate.file === file);
+    if (!item) return;
     addTab(file);
     setMenuOpen(false);
-  };
-  const openPage = () => {
+    if (item.path === null) return setVirtual(file);
     setVirtual(null);
-    setMenuOpen(false);
+    if (item.path === path) return;
+    setTarget(file);
+    const href = toHref(item.path);
+    startTransition(() => router.push(href, { scroll: false }));
+  };
+
+  // 枠の中のリンクは、押したらタブで開く。ない住所のリンクは、ブラウザに任せる
+  const openLink = (event: MouseEvent) => {
+    const linked = linkedPath(event);
+    const item = linked && files.find((candidate) => candidate.path === linked);
+    if (!item) return;
+    event.preventDefault();
+    openFile(item.file);
   };
 
   const closeTab = (file: string) => {
@@ -89,12 +130,13 @@ export function EditorFrame({ files, virtualSources, links, build, children }: P
     const next =
       files.find((item) => item.file === rest[Math.max(0, index - 1)]) ??
       files.find((item) => item.path === '/');
-    if (!next) return;
-    if (next.path === null) return openVirtual(next.file);
-    setVirtual(null);
-    addTab(next.file);
-    if (next.path !== path) router.push(toHref(next.path), { scroll: false });
+    if (next) openFile(next.file);
   };
+
+  const reportFailure = useCallback(
+    (retry: () => void) => setFailure({ file: current, retry }),
+    [current],
+  );
 
   // 表示の位置は、ファイルと表示ごとに覚えて自分で戻す。ブラウザは本文の箱の位置までは戻さない
   const pane = useRef<HTMLDivElement>(null);
@@ -128,13 +170,20 @@ export function EditorFrame({ files, virtualSources, links, build, children }: P
 
   const tree = useRef<HTMLDivElement>(null);
   const terminal = useRef<HTMLElement>(null);
+  const keyboard = useKeyboardArea(terminal);
   const sizes = {
+    ...(keyboard && { top: keyboard.top, height: keyboard.height }),
     ...(treeWidth !== null && { '--tree-width': `${treeWidth}px` }),
     ...(terminalHeight !== null && { '--terminal-height': `${terminalHeight}px` }),
   } as CSSProperties;
 
   return (
-    <div className="editor-frame" style={sizes}>
+    <div
+      className="editor-frame"
+      style={sizes}
+      data-keyboard={keyboard !== null}
+      onClickCapture={openLink}
+    >
       <header className="title-bar" inert={menuOpen}>
         <button
           ref={menuButton}
@@ -189,8 +238,7 @@ export function EditorFrame({ files, virtualSources, links, build, children }: P
             links={links}
             treeOpen={treeOpen}
             onToggleTree={() => setTreeOpen((open) => !open)}
-            onOpenVirtual={openVirtual}
-            onNavigate={openPage}
+            onOpen={openFile}
           />
         </div>
         {treeOpen && (
@@ -208,12 +256,11 @@ export function EditorFrame({ files, virtualSources, links, build, children }: P
         )}
 
         <div className="editor-main" inert={menuOpen}>
-          <div className="flex h-9 shrink-0 border-b border-line bg-panel md:h-[35px]">
+          <div className="tab-row">
             <TabBar
               tabs={tabs.flatMap((tab) => files.find((item) => item.file === tab) ?? [])}
               current={current}
-              onOpenVirtual={openVirtual}
-              onSelect={openPage}
+              onOpen={openFile}
               onClose={closeTab}
             />
             <ModeSwitch mode={mode} onChange={setMode} className="pr-3 pl-2 max-md:hidden" />
@@ -234,50 +281,63 @@ export function EditorFrame({ files, virtualSources, links, build, children }: P
               <CodeView source={virtualSources[virtual] ?? ''} language={languageOf(virtual)} />
             )}
             <main hidden={virtual !== null}>
-              <ViewModeContext value={mode}>{children}</ViewModeContext>
+              <ReportFailureContext value={reportFailure}>
+                <ViewModeContext value={mode}>{children}</ViewModeContext>
+              </ReportFailureContext>
             </main>
           </div>
 
-          {terminalOpen && (
-            <section ref={terminal} aria-label="ターミナル" className="terminal">
-              <ResizeHandle
-                label="ターミナルの高さ"
-                orientation="horizontal"
-                value={terminalHeight ?? TERMINAL.initial}
-                min={TERMINAL.min}
-                max={TERMINAL.max}
-                measure={() => terminal.current?.clientHeight ?? TERMINAL.initial}
-                direction={-1}
-                onChange={(size) =>
-                  setTerminalHeight(
-                    clamp(
-                      size,
-                      TERMINAL.min,
-                      Math.min(TERMINAL.max, window.innerHeight - EDITOR_MIN),
-                    ),
-                  )
-                }
-              />
-              <div className="flex h-9 shrink-0 items-center pr-1 pl-4 text-xs tracking-wide md:h-[35px] md:text-[11px]">
-                <h2 className="flex-1">
-                  <span className="border-line-active text-bright md:border-b md:py-2">
-                    ターミナル
-                  </span>
-                </h2>
-                <button
-                  type="button"
-                  className="icon-button md:size-7"
-                  aria-label="ターミナルを隠す"
-                  onClick={() => setTerminalOpen(false)}
-                >
-                  <Icon name="down" size={18} />
-                </button>
-              </div>
-              <p className="px-4 py-1 font-code text-xs text-muted md:px-5 md:text-[13px]">
-                # ここにターミナルが入ります（このあと作ります）
-              </p>
-            </section>
-          )}
+          {/* 隠しても消さない。行と打ちかけの文字を残すため */}
+          <section
+            ref={terminal}
+            aria-label="ターミナル"
+            className="terminal"
+            hidden={!terminalOpen}
+          >
+            <ResizeHandle
+              label="ターミナルの高さ"
+              orientation="horizontal"
+              value={terminalHeight ?? TERMINAL.initial}
+              min={TERMINAL.min}
+              max={TERMINAL.max}
+              measure={() => terminal.current?.clientHeight ?? TERMINAL.initial}
+              direction={-1}
+              onChange={(size) =>
+                setTerminalHeight(
+                  clamp(
+                    size,
+                    TERMINAL.min,
+                    Math.min(TERMINAL.max, window.innerHeight - EDITOR_MIN),
+                  ),
+                )
+              }
+            />
+            <div className="flex h-9 shrink-0 items-center pr-1 pl-4 text-xs tracking-wide md:h-[35px] md:text-[11px]">
+              <h2 className="flex-1">
+                <span className="border-line-active text-bright md:border-b md:py-2">
+                  ターミナル
+                </span>
+              </h2>
+              <button
+                type="button"
+                className="icon-button md:size-7"
+                aria-label="ターミナルを隠す"
+                onClick={() => setTerminalOpen(false)}
+              >
+                <Icon name="down" size={18} />
+              </button>
+            </div>
+            <Terminal
+              data={data}
+              motd={motd}
+              current={current}
+              loading={pending ? target : null}
+              offline={offline}
+              failure={failure}
+              readSource={async (file) => virtualSources[file] ?? readSource(file)}
+              onOpen={openFile}
+            />
+          </section>
         </div>
       </div>
 
@@ -288,7 +348,7 @@ export function EditorFrame({ files, virtualSources, links, build, children }: P
           {build.branch}
         </span>
         <span title="最後にビルドしたコミット">✓ {build.commit}</span>
-        <span className="max-md:hidden">deployed {build.deployedAt}</span>
+        <span className="max-md:hidden">deployed {formatDateTime(build.deployedAt)}</span>
         <span className="flex-1" />
         <button
           type="button"

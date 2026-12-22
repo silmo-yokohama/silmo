@@ -19,6 +19,8 @@ export type Profile = {
   bio: string;
   location: string;
   links: { label: string; url: string }[];
+  /** ターミナルのひとこと */
+  motd: string[];
   skills: Skill[];
   learning: LearningItem[];
   learningOrigin: Origin;

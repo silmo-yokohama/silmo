@@ -109,6 +109,7 @@ const PROFILE: Profile = {
     { name: 'Next.js', category: 'frontend', level: 5, comment: '好き' },
   ],
   learning: [],
+  motd: [],
   learningOrigin: 'full',
 };
 

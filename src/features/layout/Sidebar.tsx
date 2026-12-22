@@ -11,19 +11,12 @@ import { FileBadge } from './FileBadge';
 export type SiteLinks = { repository: string; social: string };
 
 type TreeProps = {
-  files: SiteFile[];
+  files: readonly SiteFile[];
   current: string;
-  /** 住所のないファイルを開く */
-  onOpenVirtual: (file: string) => void;
-  onNavigate: () => void;
+  onOpen: (file: string) => void;
 };
 
-function FileRow({
-  item,
-  current,
-  onOpenVirtual,
-  onNavigate,
-}: Omit<TreeProps, 'files'> & { item: SiteFile }) {
+function FileRow({ item, current, onOpen }: Omit<TreeProps, 'files'> & { item: SiteFile }) {
   const content = (
     <>
       <FileBadge file={item.file} />
@@ -37,7 +30,7 @@ function FileRow({
         type="button"
         className="tree-row"
         aria-current={selected ? 'page' : undefined}
-        onClick={() => onOpenVirtual(item.file)}
+        onClick={() => onOpen(item.file)}
       >
         {content}
       </button>
@@ -50,7 +43,6 @@ function FileRow({
       title={item.label}
       className="tree-row"
       aria-current={selected ? 'page' : undefined}
-      onClick={onNavigate}
     >
       {content}
     </Link>
