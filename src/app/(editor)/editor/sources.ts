@@ -2,6 +2,7 @@
 import { getProfile } from '@/data/profile';
 import { getProjects } from '@/data/projects';
 import { getWorks } from '@/data/works';
+import { contactSource } from '@/domain/contact';
 import {
   learningSource,
   projectSource,
@@ -23,10 +24,8 @@ export const VIRTUAL_SOURCES: Record<string, string> = {
 
 /** ページを作るまでの仮の中身 */
 export const PLACEHOLDER_SOURCES = {
-  'CONTACT.md': '# CONTACT\n\nお問い合わせ。\n\nフォームは、このあと作ります。\n',
-  'PRIVACY.md':
-    '# PRIVACY\n\nプライバシーポリシー。\n\n本文は、お問い合わせのフォームと一緒に入れます。\n',
-  'TERMS.md': '# TERMS\n\n利用規約。\n\n本文は、お問い合わせのフォームと一緒に入れます。\n',
+  'PRIVACY.md': '# PRIVACY\n\nプライバシーポリシー。\n\n本文は、このあと入れます。\n',
+  'TERMS.md': '# TERMS\n\n利用規約。\n\n本文は、このあと入れます。\n',
 } as const;
 
 const isPlaceholder = (file: string): file is keyof typeof PLACEHOLDER_SOURCES =>
@@ -45,6 +44,8 @@ export async function getSource(file: string): Promise<string | null> {
   switch (file) {
     case 'README.md':
       return readmeSource(await getProfile(), await getWorks(), now);
+    case 'CONTACT.md':
+      return contactSource();
     case 'works/README.md':
       return worksSource(await getWorks());
     case 'projects/README.md':

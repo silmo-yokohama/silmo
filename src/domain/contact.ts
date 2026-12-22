@@ -1,0 +1,144 @@
+// 仕様: SCR-contact
+import { flowList } from './yaml';
+
+/** 件名の選択肢。`value` は microCMS に入れる値 */
+export const CONTACT_SUBJECTS = [
+  { value: 'general', label: '一般的なお問い合わせ' },
+  { value: 'consultation', label: '案件のご相談' },
+  { value: 'estimate', label: 'お見積もりのご依頼' },
+  { value: 'bug', label: '不具合のご報告' },
+  { value: 'other', label: 'その他' },
+] as const;
+
+export type ContactSubject = (typeof CONTACT_SUBJECTS)[number]['value'];
+
+/** フォームの項目。並びは画面と同じ */
+export const CONTACT_FIELDS = ['name', 'email', 'subject', 'message'] as const;
+export type ContactField = (typeof CONTACT_FIELDS)[number];
+
+/** 画面で打った文字のまま */
+export type ContactValues = Record<ContactField, string>;
+export type ContactErrors = Partial<Record<ContactField, string>>;
+
+/** 確かめ終わった問い合わせ。前後の空白は落としてある */
+export type Contact = Omit<ContactValues, 'subject'> & { subject: ContactSubject };
+
+export const CONTACT_LABELS: ContactValues = {
+  name: 'お名前',
+  email: 'メールアドレス',
+  subject: '件名',
+  message: 'メッセージ',
+};
+
+export const NAME_MAX = 100;
+export const MESSAGE_MIN = 10;
+export const MESSAGE_MAX = 5000;
+/** メールの決まりで、住所に使える長さの上限 */
+const EMAIL_MAX = 254;
+
+/**
+ * 人には見えない隠し項目の名前。何か入っていたら自動送信とみなす。
+ * 名前や住所のような言葉にすると、ブラウザの自動入力が埋めてしまい、人が送れなくなる
+ */
+export const TRAP_FIELD = 'memo';
+
+export const EMPTY_CONTACT: ContactValues = {
+  name: '',
+  email: '',
+  subject: 'general',
+  message: '',
+};
+
+/** HTML の決まりにあるメールアドレスの形に、「ドメインに点がある」を足したもの */
+const EMAIL =
+  /^[\w.!#$%&'*+/=?^`{|}~-]+@[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?(?:\.[a-z\d](?:[a-z\d-]{0,61}[a-z\d])?)+$/i;
+
+const isSubject = (value: string): value is ContactSubject =>
+  CONTACT_SUBJECTS.some((subject) => subject.value === value);
+
+function errorOf(field: ContactField, raw: string): string | undefined {
+  const value = raw.trim();
+  switch (field) {
+    case 'name':
+      if (!value) return 'お名前を入力してください';
+      return value.length > NAME_MAX ? `お名前は${NAME_MAX}文字までにしてください` : undefined;
+    case 'email':
+      if (!value) return 'メールアドレスを入力してください';
+      return value.length > EMAIL_MAX || !EMAIL.test(value)
+        ? 'メールアドレスの形を確かめてください'
+        : undefined;
+    case 'subject':
+      return isSubject(value) ? undefined : '件名を選んでください';
+    case 'message':
+      if (value.length < MESSAGE_MIN) return `メッセージは${MESSAGE_MIN}文字以上でお願いします`;
+      return value.length > MESSAGE_MAX
+        ? `メッセージは${MESSAGE_MAX}文字までにしてください（今は${value.length}文字）`
+        : undefined;
+  }
+}
+
+/** 直してほしい項目と、その理由。全部よければ空 */
+export function checkContact(values: ContactValues): ContactErrors {
+  const errors: ContactErrors = {};
+  for (const field of CONTACT_FIELDS) {
+    const error = errorOf(field, values[field]);
+    if (error) errors[field] = error;
+  }
+  return errors;
+}
+
+export type ContactRequest =
+  | { type: 'valid'; contact: Contact }
+  | { type: 'invalid'; errors: ContactErrors }
+  | { type: 'trapped' };
+
+/** 受け取った中身を確かめる。画面を通さずに送られることもあるので、知らない項目は捨て、形も疑う */
+export function readContact(body: unknown): ContactRequest {
+  const source: Record<string, unknown> =
+    typeof body === 'object' && body !== null ? { ...body } : {};
+  const text = (name: string) => {
+    const value = source[name];
+    return typeof value === 'string' ? value.trim() : '';
+  };
+  if (source[TRAP_FIELD]) return { type: 'trapped' };
+  const values: ContactValues = {
+    name: text('name'),
+    email: text('email'),
+    subject: text('subject'),
+    message: text('message'),
+  };
+  const errors = checkContact(values);
+  const { subject } = values;
+  return Object.keys(errors).length > 0 || !isSubject(subject)
+    ? { type: 'invalid', errors }
+    : { type: 'valid', contact: { ...values, subject } };
+}
+
+/** フォームの前に置く見出しと案内 */
+export const CONTACT_HEAD = `# CONTACT
+
+案件のご相談、お見積もりのご依頼など、お気軽にお問い合わせください。
+
+通常2営業日以内にお返事します。
+`;
+
+/** フォームのそばに出す、使いみちの一言。リンクは Markdown の形で書く */
+export const CONTACT_USE =
+  'いただいた情報は、内容の確認とお返事に使います。くわしくは[プライバシーポリシー](PRIVACY.md)にまとめています。';
+
+/** CONTACT.md のソース。フォームの項目は、頭の YAML に書く */
+export function contactSource(): string {
+  return [
+    '---',
+    'form:',
+    `  name: { label: ${CONTACT_LABELS.name}, required: true, max: ${NAME_MAX} }`,
+    `  email: { label: ${CONTACT_LABELS.email}, required: true }`,
+    `  subject: { label: ${CONTACT_LABELS.subject}, required: true, options: ${flowList(CONTACT_SUBJECTS.map(({ label }) => label))} }`,
+    `  message: { label: ${CONTACT_LABELS.message}, required: true, min: ${MESSAGE_MIN}, max: ${MESSAGE_MAX} }`,
+    '---',
+    '',
+    CONTACT_HEAD,
+    CONTACT_USE,
+    '',
+  ].join('\n');
+}
