@@ -24,6 +24,15 @@ export function Prompt({ place }: { place: Place }) {
   );
 }
 
+/** 文字で描いた SilMo。コンテナに入ったときに出す */
+const LOGO = [
+  ' ____  _ _ __  __',
+  '/ ___|(_) |  \\/  | ___',
+  '\\___ \\| | | |\\/| |/ _ \\',
+  ' ___) | | | |  | | (_) |',
+  '|____/|_|_|_|  |_|\\___/',
+].join('\n');
+
 const TRAIN = [' ____  ____', '|[]  ||[] |___', '|___________|_>', ' o-o    o-o'];
 /** 走り始めの位置（文字数）と、画面から出きるまでに進む数 */
 const TRAIN_FROM = 36;
@@ -92,6 +101,16 @@ export function OutputRow({ line, onCommand, disabled }: Props) {
       );
     case 'source':
       return <CodeView source={line.source} language={line.language} />;
+    case 'logo':
+      return (
+        <pre
+          role="img"
+          aria-label="SilMo"
+          className="my-1.5 overflow-hidden leading-[1.15] font-bold text-link"
+        >
+          {LOGO}
+        </pre>
+      );
     case 'train':
       return <Train />;
     case 'retry':

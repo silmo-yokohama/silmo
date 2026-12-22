@@ -16,7 +16,8 @@ export type OutputLine =
   /** 押すと `command` を打ったのと同じになる行 */
   | { kind: 'row'; label: string; text: string; note?: string; command: string; narrow?: boolean }
   | { kind: 'source'; source: string; language: Language }
-  | { kind: 'train' };
+  | { kind: 'train' }
+  | { kind: 'logo' };
 
 /** ビルドしたときの実際の値 */
 export type BuildInfo = {
@@ -108,6 +109,7 @@ export const upLines = (): OutputLine[] => [
 
 /** コンテナの中に入ったときのあいさつ */
 export const welcome = (motd?: string): OutputLine[] => [
+  { kind: 'logo' },
   ...(motd ? [text(motd, 'ok')] : []),
   text('Welcome. help でコマンド一覧。下の候補やファイルを押しても動きます。', 'muted'),
 ];
