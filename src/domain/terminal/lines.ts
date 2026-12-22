@@ -1,6 +1,8 @@
 // 仕様: SCR-terminal
+import type { GraphRow } from '../career-graph';
 import type { Language, SiteFile } from '../files';
 import type { ProjectStatus } from '../project';
+import type { Origin } from '../work';
 import type { Period } from '../year-month';
 
 export type Tone = 'muted' | 'error' | 'ok' | 'strong';
@@ -8,7 +10,16 @@ export type Tone = 'muted' | 'error' | 'ok' | 'strong';
 /** シェルのいる場所。経歴の入ったコンテナの中か、`exit` で出た外か */
 export type Place = 'container' | 'host';
 
-/** ターミナルに出す1行（`source` だけは、ファイル1つ分） */
+/** コマンドの返事に使う業務経歴 */
+export type WorkItem = {
+  id: string;
+  origin: Origin;
+  title: string;
+  role: string;
+  period: Period;
+};
+
+/** ターミナルに出す1行（`source` はファイル1つ分、`graph` はコミットログ全部） */
 export type OutputLine =
   | { kind: 'input'; place: Place; text: string }
   | { kind: 'text'; text: string; tone?: Tone }
@@ -16,6 +27,7 @@ export type OutputLine =
   /** 押すと `command` を打ったのと同じになる行 */
   | { kind: 'row'; label: string; text: string; note?: string; command: string; narrow?: boolean }
   | { kind: 'source'; source: string; language: Language }
+  | { kind: 'graph'; rows: readonly GraphRow<WorkItem>[] }
   | { kind: 'train' }
   | { kind: 'logo' };
 
@@ -33,7 +45,7 @@ export type BuildInfo = {
 /** コマンドの返事に使う、サイトの中身 */
 export type TerminalData = {
   files: readonly SiteFile[];
-  works: readonly { id: string; title: string; role: string; period: Period }[];
+  works: readonly WorkItem[];
   projects: readonly {
     id: string;
     name: string;
@@ -47,9 +59,14 @@ export type TerminalData = {
   /** フリーランスになってからの年数 */
   freelanceYears: number;
   build: BuildInfo;
+  /** いまのブランチ。ブランチ遊びをしていなければ、ビルドしたときの実際のブランチ */
+  branch: string;
 };
 
 export type Shell = { place: Place; up: boolean };
+
+/** 流しながら見せる出力の1こま。`after` ミリ秒待ってから、打ちかけの文字か行を出す */
+export type Step = { after: number } & ({ typing: string } | { line: OutputLine });
 
 export type Result = {
   lines: OutputLine[];
@@ -59,6 +76,10 @@ export type Result = {
   cat?: string;
   clear?: true;
   shell?: Partial<Shell>;
+  /** 切り替えるブランチ */
+  branch?: string;
+  /** 流すジョークスクリプト */
+  play?: { name: string; steps: Step[] };
 };
 
 export type CommandContext = {
@@ -68,6 +89,8 @@ export type CommandContext = {
   now: Date;
   /** ひとこと。打つたびに1つ選ばれている */
   motd: string;
+  /** 0以上1未満の乱数 */
+  random: () => number;
 };
 
 export const text = (value: string, tone?: Tone): OutputLine => ({
@@ -75,6 +98,29 @@ export const text = (value: string, tone?: Tone): OutputLine => ({
   text: value,
   tone,
 });
+export const muted = (value: string) => text(value, 'muted');
+export const error = (value: string) => text(value, 'error');
+export const ok = (value: string) => text(value, 'ok');
+
+/** 1文字ずつ打って見せ、最後に打った行として残す。間はどれもミリ秒 */
+export function typingSteps(
+  command: string,
+  {
+    place,
+    wait,
+    interval,
+    enterWait,
+  }: { place: Place; wait: number; interval: number; enterWait: number },
+): Step[] {
+  return [
+    ...Array.from(command, (_, i) => ({
+      after: i === 0 ? wait : interval,
+      typing: command.slice(0, i + 1),
+    })),
+    { after: enterWait, line: { kind: 'input', place, text: command } },
+  ];
+}
+
 export const row = (
   label: string,
   value: string,
@@ -98,6 +144,8 @@ export const COMMANDS = [
   { name: 'ls', summary: 'ファイルの一覧' },
   { name: 'code', summary: 'code {ファイル} で、タブに開く', example: 'code README.md' },
   { name: 'cat', summary: 'cat {ファイル} で、ここに中身を出す', example: 'cat skills.yml' },
+  { name: 'git log', summary: '業務経歴を、コミットログのように出す' },
+  { name: 'git branch', summary: 'ブランチの一覧。git checkout {ブランチ} で切り替える' },
   { name: 'history', summary: '打ったコマンドの一覧' },
   { name: 'clear', summary: '画面をきれいにする' },
   { name: 'exit', summary: 'コンテナの外に出る' },

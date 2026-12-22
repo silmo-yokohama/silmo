@@ -3,6 +3,7 @@
 import {
   useEffect,
   useEffectEvent,
+  useImperativeHandle,
   useLayoutEffect,
   useReducer,
   useRef,
@@ -10,16 +11,23 @@ import {
   type FocusEvent,
   type KeyboardEvent,
   type MouseEvent,
+  type Ref,
 } from 'react';
 
 import { languageOf } from '@/domain/files';
 import { bootSteps } from '@/domain/terminal/boot';
 import { runCommand } from '@/domain/terminal/commands';
 import { candidates, complete, JOKE_BUTTON, recall, type Recalled } from '@/domain/terminal/input';
-import { JOKE_COMMANDS } from '@/domain/terminal/jokes';
-import type { TerminalData } from '@/domain/terminal/lines';
+import { RANDOM_COMMANDS } from '@/domain/terminal/jokes';
+import {
+  ENTER_COMMAND,
+  text,
+  UP_COMMAND,
+  type Shell,
+  type TerminalData,
+} from '@/domain/terminal/lines';
 
-import { Spinner } from './Spinner';
+import { BinarySpinner, Spinner } from './Spinner';
 import { INITIAL_STATE, terminalReducer } from './terminal-state';
 import { OutputRow, Prompt } from './TerminalOutput';
 import { useReducedMotion } from './useReducedMotion';
@@ -31,9 +39,16 @@ const AUTO_TYPE_INTERVAL = 20;
 /** 一番下からこのくらいのずれなら、下に付いていく（px） */
 const FOLLOW_MARGIN = 16;
 
+/** ターミナルの外から頼めること */
+export type TerminalHandle = {
+  /** コマンドを打って動かす。何か流れていたら、それを終わらせてから打つ */
+  run: (command: string) => void;
+};
+
 export type Failure = { file: string; retry: () => void };
 
 type Props = {
+  ref: Ref<TerminalHandle>;
   data: TerminalData;
   /** 起動のときに1つ選んで出すひとこと */
   motd: readonly string[];
@@ -46,6 +61,13 @@ type Props = {
   failure: Failure | null;
   readSource: (file: string) => Promise<string>;
   onOpen: (file: string) => void;
+  onSwitchBranch: (branch: string) => void;
+};
+
+type RunOptions = {
+  /** 打ったときにいるシェル。続けて打つときに、前のコマンドで移った先を渡す */
+  from?: Shell;
+  keepsDraft?: boolean;
 };
 
 const random = <T,>(items: readonly T[]): T => items[Math.floor(Math.random() * items.length)];
@@ -53,24 +75,31 @@ const isTouch = () => window.matchMedia('(pointer: coarse)').matches;
 
 /** 下のパネルに置くターミナルの中身。隠しても、行と打ちかけの文字は残る */
 export function Terminal(props: Props) {
-  const { data, motd, current, loading, offline, failure, readSource, onOpen } = props;
+  const { ref, data, motd, current, loading, offline, failure } = props;
+  const { readSource, onOpen, onSwitchBranch } = props;
   const reduced = useReducedMotion();
   const [state, dispatch] = useReducer(terminalReducer, INITIAL_STATE);
-  const { booting, typing, shell, history } = state;
+  const { booting, playing, typing, shell, history } = state;
   const [draft, setDraft] = useState('');
   const [caret, setCaret] = useState(0);
   /** ↑↓ で見ている履歴。見ていなければ `null` */
   const [recalled, setRecalled] = useState<Recalled | null>(null);
   const [reading, setReading] = useState<string | null>(null);
-  const busy = booting || typing !== null;
+  /** 打ったように見せている途中のコマンド。`keepsDraft` なら、打ちかけの文字を残す */
+  const [auto, setAuto] = useState<{ command: string; keepsDraft: boolean } | null>(null);
+  const busy = booting || playing !== null || auto !== null;
 
-  /** 出力の読み上げを始めたか。起動の行までまとめて読まれないように、その行が出たあとに始める */
+  /** 出力を読み上げるか。起動演出とスクリプトの行がまとめて読まれないように、その行が出たあとに始める */
   const [announcing, setAnnouncing] = useState(false);
+  const quiet = booting || playing !== null;
   useEffect(() => {
-    if (booting) return;
+    if (quiet) return;
     const timer = setTimeout(() => setAnnouncing(true));
-    return () => clearTimeout(timer);
-  }, [booting]);
+    return () => {
+      clearTimeout(timer);
+      setAnnouncing(false);
+    };
+  }, [quiet]);
 
   // ツリー、タブ、戻る・進むでファイルが前に出たら、`code` を打った行を出す
   const [seenFile, setSeenFile] = useState(current);
@@ -110,13 +139,57 @@ export function Terminal(props: Props) {
       const step = steps[index];
       timer = setTimeout(() => {
         if (!step) return finish();
-        dispatch({ type: 'boot', step });
+        dispatch({ type: 'step', step });
         next(index + 1);
       }, step?.after ?? 0);
     };
     next(0);
     return () => clearTimeout(timer);
   }, [booting, reduced]);
+
+  /** スクリプトをどこまで出したか。途中で視差効果の設定が変わっても、続きから出す */
+  const progress = useRef<{ playing: typeof playing; index: number }>({ playing: null, index: 0 });
+  // ジョークスクリプト。視差効果を減らす設定のときは、流さずに残りの行を一度に出す
+  useEffect(() => {
+    if (!playing) return;
+    const { steps } = playing;
+    if (progress.current.playing !== playing) progress.current = { playing, index: 0 };
+    let timer: ReturnType<typeof setTimeout>;
+    const next = () => {
+      const { index } = progress.current;
+      const step = steps[index];
+      timer = setTimeout(
+        () => {
+          if (!step || reduced) {
+            const rest = steps.slice(index).flatMap((item) => ('line' in item ? [item.line] : []));
+            return dispatch({ type: 'played', rest });
+          }
+          progress.current.index += 1;
+          dispatch({ type: 'step', step });
+          next();
+        },
+        reduced ? 0 : (step?.after ?? 0),
+      );
+    };
+    next();
+    return () => clearTimeout(timer);
+  }, [playing, reduced]);
+  const stopPlaying = () =>
+    dispatch({ type: 'played', rest: [text('^C', 'muted'), text('KeyboardInterrupt', 'error')] });
+  const stop = useEffectEvent(stopPlaying);
+  // ツリーから流したときは、フォーカスが打つ所にない。どこにあっても Ctrl+C で止められるようにする
+  useEffect(() => {
+    if (!playing) return;
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      // 文字を選んでいるときは、写すほうを先にする
+      if (!event.ctrlKey || event.key !== 'c' || window.getSelection()?.isCollapsed === false)
+        return;
+      event.preventDefault();
+      stop();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [playing]);
 
   const scroller = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
@@ -182,49 +255,79 @@ export function Terminal(props: Props) {
     }
   };
 
-  const run = (raw: string) => {
+  const run = (raw: string, { from = shell, keepsDraft = false }: RunOptions = {}) => {
     const command = raw.trim();
     const result = runCommand(command, {
       data,
-      shell,
+      shell: from,
       history,
       now: new Date(),
       motd: random(motd),
+      random: Math.random,
     });
     following.current = true;
-    setRecalled(null);
-    change('');
+    if (!keepsDraft) {
+      setRecalled(null);
+      change('');
+    }
     dispatch({ type: 'ran', command, result, current });
     if (result.cat) void cat(result.cat);
+    if (result.branch) onSwitchBranch(result.branch);
     if (!result.open) return;
     onOpen(result.open);
     // スマホでは、開いたファイルが見えるようにキーボードをしまう
     if (isTouch()) input.current?.blur();
   };
 
-  const autoTyping = useRef<ReturnType<typeof setInterval>>(undefined);
-  useEffect(() => () => clearInterval(autoTyping.current), []);
+  const runAuto = useEffectEvent((command: string, keepsDraft: boolean) => {
+    setAuto(null);
+    run(command, { keepsDraft });
+  });
+  // 押したコマンドを、打ったように見せてから動かす。動かすのは、打ち終わったときの画面に対して
+  useEffect(() => {
+    if (!auto) return;
+    const { command, keepsDraft } = auto;
+    const step = reduced
+      ? command.length
+      : Math.ceil((command.length * AUTO_TYPE_INTERVAL) / AUTO_TYPE_TIME);
+    let length = 0;
+    const timer = setInterval(
+      () => {
+        length += step;
+        if (!reduced && length < command.length + step) {
+          dispatch({ type: 'typing', text: command.slice(0, length) });
+          return;
+        }
+        clearInterval(timer);
+        runAuto(command, keepsDraft);
+      },
+      reduced ? 0 : AUTO_TYPE_INTERVAL,
+    );
+    return () => clearInterval(timer);
+  }, [auto, reduced]);
 
-  /** 押したコマンドを、打ったように見せてから動かす */
   const typeAndRun = (command: string) => {
     if (busy) return;
-    if (reduced) return run(command);
-    const step = Math.ceil((command.length * AUTO_TYPE_INTERVAL) / AUTO_TYPE_TIME);
-    let length = 0;
     following.current = true;
-    // 最初の文字を待たずに受け付けを止める。続けて押されても、二重に打ち始めない
-    dispatch({ type: 'typing', text: '' });
-    const timer = setInterval(() => {
-      length += step;
-      if (length < command.length + step) {
-        dispatch({ type: 'typing', text: command.slice(0, length) });
-        return;
-      }
-      clearInterval(timer);
-      run(command);
-    }, AUTO_TYPE_INTERVAL);
-    autoTyping.current = timer;
+    setAuto({ command, keepsDraft: false });
   };
+
+  useImperativeHandle(ref, () => ({
+    run: (command) => {
+      // 二度押しでは、打ち直さない
+      if (auto?.command === command) return;
+      if (booting) finishBoot();
+      if (playing) stopPlaying();
+      // コンテナの外にいたら、中に入ってから打つ。画面のボタンは、どこにいても効くようにする
+      if (shell.place === 'host') {
+        const keepsDraft = true;
+        if (!shell.up) run(UP_COMMAND, { keepsDraft });
+        run(ENTER_COMMAND, { from: { place: 'host', up: true }, keepsDraft });
+      }
+      following.current = true;
+      setAuto({ command, keepsDraft: true });
+    },
+  }));
 
   /** マウスで押したあとは、続けて打てるように打つ所へ戻す。キーボードで押したときと指では動かさない */
   const returnToInput = (event: MouseEvent) => {
@@ -254,8 +357,8 @@ export function Terminal(props: Props) {
     }
   };
 
-  const shown = typing ?? draft;
-  const at = typing === null ? caret : typing.length;
+  const shown = typing ?? (auto ? '' : draft);
+  const at = typing?.length ?? (auto ? 0 : caret);
   const waiting = reading ?? loading;
   const idle = !shown && !busy;
 
@@ -276,7 +379,11 @@ export function Terminal(props: Props) {
       >
         <div ref={inner}>
           {/* 起動演出は読み上げず、済んだことだけを下の1行で伝える */}
-          <div role="log" aria-label="ターミナルの出力" aria-live={announcing ? 'polite' : 'off'}>
+          <div
+            role="log"
+            aria-label="ターミナルの出力"
+            aria-live={announcing && !quiet ? 'polite' : 'off'}
+          >
             {state.lines.map(({ id, line }) => (
               <OutputRow key={id} line={line} onCommand={typeAndRun} disabled={busy} />
             ))}
@@ -296,19 +403,25 @@ export function Terminal(props: Props) {
             }}
           >
             <div aria-hidden="true" className="flex">
-              <Prompt place={booting ? 'host' : shell.place} />
-              <span className="terminal-typed">
-                {shown.slice(0, at)}
-                <span className="terminal-cursor">{shown[at] ?? ' '}</span>
-                {shown.slice(at + 1)}
-                {idle && (
-                  <span className="text-muted">
-                    {shell.place === 'host' && shell.up && !booting
-                      ? ' ← exec で中に戻れます'
-                      : ' ← ここに打てます'}
+              {playing && typing === null ? (
+                <BinarySpinner label={`running ${playing.name} ...`} />
+              ) : (
+                <>
+                  <Prompt place={booting ? 'host' : shell.place} />
+                  <span className="terminal-typed">
+                    {shown.slice(0, at)}
+                    <span className="terminal-cursor">{shown[at] ?? ' '}</span>
+                    {shown.slice(at + 1)}
+                    {idle && (
+                      <span className="text-muted">
+                        {shell.place === 'host' && shell.up && !booting
+                          ? ' ← exec で中に戻れます'
+                          : ' ← ここに打てます'}
+                      </span>
+                    )}
                   </span>
-                )}
-              </span>
+                </>
+              )}
             </div>
             {/* 16px より小さい入力欄では iPhone の画面が拡大されるので、透明な欄を重ねて文字は上で描く */}
             <input
@@ -316,13 +429,13 @@ export function Terminal(props: Props) {
               className="terminal-input"
               aria-label="コマンドを入力"
               value={draft}
-              readOnly={booting}
+              readOnly={booting || playing !== null}
               autoCapitalize="off"
               autoCorrect="off"
               spellCheck={false}
               enterKeyHint="go"
               onChange={(event) => {
-                if (typing !== null) return;
+                if (busy) return;
                 setRecalled(null);
                 change(event.target.value, event.target.selectionStart ?? undefined);
               }}
@@ -344,6 +457,10 @@ export function Terminal(props: Props) {
         {booting ? (
           <button type="button" className="terminal-chip" onClick={finishBoot}>
             起動をスキップ
+          </button>
+        ) : playing ? (
+          <button type="button" className="terminal-chip" onClick={stopPlaying}>
+            ^C 止める
           </button>
         ) : (
           <>
@@ -367,7 +484,7 @@ export function Terminal(props: Props) {
                 aria-label={command === JOKE_BUTTON ? 'おまかせで何か打つ' : undefined}
                 aria-disabled={busy}
                 onClick={(event) => {
-                  typeAndRun(command === JOKE_BUTTON ? random(JOKE_COMMANDS) : command);
+                  typeAndRun(command === JOKE_BUTTON ? random(RANDOM_COMMANDS) : command);
                   returnToInput(event);
                 }}
               >
@@ -378,7 +495,11 @@ export function Terminal(props: Props) {
         )}
       </div>
       <p role="status" className="sr-only">
-        {booting ? '' : 'ターミナルが起動しました'}
+        {booting || playing
+          ? ''
+          : state.played
+            ? `${state.played} が終わりました`
+            : 'ターミナルが起動しました'}
       </p>
     </>
   );

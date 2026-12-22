@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { CodeView } from '@/components/ui/code/CodeView';
 import type { Place } from '@/domain/terminal/lines';
 
+import { CommitGraph } from './CommitGraph';
 import type { TerminalLine } from './terminal-state';
 import { useReducedMotion } from './useReducedMotion';
 
@@ -101,6 +102,14 @@ export function OutputRow({ line, onCommand, disabled }: Props) {
       );
     case 'source':
       return <CodeView source={line.source} language={line.language} />;
+    case 'graph':
+      return (
+        <CommitGraph
+          rows={line.rows}
+          onPick={(id) => onCommand(`works ${id}`)}
+          disabled={disabled}
+        />
+      );
     case 'logo':
       return (
         <pre

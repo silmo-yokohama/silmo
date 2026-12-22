@@ -5,6 +5,7 @@ import { useState } from 'react';
 
 import { Icon, type IconName } from '@/components/ui/Icon';
 import { baseName, toHref, toTree, type SiteFile } from '@/domain/files';
+import { SCRIPT_FOLDER } from '@/domain/terminal/scripts';
 
 import { FileBadge } from './FileBadge';
 
@@ -29,10 +30,16 @@ function FileRow({ item, current, onOpen }: Omit<TreeProps, 'files'> & { item: S
       <button
         type="button"
         className="tree-row"
+        data-problem={item.problems && true}
         aria-current={selected ? 'page' : undefined}
         onClick={() => onOpen(item.file)}
       >
         {content}
+        {item.problems && (
+          <span className="ml-auto pl-2" title={`エラーと警告 ${item.problems.length}件`}>
+            {item.problems.length > 9 ? '9+' : item.problems.length}
+          </span>
+        )}
       </button>
     );
   }
@@ -50,7 +57,8 @@ function FileRow({ item, current, onOpen }: Omit<TreeProps, 'files'> & { item: S
 }
 
 function FileTree({ files, ...row }: TreeProps) {
-  const [closed, setClosed] = useState<string[]>([]);
+  // カンプに合わせて、_script は閉じておく。遊びは、見つけた人が開くもの
+  const [closed, setClosed] = useState<string[]>([SCRIPT_FOLDER]);
   return (
     <ul className="font-code text-[13px] md:text-[12.5px]">
       {toTree(files).map((node) => {
