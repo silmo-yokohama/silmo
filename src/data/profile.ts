@@ -1,0 +1,42 @@
+// 設計: DAT-profile
+import type { Profile, Skill } from '@/domain/profile';
+import { PROFILE, SOCIAL_LINKS, TECH_SKILLS } from '@/lib/constants';
+
+import { SAMPLE_LEARNING } from './samples';
+
+/** 定数の「A / B」を、業務経歴の技術名とつながる1つずつの名前に分ける */
+const SKILL_NAMES: Record<string, string[]> = {
+  'React / Next.js': ['React', 'Next.js'],
+  'Vue.js / Nuxt 3': ['Vue.js', 'Nuxt'],
+  'PHP / Laravel': ['Laravel'],
+  'PHP / WordPress': ['WordPress'],
+};
+
+function toSkills(): Skill[] {
+  return Object.entries(TECH_SKILLS).flatMap(([category, { skills }]) =>
+    skills.flatMap(({ name, level }) =>
+      (SKILL_NAMES[name] ?? [name]).map((skill) => ({ name: skill, category, level })),
+    ),
+  );
+}
+
+/**
+ * プロフィール。microCMS に profile の API ができるまでは、公開中のサイトの定数から組み立てる。
+ * 学習の記録はまだないので、架空の見本を出す
+ */
+export async function getProfile(): Promise<Profile> {
+  return {
+    handle: PROFILE.handle,
+    fullName: PROFILE.name,
+    title: PROFILE.role,
+    bio: PROFILE.bio,
+    location: PROFILE.location,
+    links: [
+      { label: 'GitHub', url: SOCIAL_LINKS.github.url },
+      { label: 'X', url: SOCIAL_LINKS.twitter.url },
+    ],
+    skills: toSkills(),
+    learning: SAMPLE_LEARNING,
+    learningOrigin: 'sample',
+  };
+}
