@@ -376,8 +376,6 @@ export function EditorFrame({ data, motd, virtualSources, links, children }: Pro
             ref={terminal}
             aria-label="ターミナル"
             className="terminal"
-            // 打った文字も出力も、Clarity の記録に残さない（SCR-legal）
-            data-clarity-mask="true"
             hidden={!terminalOpen}
           >
             <ResizeHandle

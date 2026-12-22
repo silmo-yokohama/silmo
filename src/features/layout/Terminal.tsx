@@ -35,6 +35,7 @@ import {
   type Shell,
   type TerminalData,
 } from '@/domain/terminal/lines';
+import { CLARITY_MASK, CLARITY_SECRET } from '@/lib/clarity';
 
 import type { ShowDelivery } from './editor-context';
 import { BinarySpinner, Spinner, ThinkingSpinner } from './Spinner';
@@ -414,6 +415,7 @@ export function Terminal(props: Props) {
       <div
         ref={scroller}
         className="terminal-scroll"
+        {...CLARITY_MASK}
         {...trackFocus}
         onScroll={(event) => {
           following.current = keepsFollowing(
@@ -478,6 +480,7 @@ export function Terminal(props: Props) {
             </div>
             {/* 16px より小さい入力欄では iPhone の画面が拡大されるので、透明な欄を重ねて文字は上で描く */}
             <input
+              {...CLARITY_SECRET}
               ref={input}
               className="terminal-input"
               aria-label={inClaude ? 'Claude Codeに送る文を入力' : 'コマンドを入力'}
@@ -502,6 +505,7 @@ export function Terminal(props: Props) {
       </div>
       <div
         ref={chips}
+        {...CLARITY_MASK}
         role="group"
         aria-label="コマンドの候補"
         className="terminal-chips"

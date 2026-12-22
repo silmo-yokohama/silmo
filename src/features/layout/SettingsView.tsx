@@ -9,6 +9,7 @@ import {
   type SettingItem,
   type Settings,
 } from '@/domain/settings';
+import { CLARITY_SECRET } from '@/lib/clarity';
 
 import { changeSettings, useSettings } from './settings-store';
 
@@ -74,6 +75,7 @@ export function SettingsView() {
     <div className="settings">
       <h1 className="sr-only">設定</h1>
       <input
+        {...CLARITY_SECRET}
         type="search"
         className="settings-search"
         aria-label="設定を検索"

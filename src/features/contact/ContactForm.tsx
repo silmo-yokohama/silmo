@@ -12,6 +12,7 @@ import {
   type ContactField,
 } from '@/domain/contact';
 import type { Outcome } from '@/domain/terminal/delivery';
+import { CLARITY_MASK, CLARITY_SECRET } from '@/lib/clarity';
 
 import {
   editContact,
@@ -39,6 +40,7 @@ const errorIdOf = (field: ContactField) => `${idOf(field)}-error`;
 
 /** 入力欄に共通の、値と、直してほしい理由とのつながり */
 const bind = (field: ContactField, { values, errors }: ContactState) => ({
+  ...CLARITY_SECRET,
   id: idOf(field),
   name: field,
   value: values[field],
@@ -106,7 +108,7 @@ export function ContactForm({ children, onSend }: Props) {
 
   if (phase === 'sent') {
     return (
-      <div ref={root}>
+      <div ref={root} {...CLARITY_MASK}>
         <div className="form-result" data-tone="ok" tabIndex={-1} role="status">
           <p>
             <strong>✓ 送信しました。ありがとうございます。</strong>
@@ -125,7 +127,7 @@ export function ContactForm({ children, onSend }: Props) {
   }
 
   return (
-    <div ref={root}>
+    <div ref={root} {...CLARITY_MASK}>
       <form onSubmit={submit} method="post" noValidate className="contact-form" aria-busy={sending}>
         {/* 動き始める前に打った文字は消え、送っている間に直しても入らないので、どちらも触れなくする */}
         <fieldset disabled={!ready || sending} className="form-fields">
@@ -153,6 +155,7 @@ export function ContactForm({ children, onSend }: Props) {
           <div className="form-trap" aria-hidden="true">
             <label htmlFor="contact-trap">この欄は空のままにしてください</label>
             <input
+              {...CLARITY_SECRET}
               id="contact-trap"
               name={TRAP_FIELD}
               type="text"
