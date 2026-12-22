@@ -138,6 +138,15 @@ export const row = (
 export const kinako = (...beside: string[]): string =>
   [' /\\_/\\', '( o.o )', ' > ^ <'].map((line, i) => line + (beside[i] ?? '')).join('\n');
 
+/** 文字で描いた SilMo。コンテナに入ったときと、共有用の画像に出す */
+export const LOGO = [
+  ' ____  _ _ __  __',
+  '/ ___|(_) |  \\/  | ___',
+  '\\___ \\| | | |\\/| |/ _ \\',
+  ' ___) | | | |  | | (_) |',
+  '|____/|_|_|_|  |_|\\___/',
+].join('\n');
+
 export const ENTER_COMMAND = 'docker compose exec silmo sh';
 export const UP_COMMAND = 'docker compose up -d';
 

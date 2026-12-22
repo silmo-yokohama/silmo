@@ -138,3 +138,20 @@ function print(state: TerminalState, lines: TerminalLine[]): TerminalState {
     ? { ...state, held: [...state.held, ...lines] }
     : append(state, lines);
 }
+
+/** 一番下からこのくらいのずれなら、下に付いていく（px） */
+const FOLLOW_MARGIN = 16;
+
+/**
+ * 出力がスクロールしたあとも、一番下に付いていくか。
+ * 上へ動いたときだけやめる。パネルを続けて縮めると、合わせ直す前に下とのずれが開くので、ずれだけでは決めない
+ * @param previousTop 前にスクロールしたときの位置
+ */
+export function keepsFollowing(
+  following: boolean,
+  previousTop: number,
+  box: { scrollTop: number; clientHeight: number; scrollHeight: number },
+): boolean {
+  const atBottom = box.scrollTop + box.clientHeight >= box.scrollHeight - FOLLOW_MARGIN;
+  return atBottom || (following && box.scrollTop >= previousTop);
+}

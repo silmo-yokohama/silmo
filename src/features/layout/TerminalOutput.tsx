@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 
 import { CodeView } from '@/components/ui/code/CodeView';
-import { kinako, type Place } from '@/domain/terminal/lines';
+import { kinako, LOGO, type Place } from '@/domain/terminal/lines';
 
 import { CommitGraph } from './CommitGraph';
 import { Delivery } from './Delivery';
@@ -26,15 +26,6 @@ export function Prompt({ place }: { place: Place }) {
     </span>
   );
 }
-
-/** 文字で描いた SilMo。コンテナに入ったときに出す */
-const LOGO = [
-  ' ____  _ _ __  __',
-  '/ ___|(_) |  \\/  | ___',
-  '\\___ \\| | | |\\/| |/ _ \\',
-  ' ___) | | | |  | | (_) |',
-  '|____/|_|_|_|  |_|\\___/',
-].join('\n');
 
 /**
  * `claude` の起動画面。並びと英語は、本物の Claude Code の枠つきの画面に合わせた。

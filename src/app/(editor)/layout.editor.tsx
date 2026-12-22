@@ -1,8 +1,10 @@
 // 仕様: SCR-common
+import { Analytics } from '@vercel/analytics/next';
 import type { Metadata, Viewport } from 'next';
 import { JetBrains_Mono } from 'next/font/google';
 import type { ReactNode } from 'react';
 
+import { EDITOR_BASE } from '@/domain/files';
 import { APPEARANCE_SCRIPT } from '@/domain/settings';
 import { SITE } from '@/lib/constants';
 
@@ -17,10 +19,10 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
-  title: { default: 'silmo', template: '%s | silmo' },
+  title: { default: SITE.name, template: `%s | ${SITE.name}` },
   icons: { icon: '/favicon.ico', apple: '/images/apple-touch-icon.png' },
   // 仮の住所に置いている間は、検索に載せない
-  robots: { index: false, follow: false },
+  robots: EDITOR_BASE ? { index: false, follow: false } : undefined,
 };
 
 export const viewport: Viewport = {
@@ -37,7 +39,11 @@ export default function EditorRootLayout({ children }: { children: ReactNode }) 
         <meta name="theme-color" content="#181818" suppressHydrationWarning />
         <script dangerouslySetInnerHTML={{ __html: APPEARANCE_SCRIPT }} />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        {/* 本番でだけ数える。Cookie は使わない */}
+        {process.env.VERCEL_ENV === 'production' && <Analytics />}
+      </body>
     </html>
   );
 }

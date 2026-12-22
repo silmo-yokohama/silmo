@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 
 import { getWorks } from '@/data/works';
 import { workSource } from '@/domain/documents';
+import { workDescription } from '@/domain/share';
 import { FileView } from '@/features/layout/FileView';
 import { WorkPreview } from '@/features/works/WorkPreview';
 
@@ -22,7 +23,16 @@ async function findWork({ params }: Props) {
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const work = await findWork(props);
-  return pageMetadata(work.title, `/works/${work.id}`, work.summary);
+  return pageMetadata({
+    title: work.title,
+    path: `/works/${work.id}`,
+    description: workDescription(work),
+    hidden: work.origin === 'sample',
+    image: {
+      path: `/works/${work.id}/share.png`,
+      alt: 'コードエディタ風の画面に、業務経歴の題、期間、役割、使った技術が出ている',
+    },
+  });
 }
 
 export default async function WorkPage(props: Props) {

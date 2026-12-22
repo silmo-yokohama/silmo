@@ -38,16 +38,13 @@ import {
 
 import type { ShowDelivery } from './editor-context';
 import { BinarySpinner, Spinner, ThinkingSpinner } from './Spinner';
-import { INITIAL_STATE, terminalReducer } from './terminal-state';
+import { INITIAL_STATE, keepsFollowing, terminalReducer } from './terminal-state';
 import { OutputRow, Prompt } from './TerminalOutput';
 import { useReducedMotion } from './useReducedMotion';
 
 /** 押したコマンドを自動で打つ時間（ミリ秒）。長いコマンドでも、待たされたと感じない長さにした */
 const AUTO_TYPE_TIME = 280;
 const AUTO_TYPE_INTERVAL = 20;
-
-/** 一番下からこのくらいのずれなら、下に付いていく（px） */
-const FOLLOW_MARGIN = 16;
 
 /** ターミナルの外から頼めること */
 export type TerminalHandle = {
@@ -206,6 +203,7 @@ export function Terminal(props: Props) {
   const input = useRef<HTMLInputElement>(null);
   /** 一番下に付いていくか。上に遡ったらやめる */
   const following = useRef(true);
+  const scrolledTop = useRef(0);
   const toBottom = () => {
     const box = scroller.current;
     if (box && following.current) box.scrollTop = box.scrollHeight;
@@ -419,8 +417,12 @@ export function Terminal(props: Props) {
         className="terminal-scroll"
         {...trackFocus}
         onScroll={(event) => {
-          const { scrollTop, clientHeight, scrollHeight } = event.currentTarget;
-          following.current = scrollTop + clientHeight >= scrollHeight - FOLLOW_MARGIN;
+          following.current = keepsFollowing(
+            following.current,
+            scrolledTop.current,
+            event.currentTarget,
+          );
+          scrolledTop.current = event.currentTarget.scrollTop;
         }}
         onClick={(event) => {
           // 空いている所を押しても打てるようにする。文字を選んでいるときは邪魔しない

@@ -1,10 +1,11 @@
-// 仕様: SCR-settings
+// 仕様: SCR-settings, OVW-quality
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import { describe, expect, test } from 'vitest';
 
 import { SETTING_ITEMS } from '@/domain/settings';
+import { SHARE_COLORS } from '@/features/share/ShareImage';
 
 const css = readFileSync(fileURLToPath(new URL('./editor.css', import.meta.url)), 'utf8');
 
@@ -81,6 +82,10 @@ const base = readColors('@theme {');
 const themes = SETTING_ITEMS.flatMap(({ id, choices }) =>
   id === 'theme' ? choices.map(({ value }) => value) : [],
 );
+
+test('共有用の画像の色は、ダークの色と同じ', () => {
+  expect(base).toMatchObject(SHARE_COLORS);
+});
 
 describe.each(themes)('配色テーマ %s', (theme) => {
   const colors = theme === 'dark' ? base : readColors(`[data-theme='${theme}'] {`);

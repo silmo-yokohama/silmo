@@ -163,9 +163,15 @@ export const countCareerMonths = (works: readonly Work[], now: YearMonth) =>
     now,
   );
 
+/** 段階の高い順に、得意なスキルの名前 */
+export const topSkills = (profile: Profile): string[] =>
+  [...profile.skills]
+    .sort((a, b) => b.level - a.level)
+    .slice(0, TOP_SKILLS)
+    .map(({ name }) => name);
+
 export function readmeSource(profile: Profile, works: readonly Work[], now: YearMonth): string {
   const months = countCareerMonths(works, now);
-  const top = [...profile.skills].sort((a, b) => b.level - a.level).slice(0, TOP_SKILLS);
   return join([
     '# silmo',
     '',
@@ -179,7 +185,7 @@ export function readmeSource(profile: Profile, works: readonly Work[], now: Year
     ...(months > 0
       ? [`- 経験: ${formatYears(months)}（[業務経歴](works/README.md)の期間から計算）`]
       : []),
-    `- 得意: ${top.map((skill) => skill.name).join('、')}（[ほかのスキル](skills.yml)）`,
+    `- 得意: ${topSkills(profile).join('、')}（[ほかのスキル](skills.yml)）`,
     ...profile.links.map((link) => `- ${link.label}: [${link.url}](${link.url})`),
     '',
     '## このサイトの歩き方',

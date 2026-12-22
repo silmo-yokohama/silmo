@@ -3,7 +3,12 @@ import { describe, expect, test } from 'vitest';
 
 import { bootSteps } from '@/domain/terminal/boot';
 
-import { INITIAL_STATE, terminalReducer, type TerminalAction } from './terminal-state';
+import {
+  INITIAL_STATE,
+  keepsFollowing,
+  terminalReducer,
+  type TerminalAction,
+} from './terminal-state';
 
 const play = (...actions: TerminalAction[]) => actions.reduce(terminalReducer, INITIAL_STATE);
 const inputs = (state: typeof INITIAL_STATE) =>
@@ -162,5 +167,23 @@ describe('claude の入力欄', () => {
       thinking: null,
       played: null,
     });
+  });
+});
+
+describe('一番下に付いていくか', () => {
+  const box = (scrollTop: number, clientHeight = 100) => ({
+    scrollTop,
+    clientHeight,
+    scrollHeight: 500,
+  });
+
+  test('上に遡ったらやめ、一番下まで戻したら、また付いていく', () => {
+    expect(keepsFollowing(true, 400, box(300))).toBe(false);
+    expect(keepsFollowing(false, 300, box(350))).toBe(false);
+    expect(keepsFollowing(false, 350, box(400))).toBe(true);
+  });
+
+  test('パネルが続けて縮んで下とのずれが開いても、付いていくのをやめない', () => {
+    expect(keepsFollowing(true, 400, box(420, 40))).toBe(true);
   });
 });

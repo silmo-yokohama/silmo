@@ -45,8 +45,11 @@ import { useKeyboardArea } from './useKeyboardArea';
 
 /** ツリーの幅（px）。最初の幅はカンプに合わせ、下は README.md の名前が切れない所まで */
 const TREE = { initial: 260, min: 160, max: 480 };
-/** ターミナルの高さ（px）。最初の高さは画面の幅で変わるので CSS に置く。下は見出しと1行が残る所まで */
-const TERMINAL = { initial: 300, min: 96, max: 640 };
+/**
+ * ターミナルの高さ（px）。最初の高さと、打つ行が残る一番低い高さは、画面の幅や文字の大きさで変わるので CSS に置く。
+ * ここの `min` は、読み上げに伝える目安（PC で文字が一番小さいとき）
+ */
+const TERMINAL = { initial: 300, min: 110, max: 640 };
 /** 本文が見えなくならないように、画面の上に残す高さ（px） */
 const EDITOR_MIN = 200;
 
@@ -387,7 +390,9 @@ export function EditorFrame({ data, motd, virtualSources, links, children }: Pro
                 setTerminalHeight(
                   clamp(
                     size,
-                    TERMINAL.min,
+                    terminal.current
+                      ? parseFloat(getComputedStyle(terminal.current).minHeight)
+                      : TERMINAL.min,
                     Math.min(TERMINAL.max, window.innerHeight - EDITOR_MIN),
                   ),
                 )

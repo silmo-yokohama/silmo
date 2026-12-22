@@ -454,17 +454,35 @@
 
   /* ターミナル */
   .terminal {
+    /* 一番低くしても、見出し、打つ行、候補の1段が残る高さ。文字の大きさと、`claude` の入力欄の線の分も入れる */
+    --head-height: 36px;
+    --prompt-height: 21px;
+    --chips-height: 42px;
+    --scroll-min: calc(var(--prompt-height) * var(--text-zoom) + 12px);
+    --chips-min: calc(var(--chips-height) * max(1, var(--text-zoom)));
     @apply relative flex shrink-0 flex-col border-t border-line bg-panel;
     height: var(--terminal-height, 300px);
+    min-height: calc(var(--head-height) + var(--scroll-min) + var(--chips-min));
     max-height: 70dvh;
+    &:has([data-place='claude']) {
+      --prompt-height: 43px;
+    }
     @media (width < 48rem) {
+      /* 指でつまむ所の18pxも入る */
+      --head-height: 55px;
+      --prompt-height: 32px;
+      --chips-height: 50px;
       @apply border-line-strong shadow-[0_-8px_24px_var(--color-shadow)];
       height: var(--terminal-height, 38dvh);
       animation: terminal-rise 0.2s ease-out;
+      &:has([data-place='claude']) {
+        --prompt-height: 54px;
+      }
     }
   }
   .terminal-scroll {
-    @apply min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-1 pb-2 font-code text-xs leading-[1.6] md:px-5 md:text-[13px];
+    min-height: var(--scroll-min);
+    @apply flex-1 overflow-y-auto overscroll-contain px-4 pt-1 pb-2 font-code text-xs leading-[1.6] md:px-5 md:text-[13px];
     overflow-wrap: anywhere;
     /* 下に付いていくのは Terminal.tsx がする。ブラウザが位置をずらすと、上に遡ったと取り違える */
     overflow-anchor: none;
@@ -549,7 +567,9 @@
   .terminal-chips {
     /* 小さくすると指で押しにくいので、大きくするだけにする */
     zoom: max(1, var(--text-zoom));
-    @apply flex shrink-0 gap-1.5 overflow-x-auto px-4 pt-1 pb-2.5 md:flex-wrap md:px-5 md:pb-3;
+    /* 何段かに折り返しているときは、打つ行より先に縮める */
+    min-height: var(--chips-height);
+    @apply flex gap-1.5 overflow-x-auto px-4 pt-1 pb-2.5 md:flex-wrap md:px-5 md:pb-3;
     scrollbar-width: none;
   }
   .terminal-chip {

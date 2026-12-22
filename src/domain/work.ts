@@ -4,6 +4,10 @@ import { toMonthIndex, type Period, type YearMonth } from './year-month';
 /** 中身の出どころ。`partial` は項目がそろっていないデータ、`sample` は架空の見本 */
 export type Origin = 'full' | 'partial' | 'sample';
 
+/** 中身だけを見た人が実績と取り違えないように、見本の名前には印を付ける */
+export const markSample = (name: string, origin: Origin): string =>
+  origin === 'sample' ? `${name}（見本）` : name;
+
 export const STACK_KINDS = ['frontend', 'backend', 'infra', 'tools'] as const;
 export type StackKind = (typeof STACK_KINDS)[number];
 

@@ -6,7 +6,11 @@ import { ProjectList } from '@/features/projects/ProjectList';
 
 import { pageMetadata } from '../page-metadata';
 
-export const metadata = pageMetadata('個人開発', '/projects', '個人開発の一覧。');
+export const metadata = pageMetadata({
+  title: '個人開発',
+  path: '/projects',
+  description: '個人で作っているアプリやサイトの一覧です。',
+});
 
 export default async function ProjectsPage() {
   const projects = await getProjects();

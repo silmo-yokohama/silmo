@@ -6,11 +6,11 @@ import { WorkList } from '@/features/works/WorkList';
 
 import { pageMetadata } from '../page-metadata';
 
-export const metadata = pageMetadata(
-  '業務経歴',
-  '/works',
-  '業務経歴の一覧。新しい順に並べています。',
-);
+export const metadata = pageMetadata({
+  title: '業務経歴',
+  path: '/works',
+  description: 'これまでの業務経歴を、新しい順に並べています。',
+});
 
 export default async function WorksPage() {
   const works = await getWorks();
