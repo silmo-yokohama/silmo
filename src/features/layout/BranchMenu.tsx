@@ -1,6 +1,5 @@
 "use client";
 // 仕様: SCR-play
-import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, type MouseEvent } from "react";
 
 import { Icon } from "@/components/ui/Icon";
@@ -23,9 +22,12 @@ export function BranchMenu({ data, onSwitch, onOpen }: Props) {
   const titleId = useId();
   const { branch } = data;
   const close = () => dialog.current?.close();
-  // 戻る・進むで後ろのページが移ったら閉じる
-  const pathname = usePathname();
-  useEffect(() => dialog.current?.close(), [pathname]);
+  // 戻る・進むで閉じる。住所が変わるのを待つと、同じ住所の履歴へ動いたときに閉じない
+  useEffect(() => {
+    const listener = () => dialog.current?.close();
+    window.addEventListener("popstate", listener);
+    return () => window.removeEventListener("popstate", listener);
+  }, []);
   // 外側を押したら閉じる。外側（背景）を押したことは、ダイアログそのものへのクリックとして届く。
   // 取り違えないように、ダイアログ自身には余白を付けない
   const closeOutside = (event: MouseEvent) => {

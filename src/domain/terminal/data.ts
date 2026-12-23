@@ -1,6 +1,6 @@
 // 仕様: SCR-terminal, SCR-play
 // 設計: ARC-layers
-import { countMonths } from "../experience";
+import { careerStart, countMonths } from "../experience";
 import { countFreelanceYears, type Profile } from "../profile";
 import { repositorySources } from "../repository-files";
 import type { YearMonth } from "../year-month";
@@ -20,10 +20,11 @@ export function toTerminalData(
   now: YearMonth,
 ): TerminalData {
   const { files, works, projects, profile, build } = site;
-  const careerMonths = countMonths(
-    works.map(({ period }) => period),
-    now,
-  );
+  const periods = works.map(({ period }) => period);
+  const career = {
+    careerMonths: countMonths(periods, now),
+    careerStart: careerStart(periods, now),
+  };
   return {
     files,
     works: works.map(({ id, title, role, period }) => ({
@@ -44,11 +45,11 @@ export function toTerminalData(
       title: profile.title,
       motd: profile.motd,
     },
-    careerMonths,
+    ...career,
     freelanceYears: countFreelanceYears(profile, now),
     sources: repositorySources({
       skills: profile.skills,
-      careerMonths,
+      ...career,
       version: build.version,
     }),
     build,

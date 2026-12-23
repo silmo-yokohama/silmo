@@ -14,6 +14,7 @@ import {
   type ReactNode,
 } from "react";
 
+import { CodeView } from "@/components/ui/code/CodeView";
 import { Icon } from "@/components/ui/Icon";
 import { countProblems, filesOnlyOn } from "@/domain/branches";
 import { formatDateTime } from "@/domain/date-time";
@@ -23,9 +24,9 @@ import {
   findByPath,
   type Language,
   languageOf,
-  toPath,
 } from "@/domain/files";
 import { howToOpen } from "@/domain/link-press";
+import { playSource } from "@/domain/play-sources";
 import { SITE_HOST } from "@/domain/site";
 import {
   addTab,
@@ -34,6 +35,7 @@ import {
   dropTabs,
   frontOf,
   openTab,
+  routeOf,
 } from "@/domain/tabs";
 import { checkoutCommand } from "@/domain/terminal/git";
 import type { TerminalData } from "@/domain/terminal/lines";
@@ -41,8 +43,6 @@ import { scriptCommand, scriptOf } from "@/domain/terminal/scripts";
 
 import { BranchMenu } from "./BranchMenu";
 import { ModeSwitch } from "./ModeSwitch";
-import { PlayFileView } from "./PlayFileView";
-import { ProblemCount } from "./ProblemCount";
 import { ReloadContext } from "./reload";
 import { Sidebar, type SiteLinks } from "./Sidebar";
 import { TabBar } from "./TabBar";
@@ -69,6 +69,34 @@ const LANGUAGES: Record<Language, string> = {
   typescript: "TypeScript",
   text: "Plain Text",
 };
+
+type PlayFileViewProps = { file: string; data: Pick<TerminalData, "sources"> };
+
+/** 住所のない遊びのファイル。プレビューはなく、いつもソースで見せる */
+function PlayFileView({ file, data }: PlayFileViewProps) {
+  const play = playSource(file, data);
+  return play && <CodeView {...play} language={languageOf(file)} />;
+}
+
+type ProblemCountProps = { errors: number; warnings: number };
+
+/** エラーと警告の数。ふだんは0なので出さない */
+function ProblemCount({ errors, warnings }: ProblemCountProps) {
+  if (errors + warnings === 0) return null;
+  return (
+    <span
+      className="flex items-center gap-1"
+      title={`エラー${errors}件、警告${warnings}件`}
+    >
+      <Icon name="error" size={12} />
+      <span className="sr-only">エラー</span>
+      {errors}
+      <Icon name="warning" size={12} className="ml-1" />
+      <span className="sr-only">警告</span>
+      {warnings}
+    </span>
+  );
+}
 
 type Props = {
   /** 全部のファイルと、コマンドの返事に使う中身 */
@@ -145,14 +173,13 @@ export function EditorFrame(props: Props) {
   }, []);
 
   /** ファイルの開け閉めは、どこから押しても、ここを通る */
-  const change = ({ move, ...next }: Change) => {
+  const change = (next: Change) => {
     setMenuOpen(false);
     setTabs(next.tabs);
     setCover(next.cover);
     setTarget(next.target);
-    if (move === "none") return;
-    const path = move === "open" ? toPath(next.target) : pathname;
-    router[move === "stay" ? "replace" : "push"](path, { scroll: false });
+    const route = routeOf(next, pathname);
+    if (route) router[route.method](route.path, { scroll: false });
   };
 
   const tabState = () => ({

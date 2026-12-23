@@ -1,6 +1,6 @@
 // 仕様: SCR-play
 // 設計: ARC-layers
-import { FILES } from "../files";
+import { FILES, type PlayFileName } from "../files";
 import {
   kinako,
   text as toLine,
@@ -13,8 +13,7 @@ import { ROUTE, soreppoi, STAGES, TARGET, TARGET_NAME } from "./soreppoi";
 
 /** ジョークスクリプト。`source` はエディタに出す見た目で、動くのは `run` のほう */
 type Script = {
-  /** ツリーのファイルの道筋 */
-  file: string;
+  file: PlayFileName;
   source: string;
   run: (data: TerminalData, random: () => number) => Step[];
 };

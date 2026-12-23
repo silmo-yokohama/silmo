@@ -3,15 +3,7 @@ import { BUGFIX_BRANCHES, filesOnlyOn } from "../branches";
 import { careerGraph, workBranch } from "../career-graph";
 import { workFile } from "../files";
 import type { CommandContext, Result } from "./commands";
-import {
-  error,
-  FIRST_YEAR,
-  muted,
-  ok,
-  row,
-  type TerminalData,
-  text,
-} from "./lines";
+import { error, muted, ok, row, type TerminalData, text } from "./lines";
 
 /** 打てるブランチの名前。先頭は、ビルドしたときの実際のブランチ（公開中は main） */
 export const branchNames = ({ build }: TerminalData) => [
@@ -133,7 +125,7 @@ export function git(
     case "blame":
       return {
         lines: [
-          text(`^a1c9e2f (SilMo ${FIRST_YEAR}-04-01) すべての行`),
+          text(`^a1c9e2f (SilMo ${data.careerStart}-01) すべての行`),
           muted("書いたのは全部SilMoです。責任も取ります。"),
         ],
       };

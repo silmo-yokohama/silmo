@@ -281,6 +281,17 @@ describe("タブを閉じる", () => {
   });
 });
 
+test.each([
+  ["open", { method: "push", path: "/works/a" }],
+  ["stay", { method: "replace", path: "/contact" }],
+  ["return", { method: "push", path: "/contact" }],
+  ["none", undefined],
+] as const)("%s のときの、履歴の動かし方と行き先", (move, route) => {
+  expect(rules.routeOf({ move, target: "works/a.md" }, "/contact")).toEqual(
+    route,
+  );
+});
+
 test("× は、README.md だけのときに出さない", () => {
   expect(isClosable(["README.md"], "README.md")).toBe(false);
   expect(isClosable(["TERMS.md"], "TERMS.md")).toBe(true);

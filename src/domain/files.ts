@@ -46,6 +46,19 @@ export const README = "README.md";
 /** ジョークスクリプトを置くフォルダ */
 export const SCRIPT_FOLDER = "_script";
 
+/** 遊びのファイルの道筋。ここに足すと、ツリーと `ls` に並ぶ */
+const PLAY_FILES = {
+  compose: "compose.yaml",
+  dockerfile: "Dockerfile",
+  package: "package.json",
+  gitignore: ".gitignore",
+  soreppoi: `${SCRIPT_FOLDER}/soreppoi.py`,
+  neko: `${SCRIPT_FOLDER}/neko.py`,
+} as const;
+
+/** いつもある遊びのファイル。中身を持つ側をこの型にして、ツリーに並ばないファイルを持てなくする */
+export type PlayFileName = (typeof PLAY_FILES)[keyof typeof PLAY_FILES];
+
 /**
  * いつもあるファイルの道筋。ほかのコードでは文字で書かず、ここから使う。
  * ポリシーと規約の文の中のリンクと、画面の言葉としての名前は、文のまま書く。リンク先があるかは `legal.test.ts` で確かめる
@@ -59,12 +72,7 @@ export const FILES = {
   learning: "learning.md",
   privacy: "PRIVACY.md",
   terms: "TERMS.md",
-  compose: "compose.yaml",
-  dockerfile: "Dockerfile",
-  package: "package.json",
-  gitignore: ".gitignore",
-  soreppoi: `${SCRIPT_FOLDER}/soreppoi.py`,
-  neko: `${SCRIPT_FOLDER}/neko.py`,
+  ...PLAY_FILES,
 } as const;
 
 /** 1件ずつのファイルを入れるフォルダ */
@@ -165,15 +173,6 @@ const page = (file: string, label: string): PageFile => ({
   label,
 });
 
-const PLAY_FILES: readonly PlayFile[] = [
-  FILES.compose,
-  FILES.dockerfile,
-  FILES.package,
-  FILES.gitignore,
-  FILES.soreppoi,
-  FILES.neko,
-].map((file) => ({ file, path: null }));
-
 type Entries = [
   works: readonly { id: string; title: string }[],
   projects: readonly { id: string; name: string }[],
@@ -198,7 +197,7 @@ export function listPages(...[works, projects]: Entries): PageFile[] {
 /** ツリーに並べる全部のファイル。並びは toTree で決める */
 export const listFiles = (...entries: Entries): SiteFile[] => [
   ...listPages(...entries),
-  ...PLAY_FILES,
+  ...Object.values(PLAY_FILES).map((file) => ({ file, path: null })),
 ];
 
 export type TreeNode =

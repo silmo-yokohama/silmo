@@ -1,6 +1,6 @@
 // 仕様: SCR-common, SCR-play
 // 設計: ARC-pages
-import { README } from "./files";
+import { README, toPath } from "./files";
 
 /**
  * 開いているタブと、どのファイルが出ているか。移り終わるまでの間は、出ているものと `target` が違う
@@ -31,6 +31,26 @@ export type Change = Pick<State, "cover" | "target"> & {
   tabs: string[];
   move: "open" | "stay" | "return" | "none";
 };
+
+/**
+ * 住所の移り方を、履歴の動かし方と行き先にする。動かさないなら `undefined`
+ * @param pathname 今の住所
+ */
+export function routeOf(
+  { move, target }: Pick<Change, "move" | "target">,
+  pathname: string,
+): { method: "push" | "replace"; path: string } | undefined {
+  switch (move) {
+    case "open":
+      return { method: "push", path: toPath(target) };
+    case "stay":
+      return { method: "replace", path: pathname };
+    case "return":
+      return { method: "push", path: pathname };
+    case "none":
+      return undefined;
+  }
+}
 
 /** 開いたファイルを、開いた順の最後に足す。もう開いていれば、並びは変えない */
 export const addTab = (tabs: readonly string[], file: string): string[] =>

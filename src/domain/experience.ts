@@ -21,6 +21,17 @@ export function countMonths(
   return months.size;
 }
 
+/**
+ * 働き始めた月。業務経歴のいちばん古い月で、1件もなければ今月
+ * @param now 今月
+ */
+export const careerStart = (
+  periods: readonly Period[],
+  now: YearMonth,
+): YearMonth =>
+  // 年月は桁がそろっているので、文字の順で比べられる
+  periods.reduce((first, { start }) => (start < first ? start : first), now);
+
 /** 月数を年数にする。多めに見せないよう、端数は切り捨てる */
 export const toYears = (months: number) => Math.floor(months / 12);
 

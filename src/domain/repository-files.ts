@@ -1,10 +1,11 @@
 // 仕様: SCR-play
 // 設計: ARC-layers
 import { toYears } from "./experience";
-import { FILES, toPath } from "./files";
+import { FILES, type PlayFileName, toPath } from "./files";
 import type { Skill } from "./profile";
 import { SITE_URL, toSiteUrl } from "./site";
-import { FIRST_YEAR, WORKING_FOLDER } from "./terminal/lines";
+import { WORKING_FOLDER } from "./terminal/lines";
+import type { YearMonth } from "./year-month";
 
 /** package.json に並べるスキル */
 type PackageSkill = Pick<Skill, "name" | "level">;
@@ -78,8 +79,11 @@ volumes:
   career:
 `;
 
-export const DOCKERFILE_SOURCE = `# 会社員の層。もう見えないけど、この上に全部載っています
-FROM kaisha:${FIRST_YEAR} AS base
+/** `year` は、会社員として働き始めた年 */
+const dockerfileSource = (
+  year: string,
+) => `# 会社員の層。もう見えないけど、この上に全部載っています
+FROM kaisha:${year} AS base
 RUN learn c++
 
 # フリーランスの層
@@ -100,13 +104,14 @@ HEALTHCHECK --interval=3h CMD curl -f http://localhost/genki || exit 1
 CMD ["sh"]
 `;
 
-export const GITIGNORE_SOURCE = `# 見せられないもの
+/** `year` は、会社員として働き始めた年 */
+const gitignoreSource = (year: string) => `# 見せられないもの
 .nda
 .env
 client-names/
 
 # 見せたくないもの
-src/${FIRST_YEAR}/
+src/${year}/
 *.xls
 *_最終*
 
@@ -122,11 +127,17 @@ node_modules/
 `;
 
 /** サイトの中身を入れて作るものの、道筋と中身 */
-export const repositorySources = (site: {
+export function repositorySources(site: {
   skills: readonly PackageSkill[];
   careerMonths: number;
+  careerStart: YearMonth;
   version: string;
-}): Record<string, string> => ({
-  [FILES.package]: packageSource(site.skills, toYears(site.careerMonths)),
-  [FILES.compose]: composeSource(site.version),
-});
+}): Record<string, string> {
+  const firstYear = site.careerStart.slice(0, 4);
+  return {
+    [FILES.package]: packageSource(site.skills, toYears(site.careerMonths)),
+    [FILES.compose]: composeSource(site.version),
+    [FILES.dockerfile]: dockerfileSource(firstYear),
+    [FILES.gitignore]: gitignoreSource(firstYear),
+  } satisfies Partial<Record<PlayFileName, string>>;
+}

@@ -5,6 +5,7 @@ import { FILES, type Language, type SiteFile } from "../files";
 import type { Profile } from "../profile";
 import type { Project } from "../project";
 import type { Work } from "../work";
+import type { YearMonth } from "../year-month";
 
 export type Tone = "muted" | "error" | "ok" | "strong";
 
@@ -67,6 +68,8 @@ export type TerminalData = {
   profile: Pick<Profile, "handle" | "title" | "motd">;
   /** 業務経歴の期間から数えた、経験の月数 */
   careerMonths: number;
+  /** 働き始めた月。業務経歴のいちばん古い月 */
+  careerStart: YearMonth;
   /** フリーランスになった年から数えた年数 */
   freelanceYears: number;
   /** 住所のないファイルのうち、サイトの中身を入れて作るものの中身 */
@@ -129,9 +132,6 @@ export const LOGO = [
   " ___) | | | |  | | (_) |",
   "|____/|_|_|_|  |_|\\___/",
 ].join("\n");
-
-/** 会社員として働き始めた年 */
-export const FIRST_YEAR = 2008;
 
 /** コンテナの中でいる場所 */
 export const WORKING_FOLDER = "/home/silmo/yokohama";
