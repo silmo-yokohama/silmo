@@ -16,8 +16,8 @@
     }
     & :is(input, select, textarea) {
       @apply block w-full rounded border border-input-line bg-input px-3 text-ink;
-      /* iPhone の Safari は、16px より小さい欄を選ぶと画面を拡大する。横向きの幅は PC と重なるので、幅では分けない */
-      font-size: max(16px, 1rem);
+      /* iPhone の Safari が拡大しない大きさ（globals.css）。横向きのスマホの幅は PC と重なるので、PC の幅でも同じにする */
+      font-size: var(--input-size);
       &[aria-invalid="true"] {
         @apply border-term-error;
       }
@@ -63,7 +63,7 @@
     @apply h-11 rounded px-6 md:h-9;
   }
   .contact-submit {
-    @apply w-full bg-button text-button-ink md:w-auto;
+    @apply on-button w-full bg-button text-button-ink md:w-auto;
     &:disabled {
       @apply cursor-default opacity-60;
     }

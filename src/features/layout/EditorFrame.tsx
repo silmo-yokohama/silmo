@@ -1,5 +1,5 @@
 "use client";
-// 仕様: SCR-common, SCR-terminal, SCR-play
+// 仕様: SCR-common, SCR-terminal, SCR-play, SCR-settings
 // 設計: ARC-pages
 import { usePathname, useRouter } from "next/navigation";
 import { useOffline } from "next/offline";
@@ -7,6 +7,7 @@ import {
   useCallback,
   useEffect,
   useEffectEvent,
+  useLayoutEffect,
   useRef,
   useState,
   useTransition,
@@ -14,19 +15,22 @@ import {
   type ReactNode,
 } from "react";
 
-import { CodeView } from "@/components/ui/code/CodeView";
 import { Icon } from "@/components/ui/Icon";
 import { countProblems, filesOnlyOn } from "@/domain/branches";
 import { formatDateTime } from "@/domain/date-time";
 import {
   BREADCRUMB_ROOT,
   breadcrumb,
+  FILES,
   findByPath,
   type Language,
   languageOf,
+  titleOf,
+  type ViewMode,
 } from "@/domain/files";
 import { howToOpen } from "@/domain/link-press";
 import { playSource } from "@/domain/play-sources";
+import { settingsSource } from "@/domain/settings";
 import { SITE_HOST } from "@/domain/site";
 import {
   addTab,
@@ -40,11 +44,23 @@ import {
 import { checkoutCommand } from "@/domain/terminal/git";
 import type { TerminalData } from "@/domain/terminal/lines";
 import { scriptCommand, scriptOf } from "@/domain/terminal/scripts";
+import {
+  changeViewMode,
+  INITIAL_VIEW_MODES,
+  viewModeOf,
+} from "@/domain/view-modes";
 
 import { BranchMenu } from "./BranchMenu";
 import { ModeSwitch } from "./ModeSwitch";
 import { ReloadContext } from "./reload";
+import {
+  applyAppearance,
+  getSettings,
+  useSettings,
+} from "./settings/settings-store";
+import { SettingsView } from "./settings/SettingsView";
 import { Sidebar, type SiteLinks } from "./Sidebar";
+import { SourceView } from "./SourceView";
 import { TabBar } from "./TabBar";
 import type { TerminalHandle } from "./terminal/Terminal";
 import { type Print, PrintContext } from "./terminal/usePrint";
@@ -52,7 +68,7 @@ import { TerminalPanel } from "./terminal/TerminalPanel";
 import { useKeyboardArea } from "./useKeyboardArea";
 import { useMenu } from "./useMenu";
 import { useScrollPosition } from "./useScrollPosition";
-import { ViewModeContext, type ViewMode } from "./view-mode";
+import { ViewModeContext } from "./view-mode";
 
 /** ない住所を開いたときに、ファイルの名前の代わりに出すもの。ファイルがないので、住所をファイルの名前のようには見せない */
 const MISSING = "見つからないファイル";
@@ -70,12 +86,25 @@ const LANGUAGES: Record<Language, string> = {
   text: "Plain Text",
 };
 
-type PlayFileViewProps = { file: string; data: Pick<TerminalData, "sources"> };
+type CoverViewProps = {
+  file: string;
+  mode: ViewMode;
+  data: Pick<TerminalData, "sources">;
+};
 
-/** 住所のない遊びのファイル。プレビューはなく、いつもソースで見せる */
-function PlayFileView({ file, data }: PlayFileViewProps) {
+/** 住所のないファイル。プレビューがあるのは設定だけで、遊びのファイルは、いつもソースで見せる */
+function CoverView({ file, mode, data }: CoverViewProps) {
+  const settings = useSettings();
+  const language = languageOf(file);
+  if (file === FILES.settings) {
+    return mode === "preview" ? (
+      <SettingsView />
+    ) : (
+      <SourceView source={settingsSource(settings)} language={language} />
+    );
+  }
   const play = playSource(file, data);
-  return play && <CodeView {...play} language={languageOf(file)} />;
+  return play && <SourceView {...play} language={language} />;
 }
 
 type ProblemCountProps = { errors: number; warnings: number };
@@ -124,14 +153,21 @@ export function EditorFrame(props: Props) {
   /** 前に出ているファイル */
   const current = frontOf({ page, cover });
 
-  const [mode, setMode] = useState<ViewMode>("preview");
+  const [modes, setModes] = useState(INITIAL_VIEW_MODES);
+  const mode = viewModeOf(modes, current);
+  const setMode = (next: ViewMode) =>
+    setModes(changeViewMode(modes, current, next));
+  /** 画面に出す、前に出ているファイルの名前 */
+  const title = titleOf(current, mode);
   const [tabs, setTabs] = useState(opened ? [opened.file] : []);
   /** 最後に開くと決めたファイル。移り終わるまでは、前に出ているファイルと違う */
   const [target, setTarget] = useState(current);
   const { menuOpen, setMenuOpen, openButton, closeButton } = useMenu();
   const { box, remember } = useScrollPosition<HTMLDivElement>(
-    // 住所のないファイルは、どちらの表示でも同じ中身
-    cover === undefined ? `${mode}:${current}` : current,
+    // 遊びのファイルは、どちらの表示でも同じ中身
+    cover === undefined || cover === FILES.settings
+      ? `${mode}:${current}`
+      : current,
   );
 
   const panel = useRef<HTMLElement>(null);
@@ -145,6 +181,9 @@ export function EditorFrame(props: Props) {
     (lines) => terminal.current?.print(lines),
     [],
   );
+
+  // 画面を描く前のスクリプト（APPEARANCE_SCRIPT）では、上のバーの色までは変えられないので、ここで合わせる
+  useLayoutEffect(() => applyAppearance(getSettings()), []);
 
   // 住所が変わったら、リンクでも戻る・進むでも、そのファイルのタブを出す
   const [seen, setSeen] = useState(pathname);
@@ -258,7 +297,7 @@ export function EditorFrame(props: Props) {
         </p>
         <p className="min-w-0 flex-1 truncate font-code text-[13px] text-muted md:hidden">
           {BREADCRUMB_ROOT}
-          <span className="text-bright">{current}</span>
+          <span className="text-bright">{title}</span>
         </p>
         <ModeSwitch
           mode={mode}
@@ -312,22 +351,26 @@ export function EditorFrame(props: Props) {
               className="pr-3 pl-2 max-md:hidden"
             />
           </div>
-          <p className="breadcrumb">{breadcrumb(current)}</p>
+          <p className="breadcrumb">{breadcrumb(title)}</p>
           <div
             ref={box}
             role="region"
-            aria-label={current}
+            aria-label={title}
             // 中身が長いとき、キーボードだけでも送れるようにする
             tabIndex={0}
             className="editor-pane"
             onScroll={remember}
           >
-            {cover !== undefined && <PlayFileView file={cover} data={data} />}
+            {cover !== undefined && (
+              <CoverView file={cover} mode={mode} data={data} />
+            )}
             {/* 隠しても消さない。フォームに打ちかけの文字を残すため */}
             <div hidden={cover !== undefined}>
               <PrintContext value={print}>
                 <ReloadContext value={startReload}>
-                  <ViewModeContext value={mode}>{children}</ViewModeContext>
+                  <ViewModeContext value={viewModeOf(modes, page)}>
+                    {children}
+                  </ViewModeContext>
                 </ReloadContext>
               </PrintContext>
             </div>

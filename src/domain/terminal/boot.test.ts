@@ -1,7 +1,13 @@
-// 仕様: SCR-terminal
+// 仕様: SCR-terminal, SCR-settings
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
-import { bootedLines, bootSteps, playSteps, pressSteps } from "./boot";
+import {
+  bootedLines,
+  bootSteps,
+  openingSteps,
+  playSteps,
+  pressSteps,
+} from "./boot";
 import { DATA } from "./fixture";
 import type { Step } from "./lines";
 
@@ -19,6 +25,14 @@ describe("起動演出", () => {
     expect(
       shown.flatMap((line) => (line.kind === "input" ? [line.text] : [])),
     ).toEqual(["docker compose up -d", "docker compose exec silmo sh"]);
+  });
+
+  test("設定でオンのときだけ流す。視差効果を減らす設定のときは、オンでも流さない", () => {
+    const frames = (bootAnimation: boolean, reduced: boolean) =>
+      openingSteps(now, { bootAnimation, reduced });
+    expect(frames(true, false)).toEqual(bootSteps(now));
+    expect(frames(false, false)).toEqual([]);
+    expect(frames(true, true)).toEqual([]);
   });
 
   test("済んだあとは、演出で出した行のあとに、ロゴ、自己紹介、ひとこと、使い方を出す", () => {

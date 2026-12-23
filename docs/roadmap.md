@@ -23,7 +23,7 @@
 | T9   | 遊び                                                 | T19          | [#54](https://github.com/silmo-yokohama/silmo/issues/54) 済 |
 | T10  | 共有したときの画像と、検索エンジン向けの設定         | T5           | [#55](https://github.com/silmo-yokohama/silmo/issues/55) 済 |
 | T11  | プライバシーポリシーと利用規約の文                   | T5           | [#56](https://github.com/silmo-yokohama/silmo/issues/56) 済 |
-| T12  | 設定の画面                                           | T9           | [#57](https://github.com/silmo-yokohama/silmo/issues/57)    |
+| T12  | 設定の画面                                           | T9           | [#57](https://github.com/silmo-yokohama/silmo/issues/57) 済 |
 | T13  | アクセス解析と監視                                   | T12          | [#58](https://github.com/silmo-yokohama/silmo/issues/58)    |
 | T15  | 全体の確かめ                                         | T7〜T14、T19 | [#60](https://github.com/silmo-yokohama/silmo/issues/60)    |
 | OK2  | 公開してよいか（持ち主）                             | T15          | なし                                                        |
@@ -342,6 +342,10 @@
 - **やらないこと:** 項目を足すこと。遊びを入れること
 - **触る場所:** `src/domain/settings.ts`、`src/features/layout/` の設定の部品、`src/app/layout.tsx`、CSS
 - **前のコード:** 使い回す。持ち主が見て OK を出し、色のテストもあるため
+- **見比べた画面:** 持ち主が2026-12-22に見た、設定の画面の画像（PC とスマホ）と、`feat/finish`。並び、大きさ、色は同じで、違うのは次の所だけ
+  - **色:** 前のテストで見ていなかった組が AA に届かなかったので変えた。明るさだけを変えたのは、Monokai のマウスを載せた行の背景とエラーの文字、Dracula のエラーの文字、ライトのスキルの段階の届いていない点。Monokai の届いていない点は、テーマにあるほかの色に替えた
+  - **直した動き:** ターミナルを一番低くしたまま文字を大きくしても、打つ行と候補が隠れない。横向きのスマホでは、メニューごと縦に送れる。前は、下に並ぶ入口が増えてツリーがほとんど見えなかった
+  - **ほかのタスクで変えたもの:** ツリーの並びと、打つ行の案内の文がないこと（T4、T6）
 
 ### T13 アクセス解析と監視
 

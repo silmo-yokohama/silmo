@@ -7,7 +7,7 @@ import { getWorks } from "@/data/works";
 import { listPages } from "@/domain/files";
 import { toSiteUrl } from "@/domain/site";
 
-/** ツリーと同じ一覧から作るので、ページを足せばここにも出る。住所のない遊びのファイルは入らない */
+/** 住所のあるファイルの一覧から作るので、ページを足せばここにも出る。遊びのファイルと設定は入らない */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [works, projects] = await Promise.all([getWorks(), getProjects()]);
   return listPages(works, projects).map(({ path }) => ({

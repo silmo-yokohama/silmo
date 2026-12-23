@@ -1,12 +1,14 @@
-// 仕様: SCR-common
+// 仕様: SCR-common, SCR-settings
 // 設計: ARC-layers
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 
 import { expect, test } from "vitest";
 
 import { WIDE_SCREEN } from "@/components/ui/wide-screen";
 import { BODY_HEIGHT, INITIAL_TERMINAL_HEIGHT } from "@/domain/terminal-height";
 import { TREE_SHARE } from "@/domain/tree-width";
+
+import { TEXT_ZOOM } from "./settings/appearance-script";
 
 const read = (path: string) =>
   readFileSync(new URL(path, import.meta.url), "utf8");
@@ -26,8 +28,80 @@ test("本文に残す高さは、ターミナルを動かせる範囲の計算�
 
 test("ターミナルの最初の高さは、読み上げに最初に伝える高さと同じにする", () => {
   expect(rule(terminal, "terminal-panel")).toContain(
-    `height: var(--terminal-height, ${INITIAL_TERMINAL_HEIGHT.value}px);`,
+    `height: max(var(--terminal-height, ${INITIAL_TERMINAL_HEIGHT.value}px), `,
   );
+});
+
+test("ターミナルの高さは、PC でもスマホでも、打つ行と候補の1段が見える高さより低くしない", () => {
+  const heights = rule(terminal, "terminal-panel").match(/ height: .*;/g);
+  expect(heights).toHaveLength(2);
+  for (const height of heights ?? []) {
+    expect(height).toMatch(
+      /^ height: max\(.*, var\(--terminal-least, 0px\)\);$/,
+    );
+  }
+});
+
+const globals = read("../../app/globals.css");
+
+test("選んだ文字の大きさを、本文、ソース、ターミナル、候補に効かせる", () => {
+  expect(globals).toContain(`${TEXT_ZOOM}: 1;`);
+  expect(globals).toContain(`--text-grow: max(1, var(${TEXT_ZOOM}));`);
+  expect(rule(frame, "editor-pane")).toContain(`zoom: var(${TEXT_ZOOM});`);
+  expect(rule(terminal, "terminal-scroll")).toContain(
+    `zoom: var(${TEXT_ZOOM});`,
+  );
+  expect(rule(terminal, "terminal-chips")).toContain("zoom: var(--text-grow);");
+});
+
+test("中身を拡大できないブラウザでは、まわりの大きさも変えない", () => {
+  expect(globals).toMatch(
+    /@supports not \(zoom: 1\) \{\s+:root \{\s+--text-zoom: 1 !important;/,
+  );
+});
+
+test("文字を大きくしたら、打つ行と候補の1段に残す高さも、どの画面でも同じだけ増やす", () => {
+  /** PC、スマホ、低い画面の PC とスマホ */
+  const heights = (name: string) =>
+    [
+      ...terminal.matchAll(
+        new RegExp(`\\n( +)\\.${name} \\{(.*?)\\n\\1\\}`, "gs"),
+      ),
+    ]
+      .map(([, , body = ""]) => body)
+      .flatMap((body) => body.match(/min-height: .*;/g) ?? []);
+  expect(heights("terminal-scroll")).toHaveLength(4);
+  for (const height of heights("terminal-scroll")) {
+    expect(height).toContain(`* var(${TEXT_ZOOM})`);
+  }
+  expect(heights("terminal-chips")).toHaveLength(4);
+  for (const height of heights("terminal-chips")) {
+    expect(height).toContain("* var(--text-grow)");
+  }
+});
+
+test("文字を小さくしても、打つ欄は16px より小さくしない。iPhone の Safari が画面を拡大するため", () => {
+  expect(globals).toContain(`--unshrink: max(1, 1 / var(${TEXT_ZOOM}));`);
+  expect(globals).toContain(
+    "--input-size: calc(max(16px, 1rem) * var(--unshrink));",
+  );
+  for (const css of ["./settings/settings.css", "../contact/contact.css"]) {
+    expect(read(css)).toContain("font-size: var(--input-size);");
+  }
+  const input = rule(terminal, "terminal-input");
+  expect(input.match(/font-size: .*;/g)).toEqual([
+    "font-size: calc(1rem * var(--unshrink));",
+    "font-size: calc(16px * var(--unshrink));",
+  ]);
+  // 欄の文字を大きくした分だけ、縮めて重ねる
+  expect(input.match(/--shrink: .*;/g)).toEqual([
+    "--shrink: calc(12 / 16 / var(--unshrink));",
+    "--shrink: calc(13 / 16 / var(--unshrink));",
+  ]);
+});
+
+test("タブは、4文字の幅で見せる", () => {
+  expect(read("../../components/ui/code/code.css")).toContain("tab-size: 4;");
 });
 
 test("ターミナルのいちばん低い高さは、見出し、1行分の出力、候補の1段と、上の線を足したものと同じにする", () => {
@@ -37,11 +111,11 @@ test("ターミナルのいちばん低い高さは、見出し、1行分の出�
   const [font = NaN] = size("terminal-scroll", /md:text-\[(\d+)px\]/);
   const [lines = NaN, padding = NaN] = size(
     "terminal-scroll",
-    /min-height: calc\(([\d.]+)em \+ ([\d.]+)rem\);/,
+    /min-height: calc\(([\d.]+)em \* var\(--text-zoom\) \+ ([\d.]+)rem \* var\(--text-grow\)\);/,
   );
   const [button = NaN, space = NaN] = size(
     "terminal-chips",
-    /md:min-h-\[calc\((\d+)px\+([\d.]+)rem\)\]/,
+    /min-height: calc\((\d+)px \* var\(--text-grow\) \+ ([\d.]+)rem\);/,
   );
   const topLine = /border-t /.test(rule(terminal, "terminal-panel")) ? 1 : 0;
   const least =
@@ -58,4 +132,14 @@ test("ツリーの幅の上限は、動かせる範囲の計算と同じにす�
 test("PC とスマホの境目は、Tailwind の md と同じにする", () => {
   const theme = read("../../../node_modules/tailwindcss/theme.css");
   expect(/breakpoint-md: (\S+);/.exec(theme)?.[1]).toBe(WIDE_SCREEN);
+
+  // CSS では md と max-md を使い、数字を書かない
+  const src = new URL("../../", import.meta.url);
+  const css = readdirSync(src, { recursive: true, encoding: "utf8" }).filter(
+    (name) => name.endsWith(".css"),
+  );
+  expect(css).toContain("app/globals.css");
+  expect(
+    css.filter((name) => read(new URL(name, src).href).includes(WIDE_SCREEN)),
+  ).toEqual([]);
 });

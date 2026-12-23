@@ -3,6 +3,7 @@
 @layer components {
   .code-view {
     @apply py-1.5 font-code text-[13px] leading-[1.5];
+    tab-size: 4;
     & > code {
       font-family: inherit;
     }

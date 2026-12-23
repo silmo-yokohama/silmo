@@ -3,14 +3,17 @@
 import { expect, test } from "vitest";
 
 import { BUGFIX_BRANCHES, filesOnlyOn } from "./branches";
-import { listFiles } from "./files";
+import { FILES, listFiles } from "./files";
 import { playSource } from "./play-sources";
 import { DATA } from "./terminal/fixture";
 
 const playFiles = [
   ...listFiles([], []),
   ...BUGFIX_BRANCHES.flatMap(({ name }) => filesOnlyOn(name)),
-].filter(({ path }) => path === null);
+].filter(
+  // 設定の中身は、見る人ごとに違うので、ここには持っていない
+  ({ file, path }) => path === null && file !== FILES.settings,
+);
 
 test.each(playFiles.map(({ file }) => file))(
   "住所のない %s を開くと、中身が出る",

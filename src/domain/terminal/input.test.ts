@@ -1,4 +1,4 @@
-// 仕様: SCR-terminal, SCR-play
+// 仕様: SCR-terminal, SCR-play, SCR-settings
 import { describe, expect, test } from "vitest";
 
 import { DATA } from "./fixture";
@@ -84,6 +84,10 @@ describe("候補", () => {
 });
 
 describe("Tab の補完", () => {
+  test("設定のファイルも、ほかのファイルと同じように補う", () => {
+    expect(complete("code set", DATA, inside)).toBe("code settings.json");
+  });
+
   test("1つに決まれば最後まで、いくつかあれば同じ所まで進める", () => {
     expect(complete("proj", DATA, inside)).toBe("projects");
     expect(complete("code wo", DATA, inside)).toBe("code works/");

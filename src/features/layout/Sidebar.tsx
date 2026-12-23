@@ -1,5 +1,5 @@
 "use client";
-// 仕様: SCR-common
+// 仕様: SCR-common, SCR-settings
 import Link from "next/link";
 import { useState, type CSSProperties } from "react";
 
@@ -46,7 +46,7 @@ export function Sidebar({ files, current, links, onOpen }: Props) {
   const [width, setWidth] = useState(TREE_WIDTH.initial);
   return (
     <>
-      <nav aria-label="リンク" className="activity-bar">
+      <nav aria-label="リンクと設定" className="activity-bar">
         <button
           type="button"
           className="bar-item max-md:hidden"
@@ -69,6 +69,16 @@ export function Sidebar({ files, current, links, onOpen }: Props) {
           label="お問い合わせ"
           href={toPath(FILES.contact)}
         />
+        <button
+          type="button"
+          className="bar-item md:mt-auto"
+          title="設定"
+          aria-current={current === FILES.settings ? "page" : undefined}
+          onClick={() => onOpen(FILES.settings)}
+        >
+          <Icon name="settings" size={22} className="shrink-0 max-md:size-5" />
+          <span className="md:sr-only">設定</span>
+        </button>
       </nav>
       <nav
         id={TREE_ID}

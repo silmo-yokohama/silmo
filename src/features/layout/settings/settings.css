@@ -1,0 +1,65 @@
+/* 仕様: SCR-settings */
+/* 設定の画面。文字の大きさは、本文と同じに rem で書く */
+@layer components {
+  .settings {
+    @apply mx-auto max-w-[860px] px-4 pt-3.5 pb-12 text-[0.8125rem] leading-[1.7] md:px-6;
+    & h2 {
+      @apply mb-1.5 pl-3.5 text-[1.1875rem] font-semibold text-bright;
+    }
+    & section + section {
+      @apply mt-6;
+    }
+    & :is(select, .settings-search) {
+      @apply h-11 rounded border border-input-line bg-input px-3 text-ink md:h-8;
+      font-size: var(--input-size);
+      /* マウスで使う画面では拡大されないので、まわりの文字に合わせる */
+      @variant md {
+        @media (pointer: fine) {
+          font-size: inherit;
+        }
+      }
+    }
+  }
+  .settings-search {
+    @apply block w-full;
+    &::placeholder {
+      @apply text-muted opacity-100;
+    }
+  }
+  .settings-body {
+    @apply mt-5 flex flex-wrap gap-x-7 gap-y-4;
+    /* 分類の名前は左に縦に並べ、箱が25rem より狭ければ、設定の上に横に並べる（globals.css の --stack-if-narrow と同じ仕組み） */
+    & > nav {
+      @apply flex flex-wrap content-start;
+      flex: 0 1 max(8.5rem, min(100%, calc((25rem - 100%) * 999)));
+      & button {
+        @apply flex-[1_0_5rem] py-1 text-left text-muted hover:text-bright;
+      }
+    }
+    & > div {
+      @apply min-w-0 flex-[1_1_14rem];
+    }
+  }
+  /* 最初の値から変えた項目には、左に線を引く。透明な線は、色を選び直す設定（ハイコントラスト）で見えてしまうので、引かない */
+  .setting {
+    @apply mb-1 pt-2 pr-3 pb-3.5 pl-3.5;
+    &[data-changed="true"] {
+      @apply border-l-2 border-line-active pl-3;
+    }
+    & h3 {
+      @apply font-semibold text-bright;
+    }
+    & select {
+      @apply mt-2 w-80 max-w-full;
+    }
+  }
+  .setting-check {
+    @apply mt-1 flex gap-2.5 max-md:py-2;
+    & input {
+      @apply mt-0.5 size-[18px] shrink-0;
+      accent-color: var(--color-line-active);
+      /* 塗った欄の中では見分けにくいので、外に引く */
+      outline-offset: 2px;
+    }
+  }
+}

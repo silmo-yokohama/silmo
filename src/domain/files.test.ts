@@ -1,4 +1,4 @@
-// 仕様: SCR-common, SCR-play
+// 仕様: SCR-common, SCR-play, SCR-settings
 import { describe, expect, test } from "vitest";
 
 import {
@@ -8,6 +8,7 @@ import {
   listFiles,
   listPages,
   projectFile,
+  titleOf,
   toEntry,
   toHref,
   toPath,
@@ -59,7 +60,7 @@ describe("ファイルの道筋と住所", () => {
     expect(new Set(pages.map(({ path }) => path)).size).toBe(pages.length);
   });
 
-  test("遊びのファイルはツリーに並ぶが、住所はない", () => {
+  test("遊びのファイルと設定には、住所がない", () => {
     const names = listPages(...entries).map(({ file }) => file);
     const others = files.filter(({ file }) => !names.includes(file));
     expect(others).toEqual(
@@ -70,9 +71,11 @@ describe("ファイルの道筋と住所", () => {
         ".gitignore",
         "_script/soreppoi.py",
         "_script/neko.py",
+        "settings.json",
       ].map((file) => ({ file, path: null })),
     );
     expect(findByPath(files, "/package.json")).toBeUndefined();
+    expect(findByPath(files, "/settings.json")).toBeUndefined();
   });
 });
 
@@ -103,11 +106,18 @@ test("本文の上に出す道筋は、サイトの名前から始める", () =>
   expect(breadcrumb("works/a.md")).toBe("silmo › works › a.md");
 });
 
+test("設定は、ソースを見せているときのほかは「設定」と出す。ほかのファイルは道筋のまま出す", () => {
+  expect(titleOf("settings.json")).toBe("設定");
+  expect(titleOf("settings.json", "preview")).toBe("設定");
+  expect(titleOf("settings.json", "source")).toBe("settings.json");
+  expect(titleOf("works/a.md")).toBe("works/a.md");
+});
+
 describe("ツリー", () => {
   const names = (tree: ReturnType<typeof toTree>) =>
     tree.map((node) => (node.type === "folder" ? node.name : node.item.file));
 
-  test("フォルダを先に置き、大文字と小文字を分けずに名前順に並べる。README.md だけは一番上に置く", () => {
+  test("フォルダを先に置き、大文字と小文字を分けずに名前順に並べる。README.md だけは一番上に置き、設定は並べない", () => {
     expect(names(toTree(files))).toEqual([
       "_script",
       "projects",

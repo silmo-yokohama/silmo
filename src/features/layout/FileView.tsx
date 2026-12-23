@@ -3,9 +3,9 @@
 // 設計: ARC-pages
 import type { ReactNode } from "react";
 
-import { CodeView } from "@/components/ui/code/CodeView";
 import type { Language } from "@/domain/files";
 
+import { SourceView } from "./SourceView";
 import { useViewMode } from "./view-mode";
 
 /** `text` は文だけのページ、`entry` は絵の付いた1件、`list` は絵の付いた一覧 */
@@ -28,7 +28,7 @@ export function FileView({
   children,
 }: Props) {
   return useViewMode() === "source" ? (
-    <CodeView source={source} language={language} />
+    <SourceView source={source} language={language} />
   ) : (
     <article className="preview" data-width={width}>
       {children}

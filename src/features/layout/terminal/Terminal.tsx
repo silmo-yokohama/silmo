@@ -1,5 +1,5 @@
 "use client";
-// 仕様: SCR-common, SCR-terminal, SCR-play
+// 仕様: SCR-common, SCR-terminal, SCR-play, SCR-settings
 // 設計: ARC-pages
 import {
   type KeyboardEvent,
@@ -15,11 +15,12 @@ import {
 } from "react";
 
 import { CLARITY_MASK } from "@/components/ui/clarity-marks";
-import { languageOf } from "@/domain/files";
+import { FILES, languageOf } from "@/domain/files";
 import { playSource } from "@/domain/play-sources";
+import { settingsSource } from "@/domain/settings";
 import {
   bootedLines,
-  bootSteps,
+  openingSteps,
   playSteps,
   pressSteps,
 } from "@/domain/terminal/boot";
@@ -36,6 +37,7 @@ import {
 
 import { isRunning, wayIn } from "@/domain/terminal/way-in";
 
+import { getSettings, useSettings } from "../settings/settings-store";
 import { useReducedMotion } from "../useReducedMotion";
 import { Candidates } from "./Candidates";
 import { isComposing } from "./is-composing";
@@ -85,6 +87,7 @@ export function Terminal(props: Props) {
   const { ref, data, target, loading, offline } = props;
   const { onOpen, onSwitchBranch } = props;
   const reduced = useReducedMotion();
+  const { bootAnimation } = useSettings();
   const [state, dispatch] = useReducer(terminalReducer, INITIAL_STATE);
   const { lines, shell, history, booting, typing, reading } = state;
   const { playing, played, thinking } = state;
@@ -129,8 +132,9 @@ export function Terminal(props: Props) {
   const onBooted = useEffectEvent(finishBoot);
   useEffect(() => {
     if (!booting) return;
-    return playSteps(reduced ? [] : bootSteps(new Date()), step, onBooted);
-  }, [booting, reduced]);
+    const steps = openingSteps(new Date(), { bootAnimation, reduced });
+    return playSteps(steps, step, onBooted);
+  }, [booting, bootAnimation, reduced]);
 
   const stopPlaying = () => dispatch({ type: "played", stopped: true });
   const restOfPlay = useEffectEvent(() => playing?.rest ?? []);
@@ -155,12 +159,18 @@ export function Terminal(props: Props) {
     };
   }, [quiet]);
 
+  /** ブラウザにあるファイルはそのまま、ほかはサーバーから読む */
+  const sourceOf = (file: string) =>
+    file === FILES.settings
+      ? settingsSource(getSettings())
+      : (playSource(file, data)?.source ?? readSource(file));
+
   const showSource = async (file: string) => {
     follow();
     dispatch({ type: "reading", file });
     let added: TerminalLine[];
     try {
-      const source = playSource(file, data)?.source ?? (await readSource(file));
+      const source = await sourceOf(file);
       added = [{ kind: "source", source, language: languageOf(file) }];
     } catch {
       const retry = <RetryButton onRetry={() => void showSource(file)} />;

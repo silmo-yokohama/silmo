@@ -1,4 +1,4 @@
-// 仕様: SCR-common
+// 仕様: SCR-common, SCR-settings
 
 /** ターミナルの高さを決めるときに見る、画面の今の大きさ（px） */
 type Room = {
@@ -23,6 +23,20 @@ export const INITIAL_TERMINAL_HEIGHT = { value: 300, min: 111, max: 640 };
 
 /** 本文に残す高さ。標準の文字の何倍か（いつもは128px になる）と、エディタの高さのどれだけかの、低いほう */
 export const BODY_HEIGHT = { fonts: 8, share: 0.5 };
+
+/**
+ * 打つ行と候補の1段が見える、いちばん低い高さ。
+ * 文字を大きくした直後は、部品が箱からはみ出している。部品の今の高さは使わず、箱の外の分に、部品のいちばん低い高さを足す
+ */
+export const leastTerminalHeight = (now: {
+  /** パネルの今の高さ */
+  panel: number;
+  /** そのうち、見出しとつまみを除いた、ターミナルの箱の今の高さ */
+  terminal: number;
+  /** 箱の中の部品（出力と候補）の、いちばん低い高さ */
+  parts: readonly number[];
+}): number =>
+  now.parts.reduce((sum, part) => sum + part, now.panel - now.terminal);
 
 /** ターミナルの高さを動かせる範囲。低い画面では、打つ行より本文を残すほうを先にする */
 export function terminalHeightRange(room: Room): HeightRange {

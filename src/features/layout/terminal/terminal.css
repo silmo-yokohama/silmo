@@ -1,16 +1,17 @@
-/* 仕様: SCR-common, SCR-terminal, SCR-play */
+/* 仕様: SCR-common, SCR-terminal, SCR-play, SCR-settings */
 /* 下のパネルに置くターミナル。背景と文字は、エディタと同じグレーの系統にする */
 @layer components {
   .terminal-panel {
     /* 本文の高さを残すために、低い画面では縮む（.editor-pane の min-height） */
     @apply flex min-h-0 flex-col border-t border-line bg-panel;
-    height: var(--terminal-height, 300px);
+    /* --terminal-least は、打つ行と候補の1段が見える高さ（useTerminalHeight） */
+    height: max(var(--terminal-height, 300px), var(--terminal-least, 0px));
     &[hidden] {
       @apply hidden;
     }
     @variant max-md {
       @apply border-line-strong shadow-[0_-8px_24px_var(--color-shadow)];
-      height: var(--terminal-height, 38dvh);
+      height: max(var(--terminal-height, 38dvh), var(--terminal-least, 0px));
       animation: terminal-rise 0.2s ease-out;
     }
   }
@@ -24,14 +25,19 @@
     @apply flex min-h-0 flex-1 flex-col;
   }
 
-  /* 出力と、打つ行。min-height は、一番低くしても打つ行が見える高さ */
+  /* 出力と、打つ行。min-height は、一番低くしても打つ行が見える高さ。0.75rem は、箱の上下の余白。文字を大きくすると `claude` の入力欄の線と余白も大きくなるので、同じ倍率にして場所を残す */
   .terminal-scroll {
-    @apply min-h-11 flex-1 overflow-y-auto overscroll-contain px-4 pt-1 pb-2 font-code text-xs leading-[1.6] md:px-5 md:text-[13px];
+    @apply flex-1 overflow-y-auto overscroll-contain px-4 pt-1 pb-2 font-code text-xs leading-[1.6] md:px-5 md:text-[13px];
     overflow-wrap: anywhere;
     /* 下に付いていくのは useFollowBottom がする。ブラウザが位置をずらすと、上に遡ったと取り違える */
     overflow-anchor: none;
+    min-height: calc(2rem * var(--text-zoom) + 0.75rem * var(--text-grow));
     @variant md {
-      min-height: calc(1.6em + 0.75rem);
+      min-height: calc(1.6em * var(--text-zoom) + 0.75rem * var(--text-grow));
+    }
+    /* 高さを測る箱は拡大せず、中身だけを拡大する */
+    & > * {
+      zoom: var(--text-zoom);
     }
   }
   .terminal-text {
@@ -115,15 +121,15 @@
   }
   .terminal-input {
     /* 16px より小さい欄に打つと、iPhone の Safari が画面を拡大する。標準の文字で16px になる大きさのまま、見た目だけを縮めて重ねる。スマホの文字は標準の文字に合わせて変わるので、欄も rem でそろえる */
-    --shrink: calc(12 / 16);
+    --shrink: calc(12 / 16 / var(--unshrink));
     @apply absolute top-0 left-0 origin-top-left resize-none overflow-hidden text-transparent caret-transparent outline-none;
     width: calc(100% / var(--shrink));
     height: calc(100% / var(--shrink));
     scale: var(--shrink);
-    font-size: 1rem;
+    font-size: calc(1rem * var(--unshrink));
     @variant md {
-      font-size: 16px;
-      --shrink: calc(13 / 16);
+      font-size: calc(16px * var(--unshrink));
+      --shrink: calc(13 / 16 / var(--unshrink));
     }
     /* 選んだ文字に色が付くと、下の文字と二重に見える */
     &::selection {
@@ -145,11 +151,18 @@
 
   /* 候補のボタン。PC では折り返し、スマホでは横に送る。min-height は、1段が見える高さ */
   .terminal-chips {
-    @apply flex min-h-12.5 gap-1.5 overflow-x-auto px-4 pt-1 pb-2.5 md:min-h-[calc(26px+1rem)] md:flex-wrap md:px-5 md:pb-3;
+    @apply flex gap-1.5 overflow-x-auto px-4 pt-1 pb-2.5 md:flex-wrap md:px-5 md:pb-3;
     scrollbar-width: none;
+    min-height: calc(2.25rem * var(--text-grow) + 0.875rem);
+    @variant md {
+      min-height: calc(26px * var(--text-grow) + 1rem);
+    }
+    & > * {
+      zoom: var(--text-grow);
+    }
   }
   .terminal-run {
-    @apply border-button bg-button text-button-ink hover:bg-button hover:text-button-ink;
+    @apply on-button border-button bg-button text-button-ink hover:bg-button hover:text-button-ink;
   }
 
   /* 低い画面では、見出しとつまみを隠し、打つ行と候補に場所を使う。それでも入らなければ、縦に送る */
@@ -161,13 +174,21 @@
       @apply overflow-y-auto;
     }
     .terminal-scroll {
-      @apply py-0 max-md:min-h-9 md:min-h-[1.6em];
+      @apply py-0;
+      min-height: calc(2.25rem * var(--text-zoom));
+      @variant md {
+        min-height: calc(1.6em * var(--text-zoom));
+      }
     }
     .terminal-prompt[data-place="claude"] {
       @apply mt-0 py-0;
     }
     .terminal-chips {
-      @apply min-h-10.5 pb-1 md:min-h-[calc(26px+0.5rem)] md:pb-1;
+      @apply pb-1 md:pb-1;
+      min-height: calc(2.25rem * var(--text-grow) + 0.375rem);
+      @variant md {
+        min-height: calc(26px * var(--text-grow) + 0.5rem);
+      }
     }
   }
 
