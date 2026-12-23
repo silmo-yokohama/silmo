@@ -1,8 +1,7 @@
 // 仕様: SCR-contact
 import { CONTACT_FIELDS, type ContactErrors, type ContactValues } from '@/domain/contact';
-import { toHref } from '@/domain/files';
 
-const ENDPOINT = toHref('/api/contact');
+const ENDPOINT = '/api/contact';
 
 export type SendResult =
   | { type: 'sent'; stored: boolean }

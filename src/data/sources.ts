@@ -1,0 +1,56 @@
+// 仕様: SCR-terminal
+import { contactSource } from '@/domain/contact';
+import {
+  learningSource,
+  projectSource,
+  projectsSource,
+  readmeSource,
+  skillsSource,
+  toSkillRows,
+  workSource,
+  worksSource,
+} from '@/domain/documents';
+import { listFiles } from '@/domain/files';
+import { PRIVACY_SOURCE, TERMS_SOURCE } from '@/domain/legal';
+import { toYearMonth } from '@/domain/year-month';
+
+import { CHANGELOG } from './changelog';
+import { getProfile } from './profile';
+import { getProjects } from './projects';
+import { getWorks } from './works';
+
+/** 住所のあるファイルの名前を全部返す */
+export async function listSourceFiles(): Promise<string[]> {
+  const [works, projects] = await Promise.all([getWorks(), getProjects()]);
+  return listFiles(works, projects).flatMap(({ file, path }) => (path === null ? [] : [file]));
+}
+
+/** ファイル1つのソース。画面の「ソース」と同じ関数で作るので、中身はずれない。なければ `null` */
+export async function getSource(file: string): Promise<string | null> {
+  const now = toYearMonth(new Date());
+  switch (file) {
+    case 'README.md':
+      return readmeSource(await getProfile(), await getWorks(), CHANGELOG, now);
+    case 'CONTACT.md':
+      return contactSource();
+    case 'PRIVACY.md':
+      return PRIVACY_SOURCE;
+    case 'TERMS.md':
+      return TERMS_SOURCE;
+    case 'works/README.md':
+      return worksSource(await getWorks());
+    case 'projects/README.md':
+      return projectsSource(await getProjects());
+    case 'skills.yml':
+      return skillsSource(toSkillRows((await getProfile()).skills, await getWorks(), now));
+    case 'learning.md':
+      return learningSource((await getProfile()).learning);
+  }
+  const [, folder, id] = /^(works|projects)\/(.+)\.md$/.exec(file) ?? [];
+  if (folder === 'works') {
+    const work = (await getWorks()).find((item) => item.id === id);
+    return work ? workSource(work) : null;
+  }
+  const project = (await getProjects()).find((item) => item.id === id);
+  return project ? projectSource(project) : null;
+}

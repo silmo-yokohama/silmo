@@ -9,7 +9,7 @@ import {
   type SettingItem,
   type Settings,
 } from '@/domain/settings';
-import { CLARITY_SECRET } from '@/lib/clarity';
+import { CLARITY_SECRET } from '@/components/ui/clarity/privacy-marks';
 
 import { changeSettings, useSettings } from './settings-store';
 

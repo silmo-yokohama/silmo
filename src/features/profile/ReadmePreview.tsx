@@ -1,17 +1,22 @@
 // 仕様: SCR-readme
 import Image from 'next/image';
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 
 import { README_GUIDE, README_HINT, type readmeContent } from '@/domain/documents';
-import { toHref, toPath } from '@/domain/files';
+import { toPath } from '@/domain/files';
 import type { Profile } from '@/domain/profile';
-import { WorkItems } from '@/features/works/WorkList';
 
 import { CATEGORY_LABELS } from './SkillTable';
 
-type Props = { profile: Profile; content: ReturnType<typeof readmeContent> };
+type Props = {
+  profile: Profile;
+  content: ReturnType<typeof readmeContent>;
+  /** 新しい業務経歴のリンク。別の機能の部品なので、ページから受け取る。1件もなければ見出しごと出さない */
+  recentWorks: ReactNode;
+};
 
-export function ReadmePreview({ profile, content }: Props) {
+export function ReadmePreview({ profile, content, recentWorks }: Props) {
   return (
     <>
       <h1>silmo</h1>
@@ -36,7 +41,7 @@ export function ReadmePreview({ profile, content }: Props) {
                 {link.label}
               </a>
             ))}
-            <Link href={toHref('/contact')} scroll={false}>
+            <Link href="/contact" scroll={false}>
               お問い合わせ
             </Link>
           </p>
@@ -70,18 +75,18 @@ export function ReadmePreview({ profile, content }: Props) {
       </dl>
       <p>
         段階と経験年数は
-        <Link href={toHref('/skills.yml')} scroll={false}>
+        <Link href="/skills.yml" scroll={false}>
           skills.yml
         </Link>
         にあります。
       </p>
 
-      {content.works.length > 0 && (
+      {recentWorks && (
         <>
           <h2>最近の仕事</h2>
-          <WorkItems works={content.works} />
+          {recentWorks}
           <p>
-            <Link href={toHref('/works')} scroll={false}>
+            <Link href="/works" scroll={false}>
               業務経歴を全部見る
             </Link>
           </p>
@@ -105,7 +110,7 @@ export function ReadmePreview({ profile, content }: Props) {
       <ul>
         {README_GUIDE.map(({ file, note }) => (
           <li key={file}>
-            <Link href={toHref(toPath(file))} scroll={false}>
+            <Link href={toPath(file)} scroll={false}>
               {file.replace('/README.md', '')}
             </Link>
             : {note}

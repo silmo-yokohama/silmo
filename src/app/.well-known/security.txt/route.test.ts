@@ -1,7 +1,7 @@
 // 仕様: OVW-quality
 import { expect, test } from 'vitest';
 
-import { GET } from './route.editor';
+import { GET } from './route';
 
 test('知らせ先と、1年より短い期限を書く（RFC 9116）', async () => {
   const text = await GET().text();

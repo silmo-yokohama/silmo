@@ -1,19 +1,25 @@
 // 設計: DAT-profile
-import type { Profile, Skill } from '@/domain/profile';
-import { HOBBIES, PROFILE, SOCIAL_LINKS, TECH_SKILLS } from '@/lib/constants';
+import type { Hobby, Profile, Skill } from '@/domain/profile';
+import { SOCIAL } from '@/domain/site';
 
 import { SAMPLE_LEARNING } from './samples';
 
-/** 定数の「A / B」を、業務経歴の技術名とつながる1つずつの名前に分ける */
-const SKILL_NAMES: Record<string, string[]> = {
-  'React / Next.js': ['React', 'Next.js'],
-  'Vue.js / Nuxt 3': ['Vue.js', 'Nuxt'],
-  'PHP / Laravel': ['Laravel'],
-  'PHP / WordPress': ['WordPress'],
-};
-
-/** AI のスキル。今のサイトには出さないので、定数には足さずにここに置く */
-const AI_SKILLS: Skill[] = [
+/** スキル。画面には、この並びのまま分類ごとに出す。AI の分類の段階は仮（docs/roadmap.md の未決） */
+const SKILLS: Skill[] = [
+  { name: 'React', category: 'frontend', level: 5 },
+  { name: 'Next.js', category: 'frontend', level: 5 },
+  { name: 'Vue.js', category: 'frontend', level: 5 },
+  { name: 'Nuxt', category: 'frontend', level: 5 },
+  { name: 'Tailwind CSS', category: 'frontend', level: 4 },
+  { name: 'HTML / CSS', category: 'frontend', level: 5 },
+  { name: 'TypeScript', category: 'frontend', level: 5 },
+  { name: 'JavaScript', category: 'frontend', level: 5 },
+  { name: 'jQuery', category: 'frontend', level: 5 },
+  { name: 'Astro', category: 'frontend', level: 2 },
+  { name: 'Node.js', category: 'backend', level: 4 },
+  { name: 'Go', category: 'backend', level: 2 },
+  { name: 'Laravel', category: 'backend', level: 3 },
+  { name: 'WordPress', category: 'backend', level: 5 },
   { name: 'Claude Code', category: 'ai', level: 4 },
   {
     name: 'AIコードレビュー',
@@ -22,23 +28,42 @@ const AI_SKILLS: Skill[] = [
     comment: 'PRを自動で見る仕組みを作り、自分のリポジトリで動かしています',
   },
   { name: 'MCP', category: 'ai', level: 3 },
+  { name: 'Git / GitHub', category: 'tools', level: 5 },
+  { name: 'Docker', category: 'tools', level: 3 },
+  { name: 'Figma', category: 'tools', level: 1 },
+  { name: 'Vercel', category: 'tools', level: 4 },
+  { name: 'microCMS', category: 'tools', level: 4 },
 ];
 
-/** 分類の並び */
-const CATEGORIES = ['frontend', 'backend', 'ai', 'tools'];
+const HOBBIES: Hobby[] = [
+  {
+    name: 'ゲーム',
+    icon: '/images/hobbies/game.png',
+    note: '一人で黙々とRPGするのも、みんなで一緒に狩りに行ったりパーティゲームするのも好き。',
+  },
+  {
+    name: '野球',
+    icon: '/images/hobbies/baseball.png',
+    note: '横浜DeNAベイスターズファンですが、プロ野球自体が好き。小中高と野球やってました。',
+  },
+  {
+    name: 'バスケ',
+    icon: '/images/hobbies/basketball.png',
+    note: 'B.LEAGUEを見てます。横浜エクセレンスを応援。スラムダンクだとリョーちん推し。',
+  },
+  {
+    name: 'お酒',
+    icon: '/images/hobbies/beer.png',
+    note: '何でも飲みますが、カクテルが特に好きです。Bar巡りが趣味。',
+  },
+  {
+    name: '料理',
+    icon: '/images/hobbies/cooking.png',
+    note: '最近ハマりはじめました。色んな人のレシピを参考に作ってます。',
+  },
+];
 
-function toSkills(): Skill[] {
-  const skills = Object.entries(TECH_SKILLS).flatMap(([category, { skills }]) =>
-    skills.flatMap(({ name, level }) =>
-      (SKILL_NAMES[name] ?? [name]).map((skill) => ({ name: skill, category, level })),
-    ),
-  );
-  return [...skills, ...AI_SKILLS].sort(
-    (a, b) => CATEGORIES.indexOf(a.category) - CATEGORIES.indexOf(b.category),
-  );
-}
-
-/** ターミナルのひとこと。microCMS に profile の API ができたら、そちらに移す */
+/** ターミナルのひとこと */
 const MOTD = [
   '動いているコードには触るな。と言いながら今日も触る。',
   '「ちょっと直すだけ」は、だいたいちょっとじゃない。',
@@ -48,31 +73,26 @@ const MOTD = [
 ];
 
 /**
- * プロフィール。microCMS に profile の API ができるまでは、公開中のサイトの定数から組み立てる。
+ * プロフィール。microCMS に profile の API ができるまで、ここに置く。
  * 学習の記録はまだないので、架空の見本を出す
  */
 export async function getProfile(): Promise<Profile> {
   return {
-    handle: PROFILE.handle,
-    fullName: PROFILE.name,
-    // 今のサイトの肩書きには、間に空白がある。画面の文の書き方（SCR-common）に合わせて詰める
-    title: PROFILE.role.replace(' ', ''),
-    bio: PROFILE.bio,
+    handle: 'SilMo',
+    fullName: '清水 陽平',
+    title: 'フリーランスフロントエンドエンジニア',
+    bio: 'Next.js/Nuxt3を中心としたフロントエンド開発を得意とするフリーランスエンジニア。ユーザー体験を重視した高品質なWebアプリケーションの開発に取り組んでいます。',
     aside: '仕事と趣味に生きてます。愛猫（きなこ）に貢ぐため、一生懸命働いてます。',
     avatar: '/images/avatar.png',
-    location: PROFILE.location,
+    location: '横浜',
     links: [
-      { label: 'GitHub', url: SOCIAL_LINKS.github.url },
-      { label: 'X', url: SOCIAL_LINKS.twitter.url },
+      { label: 'GitHub', url: SOCIAL.github },
+      { label: 'X', url: SOCIAL.x.url },
     ],
-    freelanceSince: PROFILE.career.freelanceStartYear,
+    freelanceSince: 2013,
     motd: MOTD,
-    skills: toSkills(),
-    hobbies: HOBBIES.map(({ label, icon, description }) => ({
-      name: label,
-      icon,
-      note: description,
-    })),
+    skills: SKILLS,
+    hobbies: HOBBIES,
     learning: SAMPLE_LEARNING,
     learningOrigin: 'sample',
   };

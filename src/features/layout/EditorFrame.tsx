@@ -17,7 +17,7 @@ import {
 import { filesOnlyOn } from '@/domain/branches';
 import { Icon } from '@/components/ui/Icon';
 import { Markdown } from '@/components/ui/markdown/Markdown';
-import { countProblems, EDITOR_BASE, fromPathname, languageOf, toHref } from '@/domain/files';
+import { countProblems, fromPathname, languageOf } from '@/domain/files';
 import { FIXED_SOURCES } from '@/domain/fixed-sources';
 import { SETTINGS_FILE, settingsSource } from '@/domain/settings';
 import { formatDateTime } from '@/domain/terminal/commands';
@@ -73,10 +73,7 @@ function linkedPath(event: MouseEvent): string | null {
   }
   const link = event.target instanceof Element ? event.target.closest('a') : null;
   if (!link || link.target === '_blank' || link.origin !== window.location.origin) return null;
-  const { pathname } = link;
-  return pathname === toHref('/') || pathname.startsWith(`${EDITOR_BASE}/`)
-    ? fromPathname(pathname)
-    : null;
+  return fromPathname(link.pathname);
 }
 
 /** エラーと警告の数。ふだんは0なので出さない */
@@ -158,7 +155,7 @@ export function EditorFrame({ data, motd, virtualSources, links, children }: Pro
     if (item.path === path) return setVirtual(null);
     // 住所のないファイルは、移り終わるまで出しておく。先に消すと、下にあるページが一瞬出る
     setTarget(file);
-    const href = toHref(item.path);
+    const href = item.path;
     startTransition(() => router.push(href, { scroll: false }));
   };
 

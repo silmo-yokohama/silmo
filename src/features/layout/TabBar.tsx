@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 
 import { Icon } from '@/components/ui/Icon';
-import { displayName, toHref, type SiteFile } from '@/domain/files';
+import { displayName, type SiteFile } from '@/domain/files';
 
 import { FileBadge } from './FileBadge';
 
@@ -53,7 +53,7 @@ export function TabBar({ tabs, current, onOpen, onClose }: Props) {
                 {content}
               </button>
             ) : (
-              <Link href={toHref(tab.path)} scroll={false} {...shared}>
+              <Link href={tab.path} scroll={false} {...shared}>
                 {content}
               </Link>
             )}

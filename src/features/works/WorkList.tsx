@@ -1,7 +1,6 @@
 // 仕様: SCR-works
 import Link from 'next/link';
 
-import { toHref } from '@/domain/files';
 import type { Work } from '@/domain/work';
 import { formatPeriod } from '@/domain/year-month';
 
@@ -11,7 +10,7 @@ export function WorkItems({ works }: { works: readonly Work[] }) {
     <ul className="entry-list">
       {works.map((work) => (
         <li key={work.id}>
-          <Link href={toHref(`/works/${work.id}`)} scroll={false}>
+          <Link href={`/works/${work.id}`} scroll={false}>
             <span className="entry-meta">{formatPeriod(work.period)}</span>
             <span className="entry-title">
               {work.title}

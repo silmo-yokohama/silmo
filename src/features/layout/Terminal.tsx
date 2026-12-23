@@ -35,7 +35,7 @@ import {
   type Shell,
   type TerminalData,
 } from '@/domain/terminal/lines';
-import { CLARITY_MASK, CLARITY_SECRET } from '@/lib/clarity';
+import { CLARITY_MASK, CLARITY_SECRET } from '@/components/ui/clarity/privacy-marks';
 
 import type { ShowDelivery } from './editor-context';
 import { BinarySpinner, Spinner, ThinkingSpinner } from './Spinner';

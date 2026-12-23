@@ -12,7 +12,7 @@ import {
   type ContactField,
 } from '@/domain/contact';
 import type { Outcome } from '@/domain/terminal/delivery';
-import { CLARITY_MASK, CLARITY_SECRET } from '@/lib/clarity';
+import { CLARITY_MASK, CLARITY_SECRET } from '@/components/ui/clarity/privacy-marks';
 
 import {
   editContact,

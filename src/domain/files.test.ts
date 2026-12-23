@@ -4,11 +4,10 @@ import { describe, expect, test } from 'vitest';
 import {
   countProblems,
   displayName,
-  EDITOR_BASE,
   fromPathname,
   languageOf,
+  linkToPath,
   listFiles,
-  toHref,
   toPath,
   toTree,
   type Problem,
@@ -27,11 +26,16 @@ describe('ファイルの道筋と住所', () => {
     expect(toPath(file)).toBe(path);
   });
 
-  test('画面の住所にして、元に戻せる。/readme は / と同じファイルになる', () => {
+  test('/readme は / と同じファイルになり、ほかの住所はそのまま', () => {
     for (const path of ['/', '/works', '/works/a', '/skills.yml']) {
-      expect(fromPathname(toHref(path))).toBe(path);
+      expect(fromPathname(path)).toBe(path);
     }
-    expect(fromPathname(`${EDITOR_BASE}/readme`)).toBe('/');
+    expect(fromPathname('/readme')).toBe('/');
+  });
+
+  test('文書の中のリンクは住所にし、外のサイトへのリンクは枠で開かない', () => {
+    expect(linkToPath('works/README.md')).toBe('/works');
+    expect(linkToPath('https://example.com/README.md')).toBeNull();
   });
 });
 

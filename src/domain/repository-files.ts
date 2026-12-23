@@ -110,3 +110,17 @@ deploy/friday/
 node_modules/
 *.psd
 `;
+
+/** 住所のないファイルのうち、リポジトリに見せるための設定ファイルの中身 */
+export function virtualSources(
+  profile: Profile,
+  years: number,
+  version: string,
+): Record<string, string> {
+  return {
+    'compose.yaml': composeSource(version),
+    Dockerfile: DOCKERFILE_SOURCE,
+    'package.json': packageSource(profile, years),
+    '.gitignore': GITIGNORE_SOURCE,
+  };
+}

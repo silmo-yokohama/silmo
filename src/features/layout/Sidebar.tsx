@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 
 import { Icon, type IconName } from '@/components/ui/Icon';
-import { baseName, toHref, toTree, type SiteFile } from '@/domain/files';
+import { baseName, toTree, type SiteFile } from '@/domain/files';
 import { SETTINGS_FILE } from '@/domain/settings';
 import { SCRIPT_FOLDER } from '@/domain/terminal/scripts';
 
@@ -46,7 +46,7 @@ function FileRow({ item, current, onOpen }: Omit<TreeProps, 'files'> & { item: S
   }
   return (
     <Link
-      href={toHref(item.path)}
+      href={item.path}
       scroll={false}
       title={item.label}
       className="tree-row"
@@ -145,7 +145,7 @@ export function Sidebar({ links, treeOpen, onToggleTree, ...tree }: Props) {
         </button>
         <BarLink icon="repository" label="GitHubのリポジトリ" href={links.repository} external />
         <BarLink icon="social" label="X（SNS）" href={links.social} external />
-        <BarLink icon="mail" label="お問い合わせ" href={toHref('/contact')} />
+        <BarLink icon="mail" label="お問い合わせ" href="/contact" />
         <button
           type="button"
           className="bar-item md:mt-auto"

@@ -1,0 +1,970 @@
+/* 仕様: SCR-common, SCR-settings */
+@import 'tailwindcss' source(none);
+@source '../features';
+@source '../components/ui';
+@source './';
+
+/* 色は、カンプの配色を正本にする。文字の色は、背景とのコントラストが AA（4.5）を超えるものだけを置く */
+@theme {
+  --color-editor: #1f1f1f;
+  --color-panel: #181818;
+  --color-selected: #37373d;
+  --color-hover: #2a2d2e;
+  --color-line: #2b2b2b;
+  --color-line-strong: #3c3c3c;
+  --color-line-active: #0078d4;
+  --color-ink: #cccccc;
+  --color-bright: #ffffff;
+  --color-muted: #9d9d9d;
+  --color-link: #4daafc;
+  --color-folder: #dcb67a;
+  --color-file-md: #519aba;
+  --color-file-yml: #cbcb41;
+  --color-file-py: #7fb0dc;
+  --color-file-ts: #5a9bdc;
+  --color-file-docker: #4fb3d9;
+  --color-term-ok: #73c991;
+  --color-term-path: #c586c0;
+  --color-term-error: #f48771;
+  --color-term-warning: #cca700;
+  --color-button: #0078d4;
+  --color-button-ink: #ffffff;
+  --color-field: #222222;
+  --color-chip: #262626;
+  --color-code: #2b2b2b;
+  --color-input: #2b2b2b;
+  --color-shadow: #00000073;
+  --color-field-line: #6e6e6e;
+  --color-line-number: #8d8d8d;
+  --color-level-off: #4a4a4a;
+  --color-note: #2b2613;
+  --color-note-line: #5a4a1e;
+  --color-note-ink: #e2c56b;
+  --color-tok-key: #569cd6;
+  --color-tok-string: #ce9178;
+  --color-tok-number: #b5cea8;
+  --color-tok-comment: #7cae66;
+  --color-tok-heading: #4daafc;
+
+  --font-sans:
+    'Hiragino Sans', 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', 'Yu Gothic UI', Meiryo, system-ui,
+    sans-serif;
+  --font-code:
+    var(--font-jetbrains-mono), ui-monospace, 'SFMono-Regular', Menlo, Consolas, var(--font-sans);
+}
+
+/*
+ * 見る人が選ぶ配色（SCR-settings）。何も付かないときは、上のダークになる。
+ * 色は次の MIT ライセンスのテーマから取った。★ の色は、元の色だと AA に届かないので明るさだけを変えた
+ * - ライト: microsoft/vscode の extensions/theme-defaults（light_modern、light_plus、light_vs）
+ * - Monokai: microsoft/vscode の extensions/theme-monokai
+ * - Dracula: dracula/visual-studio-code
+ */
+@layer theme {
+  [data-theme='light'] {
+    --color-editor: #ffffff;
+    --color-panel: #f8f8f8;
+    --color-selected: #e8e8e8;
+    --color-hover: #f2f2f2;
+    --color-line: #e5e5e5;
+    --color-line-strong: #cecece;
+    --color-line-active: #005fb8;
+    --color-ink: #3b3b3b;
+    --color-bright: #1f1f1f;
+    --color-muted: #616161;
+    --color-link: #005fb8;
+    --color-folder: #895503;
+    --color-file-md: #0451a5;
+    --color-file-yml: #795e26;
+    --color-file-py: #24778f; /* ★ */
+    --color-file-ts: #0451a5;
+    --color-file-docker: #24778f; /* ★ */
+    --color-term-ok: #008000;
+    --color-term-path: #af00db;
+    --color-term-error: #c72e0f;
+    --color-term-warning: #895503;
+    --color-button: #005fb8;
+    --color-button-ink: #ffffff;
+    --color-field: #ffffff;
+    --color-chip: #f8f8f8;
+    --color-code: #e8e8e8;
+    --color-input: #ffffff;
+    --color-shadow: #00000026;
+    --color-field-line: #767676;
+    --color-line-number: #6a717c; /* ★ */
+    --color-level-off: #cecece;
+    --color-note: #fff8e5;
+    --color-note-line: #e2c56b;
+    --color-note-ink: #795e26;
+    --color-tok-key: #0451a5;
+    --color-tok-string: #a31515;
+    --color-tok-number: #098155; /* ★ */
+    --color-tok-comment: #008000; /* ★ */
+    --color-tok-heading: #800000;
+  }
+  [data-theme='monokai'] {
+    --color-editor: #272822;
+    --color-panel: #1e1f1c;
+    --color-selected: #414339;
+    --color-hover: #3e3d32;
+    --color-line: #414339;
+    --color-line-strong: #75715e;
+    --color-line-active: #99947c;
+    --color-ink: #f8f8f2;
+    --color-bright: #ffffff;
+    --color-muted: #b2afa2; /* ★ */
+    --color-link: #66d9ef;
+    --color-folder: #e6db74;
+    --color-file-md: #66d9ef;
+    --color-file-yml: #e6db74;
+    --color-file-py: #a6e22e;
+    --color-file-ts: #66d9ef;
+    --color-file-docker: #ae81ff;
+    --color-term-ok: #a6e22e;
+    --color-term-path: #ae81ff;
+    --color-term-error: #fa5591; /* ★ */
+    --color-term-warning: #e2e22e;
+    --color-button: #75715e;
+    --color-button-ink: #ffffff;
+    --color-field: #414339;
+    --color-chip: #34352f;
+    --color-code: #414339;
+    --color-input: #414339;
+    --color-shadow: #00000073;
+    --color-field-line: #90908a;
+    --color-line-number: #989892; /* ★ */
+    --color-level-off: #5b5a4e;
+    --color-note: #34352f;
+    --color-note-line: #75715e;
+    --color-note-ink: #e6db74;
+    --color-tok-key: #fb5f97; /* ★ */
+    --color-tok-string: #e6db74;
+    --color-tok-number: #ae81ff; /* ★ */
+    --color-tok-comment: #9b9885; /* ★ */
+    --color-tok-heading: #a6e22e;
+  }
+  [data-theme='dracula'] {
+    --color-editor: #282a36;
+    --color-panel: #21222c;
+    --color-selected: #44475a;
+    --color-hover: #343746;
+    --color-line: #424450;
+    --color-line-strong: #6272a4;
+    --color-line-active: #ff79c6;
+    --color-ink: #f8f8f2;
+    --color-bright: #ffffff;
+    --color-muted: #97a2c3; /* ★ */
+    --color-link: #8be9fd;
+    --color-folder: #ffb86c;
+    --color-file-md: #8be9fd;
+    --color-file-yml: #f1fa8c;
+    --color-file-py: #50fa7b;
+    --color-file-ts: #8be9fd;
+    --color-file-docker: #bd93f9;
+    --color-term-ok: #50fa7b;
+    --color-term-path: #ff79c6;
+    --color-term-error: #ff6e6e;
+    --color-term-warning: #f1fa8c;
+    --color-button: #44475a;
+    --color-button-ink: #f8f8f2;
+    --color-field: #343746;
+    --color-chip: #343746;
+    --color-code: #343746;
+    --color-input: #343746;
+    --color-shadow: #00000073;
+    --color-field-line: #6272a4;
+    --color-line-number: #909cbf; /* ★ */
+    --color-level-off: #6272a4;
+    --color-note: #343746;
+    --color-note-line: #6272a4;
+    --color-note-ink: #f1fa8c;
+    --color-tok-key: #8be9fd;
+    --color-tok-string: #f1fa8c;
+    --color-tok-number: #bd93f9;
+    --color-tok-comment: #909cbf; /* ★ */
+    --color-tok-heading: #bd93f9;
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    &[data-theme='light'] {
+      color-scheme: light;
+    }
+    /* 端末の向きを変えても、文字が勝手に大きくならないようにする */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  body {
+    background: var(--color-panel);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    /* 送るのは本文とツリーの箱だけ。画面全体は動かさない */
+    overflow: hidden;
+  }
+  button {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: -2px;
+  }
+}
+
+@layer components {
+  .editor-frame {
+    /* 選んだ文字の大きさ（px）を、いまの14px に対する倍率にする */
+    --text-zoom: calc(var(--font-size, 14) / 14);
+    /* 縮めても、iPhone の Safari が拡大しない16px を割らないようにする */
+    --input-size: max(16px, calc(16px / var(--text-zoom)));
+  }
+  /* 枠 */
+  .editor-frame {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    background: var(--color-editor);
+  }
+  .title-bar {
+    @apply relative flex h-12 shrink-0 items-center gap-1 border-b border-line bg-panel px-1 md:h-[35px] md:px-3.5;
+  }
+  .title-box {
+    @apply absolute inset-0 m-auto flex h-6 w-[420px] max-w-[50%] items-center justify-center gap-1.5 rounded-md border border-line-strong bg-field text-xs text-muted;
+  }
+  .editor-body {
+    @apply relative flex min-h-0 flex-1;
+  }
+  .editor-main {
+    @apply flex min-w-0 flex-1 flex-col;
+  }
+  .editor-pane {
+    /* relative がないと、中に隠した要素がこの箱を抜けて、画面の下に余分な高さを作る */
+    @apply relative min-h-0 flex-1 overflow-y-auto overscroll-contain;
+  }
+  .status-bar {
+    @apply flex h-8 shrink-0 items-center gap-3 border-t border-line bg-panel px-3 text-[11px] whitespace-nowrap text-muted md:h-6 md:gap-4 md:text-xs;
+    padding-bottom: env(safe-area-inset-bottom);
+    box-sizing: content-box;
+  }
+  .status-button {
+    @apply h-full px-2 hover:bg-hover hover:text-bright;
+  }
+  .icon-button {
+    @apply grid size-11 shrink-0 place-items-center rounded text-ink hover:bg-hover hover:text-bright;
+  }
+  .mode-button {
+    @apply h-8 rounded px-2.5 text-xs text-muted hover:text-bright md:h-6;
+    &[aria-pressed='true'] {
+      @apply bg-button text-button-ink;
+    }
+  }
+
+  /* アイコン列とツリー。スマホでは同じものを、上下を入れ替えてメニューにする */
+  .sidebar {
+    @apply flex shrink-0 bg-panel;
+    @media (width < 48rem) {
+      @apply invisible fixed inset-y-0 left-0 z-20 w-[304px] max-w-[85vw] -translate-x-full flex-col border-r border-line-strong;
+      transition:
+        transform 0.18s ease-out,
+        visibility 0.18s;
+      padding-bottom: env(safe-area-inset-bottom);
+      &[data-open='true'] {
+        @apply visible translate-x-0 shadow-[8px_0_24px_var(--color-shadow)];
+        /* 開くときはすぐ見えるようにする。隠れている間は、中のボタンへフォーカスを移せない */
+        transition: transform 0.18s ease-out;
+      }
+    }
+  }
+  .menu-backdrop {
+    @apply hidden;
+    @media (width < 48rem) {
+      &[data-open='true'] {
+        @apply fixed inset-0 z-10 block bg-black/55;
+      }
+    }
+  }
+  .activity-bar {
+    @apply order-2 flex shrink-0 flex-col border-line py-2 max-md:border-t md:order-none md:w-12 md:gap-1 md:border-r md:py-1.5;
+  }
+  .bar-item {
+    @apply flex h-11 items-center gap-3 px-4 text-sm text-ink hover:text-bright md:justify-center md:border-l-2 md:border-transparent md:px-0 md:text-muted;
+    &[aria-expanded='true'] {
+      @apply border-line-active text-bright;
+    }
+    &[aria-current] {
+      @apply text-bright;
+    }
+  }
+  .file-tree {
+    @apply min-h-0 flex-1 overflow-y-auto border-line pb-4 md:flex-none md:border-r;
+    @media (width >= 48rem) {
+      width: var(--tree-width, 260px);
+      max-width: 50vw;
+    }
+    @media (width < 48rem) {
+      &[hidden] {
+        display: block;
+      }
+    }
+  }
+  .tree-row {
+    @apply flex h-10 w-full items-center gap-1.5 pr-3 pl-9 text-left whitespace-nowrap text-ink hover:bg-hover md:h-[22px] md:pl-[34px];
+    &[aria-current] {
+      @apply bg-selected text-bright outline outline-line-active;
+      outline-offset: -1px;
+    }
+  }
+  .tree-row[data-problem]:not(:hover, [aria-current]) {
+    @apply text-term-error;
+  }
+  /* 選んだ行とマウスを載せた行は背景が明るいので、印と名前を一番明るい色にそろえる */
+  .tree-row:is(:hover, [aria-current]) {
+    @apply text-bright;
+    & > span[aria-hidden] {
+      /* 印の色は Tailwind のクラスで付けてあり、そのままでは負ける */
+      color: inherit !important;
+    }
+  }
+  .tree-folder {
+    @apply pl-4 text-folder md:pl-5;
+  }
+  .tree-children .tree-row {
+    @apply pl-[54px] md:pl-[50px];
+  }
+  .resize-handle {
+    @apply relative z-1 flex shrink-0 touch-none items-center justify-center;
+    & > span {
+      @apply rounded-full bg-line-active opacity-0 transition-opacity;
+    }
+    &:hover > span,
+    &:active > span,
+    &:focus-visible > span {
+      @apply opacity-100;
+    }
+    &[data-orientation='vertical'] {
+      @apply -mx-1 w-2 cursor-col-resize;
+      & > span {
+        @apply h-full w-0.5;
+      }
+    }
+    &[data-orientation='horizontal'] {
+      @apply h-[18px] cursor-row-resize md:absolute md:inset-x-0 md:-top-1 md:h-2;
+      & > span {
+        @apply h-1 w-10 bg-field-line opacity-100 md:h-0.5 md:w-full md:bg-line-active md:opacity-0;
+      }
+      &:hover > span,
+      &:active > span,
+      &:focus-visible > span {
+        @apply opacity-100;
+      }
+    }
+  }
+
+  /* ブランチの一覧と経歴。PC では左下に、スマホでは下からせり上げて出す */
+  .branch-dialog {
+    @apply fixed top-auto bottom-0 left-0 m-0 max-h-[75dvh] w-full max-w-none overflow-y-auto whitespace-normal overscroll-contain border-t border-line-strong bg-panel pb-3 text-ink md:bottom-7 md:left-2 md:w-[460px] md:rounded-md md:border;
+    padding-bottom: calc(0.75rem + env(safe-area-inset-bottom));
+    &::backdrop {
+      @apply bg-black/40 md:bg-transparent;
+    }
+    & h2 {
+      @apply px-4 pt-3 pb-1.5 text-[11px] tracking-wider text-muted;
+    }
+  }
+  .branch-row {
+    @apply flex min-h-11 w-full items-center gap-2.5 px-4 text-left font-code text-xs hover:bg-hover hover:text-bright md:min-h-7;
+    &[aria-current] {
+      @apply text-bright;
+    }
+  }
+  /* コミットログ。`--dot-y` は、段の上から点の真ん中まで */
+  .commit-graph {
+    --dot-y: 0.8em;
+    @apply py-1 font-code text-xs leading-[1.6] md:text-[13px];
+    overflow-wrap: anywhere;
+    @media (width < 48rem) {
+      --dot-y: calc(0.8em + 0.375rem);
+    }
+  }
+  .commit-row {
+    @apply flex w-full text-left hover:bg-hover hover:text-bright;
+  }
+  .commit-text {
+    @apply min-w-0 flex-1 pr-2 pl-2 max-md:py-1.5;
+  }
+  .commit-hash {
+    @apply text-term-warning;
+  }
+  .commit-title {
+    @apply underline decoration-line-strong underline-offset-4;
+  }
+  .graph-lines {
+    @apply relative shrink-0;
+    & [data-lane='0'] {
+      color: var(--color-link);
+    }
+    & [data-lane='1'] {
+      color: var(--color-term-ok);
+    }
+    & [data-lane='2'] {
+      color: var(--color-term-path);
+    }
+  }
+  .graph-line {
+    @apply absolute inset-y-0 w-0.5 bg-current;
+    left: calc(var(--lane-x) - 1px);
+    &[data-part='fromDot'] {
+      top: var(--dot-y);
+    }
+    &[data-part='toDot'] {
+      bottom: auto;
+      height: var(--dot-y);
+    }
+  }
+  .graph-dot {
+    @apply absolute size-[9px] rounded-full bg-current;
+    top: calc(var(--dot-y) - 4.5px);
+    left: calc(var(--lane-x) - 4.5px);
+  }
+  .graph-curve {
+    @apply absolute inset-0 fill-none stroke-current stroke-2;
+  }
+
+  /* タブ */
+  .tab-row {
+    @apply flex h-9 shrink-0 border-b border-line bg-panel md:h-[35px];
+  }
+  .tab-bar {
+    @apply flex min-w-0 flex-1 overflow-x-auto;
+    scrollbar-width: none;
+  }
+  .tab {
+    @apply flex shrink-0 items-center border-t-2 border-r border-transparent border-r-line text-muted;
+    &[data-active='true'] {
+      @apply border-t-line-active bg-editor text-bright;
+    }
+  }
+  .tab-name {
+    @apply flex h-full items-center gap-1.5 pl-3.5 whitespace-nowrap last:pr-3.5 hover:text-bright;
+  }
+  .tab-close {
+    @apply grid h-full w-9 place-items-center text-muted hover:text-bright md:w-7;
+  }
+
+  /* ターミナル */
+  .terminal {
+    /* 一番低くしても、見出し、打つ行、候補の1段が残る高さ。文字の大きさと、`claude` の入力欄の線の分も入れる */
+    --head-height: 36px;
+    --prompt-height: 21px;
+    --chips-height: 42px;
+    --scroll-min: calc(var(--prompt-height) * var(--text-zoom) + 12px);
+    --chips-min: calc(var(--chips-height) * max(1, var(--text-zoom)));
+    @apply relative flex shrink-0 flex-col border-t border-line bg-panel;
+    height: var(--terminal-height, 300px);
+    min-height: calc(var(--head-height) + var(--scroll-min) + var(--chips-min));
+    max-height: 70dvh;
+    &:has([data-place='claude']) {
+      --prompt-height: 43px;
+    }
+    @media (width < 48rem) {
+      /* 指でつまむ所の18pxも入る */
+      --head-height: 55px;
+      --prompt-height: 32px;
+      --chips-height: 50px;
+      @apply border-line-strong shadow-[0_-8px_24px_var(--color-shadow)];
+      height: var(--terminal-height, 38dvh);
+      animation: terminal-rise 0.2s ease-out;
+      &:has([data-place='claude']) {
+        --prompt-height: 54px;
+      }
+    }
+  }
+  .terminal-scroll {
+    min-height: var(--scroll-min);
+    @apply flex-1 overflow-y-auto overscroll-contain px-4 pt-1 pb-2 font-code text-xs leading-[1.6] md:px-5 md:text-[13px];
+    overflow-wrap: anywhere;
+    /* 下に付いていくのは Terminal.tsx がする。ブラウザが位置をずらすと、上に遡ったと取り違える */
+    overflow-anchor: none;
+  }
+  .terminal-scroll > div {
+    zoom: var(--text-zoom);
+    /* `cat` の中のソースは、もう大きさを変えてある */
+    & .code-view {
+      zoom: 1;
+    }
+  }
+  .terminal-input-line,
+  .terminal-text {
+    white-space: pre-wrap;
+  }
+  .terminal-text {
+    @apply min-h-[1.6em];
+    &[data-tone='muted'] {
+      @apply text-muted;
+    }
+    &[data-tone='error'] {
+      @apply text-term-error;
+    }
+    &[data-tone='ok'] {
+      @apply text-term-ok;
+    }
+    &[data-tone='strong'] {
+      @apply font-semibold text-bright;
+    }
+  }
+  /* 名前、中身、おまけの3列。スマホでは、おまけを中身の下に回す */
+  .terminal-row {
+    @apply grid w-full grid-cols-[7.5rem_1fr] gap-x-3 text-left md:grid-cols-[10rem_minmax(0,3fr)_minmax(0,2fr)];
+    &[data-narrow] {
+      @apply grid-cols-[1.5rem_1fr] md:grid-cols-[1.5rem_minmax(0,3fr)_minmax(0,2fr)];
+    }
+  }
+  .terminal-note {
+    @apply text-muted max-md:col-start-2;
+  }
+  .terminal-link {
+    @apply hover:bg-hover hover:text-bright max-md:py-2;
+    & > :nth-child(2) {
+      @apply underline decoration-line-strong underline-offset-4;
+    }
+  }
+  .terminal-prompt {
+    @apply relative min-h-8 pt-1 md:min-h-[1.6em] md:pt-0;
+  }
+  /* `claude` の入力欄。本物と同じで、上下に線を引く */
+  .terminal-prompt[data-place='claude'] {
+    @apply my-1.5 border-y border-line-strong py-1;
+  }
+  /* `claude` の起動画面。題は、上の線に重ねる。スマホでは、本物の狭い画面と同じで左の列だけにする */
+  .claude-welcome {
+    @apply relative mt-2.5 mb-1 max-w-4xl rounded-md border border-term-error px-4 pt-1.5 pb-1 md:grid md:grid-cols-[2fr_3fr];
+  }
+  .claude-title {
+    @apply absolute -top-[0.8em] left-3 bg-panel px-1.5 text-term-error;
+  }
+  .claude-tips {
+    @apply border-l border-term-error/50 pl-4 max-md:hidden;
+    & hr {
+      @apply my-1 border-term-error/50;
+    }
+  }
+  .terminal-typed {
+    @apply min-w-0 flex-1;
+    white-space: pre-wrap;
+  }
+  .terminal-input {
+    @apply absolute inset-0 h-full w-full cursor-text opacity-0;
+    font-size: var(--input-size);
+  }
+  .terminal-cursor {
+    @apply outline outline-muted;
+    outline-offset: -1px;
+  }
+  .terminal-prompt[data-busy='false']:focus-within .terminal-cursor {
+    @apply bg-ink text-panel outline-none;
+    animation: cursor-blink 1.1s step-end infinite;
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+  .terminal-chips {
+    /* 小さくすると指で押しにくいので、大きくするだけにする */
+    zoom: max(1, var(--text-zoom));
+    /* 何段かに折り返しているときは、打つ行より先に縮める */
+    min-height: var(--chips-height);
+    @apply flex gap-1.5 overflow-x-auto px-4 pt-1 pb-2.5 md:flex-wrap md:px-5 md:pb-3;
+    scrollbar-width: none;
+  }
+  .terminal-chip {
+    @apply h-9 max-w-64 shrink-0 truncate rounded-md border border-line-strong bg-field px-3 font-code text-xs text-ink hover:bg-hover hover:text-bright md:h-[26px] md:rounded md:px-2.5;
+  }
+  .terminal-run {
+    @apply border-button bg-button text-button-ink hover:bg-button hover:text-button-ink;
+  }
+  /* キーボードが出ている間は、見えている範囲の全部をターミナルに使う */
+  .editor-frame[data-keyboard='true'] {
+    @apply fixed inset-x-0;
+    & .terminal {
+      @apply h-auto max-h-none flex-1;
+    }
+    & .editor-pane {
+      flex: 0 0 0;
+    }
+    & :is(.tab-row, .status-bar, .terminal > .resize-handle) {
+      @apply hidden;
+    }
+  }
+
+  /* ソース */
+  .code-view {
+    @apply py-1.5 font-code text-[13px] leading-[1.5];
+    zoom: var(--text-zoom);
+    tab-size: 4;
+    & > code {
+      font-family: inherit;
+    }
+  }
+  .code-line {
+    @apply flex;
+  }
+  .code-number {
+    @apply w-11 shrink-0 pr-3 text-right text-line-number select-none md:w-14 md:pr-[18px];
+    &::before {
+      content: attr(data-line);
+    }
+  }
+  .code-text {
+    @apply min-w-0 flex-1 pr-4;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  /* 問題のある行。波線と、行の右（スマホでは下）に出す文 */
+  .code-line[data-problem='error'] {
+    --problem: var(--color-term-error);
+  }
+  .code-line[data-problem='warning'] {
+    --problem: var(--color-term-warning);
+  }
+  .code-line[data-problem] {
+    background: color-mix(in srgb, var(--problem) 5%, transparent);
+  }
+  .code-squiggle {
+    text-decoration: underline wavy var(--problem) 1px;
+    text-decoration-skip-ink: none;
+    text-underline-offset: 3px;
+  }
+  .code-problem {
+    @apply select-none max-md:block max-md:text-xs md:ml-8;
+    color: var(--problem);
+  }
+  .tok-key {
+    color: var(--color-tok-key);
+  }
+  .tok-string {
+    color: var(--color-tok-string);
+  }
+  .tok-number {
+    color: var(--color-tok-number);
+  }
+  .tok-comment {
+    color: var(--color-tok-comment);
+  }
+  .tok-heading {
+    color: var(--color-tok-heading);
+    font-weight: 600;
+  }
+  .tok-link {
+    color: var(--color-muted);
+  }
+
+  /* プレビュー */
+  .file-note {
+    @apply mx-5 mt-4 max-w-[720px] rounded border border-note-line bg-note px-3 py-2 text-xs leading-relaxed text-note-ink md:mx-12;
+  }
+  /* 本文の外にある注意書き。中にあるものは、本文と一緒に大きさが変わる */
+  main > .file-note {
+    zoom: var(--text-zoom);
+  }
+  .preview {
+    @apply max-w-[720px] px-5 pt-4.5 pb-12 text-sm leading-[1.75] md:mx-12 md:px-0 md:pt-5;
+    /* 長い住所や英単語で、横にはみ出さない */
+    overflow-wrap: anywhere;
+    zoom: var(--text-zoom);
+    & :is(h1, h2) {
+      @apply border-b border-line font-semibold text-bright;
+    }
+    & h1 {
+      @apply mb-3.5 pb-2 text-[24px] leading-snug md:text-[28px];
+    }
+    & h2 {
+      @apply mt-6 mb-2.5 pb-1.5 text-[17px] leading-snug md:text-[19px];
+    }
+    & > p,
+    & section > p {
+      @apply my-3;
+    }
+    & > ul:not([class]) {
+      @apply my-3 list-disc pl-5;
+    }
+    & strong {
+      @apply text-[15px] font-semibold text-bright;
+    }
+    & code {
+      @apply rounded bg-code px-1.5 py-0.5 font-code text-[13px];
+    }
+    & a {
+      @apply text-link hover:underline;
+    }
+    & blockquote {
+      @apply my-6 border-l-4 border-line-strong pl-4 text-muted;
+    }
+    & .lead {
+      @apply text-[15px];
+    }
+  }
+  .retry-button {
+    @apply rounded bg-button px-4 py-2 text-button-ink;
+  }
+  .pixel-image,
+  .profile-avatar {
+    @apply shrink-0 rounded border border-line-strong;
+    image-rendering: pixelated;
+  }
+  .profile-card {
+    @apply my-4 flex items-center gap-4 md:gap-6;
+  }
+  .profile-avatar {
+    @apply size-24 md:size-32;
+  }
+  .profile-name {
+    @apply text-[19px] font-semibold text-bright md:text-[22px];
+    & span {
+      @apply ml-2.5 font-code text-sm font-normal text-muted;
+    }
+  }
+  .profile-links {
+    @apply mt-2 flex flex-wrap gap-x-4 gap-y-1;
+  }
+  .profile-facts {
+    @apply my-5 grid grid-cols-3 divide-x divide-line rounded border border-line;
+    & > div {
+      @apply flex flex-col-reverse px-2 py-2.5 text-center;
+    }
+    & dt {
+      @apply text-xs text-muted;
+    }
+    & dd {
+      @apply text-[19px] font-semibold text-bright;
+    }
+  }
+  .hobby-list {
+    @apply my-4 grid gap-4 md:grid-cols-2;
+    & li {
+      @apply flex items-start gap-3;
+    }
+    & p {
+      @apply text-[13px] leading-relaxed;
+    }
+  }
+  .changes {
+    @apply my-4 divide-y divide-line border-y border-line;
+    & > div {
+      @apply py-2.5 md:grid md:grid-cols-[7rem_1fr] md:gap-3;
+    }
+    & dt {
+      @apply font-code text-xs leading-6 text-muted;
+    }
+  }
+  .changes li {
+    @apply flex gap-2;
+  }
+  .change-kind {
+    @apply w-14 shrink-0 font-code text-xs leading-6 text-term-ok;
+  }
+  .facts {
+    @apply my-4 divide-y divide-line border-y border-line;
+    & > div {
+      @apply grid grid-cols-[6rem_1fr] gap-3 py-2;
+    }
+    & dt {
+      @apply text-[13px] text-muted;
+    }
+  }
+  .chips {
+    @apply flex flex-wrap gap-1.5;
+    & li {
+      @apply rounded border border-line-strong bg-chip px-2 font-code text-xs leading-6;
+    }
+  }
+  .entry-list {
+    @apply my-4 divide-y divide-line border-y border-line;
+    & a {
+      @apply grid gap-x-4 px-1 py-2.5 hover:bg-hover hover:no-underline md:grid-cols-[10.5rem_1fr];
+    }
+  }
+  .entry-meta {
+    @apply font-code text-xs leading-6 text-muted;
+  }
+  .entry-sub {
+    @apply text-xs leading-5 text-muted md:col-start-2;
+  }
+  .sample-mark {
+    @apply ml-2 rounded border border-note-line px-1.5 text-[11px] whitespace-nowrap text-note-ink;
+  }
+  .skill-table {
+    /* 分類ごとに表が分かれるので、列の幅を決めて縦をそろえる */
+    @apply w-full table-fixed text-left;
+    & thead th {
+      @apply border-b border-line pb-1 text-xs font-normal text-muted;
+      &:nth-child(1) {
+        @apply w-[32%] md:w-2/5;
+      }
+      &:nth-child(4) {
+        @apply w-[25%];
+      }
+    }
+    & :is(th, td) {
+      @apply pr-2 align-top last:pr-0;
+    }
+    & tbody :is(th, td) {
+      @apply border-b border-line py-1.5 font-normal;
+    }
+    & tbody th {
+      @apply text-bright;
+    }
+  }
+  .skill-comment {
+    @apply block text-xs text-muted;
+  }
+  .skill-level {
+    @apply text-[11px] tracking-wider text-line-active;
+    & > span {
+      color: var(--color-level-off);
+    }
+  }
+  /* 問い合わせのフォーム */
+  .contact-form {
+    @apply mt-6 space-y-5;
+  }
+  .form-fields {
+    @apply grid min-w-0 gap-5;
+    .contact-form[aria-busy='true'] & {
+      @apply opacity-60;
+    }
+  }
+  .form-row {
+    & label {
+      @apply mb-1.5 flex items-center gap-2 text-[13px] text-bright;
+    }
+    & :is(input, select, textarea) {
+      /* iPhone の Safari は、16px より小さい入力欄を選ぶと画面を拡大する。横向きの幅は PC と重なるので、幅では分けない */
+      @apply block w-full rounded border border-field-line bg-input px-3 text-ink;
+      font-size: var(--input-size);
+      &[aria-invalid='true'] {
+        @apply border-term-error;
+      }
+    }
+    & :is(input, select) {
+      @apply h-11 md:h-9;
+    }
+    & textarea {
+      @apply resize-y py-2 leading-relaxed;
+    }
+  }
+  .form-required {
+    @apply text-[11px] text-muted;
+  }
+  .form-error {
+    @apply mt-1.5 text-[13px] text-term-error;
+  }
+  .form-count {
+    @apply mt-1 text-right font-code text-xs text-muted;
+  }
+  .form-trap {
+    @apply absolute size-px overflow-hidden;
+    clip-path: inset(50%);
+  }
+  .form-result {
+    @apply my-5 border-l-4 bg-panel px-4 py-3;
+    &[data-tone='ok'] {
+      @apply border-term-ok;
+    }
+    &[data-tone='error'] {
+      @apply border-term-error;
+    }
+  }
+  .form-submit,
+  .form-secondary {
+    @apply h-11 rounded px-6 text-bright md:h-9;
+  }
+  .form-submit {
+    @apply w-full bg-button text-button-ink md:w-auto;
+    &:disabled {
+      @apply cursor-default opacity-60;
+    }
+  }
+  .form-secondary {
+    @apply border border-line-strong hover:bg-hover;
+  }
+  /* 設定 */
+  .settings {
+    @apply mx-auto max-w-[860px] px-4 pt-3.5 pb-12 text-[13px] leading-[1.7] md:px-6;
+    zoom: var(--text-zoom);
+    & h2 {
+      @apply mb-1.5 pl-3.5 text-[19px] font-semibold text-bright;
+    }
+    & section + section {
+      @apply mt-6;
+    }
+    & :is(select, .settings-search) {
+      @apply h-11 rounded border border-field-line bg-input px-3 text-ink md:h-8;
+      font-size: var(--input-size);
+      @media (width >= 48rem) and (pointer: fine) {
+        font-size: inherit;
+      }
+    }
+  }
+  .settings-search {
+    @apply block w-full;
+    &::placeholder {
+      @apply text-muted opacity-100;
+    }
+  }
+  .settings-body {
+    @apply mt-5 grid gap-7 md:grid-cols-[8.5rem_1fr];
+    & nav button {
+      @apply block py-1 text-muted hover:text-bright;
+    }
+  }
+  /* 変えた設定には、左に線を引く */
+  .setting {
+    @apply mb-1 border-l-2 border-transparent px-3 pt-2 pb-3.5;
+    &[data-changed='true'] {
+      @apply border-line-active;
+    }
+    & h3 {
+      @apply font-semibold text-bright;
+    }
+    & select {
+      @apply mt-2 w-80 max-w-full;
+    }
+  }
+  .setting-check {
+    @apply mt-1 flex gap-2.5 max-md:py-2;
+    & input {
+      @apply mt-0.5 size-[18px] shrink-0;
+      accent-color: var(--color-line-active);
+    }
+  }
+  .learning-list > li {
+    @apply my-6;
+    & h2 {
+      @apply mt-0;
+    }
+  }
+}
+
+/* 色だけを消す。文字の上にあるときは、下の文字がそのまま見える */
+@keyframes cursor-blink {
+  50% {
+    background: transparent;
+    color: var(--color-ink);
+  }
+}
+
+@keyframes terminal-rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

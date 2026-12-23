@@ -2,12 +2,6 @@
 import { SETTINGS_FILE } from './settings';
 import { scriptFile, SCRIPTS } from './terminal/scripts';
 
-/**
- * エディタの画面を置く住所。作っている間は仮の住所に置き、公開のときに空にする。
- * 仮の間は本番に出ない（next.config.ts の pageExtensions）
- */
-export const EDITOR_BASE = '/editor';
-
 export type Language = 'markdown' | 'yaml' | 'json' | 'python' | 'docker' | 'typescript' | 'text';
 
 /** linter や型の検査が見つけたことにする問題。`text` は、その行の中で波線を引く所 */
@@ -40,17 +34,11 @@ export function toPath(file: string): string {
   return `/${name.includes('/') ? name : name.toLowerCase()}`;
 }
 
-/** 画面のリンクに使う住所。仮の置き場所を頭に付ける */
-export function toHref(path: string): string {
-  if (path === '/') return EDITOR_BASE || '/';
-  return `${EDITOR_BASE}${path}`;
-}
+/** ブラウザの住所を、ファイルの住所にそろえる。`/readme` は `/` と同じファイル */
+export const fromPathname = (pathname: string) => (pathname === '/readme' ? '/' : pathname);
 
-/** ブラウザの住所から、仮の置き場所を外す。`/readme` は `/` と同じファイル */
-export function fromPathname(pathname: string): string {
-  const path = pathname.slice(EDITOR_BASE.length) || '/';
-  return path === '/readme' ? '/' : path;
-}
+/** 文書の中のリンクを住所にする。外のサイトへのリンクは `null` */
+export const linkToPath = (href: string) => (href.startsWith('https://') ? null : toPath(href));
 
 export function languageOf(file: string): Language {
   if (file.endsWith('.md')) return 'markdown';
