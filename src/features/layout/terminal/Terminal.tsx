@@ -14,7 +14,6 @@ import {
   useState,
 } from "react";
 
-import { CLARITY_MASK } from "@/components/ui/clarity-marks";
 import { FILES, languageOf } from "@/domain/files";
 import { playSource } from "@/domain/play-sources";
 import { settingsSource } from "@/domain/settings";
@@ -288,8 +287,6 @@ export function Terminal(props: Props) {
     <div className="terminal" {...focusFallback}>
       <div
         ref={box}
-        // 打ったコマンドが、行としてここに残る
-        {...CLARITY_MASK}
         className="terminal-scroll"
         onScroll={onScroll}
         onClick={(event) => {

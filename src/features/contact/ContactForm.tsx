@@ -1,5 +1,6 @@
 "use client";
-// 仕様: SCR-contact
+// 仕様: SCR-contact, SCR-legal
+// 設計: ARC-guards
 import {
   useEffect,
   useRef,
@@ -145,6 +146,7 @@ export function ContactForm({ onSend }: Props) {
 
   if (phase === "sent") {
     return (
+      // 「もう1件書く」で同じ箱を使い回すので、ここでも印を外さない
       <div ref={root} {...CLARITY_MASK}>
         <div
           className="contact-result"

@@ -7,7 +7,6 @@ import {
   useEffect,
 } from "react";
 
-import { CLARITY_MASK } from "@/components/ui/clarity-marks";
 import { JOKE_BUTTON } from "@/domain/terminal/input";
 
 type ChipProps = {
@@ -61,8 +60,6 @@ export function Candidates(props: Props) {
   return (
     <div
       ref={ref}
-      // 打った文字に合わせて変わるので、何を打ったかが分かる
-      {...CLARITY_MASK}
       role="group"
       aria-label="コマンドの候補"
       className="terminal-chips"

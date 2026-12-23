@@ -24,11 +24,3 @@ test("文字を打つ欄には、打った文字を Clarity に送らない印�
   expect(fields).toHaveLength(1);
   expect(fields?.[0]).toContain('data-private="secret"');
 });
-
-test.each(["terminal-scroll", "terminal-chips"])(
-  "打った文字が欄の外に出る %s は、Clarity の記録で伏せる",
-  (name) => {
-    const tag = markup.match(new RegExp(`<div[^>]*class="${name}"[^>]*>`))?.[0];
-    expect(tag).toContain('data-clarity-mask="true"');
-  },
-);

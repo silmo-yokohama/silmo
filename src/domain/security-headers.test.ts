@@ -23,15 +23,24 @@ test("品質の目標と設計書に並べたヘッダーが、全部ある", ()
   ]);
 });
 
-test("外のサイトを1つも認めない", () => {
-  const sources = policy(false)
-    .split("; ")
-    .flatMap((directive) => directive.split(" ").slice(1));
-
+test("認める外のサイトは、Microsoft Clarity の分だけにする", () => {
   // 引用符で囲むのは、自分のサイトや「なし」を指す決まった語。data: は、ページに直接書いた画像
-  expect(
-    sources.filter((s) => !/^'[a-z-]+'$/.test(s) && s !== "data:"),
-  ).toEqual([]);
+  const outside = Object.fromEntries(
+    policy(false)
+      .split("; ")
+      .map((directive) => directive.split(" "))
+      .map(([name, ...sources]) => [
+        name,
+        sources.filter((s) => !/^'[a-z-]+'$/.test(s) && s !== "data:"),
+      ])
+      .filter(([, sources]) => sources?.length),
+  );
+
+  expect(outside).toEqual({
+    "script-src": ["https://*.clarity.ms"],
+    "img-src": ["https://*.clarity.ms", "https://c.bing.com"],
+    "connect-src": ["https://*.clarity.ms", "https://c.bing.com"],
+  });
 });
 
 test("書いていない種類のものは、自分のサイトからだけ読み込める", () => {

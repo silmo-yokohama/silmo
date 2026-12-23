@@ -20,11 +20,11 @@
 | microCMS のサービスの名前（`MICROCMS_SERVICE_DOMAIN`）                    | Vercel の環境変数                               | microCMS の住所。秘密ではない                                                                                                                        | サービスを変えたときだけ                                                |
 | Claude 用の microCMS の API キー                                          | claude.ai のカスタムコネクタ                    | careers と sandboxes の取得、作成、更新。profile の取得、更新。どれも削除なし。問い合わせには付けない。メディアやメンバーなどの管理の API も付けない | [Claude 用のキー](runbook.md#claude-用の-microcms-の-api-キー)          |
 | microCMS の Webhook のシークレット（`MICROCMS_WEBHOOK_SECRET`）           | microCMS の Webhook の設定と、Vercel の環境変数 | API-revalidate の署名を確かめる                                                                                                                      | [Webhook のシークレット](runbook.md#microcms-の-webhook-のシークレット) |
-| Microsoft Clarity のプロジェクトの ID（`NEXT_PUBLIC_CLARITY_PROJECT_ID`） | Vercel の環境変数                               | 画面の使われ方の記録。画面に出るので秘密ではない。消すと Clarity が止まる                                                                            | プロジェクトを変えたときだけ                                            |
+| Microsoft Clarity のプロジェクトの ID（`NEXT_PUBLIC_CLARITY_PROJECT_ID`） | Vercel の環境変数                               | 画面の使われ方の記録。画面に出るので秘密ではない。消して組み立て直すと、Clarity が止まる                                                             | [解析の設定](runbook.md#公開の前に解析の設定をする)                     |
 
 - 手元で動かすときは、`.env.local` に、同じ名前で書く。鍵を入れ替えたら、ここも書き直す
 - 鍵なしで動かすときは、`USE_SAMPLE_CONTENT=1` を付けると、架空の見本が出る（`USE_SAMPLE_CONTENT=1 npm run dev`）。Vercel には置かない
-- ステータスバーに出すブランチとコミットは、Vercel が自動で入れる環境変数（`VERCEL_GIT_COMMIT_REF` と `VERCEL_GIT_COMMIT_SHA`）から取る。Vercel のプロジェクトの設定で自動の環境変数を切ると、どちらも `local` と出る
+- ステータスバーに出すブランチとコミットは、Vercel が自動で入れる環境変数（`VERCEL_GIT_COMMIT_REF` と `VERCEL_GIT_COMMIT_SHA`）から取る。本番かどうかも、自動の環境変数（`VERCEL_ENV`）から見分ける。Vercel のプロジェクトの設定で自動の環境変数を切ると、ブランチとコミットは `local` と出る。解析は止まり、問い合わせも残らない
 - 問い合わせのボットの判定は、Vercel の OIDC のトークンを使う。Vercel のプロジェクトの設定で OIDC を切ると、問い合わせが全部断られる
 - データを消したいときは、持ち主が microCMS の管理画面で消す
 - microCMS の中身の控えは、月1回、Claude が取る。careers、sandboxes、profile を、非公開リポジトリ career-log に置く。問い合わせは、個人情報の置き場所を増やさないために取らない

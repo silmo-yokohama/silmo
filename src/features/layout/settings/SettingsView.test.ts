@@ -1,4 +1,5 @@
 // 仕様: SCR-settings, SCR-legal
+// 設計: ARC-guards
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, expect, test, vi } from "vitest";

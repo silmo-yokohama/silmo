@@ -1,5 +1,6 @@
 "use client";
-// 仕様: SCR-settings
+// 仕様: SCR-settings, SCR-legal
+// 設計: ARC-guards
 import { useId, useState } from "react";
 
 import { CLARITY_SECRET } from "@/components/ui/clarity-marks";
