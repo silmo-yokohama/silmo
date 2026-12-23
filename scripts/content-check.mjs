@@ -2,6 +2,7 @@
  * 確かめ用（main には入れない）。
  * ビルドでできたページと、公開中のコンテンツを、ビルドの記録に書き出す。
  * 鍵の値と、問い合わせは扱わない。
+ * 見比べの記録: 2回目は、経歴に終わった月（end）を足したあと。
  */
 import { lstatSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
