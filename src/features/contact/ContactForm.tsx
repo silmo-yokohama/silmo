@@ -14,6 +14,7 @@ import {
   CONTACT_LABELS,
   CONTACT_SUBJECTS,
   CONTACT_USE,
+  FAILURE_TITLES,
   MESSAGE_MAX,
   REPLY_WITHIN,
   TRAP_FIELD,
@@ -46,15 +47,23 @@ const useReady = () =>
 const idOf = (field: ContactField) => `contact-${field}`;
 const errorIdOf = (field: ContactField) => `${idOf(field)}-error`;
 
-/** 入力欄に共通の、値と、直してほしい理由とのつながり */
-const bind = (field: ContactField, { values, errors }: ContactState) => ({
+const COUNT_ID = "contact-count";
+
+/** 入力欄に共通の、値と、直してほしい理由とのつながり。`note` は、欄に添える文の ID */
+const bind = (
+  field: ContactField,
+  { values, errors }: ContactState,
+  note?: string,
+) => ({
   ...CLARITY_SECRET,
   id: idOf(field),
   name: field,
   value: values[field],
   required: true,
   "aria-invalid": errors[field] !== undefined,
-  "aria-describedby": errors[field] ? errorIdOf(field) : undefined,
+  "aria-describedby":
+    [errors[field] && errorIdOf(field), note].filter(Boolean).join(" ") ||
+    undefined,
   onChange: (event: { target: { value: string } }) =>
     editContact(field, event.target.value),
 });
@@ -116,7 +125,11 @@ export function ContactForm({ onSend }: Props) {
       root.current?.querySelector<HTMLElement>('[aria-invalid="true"]') ??
       root.current?.querySelector<HTMLElement>(".contact-result") ??
       root.current?.querySelector<HTMLElement>("input");
-    target?.focus();
+    if (!target) return;
+    // 任せると、低い画面で、項目の名前や見出しが上に隠れることがある。先頭をそろえて見せる
+    target.focus({ preventScroll: true });
+    const block = target.closest(".contact-row") ?? target;
+    block.scrollIntoView({ block: "start" });
   }, [attempts]);
 
   const submit = (event: FormEvent) => {
@@ -191,8 +204,8 @@ export function ContactForm({ onSend }: Props) {
             </select>
           </Row>
           <Row field="message" errors={errors}>
-            <textarea {...bind("message", state)} rows={8} />
-            <p className="contact-count">
+            <textarea {...bind("message", state, COUNT_ID)} rows={8} />
+            <p id={COUNT_ID} className="contact-count">
               {state.values.message.trim().length} / {MESSAGE_MAX}文字
             </p>
           </Row>
@@ -223,11 +236,7 @@ export function ContactForm({ onSend }: Props) {
             role="alert"
           >
             <p>
-              <strong>
-                {phase === "failed"
-                  ? "✗ 送れませんでした"
-                  : "? 届いたか確かめられませんでした"}
-              </strong>
+              <strong>{FAILURE_TITLES[phase]} </strong>
             </p>
             <p>{state.message}</p>
           </div>

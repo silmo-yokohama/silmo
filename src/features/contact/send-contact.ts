@@ -27,14 +27,28 @@ const MESSAGES: Record<number, string> = {
 const SERVER_ERROR = `サーバーから、いつもと違う返事が来ました。${KEPT}少し待ってから、もう一度お試しください。`;
 const NOT_SENT = `送る準備ができず、まだ送れていません。${KEPT}つながっているのを確かめて、もう一度お試しください。それでも送れなければ、広告を止める拡張機能を切ると送れることがあります。`;
 const NETWORK_ERROR = `返事が来る前に、通信が止まりました。${KEPT}つながっているのを確かめて、もう一度お試しください。`;
-/** ボットの判定が答えを返さずに止まったときも、ここに来る。そのときは拡張機能が原因のことがある */
-const TIMEOUT_ERROR = `待っても返事が来なかったので、いったん止めました。${KEPT}つながっているのを確かめて、もう一度お試しください。それでも同じなら、広告を止める拡張機能を切ると送れることがあります。`;
+const TIMEOUT_ERROR = `待っても返事が来なかったので、いったん止めました。${KEPT}つながっているのを確かめて、もう一度お試しください。`;
 
-/** 送り終わるのを待つ上限（ミリ秒）。サーバーが microCMS に書く時間より、十分に長くした */
+/** 送り終わるのを待つ上限（ミリ秒）。サーバーが止まるまでの時間（route.ts の maxDuration）より長くした */
 const TIMEOUT = 20_000;
 
 /** BotID が差し込むスクリプトの住所の終わり */
 const BOT_SCRIPT = 'script[src*="/a-4-a/c.js"]';
+
+/** 本当に送り始めた通信の、打ち切りの印 */
+const started = new WeakSet<AbortSignal>();
+
+/**
+ * 送り始めたことが分かるように、`fetch` を包む。BotID は、判定が済むと、差し替える前の `fetch` で送る。
+ * BotID より先に包んでおくと、判定の途中で止まったのか、送ったあとなのかを見分けられる
+ */
+function watchFetch() {
+  const original = globalThis.fetch;
+  globalThis.fetch = (input, init) => {
+    if (init?.signal) started.add(init.signal);
+    return original(input, init);
+  };
+}
 
 let botCheck: Promise<void> | undefined;
 
@@ -44,7 +58,8 @@ let botCheck: Promise<void> | undefined;
  */
 function prepareBotCheck(): Promise<void> {
   botCheck ??= import("botid/client/core")
-    .then(({ initBotId }) =>
+    .then(({ initBotId }) => {
+      watchFetch();
       initBotId({
         protect: [
           {
@@ -53,8 +68,8 @@ function prepareBotCheck(): Promise<void> {
             advancedOptions: { checkLevel: "basic" },
           },
         ],
-      }),
-    )
+      });
+    })
     .catch((error) => {
       // 次に送るときに、読み込みからやり直す
       botCheck = undefined;
@@ -88,10 +103,8 @@ export async function sendContact(
       once: true,
     });
   });
-  let prepared = false;
   const post = async () => {
     await prepareBotCheck();
-    prepared = true;
     return fetch(ENDPOINT, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -118,12 +131,10 @@ export async function sendContact(
       message,
       ...(response.status === 400 && { errors: readErrors(body) }),
     };
-  } catch (error) {
+  } catch {
     // 読み込みに失敗したスクリプトが残っていると、BotID は読み込めたと思って待ち続ける
     document.querySelector(BOT_SCRIPT)?.remove();
-    // 判定のスクリプトが止められたとき、BotID は Error ではなく Event を投げる。本文はまだ送っていない
-    if (!prepared || error instanceof Event)
-      return { type: "failed", message: NOT_SENT };
+    if (!started.has(signal)) return { type: "failed", message: NOT_SENT };
     return {
       type: "unknown",
       message: signal.aborted ? TIMEOUT_ERROR : NETWORK_ERROR,

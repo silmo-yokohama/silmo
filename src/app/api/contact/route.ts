@@ -5,6 +5,12 @@ import { checkBotId } from "botid/server";
 import { createContact, storesContacts } from "@/data/contacts";
 import { readContact } from "@/domain/contact";
 
+/**
+ * 判定か microCMS が答えないときに止まるまでの秒数。画面が待つ上限（20秒）より短くする。
+ * 画面があきらめたあとに書けて、送り直した分と2件になるのを減らすため
+ */
+export const maxDuration = 15;
+
 /** 問い合わせを受け取る。`stored` は、本当に残したか。プレビューと手元では残さない */
 export async function POST(request: Request): Promise<Response> {
   try {

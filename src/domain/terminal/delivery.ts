@@ -1,4 +1,5 @@
 // 仕様: SCR-contact
+import { FAILURE_TITLES } from "../contact";
 import { type OutputLine, text } from "./lines";
 
 /** 送った結果。`trial` は、プレビューで試しただけで残していないもの。`unknown` は、届いたか分からないもの */
@@ -52,6 +53,6 @@ export const OUTCOME_LINES: Record<Outcome, OutputLine> = {
     "✔ 送信の試しが済みました。プレビューなので、どこにも届いていません",
     "muted",
   ),
-  failed: text("✗ 送れませんでした", "error"),
-  unknown: text("? 届いたか確かめられませんでした", "error"),
+  failed: text(FAILURE_TITLES.failed, "error"),
+  unknown: text(FAILURE_TITLES.unknown, "error"),
 };

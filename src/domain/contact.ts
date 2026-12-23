@@ -126,6 +126,12 @@ export function readContact(body: unknown): ContactRequest {
   return { type: "valid", contact: { ...values, subject } };
 }
 
+/** 送れたと言えないときの見出し。フォームとターミナルの両方に出す */
+export const FAILURE_TITLES = {
+  failed: "✗ 送れませんでした",
+  unknown: "? 届いたか確かめられませんでした",
+} as const;
+
 /** 返事までの目安。フォームの前と、送ったあとの両方に出す */
 export const REPLY_WITHIN = "通常2営業日以内";
 

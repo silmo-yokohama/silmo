@@ -195,12 +195,37 @@ test.each([
   },
 );
 
+/** BotID と同じように `fetch` を差し替え、判定が済んでから本当に送る */
+const judgeBefore = (judge: () => Promise<void>) =>
+  initBotId.mockImplementationOnce(() => {
+    const original = globalThis.fetch;
+    vi.stubGlobal("fetch", async (...args: Parameters<typeof fetch>) => {
+      await judge();
+      return original(...args);
+    });
+  });
+
 test("判定のスクリプトが止められたら、まだ送れていないと伝える", async () => {
   // BotID は、スクリプトを読み込めないと Event を投げる
-  fetchMock.mockRejectedValue(new Event("error"));
+  judgeBefore(() => Promise.reject(new Event("error")));
   fill();
   expect(await store.submitContact()).toBe("failed");
   expect(store.getContactState().message).toContain("まだ送れていません");
+  expect(fetchMock).not.toHaveBeenCalled();
+});
+
+test("判定が答えないまま時間が過ぎたら、届いたかもしれないとは言わず、まだ送れていないと伝える", async () => {
+  const timer = new AbortController();
+  vi.spyOn(AbortSignal, "timeout").mockReturnValue(timer.signal);
+  const judge = vi.fn(() => new Promise<void>(() => {}));
+  judgeBefore(judge);
+  fill();
+  const sent = store.submitContact();
+  await vi.waitFor(() => expect(judge).toHaveBeenCalled());
+  timer.abort();
+  expect(await sent).toBe("failed");
+  expect(store.getContactState().message).toContain("まだ送れていません");
+  expect(fetchMock).not.toHaveBeenCalled();
 });
 
 test("判定の用意に失敗したら、送らずに伝え、次に送るときにやり直す", async () => {
