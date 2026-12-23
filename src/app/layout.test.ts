@@ -4,7 +4,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
-import { CONSOLE_NOTE, HTML_COMMENT } from "@/domain/about-files";
+import { CONSOLE_SCRIPT, HTML_COMMENT } from "@/domain/about-files";
 
 import RootLayout from "./layout";
 
@@ -42,5 +42,5 @@ test("Clarity のプロジェクトの ID を、環境変数から渡す", async
 test("ソースを見に来た人へのコメントと、コンソールのひとことを、ページの頭に入れる", async () => {
   const [head] = (await draw()).split("</head>");
   expect(head).toContain(HTML_COMMENT);
-  expect(head).toContain(`console.log(${JSON.stringify(CONSOLE_NOTE)})`);
+  expect(head).toContain(CONSOLE_SCRIPT);
 });

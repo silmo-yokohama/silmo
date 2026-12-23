@@ -35,7 +35,7 @@ describe("soreppoi.py", () => {
     expect(text).toContain("cannot remove /var/log/auth.log");
     expect(lines.slice(-3)).toMatchObject([
       { command: "code README.md" },
-      { command: "works", text: "works/（業務経歴11件）" },
+      { command: "code works/", text: "works/（業務経歴11件）" },
       { command: "code skills.yml" },
     ]);
   });

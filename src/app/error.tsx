@@ -1,9 +1,11 @@
 "use client";
 // 仕様: SCR-common
+// 設計: ARC-pages
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useContext, useEffect, useEffectEvent } from "react";
 
+import { LOAD_FAILURE, RETRY } from "@/domain/failure";
 import { text } from "@/domain/terminal/lines";
 import { ReloadContext } from "@/features/layout/reload";
 import { usePrint } from "@/features/layout/terminal/usePrint";
@@ -31,7 +33,7 @@ function RetryLink({ path }: { path: string }) {
         shown.reload();
       }}
     >
-      もう一度試す
+      {RETRY}
     </Link>
   );
 }
@@ -47,8 +49,8 @@ export default function ErrorPage({ error, reset }: Props) {
     const reload = () =>
       startReload(() => {
         // 戻る・進むの途中なら、住所がもう離れている。戻り先を履歴から消さないように足す
-        const move = window.location.pathname === pathname ? "replace" : "push";
-        router[move](pathname, { scroll: false });
+        const here = window.location.pathname === pathname;
+        router[here ? "replace" : "push"](pathname, { scroll: false });
         reset();
       });
     shown = { path: pathname, reload };
@@ -71,8 +73,8 @@ export default function ErrorPage({ error, reset }: Props) {
 
   return (
     <article className="preview">
-      <h1>読み込めませんでした</h1>
-      <p>通信か、データの置き場所で問題が起きています。</p>
+      <h1>{LOAD_FAILURE.title}</h1>
+      <p>{LOAD_FAILURE.reason}</p>
       <RetryLink path={pathname} />
     </article>
   );

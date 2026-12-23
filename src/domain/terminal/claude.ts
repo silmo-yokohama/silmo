@@ -28,7 +28,7 @@ export function sessionLimit(now: Date): string {
 /** 考えている間に出す言葉。本物の Claude Code が出すものから選んだ */
 const THOUGHTS = [
   "Pondering",
-  "Sussing",
+  "Cerebrating",
   "Moonwalking",
   "Noodling",
   "Combobulating",

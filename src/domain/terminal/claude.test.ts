@@ -42,14 +42,17 @@ describe("claude", () => {
     expect(result.play?.steps.at(-1)).toMatchObject({ line: refused });
   });
 
-  test.each(["claude --model opus", 'claude --model "opus"', "claude -c"])(
-    "%s は、送る文がないので起動するだけ",
-    (input) => {
-      const result = run(input, "container");
-      expect(result.shell).toEqual({ place: "claude" });
-      expect(result.play).toBeUndefined();
-    },
-  );
+  test.each([
+    "claude --model opus",
+    'claude --model "opus"',
+    "claude -c",
+    "claude --version",
+    "claude --help",
+  ])("%s は、送る文がないので起動するだけ", (input) => {
+    const result = run(input, "container");
+    expect(result.shell).toEqual({ place: "claude" });
+    expect(result.play).toBeUndefined();
+  });
 
   test.each([
     ['claude "git add -p の使い方"', "git add -p の使い方"],

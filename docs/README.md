@@ -11,4 +11,5 @@
 | [decisions/](decisions/)     | 決定記録。なぜそう決めたか                                                                                                                                      |
 | [roadmap.md](roadmap.md)     | 作る順番、確かめること、未決のこと、ゴール、タスクと受け入れ条件、いつまでに何が要るか                                                                          |
 | [development/](development/) | このリポジトリの進め方と版の決まり（workflow）、検査とテスト（quality）                                                                                         |
+| [images/](images/)           | リポジトリの README に出す画面の画像。中身は架空の見本で撮る                                                                                                    |
 | [operations/](operations/)   | 使っているサービス、鍵の置き場所、自動で動くもの、お金（environments）、前の版に戻す、経歴を足す、控えを取る、鍵を入れ替える、解析と監視を始める手順（runbook） |

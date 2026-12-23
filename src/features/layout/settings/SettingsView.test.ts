@@ -24,7 +24,9 @@ afterEach(() => vi.resetAllMocks());
 /** 見出しの文字だけを、並んだ順に返す */
 const headings = (markup: string) =>
   [...markup.matchAll(/<h([23])[^>]*>(.*?)<\/h\1>/g)].map(
-    ([, level, inner = ""]) => `${level} ${inner.replace(/<[^>]*>/g, "")}`,
+    ([, level, inner = ""]) =>
+      // タグの外にある文字だけをつなぐ
+      `${level} ${[...inner.matchAll(/(?:^|>)([^<]*)/g)].map(([, words]) => words).join("")}`,
   );
 
 test("文字を打つ欄には、打った文字を Clarity に送らない印がある", () => {

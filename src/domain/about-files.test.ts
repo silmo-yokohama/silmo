@@ -1,9 +1,11 @@
 // 仕様: SCR-common, OVW-promises
 // 設計: ARC-guards
-import { describe, expect, test } from "vitest";
+import { runInNewContext } from "node:vm";
+
+import { describe, expect, test, vi } from "vitest";
 
 import {
-  CONSOLE_NOTE,
+  CONSOLE_SCRIPT,
   HTML_COMMENT,
   humansTxt,
   securityTxt,
@@ -47,9 +49,13 @@ test("HTML のコメントは、リポジトリの住所まで1つのコメン�
   expect(HTML_COMMENT).toContain(REPOSITORY);
 });
 
-test("コンソールのひとことで、help とリポジトリの住所を伝える", () => {
-  expect(CONSOLE_NOTE).toMatch(/ターミナルで help /);
-  expect(CONSOLE_NOTE).toContain(REPOSITORY);
+test("コンソールのひとことは1回だけ出し、help とリポジトリの住所を伝える", () => {
+  const log = vi.fn();
+  runInNewContext(CONSOLE_SCRIPT, { console: { log } });
+
+  expect(log).toHaveBeenCalledTimes(1);
+  expect(log).toHaveBeenCalledWith(expect.stringMatching(/ターミナルで help /));
+  expect(log).toHaveBeenCalledWith(expect.stringContaining(REPOSITORY));
 });
 
 test("どれにも、メールアドレスを書かない", () => {
@@ -57,7 +63,7 @@ test("どれにも、メールアドレスを書かない", () => {
     securityTxt(BUILT_AT),
     humansTxt("handle", BUILT_AT),
     HTML_COMMENT,
-    CONSOLE_NOTE,
+    CONSOLE_SCRIPT,
   ];
   expect(texts.join("\n")).not.toContain("@");
 });

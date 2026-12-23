@@ -51,7 +51,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       # gitleaks-action は PR の先頭の 30 件のコミットしか調べないので、版を固定した gitleaks 本体を直接動かす。
-      # 落とした本体は、リリースの checksums.txt に載っている SHA-256 と同じかを確かめてから使う（DEP-04 の考え方）
+      # 落とした本体は、リリースの checksums.txt に載っている SHA-256 と同じかを確かめてから使う（DEP-01）
       - name: gitleaks を入れる
         env:
           GITLEAKS_VERSION: 8.24.3

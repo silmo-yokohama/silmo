@@ -195,7 +195,7 @@ export function soreppoi(data: TerminalData, random: () => number): Step[] {
   say("[+] MISSION COMPLETE", "ok", 300);
   for (const [text, command] of [
     [`${FILES.readme}（プロフィール）`, `code ${FILES.readme}`],
-    [`works/（業務経歴${data.works.length}件）`, "works"],
+    [`works/（業務経歴${data.works.length}件）`, "code works/"],
     [`${FILES.skills}（スキル）`, `code ${FILES.skills}`],
   ] as const) {
     put(row("loot", text, command), 120);

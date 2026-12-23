@@ -3,9 +3,10 @@
 # AI レビューは、PR の base のコミットのこの一覧で判定し、まとめ役はそこに足すことだけができる。
 # このファイルを変える PR は、ここに書かなくても OK が要る（dev-guideline の APV-06）。
 approval:
-  # tailwindcss は、画面を作るタスクで入れる。入れるときにこの一覧を変えなくて済むように、先に書いておく
   - item: APV-01 仕様と画面（画面を描く部品の大きい版上げ）
     major-bump: [next, react, react-dom, tailwindcss, "@tailwindcss/*"]
+  - item: APV-01 仕様と画面（プライバシーポリシーと利用規約の文）
+    paths: [src/domain/legal.ts, src/app/privacy/, src/app/terms/]
   # データベースはない。microCMS の項目の形を、これに当てる
   - item: APV-02 データベースの形（microCMS の項目）
     paths: [docs/design/data.md]
@@ -15,8 +16,10 @@ approval:
     except-dependabot: true
   - item: APV-04 部品と参照先（AI レビューの呼び出し先）、APV-06 AI の裁量を広げる変更（AI レビューへの案内）
     paths: [.github/workflows/ai-review.yml, .github/ai-review.md]
-  - item: APV-06 AI の裁量を広げる変更（OK の当てはめと、PR のひな形の OK の欄）
+  - item: APV-06 AI の裁量を広げる変更（作業する AI の案内、OK の当てはめ、PR のひな形の OK の欄）
     paths:
+      - AGENTS.md
+      - CLAUDE.md
       - .github/pull_request_template.md
       - docs/development/workflow.md
   - item: APV-05 安全を弱める変更（CI の設定と検査の決まり）
@@ -41,12 +44,14 @@ approval:
       - docs/specs/screens/contact.md
       - docs/design/architecture.md
       - docs/operations/environments.md
+      - docs/operations/runbook.md
   - item: APV-05 安全を弱める変更（作業する AI の権限）
     paths: [.claude/, docs/development/quality.md]
 reviewers:
   # 汎用はいつも回すので書かない。書いた担当は、どれかのパターンに当たるファイルが変わったら回す
   security:
     - src/
+    - scripts/
     - .claude/
     - .githooks/
     - .github/
@@ -55,8 +60,14 @@ reviewers:
     - package.json
     - package-lock.json
   performance: [src/, public/, next.config.ts]
-  test: ["src/**/*.ts", "src/**/*.tsx", ".claude/hooks/", .githooks/]
-  refactoring: ["src/**/*.ts", "src/**/*.tsx"]
+  test:
+    - "src/**/*.ts"
+    - "src/**/*.tsx"
+    - tests/
+    - scripts/
+    - .claude/hooks/
+    - .githooks/
+  refactoring: ["src/**/*.ts", "src/**/*.tsx", scripts/]
 # dev-guideline の標準のルールを、このリポジトリで使わないときだけ書く。足す、変える、消す PR は OK が要る
 overrides:
   - rule: FLOW-03

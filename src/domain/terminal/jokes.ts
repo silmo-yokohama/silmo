@@ -1,6 +1,8 @@
 // 仕様: SCR-play
+import { REPLY_WITHIN } from "../contact";
 import { toYears } from "../experience";
 import { FILES } from "../files";
+import { SITE_HOST } from "../site";
 import { claude } from "./claude";
 import type { Result, Run } from "./commands";
 import { git } from "./git";
@@ -36,7 +38,7 @@ export const RANDOM_COMMANDS: readonly string[] = [
   "cd ..",
   "make coffee",
   "top",
-  "curl silmo.jp",
+  `curl ${SITE_HOST}`,
   "claude",
   ...SCRIPTS.map(({ file }) => scriptCommand(file)),
 ];
@@ -174,7 +176,7 @@ export const JOKES: readonly (readonly [string, Run])[] = [
       const host = args.find((arg) => /^[^-].*[a-z.]/i.test(arg)) ?? "silmo";
       return reply(
         text(`PING ${host} (yokohama): 56 data bytes`),
-        text("64 bytes from yokohama: time=当日〜翌営業日"),
+        text(`64 bytes from yokohama: time=${REPLY_WITHIN}`),
         row("contact", "返事はフォームからがいちばん確実です", "contact"),
       );
     },

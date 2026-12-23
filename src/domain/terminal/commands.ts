@@ -15,7 +15,7 @@ import { SITE_HOST, SITE_URL } from "../site";
 import { formatPeriod, toYearMonth } from "../year-month";
 import { welcome } from "./boot";
 import { chat } from "./claude";
-import { closest } from "./input";
+import { closest } from "./closest";
 import { catNda, catWithoutFile, JOKES, NDA_FILE } from "./jokes";
 import {
   COMMANDS,
@@ -325,17 +325,23 @@ const CONTAINER_COMMANDS = new Map<string, Run>([
   ],
 ]);
 
-function runOnHost(context: CommandContext, command: string): Result {
+function runOnHost(context: CommandContext, typed: string): Result {
   const { shell, data, motd } = context;
+  // 昔の書き方も、同じものとして受ける
+  const command = typed.replace(/^docker-compose\b/, "docker compose");
   const enter = row("中に入る", ENTER_COMMAND, ENTER_COMMAND);
   const next = shell.up ? enter : row("先に", UP_COMMAND, UP_COMMAND);
 
-  if (/^docker compose exec( silmo( (sh|bash))?)?$/.test(command)) {
+  if (
+    /^docker (compose )?exec( -\w+)*( silmo( (\/bin\/)?(sh|bash))?)?$/.test(
+      command,
+    )
+  ) {
     return shell.up
       ? { lines: welcome(data, motd), shell: { place: "container" } }
       : fail('service "silmo" is not running', next);
   }
-  if (/^docker compose up( -d)?$/.test(command)) {
+  if (/^docker compose up( -d| --detach)?$/.test(command)) {
     return {
       lines: shell.up ? [resourceLine("container", "Running")] : upLines(),
       shell: { up: true },
@@ -353,7 +359,7 @@ function runOnHost(context: CommandContext, command: string): Result {
       shell: { up: false },
     };
   }
-  if (/^docker (compose )?ps$/.test(command)) {
+  if (/^docker ((compose )?ps|container ls)( -a| --all)?$/.test(command)) {
     const silmo = `silmo   silmo:${data.build.version}    ${formatUp(data.careerMonths)}`;
     return {
       lines: [
@@ -365,6 +371,16 @@ function runOnHost(context: CommandContext, command: string): Result {
   const [name = ""] = command.split(" ");
   if (name === "exit") {
     return { lines: [text("これより外はありません。", "muted"), next] };
+  }
+  if (name === "docker") {
+    return fail(
+      `${command}: ここでは動きません`,
+      text(
+        "使えるのは compose up / compose exec / compose down / ps です。",
+        "muted",
+      ),
+      next,
+    );
   }
   const where =
     name === "silmo"

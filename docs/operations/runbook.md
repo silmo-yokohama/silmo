@@ -79,7 +79,7 @@
 - **使うとき:** 月に1回。microCMS の項目を消す前と、中身をまとめて書き換える前
 - **する人:** Claude
 
-無料のプランでは、消したり上書きしたりした中身を、前の版に戻せない。取るのは careers、sandboxes、profile の3つ。問い合わせは取らない。
+無料のプランでは、消したり上書きしたりした中身を、前の版に戻せない。取るのは careers、sandboxes、profile の3つ。問い合わせは、個人情報の置き場所を増やさないために取らない。
 
 1. コネクタで careers と sandboxes の全部の件と、profile を読む。項目は絞らない。件数は100を指定する。指定しないと、10件しか返らない
 2. 読んだままの JSON を、非公開リポジトリ career-log の `microcms-backup/{取った日}/` に置く。日は `2027-01-15` の形、名前は `careers.json`、`sandboxes.json`、`profile.json`。前の控えは消さない
@@ -89,6 +89,57 @@
 - **できたかの確かめ方:** careers と sandboxes の件数が、microCMS の返事にある全部の件数（`totalCount`）と同じになっている。profile に、[data.md](../design/data.md) の必ず入る項目が全部ある。contacts のファイルがない
 - **控えから戻すとき:** 戻す件と項目を持ち主に見せ、OK をもらってから、控えの値をコネクタで書く。消えた件は、同じコンテンツ ID で足す。個人開発は公開した順に並ぶので、控えの `publishedAt` も送る
 - **うまくいかないとき:** 100件を超えるか、一度に全部を読めない（「Bad Gateway」と出る）ときは、読み始める位置をずらして分けて読む。返事に `totalCount` が出ないときは、分けて読んで、0件になる所まで進める
+
+## 問い合わせに対応する
+
+- **使うとき:** 問い合わせのメールが届いたとき
+- **する人:** 持ち主。Claude は問い合わせを読まない
+
+対応状況の意味と、誰が何を決めるかは PRC-contact（[flows.md](../specs/flows.md)）にある。
+
+1. [microCMS の管理画面](https://app.microcms.io/) にサインインし、左の並びの「お問い合わせ」（`contacts`）を押して、届いた1件を開く
+2. 返事を送るかを決め、「対応状況」を選び直す。すぐに返せないなら「返信待ち」、送らないなら「対応済み」、自動送信や売り込みなら「スパム」にする
+3. 「対応日時」に今の日時を入れ、右上の「公開」を押す。もう公開済みなら「更新」と出る
+4. 返事は、届いたメールアドレスに、自分のメールから送る。送ったら、2 と 3 をもう一度行い、「対応済み」にする
+
+- **できたかの確かめ方:** 一覧に、対応状況が「未対応」と「返信待ち」の問い合わせがない
+- **うまくいかないとき:** メールが届いたのに一覧にないときは、並び順と絞り込みを外して探す
+
+## 問い合わせの回数の制限を置く
+
+- **使うとき:** 新しいサイトを公開するとき。Vercel のプロジェクトを作り直したとき
+- **する人:** 持ち主
+
+回数は SCR-contact（[contact.md](../specs/screens/contact.md)）の「スパム」にある。無料のプランで置けるのは1本だけ。
+
+1. [Vercel](https://vercel.com/dashboard) で silmo のプロジェクトを開き、左の並びの「Firewall」を押す
+2. 右上の「Configure」を押し、「+ New Rule」を押す
+3. 名前に `contact` と入れる。「If」の条件は「Request Path」「Equals」を選び、`/api/contact` と入れる
+4. 「Then」は「Rate Limit」を選ぶ。料金の説明が出たら、読んで「Continue」を押す。無料のプランでは請求は来ない
+5. 方式は「Fixed Window」、「Time Window」は 10 分（600秒）、「Request Limit」は 10、数える相手は「IP」にする。超えたときの動きは、はじめから選ばれている「Too Many Requests (429)」のままにする
+6. 「Save Rule」を押す。右上に出る「Review Changes」を押し、中身を見て「Publish」を押す
+
+- **できたかの確かめ方:** Claude に頼む。中身が空の要求を続けて送り、11回目が 429 で断られるのを見る。空の要求は断られるので、問い合わせは残らない
+- **うまくいかないとき:** 「+ New Rule」を押せなければ、前に作った決まりが残っている。それを開いて、3 からの形に直す
+
+## 開かれすぎたときに止める
+
+- **使うとき:** Vercel から使用量の知らせが来たとき。人とは思えない数で開かれ続けているとき
+- **する人:** 持ち主
+
+どちらのやり方も無料。1 で済めば、2 はしない。
+
+1. 開いてくる相手が決まっているとき
+   1. Vercel で silmo のプロジェクトを開き、左の並びの「Firewall」を押して、開いた数の多い IP アドレスを控える
+   2. 「Configure」を押し、「IP Blocking」の「+ Add IP」を押す。控えたアドレスを「IP Address Or CIDR」に、`silmo.jp` を「Host」に入れ、「Add IP Block Rule」を押す
+   3. 「Review Changes」を押し、「Publish」を押す
+2. 相手がばらばらのとき
+   1. 「Firewall」の画面の右上の点3つを押し、「Enable Attack Mode」を選ぶ
+   2. 「Enable for 1 Hour」を押す。続くようなら、横の矢印から6時間か24時間を選ぶ。時間が来ると自動で切れる
+
+- **できたかの確かめ方:** 「Firewall」の画面で、通した数が減っている。自分のブラウザで silmo.jp が開ける
+- **知っておくこと:** Attack Mode の間は、見る人に数秒の確かめの画面が出る。検索エンジンと microCMS の知らせは、そのまま通る
+- **うまくいかないとき:** 枠を使い切って止まったら、使えるようになるまで待つか、有料のプランにする（[お金](environments.md#お金)）
 
 ## アクセス解析と監視を始める
 
@@ -142,10 +193,15 @@ PC の Chrome で行う。広告を止める拡張機能は切っておく。
        `欄を変えた記録: 合計${total}件`,
      );
    };
-   const send = XMLHttpRequest.prototype.send;
+   const { open, send } = XMLHttpRequest.prototype;
+   XMLHttpRequest.prototype.open = function (method, url, ...rest) {
+     this.toClarity = new URL(url, location).host.endsWith(".clarity.ms");
+     open.call(this, method, url, ...rest);
+   };
    XMLHttpRequest.prototype.send = function (body) {
      send.call(this, body);
-     if (body) check(body).catch(() => console.log("読めない記録: NG"));
+     if (body && this.toClarity)
+       check(body).catch(() => console.log("読めない記録: NG"));
    };
    ```
 

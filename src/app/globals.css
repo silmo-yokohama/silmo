@@ -88,3 +88,10 @@
     animation-duration: 0.01ms !important;
   }
 }
+
+/* スマホで、ターミナルとブランチの一覧を、下からせり上げる */
+@keyframes rise {
+  from {
+    translate: 0 100%;
+  }
+}

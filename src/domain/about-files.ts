@@ -44,6 +44,9 @@ export const HTML_COMMENT = `<!--
 -->`;
 
 /** ブラウザのコンソールに出すひとこと。開発者ツールを開いた人に、ターミナルで遊べることを伝える */
-export const CONSOLE_NOTE = `画面の下のターミナルで help と打つと、使えるコマンドが出ます。
+const CONSOLE_NOTE = `画面の下のターミナルで help と打つと、使えるコマンドが出ます。
 ${SOURCE_NOTE}
 ${REPOSITORY_URL}`;
+
+/** ひとことを出すスクリプト。ページの頭に、そのまま書く */
+export const CONSOLE_SCRIPT = `console.log(${JSON.stringify(CONSOLE_NOTE)})`;

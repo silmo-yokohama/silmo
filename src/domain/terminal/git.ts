@@ -1,7 +1,8 @@
-// 仕様: SCR-play
+// 仕様: SCR-terminal, SCR-play
 import { BUGFIX_BRANCHES, filesOnlyOn } from "../branches";
 import { careerGraph, workBranch } from "../career-graph";
 import { workFile } from "../files";
+import { closest } from "./closest";
 import type { CommandContext, Result } from "./commands";
 import { error, muted, ok, row, type TerminalData, text } from "./lines";
 
@@ -107,6 +108,20 @@ function commit(data: TerminalData): Result {
   };
 }
 
+/** 知らない書き方のときに、使えるものとして並べる */
+const SUBCOMMANDS = [
+  "log",
+  "branch",
+  "checkout",
+  "status",
+  "blame",
+  "push",
+  "commit",
+];
+
+/** 並べないが、打てば返事がある。打ち間違いは、こちらも入れて探す */
+const UNLISTED = ["pull", "switch"];
+
 /** `git`。経歴のログとブランチ遊びのほかは、返事だけをする */
 export function git(
   { data }: CommandContext,
@@ -145,14 +160,16 @@ export function git(
       return { lines: [text("Already up to date.")] };
     case "commit":
       return commit(data);
-    default:
+    default: {
+      const guess = closest(sub, [...SUBCOMMANDS, ...UNLISTED]);
+      const command = ["git", guess, ...rest].join(" ");
       return {
         lines: [
           error(`git: '${sub}' is not a git command. See 'git --help'.`),
-          muted(
-            "使えるのは log / branch / checkout / status / blame / push / commit あたりです。",
-          ),
+          ...(guess ? [row("もしかして", command, command)] : []),
+          muted(`使えるのは ${SUBCOMMANDS.join(" / ")} あたりです。`),
         ],
       };
+    }
   }
 }

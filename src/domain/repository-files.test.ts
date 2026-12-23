@@ -8,6 +8,7 @@ test("package.json は、スキルを dependencies に並べ、版に経験年�
   const skills = [
     { name: "Next.js", level: 5 },
     { name: "Git / GitHub", level: 5 },
+    { name: "Docker", level: 3 },
     { name: "Go", level: 2 },
   ];
   expect(JSON.parse(packageSource(skills, 16))).toMatchObject({
@@ -16,6 +17,7 @@ test("package.json は、スキルを dependencies に並べ、版に経験年�
     dependencies: {
       "next.js": "^5.0.0",
       "git-github": "^5.0.0",
+      docker: "^3.0.0",
       go: "2.0.0-beta",
     },
   });

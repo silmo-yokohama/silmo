@@ -1,6 +1,7 @@
 // 仕様: SCR-common, SCR-readme, SCR-notfound
 import type { Metadata } from "next";
 
+import { NOT_FOUND } from "@/domain/failure";
 import { FILES, listPages } from "@/domain/files";
 import type { Profile } from "@/domain/profile";
 import { SHARE_SIZE } from "@/domain/share";
@@ -74,4 +75,4 @@ export function readmeMetadata({
 }
 
 /** ない住所。検索に出さない印は、404 を返すと Next.js が付ける */
-export const MISSING_METADATA: Metadata = { title: "ファイルが見つかりません" };
+export const MISSING_METADATA: Metadata = { title: NOT_FOUND };

@@ -190,6 +190,17 @@ export const README_GUIDE = [
   { file: FILES.learning, note: "学習の記録" },
 ] as const;
 
+/** 自己紹介の見出しとリンクの言葉 */
+export const README_LABELS = {
+  contact: "お問い合わせ",
+  skills: "使っている技術",
+  works: "最近の仕事",
+  allWorks: "業務経歴を全部見る",
+  hobbies: "趣味",
+  guide: "このサイトの歩き方",
+  changelog: "CHANGELOG",
+} as const;
+
 export const README_HINT =
   "ファイルを開くと、読みやすい「プレビュー」と、生の「ソース」を切り替えられます。下のターミナルでも同じことができます。";
 
@@ -210,14 +221,14 @@ export function readmeSource(
     `**${profile.fullName}（${profile.handle}）** / ${profile.title}`,
     [
       ...profile.links.map(({ label, url }) => `- ${label}: [${url}](${url})`),
-      `- [お問い合わせ](${FILES.contact})`,
+      `- [${README_LABELS.contact}](${FILES.contact})`,
     ],
     profile.bio,
     profile.aside,
     facts.map(({ label, value }) => `- ${label}: ${value}`),
     ...(skills.length > 0
       ? [
-          "## 使っている技術",
+          `## ${README_LABELS.skills}`,
           skills.map(
             (group) =>
               `- ${group.category}: ${group.skills.map(({ name }) => name).join(", ")}`,
@@ -227,23 +238,23 @@ export function readmeSource(
       : []),
     ...(recentWorks.length > 0
       ? [
-          "## 最近の仕事",
+          `## ${README_LABELS.works}`,
           recentWorks.map(workRow),
-          `[業務経歴を全部見る](${FILES.works})`,
+          `[${README_LABELS.allWorks}](${FILES.works})`,
         ]
       : []),
     ...(profile.hobbies.length > 0
       ? [
-          "## 趣味",
+          `## ${README_LABELS.hobbies}`,
           profile.hobbies.map(({ name, note }) =>
             bullet(`**${name}**: ${note}`),
           ),
         ]
       : []),
-    "## このサイトの歩き方",
+    `## ${README_LABELS.guide}`,
     README_GUIDE.map(({ file, note }) => `- [${file}](${file}): ${note}`),
     README_HINT,
-    "## CHANGELOG",
+    `## ${README_LABELS.changelog}`,
     ...releases.flatMap((release) => [
       `### v${release.version}（${release.date}）`,
       changeLines(release),

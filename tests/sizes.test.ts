@@ -7,18 +7,17 @@ import { expect, test } from "vitest";
 import { WIDE_SCREEN } from "@/components/ui/wide-screen";
 import { BODY_HEIGHT, INITIAL_TERMINAL_HEIGHT } from "@/domain/terminal-height";
 import { TREE_SHARE } from "@/domain/tree-width";
-
-import { TEXT_ZOOM } from "./settings/appearance-script";
+import { TEXT_ZOOM } from "@/features/layout/settings/appearance-script";
 
 const read = (path: string) =>
-  readFileSync(new URL(path, import.meta.url), "utf8");
+  readFileSync(new URL(`../src/${path}`, import.meta.url), "utf8");
 
 /** CSS から、1つのクラスの中身だけを取り出す */
 const rule = (css: string, name: string) =>
   css.split(`\n  .${name} {`)[1]?.split("\n  }")[0] ?? "";
 
-const frame = read("./frame.css");
-const terminal = read("./terminal/terminal.css");
+const frame = read("features/layout/frame.css");
+const terminal = read("features/layout/terminal/terminal.css");
 
 test("本文に残す高さは、ターミナルを動かせる範囲の計算と同じにする", () => {
   expect(rule(frame, "editor-pane")).toContain(
@@ -42,7 +41,7 @@ test("ターミナルの高さは、PC でもスマホでも、打つ行と候�
   }
 });
 
-const globals = read("../../app/globals.css");
+const globals = read("app/globals.css");
 
 test("選んだ文字の大きさを、本文、ソース、ターミナル、候補に効かせる", () => {
   expect(globals).toContain(`${TEXT_ZOOM}: 1;`);
@@ -85,7 +84,10 @@ test("文字を小さくしても、打つ欄は16px より小さくしない。
   expect(globals).toContain(
     "--input-size: calc(max(16px, 1rem) * var(--unshrink));",
   );
-  for (const css of ["./settings/settings.css", "../contact/contact.css"]) {
+  for (const css of [
+    "features/layout/settings/settings.css",
+    "features/contact/contact.css",
+  ]) {
     expect(read(css)).toContain("font-size: var(--input-size);");
   }
   const input = rule(terminal, "terminal-input");
@@ -101,7 +103,7 @@ test("文字を小さくしても、打つ欄は16px より小さくしない。
 });
 
 test("タブは、4文字の幅で見せる", () => {
-  expect(read("../../components/ui/code/code.css")).toContain("tab-size: 4;");
+  expect(read("components/ui/code/code.css")).toContain("tab-size: 4;");
 });
 
 test("ターミナルのいちばん低い高さは、見出し、1行分の出力、候補の1段と、上の線を足したものと同じにする", () => {
@@ -130,16 +132,14 @@ test("ツリーの幅の上限は、動かせる範囲の計算と同じにす�
 });
 
 test("PC とスマホの境目は、Tailwind の md と同じにする", () => {
-  const theme = read("../../../node_modules/tailwindcss/theme.css");
+  const theme = read("../node_modules/tailwindcss/theme.css");
   expect(/breakpoint-md: (\S+);/.exec(theme)?.[1]).toBe(WIDE_SCREEN);
 
   // CSS では md と max-md を使い、数字を書かない
-  const src = new URL("../../", import.meta.url);
+  const src = new URL("../src/", import.meta.url);
   const css = readdirSync(src, { recursive: true, encoding: "utf8" }).filter(
     (name) => name.endsWith(".css"),
   );
   expect(css).toContain("app/globals.css");
-  expect(
-    css.filter((name) => read(new URL(name, src).href).includes(WIDE_SCREEN)),
-  ).toEqual([]);
+  expect(css.filter((name) => read(name).includes(WIDE_SCREEN))).toEqual([]);
 });
