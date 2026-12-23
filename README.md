@@ -19,7 +19,7 @@ Node.js 24 が要る（版は [.nvmrc](.nvmrc)）。
 
 1. `npm ci --ignore-scripts`
 2. `npm run dev`
-3. `http://localhost:3000` を開く
+3. `http://localhost:3000` を開く。作り直しの途中なので、画面はまだなく、見つからないページが出る
 
 使う環境変数の名前は [鍵と変数の置き場所](docs/operations/environments.md#鍵と変数の置き場所) にある。手元では `.env.local` に書く。
 

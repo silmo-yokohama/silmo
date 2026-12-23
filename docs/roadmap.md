@@ -321,6 +321,7 @@
   - Android と、PC の Chrome、Edge、Firefox で、一通り触ってある
   - README に、画面の画像と「作り方と判断の理由」がある
   - 更新履歴に、v1.0.0 から v2.0.0 までの版が全部ある。客先の情報と、直していない弱点の中身が書かれていない
+  - `feat/rebuild` から main への PR が30コミットを超えていたら、鍵の混入を手元で全部のコミットに当て、0件になっている。CI は1つの PR で30コミットまでしか見ないため
   - `feat/rebuild` から main への PR に、AI レビューの「マージ可」が付いている。つなぐ前に `feat/rebuild` へ入れた分も、ここで全部見る
 - **やらないこと:** 新しい機能を足すこと。見つけた直しは、元のタスクの受け入れ条件に戻って直す。計画から変える直しは、[計画から変えるとき](#持ち主の-ok) のとおりに聞く
 - **触る場所:** 決めない（直すものによる）
@@ -389,6 +390,7 @@ OK ではなく、持ち主の権限がないとできない操作。5回にま�
 
 T17 で消すもの。消すと前の版のサイトには戻せない。T16 の受け入れ条件が全部そろってから頼む。
 
+- サイト用の API キーの、blogs を読む権限。前のサイトだけが使う
 - microCMS の careers、sandboxes、contacts の項目のうち、[data.md](design/data.md) の表にないもの。1つずつの名前は、T2 の一覧に書いておく
 - Vercel の環境変数のうち、新しいサイトが読まない `REVALIDATION_SECRET`、`DRAFT_SECRET`、`NEXT_PUBLIC_GA4_ID`
 - main 以外の古いブランチ
@@ -433,7 +435,7 @@ OK1 に含む、部品、通信、決まりのこと:
   - 文章の検査: `textlint`、`textlint-rule-preset-ai-writing`、`textlint-rule-preset-ja-technical-writing`
   - 共通の決まりの道具: `dev-guideline`。GitHub から、コミットで固定して入れる
 - **消す部品:** 前のサイトだけが使っていたもの
-- **使い続ける部品:** `microcms-js-sdk`、`tailwindcss`、`@microsoft/clarity`。使っていない部品を残さないように T1 でいったん外し、T3、T4、T13 で入れ直す
+- **使い続ける部品:** `microcms-js-sdk`、`tailwindcss`、`@tailwindcss/postcss`、`@microsoft/clarity`。使っていない部品を残さないように T1 でいったん外し、T3、T4、T13 で入れ直す
 - **GitHub 公式でない Action:** 鍵の混入を見る gitleaks の1つだけ。コミットで固定する
 - **外のサイトへの通信:** T13 で、Clarity の分だけを認める
 - **決まりの上書き:** 公開の切り替えまで、ブランチを main からではなく `feat/rebuild` から切る。`feat/rebuild` へは、文脈を知らない AI のレビューを通してから入れ、AI レビューの「マージ可」は main への PR でそろえる。理由は [決定記録 0005](decisions/development/0005-integration-branch.md) にある

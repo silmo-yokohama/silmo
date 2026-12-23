@@ -34,8 +34,40 @@ test("外のサイトを1つも認めない", () => {
   ).toEqual([]);
 });
 
-test("ほかのサイトの枠の中には出させない", () => {
-  expect(policy(false)).toContain("frame-ancestors 'none'");
+test("書いていない種類のものは、自分のサイトからだけ読み込める", () => {
+  expect(policy(false)).toMatch(/^default-src 'self';/);
+});
+
+test.each(["frame-src", "frame-ancestors", "object-src"])(
+  "枠とプラグインは使わないので、%s は何も認めない",
+  (directive) => {
+    expect(policy(false).split("; ")).toContain(`${directive} 'none'`);
+  },
+);
+
+test("ページの基準の住所とフォームの送り先は、自分のサイトだけにする", () => {
+  expect(policy(false).split("; ")).toEqual(
+    expect.arrayContaining(["base-uri 'self'", "form-action 'self'"]),
+  );
+});
+
+test("ファイルの種類を推測させず、ほかのサイトの枠の中に出させず、別のウィンドウから触らせない", () => {
+  expect(securityHeaders({ development: false })).toEqual(
+    expect.arrayContaining([
+      { key: "X-Content-Type-Options", value: "nosniff" },
+      { key: "X-Frame-Options", value: "DENY" },
+      { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+    ]),
+  );
+});
+
+test("HTTPS だけで開かせる期間は、1年以上にする", () => {
+  const hsts = securityHeaders({ development: false }).find(
+    ({ key }) => key === "Strict-Transport-Security",
+  )?.value;
+  const seconds = Number(/max-age=(\d+)/.exec(hsts ?? "")?.[1]);
+
+  expect(seconds).toBeGreaterThanOrEqual(365 * 24 * 60 * 60);
 });
 
 test("eval は開発のときだけ認め、公開するときは認めない", () => {

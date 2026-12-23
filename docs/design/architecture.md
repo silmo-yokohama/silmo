@@ -99,7 +99,7 @@ flowchart LR
 仕様: OVW-promises, SCR-contact, SCR-legal, API-common
 
 - **問い合わせ:** 隠し項目、ボットの判定、日本語の有無、回数の制限でスパムを止める。ボットの判定には Vercel の BotID を使う。画面と API の両方で無料の Basic を名指しし、有料の判定（Deep Analysis）が動かないようにする。判定の道具は、送るときに初めて読み込む。判定できなかったときは受け付けない。回数の制限は、サーバーが分かれても効くように、Vercel の設定に置く（数は SCR-contact）。無料のプランで置けるのは1本だけ。サイトのサーバーが対応状況をいつも「未対応」にして保存し、フォームから送られた対応状況は捨てる。microCMS の初期値は、API から作ったデータでは空になるため。フォームの細工で、最初から「対応済み」で入るのも防げる。失敗の記録には、問い合わせの中身を書かない
-- **応答のヘッダー:** 正本は `src/domain/security-headers.ts`。OVW-quality のもののほか、X-Frame-Options と Cross-Origin-Opener-Policy も付ける。CSP で認める外のサイトは、Microsoft Clarity の分だけにする。ページを先に作っておけるように、画面に直接書いたスクリプトだけは認める
+- **応答のヘッダー:** 正本は `src/domain/security-headers.ts`。OVW-quality のもののほか、X-Frame-Options と Cross-Origin-Opener-Policy も付ける。HTTPS だけで開かせる期間は1年以上にする。CSP は、自分のサイトのものだけを読み込めるようにし、枠とプラグインは認めない。CSP で認める外のサイトは、Microsoft Clarity の分だけにする。ページを先に作っておけるように、画面に直接書いたスクリプトだけは認める
 - **アクセス解析:** Vercel の部品と Microsoft Clarity を一番外側の枠に置き、本番でだけ読み込む。自分たちが見るプレビューを数えないため。Clarity は、プロジェクトの ID の環境変数がないときも読み込まない。打った文字が入力欄の外に出る所には、中身を伏せる印を付ける。文字を打つ欄には、文字から計算した値も送らない印を付ける。打った文字の数だけは、伏せても送られる。欄の印の効き方は公式の説明にはなく、Clarity の公開されたソースで確かめた。印は `src/components/ui/` に1か所だけ置く
 - **弱い所の知らせ先:** `/.well-known/security.txt` に、お問い合わせの住所と期限を書く。期限はビルドのたびに延びる
 - **外から来る文:** microCMS の文は、HTML として差し込まず、文字として出す。リンクにするのは `http` と `https` の住所だけ

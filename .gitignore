@@ -20,5 +20,6 @@
 
 # 人ごとの設定と、OS や道具が書くもの
 .claude/settings.local.json
+.claude/worktrees/
 .DS_Store
 *.log

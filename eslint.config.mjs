@@ -9,5 +9,5 @@ export default defineConfig([
   ...nextTs,
   // フォルダの向き（NEXT-02）
   ...nextLayers,
-  globalIgnores([".next/**", "next-env.d.ts"]),
+  globalIgnores([".next/**", "next-env.d.ts", ".claude/worktrees/**"]),
 ]);

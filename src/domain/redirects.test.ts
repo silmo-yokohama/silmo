@@ -1,4 +1,5 @@
 // 仕様: SCR-common
+// 設計: ARC-pages
 import { expect, test } from "vitest";
 
 import { redirects } from "./redirects";
