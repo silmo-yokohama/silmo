@@ -1,0 +1,13 @@
+#!/bin/sh
+# 仕様: docs/development/quality.md#コミットの前の検査
+# 変えたファイルだけを軽く確かめる。全部の検査は CI が回す
+set -eu
+
+staged() {
+  git diff --cached --name-only --diff-filter=ACMR -z -- "$@"
+}
+
+staged | xargs -0 -r npx --no-install prettier --check --ignore-unknown
+staged '*.ts' '*.tsx' '*.mjs' | xargs -0 -r npx --no-install eslint --max-warnings 0 --no-warn-ignored
+npx --no-install check-docs
+npx --no-install lint-text --staged

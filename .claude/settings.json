@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Read(.env)",
+      "Read(.env.*)",
+      "Read(*.pem)",
+      "Read(*.key)",
+      "Read(*.p12)",
+      "Read(*.pfx)",
+      "Read(id_rsa)",
+      "Read(id_ed25519)",
+      "Bash(git push * main)",
+      "Bash(git push * main *)",
+      "Bash(git push *:main*)",
+      "Bash(git push *:refs/heads/main*)",
+      "Bash(vercel)",
+      "Bash(vercel *)",
+      "Bash(npx vercel*)",
+      "Bash(npx * vercel*)",
+      "Bash(npm exec *vercel*)",
+      "Bash(curl *api.vercel.com*)",
+      "Bash(curl *microcms*)",
+      "Bash(wget *microcms*)",
+      "mcp__*Vercel__accept_*",
+      "mcp__*Vercel__activate_*",
+      "mcp__*Vercel__add_*",
+      "mcp__*Vercel__approve_*",
+      "mcp__*Vercel__assign_*",
+      "mcp__*Vercel__buy_*",
+      "mcp__*Vercel__cancel_*",
+      "mcp__*Vercel__complete_*",
+      "mcp__*Vercel__create_*",
+      "mcp__*Vercel__delete_*",
+      "mcp__*Vercel__edit_*",
+      "mcp__*Vercel__enable_*",
+      "mcp__*Vercel__filter_project_envs",
+      "mcp__*Vercel__get_project_env",
+      "mcp__*Vercel__patch_*",
+      "mcp__*Vercel__pause_*",
+      "mcp__*Vercel__put_*",
+      "mcp__*Vercel__remove_*",
+      "mcp__*Vercel__replace_*",
+      "mcp__*Vercel__request_*",
+      "mcp__*Vercel__restore_*",
+      "mcp__*Vercel__stage_*",
+      "mcp__*Vercel__start_*",
+      "mcp__*Vercel__unpause_*",
+      "mcp__*Vercel__update_*",
+      "mcp__*__microcms_create_api",
+      "mcp__*__microcms_create_role",
+      "mcp__*__microcms_delete_*",
+      "mcp__*__microcms_get_member*",
+      "mcp__*__microcms_patch_*",
+      "mcp__*__microcms_update_api",
+      "mcp__*__microcms_update_member_roles",
+      "mcp__*__microcms_update_role",
+      "mcp__*__microcms_upload_media"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "mcp__.*__microcms_.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/block-contacts.mjs\" || exit 2"
+          }
+        ]
+      }
+    ]
+  }
+}
