@@ -18,10 +18,10 @@
 Node.js 24 が要る（版は [.nvmrc](.nvmrc)）。
 
 1. `npm ci --ignore-scripts`
-2. `npm run dev`
-3. `http://localhost:3000` を開く。作り直しの途中なので、題だけの仮のページが出る
+2. `USE_SAMPLE_CONTENT=1 npm run dev`。microCMS の鍵がなくても、架空の見本で動く
+3. `http://localhost:3000` を開く
 
-使う環境変数の名前は [鍵と変数の置き場所](docs/operations/environments.md#鍵と変数の置き場所) にある。手元では `.env.local` に書く。
+本物のデータで動かすときは、`USE_SAMPLE_CONTENT` を外す。使う環境変数の名前は [鍵と変数の置き場所](docs/operations/environments.md#鍵と変数の置き場所) にある。手元では `.env.local` に書く。
 
 ## 検査
 

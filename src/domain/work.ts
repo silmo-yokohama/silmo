@@ -32,3 +32,17 @@ export function sortWorks(works: readonly Work[]): Work[] {
     period.end ? toMonthIndex(period.end) : Number.MAX_SAFE_INTEGER;
   return [...works].sort((a, b) => start(b) - start(a) || end(b) - end(a));
 }
+
+/** 使った技術の名前を、分け方の順に並べる */
+export const stackNames = ({ stack }: Work): string[] =>
+  STACK_KINDS.flatMap((kind) => stack[kind]);
+
+/** 一覧の2件目からは、技術をここまで出す */
+const LISTED_STACK_MAX = 4;
+
+/**
+ * 一覧に出す技術。先頭の1件だけ、全部を出す。個人開発の一覧も同じ
+ * @param index 一覧の中の番号。0から
+ */
+export const listedStack = (names: readonly string[], index: number) =>
+  index === 0 ? names : names.slice(0, LISTED_STACK_MAX);

@@ -41,6 +41,8 @@ const PAIRS: [texts: string[], backgrounds: string[]][] = [
   [["folder"], ["hover"]],
   // ターミナルのプロンプトと、返事の行
   [["term-ok", "term-path", "term-error"], ["panel"]],
+  // 更新履歴の、変わったことの種類
+  [["term-ok"], ["editor"]],
   // 塗ったカーソルの上の文字
   [["panel"], ["ink"]],
   // ターミナルの候補のボタン

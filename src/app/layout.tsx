@@ -3,13 +3,19 @@
 import { JetBrains_Mono } from "next/font/google";
 import type { ReactNode } from "react";
 
+import { getProfile } from "@/data/profile";
+import { getProjects } from "@/data/projects";
+import { getWorks } from "@/data/works";
+import { listFiles } from "@/domain/files";
 import { toTerminalData } from "@/domain/terminal/data";
 import { toYearMonth } from "@/domain/year-month";
 import { EditorFrame } from "@/features/layout/EditorFrame";
 
 import { version } from "../../package.json";
 import "./globals.css";
-import { SITE } from "./placeholder/files";
+import { SITE_METADATA } from "./page-metadata";
+
+export const metadata = SITE_METADATA;
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
@@ -31,9 +37,24 @@ const BUILD = {
 };
 
 /** 全部のページの一番外側。エディタの枠を、ページを移っても残る所に置く */
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const [works, projects, profile] = await Promise.all([
+    getWorks(),
+    getProjects(),
+    getProfile(),
+  ]);
   const data = toTerminalData(
-    { ...SITE, build: BUILD },
+    {
+      files: listFiles(works, projects),
+      works,
+      projects,
+      profile,
+      build: BUILD,
+    },
     toYearMonth(new Date()),
   );
   return (

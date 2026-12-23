@@ -14,7 +14,7 @@
     "test": "vitest run",
     "check:docs": "check-docs",
     "release-note": "node scripts/release-note.mjs",
-    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run check:docs && npm run build"
+    "check": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run check:docs && USE_SAMPLE_CONTENT=1 npm run build"
   },
   "dependencies": {
     "microcms-js-sdk": "3.6.0",

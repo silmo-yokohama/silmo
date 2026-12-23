@@ -1,6 +1,6 @@
 // 仕様: SCR-readme, SCR-skills, SCR-learning, SCR-terminal
 // 設計: DAT-profile
-import { type Profile, SKILL_CATEGORIES } from "@/domain/profile";
+import { MAX_LEVEL, type Profile, SKILL_CATEGORIES } from "@/domain/profile";
 
 import {
   choice,
@@ -62,7 +62,7 @@ export async function getProfile(): Promise<Profile> {
         "skills の category",
         oneOf(SKILL_CATEGORIES, choice(skill["category"])),
       ),
-      level: must("skills の level", integer(skill["level"], 1, 5)),
+      level: must("skills の level", integer(skill["level"], 1, MAX_LEVEL)),
       comment: text(skill["comment"]),
     })),
     learning: rows(content["learning"]).map((item) => ({
