@@ -1,10 +1,10 @@
 // 仕様: SCR-terminal, SCR-common
-// 設計: ARC-api
+// 設計: ARC-api, ARC-services
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import { CHANGELOG } from "@/data/changelog";
 
-import { GET } from "./route";
+import { dynamic, GET } from "./route";
 
 beforeEach(() => {
   vi.stubEnv("USE_SAMPLE_CONTENT", "1");
@@ -66,6 +66,10 @@ test("ないファイルと、フォルダを抜けようとする名前は、40
   ]) {
     expect((await get(file)).status, file).toBe(404);
   }
+});
+
+test("返したソースを控える。項目の欠けた中身が microCMS から届いても、前の中身を出し続けるため", () => {
+  expect(dynamic).toBe("force-static");
 });
 
 test("検索には出さない", async () => {

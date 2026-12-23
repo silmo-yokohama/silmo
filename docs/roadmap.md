@@ -382,7 +382,7 @@
   - どの文書にも、公開の切り替えとこの片付けが済むまでの間だけの説明がない。全部のファイルを下の言葉で検索し、残すものは理由を PR に書く
     - 検索する言葉: 「作り直し」「切り替え」「片付け」「前のサイト」「公開中のサイト」「公開のとき」「まだ」「main に入るまで」「タスク」「`feat/rebuild`」
     - `docs/development/`: ためる間の進め方、古い項目にも経歴を入れること、版を上げない期間、main の守りと Dependabot がまだ動いていないこと
-    - `docs/operations/`: 前のサイトのブログの権限、前の Webhook の変数、前のサイトに戻す手順、公開のときに始めるという説明
+    - `docs/operations/`: 経歴を足す手順の読み替え、前のサイトのブログの権限、前の Webhook の変数、前のサイトに戻す手順、公開のときに始めるという説明
     - `AGENTS.md` と `.github/`: `feat/rebuild` の説明、これから入れる部品の説明
     - 決定記録は書き換えない。`docs/decisions/README.md` で、消した節へのリンクだけを替える
     - サイトが出さない項目は持ち主の確認の前に入れてよい、という決まりが消えている。場所は `docs/operations/environments.md` と `docs/specs/flows.md`。OK2 で残すと言われたら残し、`docs/development/workflow.md` の変更の入口の表も合わせる
