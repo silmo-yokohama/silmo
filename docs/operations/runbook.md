@@ -48,7 +48,7 @@
 ### Claude 用の microCMS の API キー
 
 1. microCMS の「○個のAPIキー」で、Claude 用の古いキーを消す。サイトには影響しない
-2. 「追加」を押し、新しいキーを作る。デフォルト権限は全部外し、「個別権限を追加」で careers、sandboxes、profile に `GET`、`POST`、`PUT`、`PATCH` を付ける。`DELETE` と contacts、マネジメント API は付けない
+2. 「追加」を押し、新しいキーを作る。デフォルト権限は全部外し、「個別権限を追加」で careers と sandboxes に `GET`、`POST`、`PUT`、`PATCH`、profile に `GET` と `PATCH` を付ける。`DELETE` と contacts、マネジメント API は付けない
 3. claude.ai の設定のコネクタの一覧で microCMS のコネクタを開き、ヘッダー `authorization` の値を替える。値は、`Bearer`、半角の空白1つ、新しいキーの順につなげたもの
 
 - **できたかの確かめ方:** Claude に業務経歴の件数を聞くと、答えが返る
