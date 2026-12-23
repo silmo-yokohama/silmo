@@ -11,7 +11,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "vitest run",
+    "test": "vitest run --coverage",
     "check:docs": "check-docs",
     "release-note": "node scripts/release-note.mjs",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run check:docs && USE_SAMPLE_CONTENT=1 npm run build"
@@ -30,6 +30,7 @@
     "@types/node": "24.19.5",
     "@types/react": "19.2.13",
     "@types/react-dom": "19.2.3",
+    "@vitest/coverage-v8": "4.1.12",
     "dev-guideline": "github:silmo-yokohama/dev-guideline#9081a4064f8db83a2d18350e64fa8e5cc762c65f",
     "eslint": "9.39.2",
     "eslint-config-next": "16.5.2",

@@ -165,7 +165,7 @@
   }
 
   /* 低い画面では、見出しとつまみを隠し、打つ行と候補に場所を使う。それでも入らなければ、縦に送る */
-  @media (height < 25rem) {
+  @variant short {
     .terminal-panel > :is(.terminal-head, .resize-handle) {
       @apply hidden;
     }

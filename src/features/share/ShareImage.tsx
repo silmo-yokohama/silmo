@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 
 import { baseName, breadcrumb } from "@/domain/files";
 import {
+  SHARE_FONTS,
   SHARE_FRAME,
   SHARE_SIZE,
   type ShareCard,
@@ -69,7 +70,7 @@ function Heading({ kind, text }: ShareCard["heading"]) {
       style={{
         display: "block",
         lineClamp: 3,
-        fontFamily: "text",
+        fontFamily: SHARE_FONTS.text,
         fontSize: titleSize(text, TITLE_WIDTH),
         lineHeight: 1.3,
         // 区切りのない長い英字も、画像の外へはみ出させない
@@ -93,7 +94,7 @@ export function ShareImage({ card }: { card: ShareCard }) {
         width: "100%",
         height: "100%",
         background: SHARE_COLORS.editor,
-        fontFamily: "code, text",
+        fontFamily: `${SHARE_FONTS.code}, ${SHARE_FONTS.text}`,
       }}
     >
       <div

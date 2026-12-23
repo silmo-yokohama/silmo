@@ -12,6 +12,16 @@ import { TEXT_ZOOM } from "@/features/layout/settings/appearance-script";
 const read = (path: string) =>
   readFileSync(new URL(`../src/${path}`, import.meta.url), "utf8");
 
+/** ブラウザの標準の文字の大きさ（px）。rem を px に直すのに使う */
+const ROOT_FONT = 16;
+
+/** その文字が書いてある CSS の名前。全部の CSS から探す */
+const cssWith = (words: string) =>
+  readdirSync(new URL("../src/", import.meta.url), {
+    recursive: true,
+    encoding: "utf8",
+  }).filter((name) => name.endsWith(".css") && read(name).includes(words));
+
 /** CSS から、1つのクラスの中身だけを取り出す */
 const rule = (css: string, name: string) =>
   css.split(`\n  .${name} {`)[1]?.split("\n  }")[0] ?? "";
@@ -121,7 +131,7 @@ test("ターミナルのいちばん低い高さは、見出し、1行分の出�
   );
   const topLine = /border-t /.test(rule(terminal, "terminal-panel")) ? 1 : 0;
   const least =
-    topLine + head + lines * font + padding * 16 + button + space * 16;
+    topLine + head + lines * font + (padding + space) * ROOT_FONT + button;
   expect(INITIAL_TERMINAL_HEIGHT.min).toBe(Math.round(least));
 });
 
@@ -131,15 +141,21 @@ test("ツリーの幅の上限は、動かせる範囲の計算と同じにす�
   );
 });
 
+test("高さの低い画面の境目は、1か所だけに書く", () => {
+  // SCR-common の「高さの低い画面」は400px 未満
+  expect(globals).toContain(
+    `@custom-variant short (@media (height < ${400 / ROOT_FONT}rem));`,
+  );
+  for (const css of [frame, terminal]) {
+    expect(css).toContain("@variant short {");
+  }
+  expect(cssWith("(height")).toEqual(["app/globals.css"]);
+});
+
 test("PC とスマホの境目は、Tailwind の md と同じにする", () => {
   const theme = read("../node_modules/tailwindcss/theme.css");
   expect(/breakpoint-md: (\S+);/.exec(theme)?.[1]).toBe(WIDE_SCREEN);
 
   // CSS では md と max-md を使い、数字を書かない
-  const src = new URL("../src/", import.meta.url);
-  const css = readdirSync(src, { recursive: true, encoding: "utf8" }).filter(
-    (name) => name.endsWith(".css"),
-  );
-  expect(css).toContain("app/globals.css");
-  expect(css.filter((name) => read(name).includes(WIDE_SCREEN))).toEqual([]);
+  expect(cssWith(WIDE_SCREEN)).toEqual([]);
 });

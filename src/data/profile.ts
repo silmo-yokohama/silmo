@@ -1,6 +1,7 @@
 // 仕様: SCR-readme, SCR-skills, SCR-learning, SCR-terminal
 // 設計: DAT-profile
 import { MAX_LEVEL, type Profile, SKILL_CATEGORIES } from "@/domain/profile";
+import { toYearMonth } from "@/domain/year-month";
 
 import {
   choice,
@@ -33,6 +34,7 @@ const FIELDS = [
 export async function getProfile(): Promise<Profile> {
   const content = await readObject("profile", FIELDS);
   const must = mustHave("profile");
+  const thisYear = Number(toYearMonth(new Date()).slice(0, 4));
   return {
     handle: must("handle", text(content["handle"])),
     fullName: must("full_name", text(content["full_name"])),
@@ -46,7 +48,8 @@ export async function getProfile(): Promise<Profile> {
     })),
     freelanceSince: must(
       "freelance_since",
-      integer(content["freelance_since"], 1900, 9999),
+      // 打ち間違えた先の年を通すと、年数が負になる
+      integer(content["freelance_since"], 1900, thisYear),
     ),
     motd: must("motd", rows(content["motd"])).map((row) =>
       must("motd の text", text(row["text"])),

@@ -5,10 +5,7 @@ import { type RefObject, useEffect, useEffectEvent } from "react";
 import { interrupt } from "@/domain/terminal/input";
 
 import { isComposing } from "./is-composing";
-
-const isInterrupt = (event: KeyboardEvent) =>
-  // 大文字に固定していても効かせる。Shift を足した Ctrl+Shift+C は、写すキーに使う端末がある
-  event.ctrlKey && !event.shiftKey && event.key.toLowerCase() === "c";
+import { isInterrupt, isTerminalHidden } from "./is-interrupt";
 
 const asField = (target: EventTarget | null) =>
   target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement
@@ -35,10 +32,7 @@ export function useInterrupt(options: Options) {
     const action = interrupt({
       ...state,
       elsewhere: field !== null && field !== input.current,
-      // ブランチの一覧を開いている間も、後ろのターミナルは見ていない
-      hidden:
-        Boolean(input.current?.closest("[hidden]")) ||
-        document.querySelector("dialog[open]") !== null,
+      hidden: isTerminalHidden(input.current, document),
       repeated: event.repeat,
       composing: isComposing(event),
       selected: window.getSelection()?.isCollapsed === false,

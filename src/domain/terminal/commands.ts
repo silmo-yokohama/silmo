@@ -19,6 +19,7 @@ import { closest } from "./closest";
 import { catNda, catWithoutFile, JOKES, NDA_FILE } from "./jokes";
 import {
   COMMANDS,
+  CONTAINER_NAME,
   DOWN_COMMAND,
   ENTER_COMMAND,
   HOST_COMMANDS,
@@ -201,7 +202,7 @@ function code({ data }: CommandContext, arg?: string): Result {
 function osRelease({ data: { build } }: CommandContext): Result {
   return {
     lines: [
-      'NAME="silmo"',
+      `NAME="${CONTAINER_NAME}"`,
       `VERSION="${build.version}"`,
       `PRETTY_NAME="${SITE_HOST} ${build.version}"`,
       `BUILD_ID="${build.commit}"`,
@@ -229,8 +230,8 @@ function cat(context: CommandContext, arg?: string): Result {
 }
 
 function uname({ data: { build } }: CommandContext, arg?: string): Result {
-  const all = `silmo ${SITE_HOST} ${build.version} #${build.commit} ${formatDateTime(build.deployedAt)}`;
-  return { lines: [text(arg === "-a" ? all : "silmo")] };
+  const all = `${CONTAINER_NAME} ${SITE_HOST} ${build.version} #${build.commit} ${formatDateTime(build.deployedAt)}`;
+  return { lines: [text(arg === "-a" ? all : CONTAINER_NAME)] };
 }
 
 /** 最後のデプロイからの時間。本物の `uptime` と同じ `up 2 days, 1:05` の形 */
@@ -326,6 +327,11 @@ const CONTAINER_COMMANDS = new Map<string, Run>([
   ],
 ]);
 
+/** 中に入るコマンドの、同じ意味の書き方 */
+const ENTER_FORMS = new RegExp(
+  `^docker (compose )?exec( -\\w+)*( ${CONTAINER_NAME}( (/bin/)?(sh|bash))?)?$`,
+);
+
 function runOnHost(context: CommandContext, typed: string): Result {
   const { shell, data, motd } = context;
   // 昔の書き方も、同じものとして受ける
@@ -333,14 +339,10 @@ function runOnHost(context: CommandContext, typed: string): Result {
   const enter = row("中に入る", ENTER_COMMAND, ENTER_COMMAND);
   const next = shell.up ? enter : row("先に", UP_COMMAND, UP_COMMAND);
 
-  if (
-    /^docker (compose )?exec( -\w+)*( silmo( (\/bin\/)?(sh|bash))?)?$/.test(
-      command,
-    )
-  ) {
+  if (ENTER_FORMS.test(command)) {
     return shell.up
       ? { lines: welcome(data, motd), shell: { place: "container" } }
-      : fail('service "silmo" is not running', next);
+      : fail(`service "${CONTAINER_NAME}" is not running`, next);
   }
   if (/^docker compose up( -d| --detach)?$/.test(command)) {
     return {
@@ -361,7 +363,7 @@ function runOnHost(context: CommandContext, typed: string): Result {
     };
   }
   if (/^docker ((compose )?ps|container ls)( -a| --all)?$/.test(command)) {
-    const silmo = `silmo   silmo:${data.build.version}    ${formatUp(data.careerMonths)}`;
+    const silmo = `${CONTAINER_NAME}   ${CONTAINER_NAME}:${data.build.version}    ${formatUp(data.careerMonths)}`;
     return {
       lines: [
         text("NAME    IMAGE          STATUS"),

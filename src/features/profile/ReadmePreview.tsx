@@ -13,6 +13,7 @@ import {
 } from "@/domain/documents";
 import { FILES, README, toPath } from "@/domain/files";
 import { AVATAR, type Profile } from "@/domain/profile";
+import { WORKSPACE } from "@/domain/site";
 
 import { CATEGORY_LABELS } from "./category-labels";
 
@@ -29,7 +30,7 @@ export function ReadmePreview(props: Props) {
   const { profile, content, releases, recentWorks } = props;
   return (
     <>
-      <h1>silmo</h1>
+      <h1>{WORKSPACE}</h1>
       <div className="profile-card">
         <Image
           src={AVATAR}

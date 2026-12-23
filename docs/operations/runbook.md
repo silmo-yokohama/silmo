@@ -122,6 +122,29 @@
 - **できたかの確かめ方:** Claude に頼む。中身が空の要求を続けて送り、11回目が 429 で断られるのを見る。空の要求は断られるので、問い合わせは残らない
 - **うまくいかないとき:** 「+ New Rule」を押せなければ、前に作った決まりが残っている。それを開いて、3 からの形に直す
 
+## main の守りを置く
+
+- **使うとき:** 新しいサイトを公開するとき。main へ入れるより先に置く
+- **する人:** 持ち主
+
+main に入ったものは、そのまま silmo.jp に出る。検査が通っていないものと、AI レビューが動いている途中か失敗したものを、GitHub の側で断る。レビューの結果が「マージ可」かどうかまでは、GitHub は見ない。公開リポジトリなので無料。
+
+1. GitHub で silmo のリポジトリを開き、「Settings」を押す
+2. 左の並びの「Rulesets」を押す。もう一度「Rulesets」が出たら、それも押す
+3. 「New ruleset」を押し、「New branch ruleset」を選ぶ
+4. 「Ruleset name」に `main` と入れ、「Enforcement status」を「Active」にする。「Bypass list」は空のままにする
+5. 「Target branches」の「Add target」を押し、「Include default branch」を選ぶ
+6. 下の決まりのうち、次の4つにチェックを入れる
+   - 「Restrict deletions」（はじめから入っている）
+   - 「Require a pull request before merging」。「Required approvals」は 0 のままにする。1人で使うので、1 にすると自分の PR をマージできなくなる
+   - 「Require status checks to pass」。「Add checks」を押し、`check`、`secrets`、`review / review` の3つを1つずつ探して足す
+   - 「Block force pushes」（はじめから入っている）
+7. 一番下の「Create」を押す
+
+- **できたかの確かめ方:** Claude に頼む。main に付いている決まりを GitHub から読み、上の4つがあるのを見る
+- **知っておくこと:** Dependabot が作り直した PR では、AI レビューが動かないのに、合格と同じ扱いになる。マージの前に、最新のコミットへのレビューが付いているかを見る（共通の FLOW-11）
+- **うまくいかないとき:** 3つの検査が探しても出なければ、main 宛の PR で一度動かしてから足す。検査が壊れて急ぎの直しを入れられないときは、「Require status checks to pass」のチェックだけを外して保存し、済んだら戻す。ほかの決まりは外さない
+
 ## 開かれすぎたときに止める
 
 - **使うとき:** Vercel から使用量の知らせが来たとき。人とは思えない数で開かれ続けているとき
