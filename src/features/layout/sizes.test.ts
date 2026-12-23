@@ -16,6 +16,7 @@ const rule = (css: string, name: string) =>
   css.split(`\n  .${name} {`)[1]?.split("\n  }")[0] ?? "";
 
 const frame = read("./frame.css");
+const terminal = read("./terminal/terminal.css");
 
 test("本文に残す高さは、ターミナルを動かせる範囲の計算と同じにする", () => {
   expect(rule(frame, "editor-pane")).toContain(
@@ -24,9 +25,28 @@ test("本文に残す高さは、ターミナルを動かせる範囲の計算�
 });
 
 test("ターミナルの最初の高さは、読み上げに最初に伝える高さと同じにする", () => {
-  expect(rule(read("./terminal/terminal.css"), "terminal-panel")).toContain(
-    `height: var(--terminal-height, ${INITIAL_TERMINAL_HEIGHT}px);`,
+  expect(rule(terminal, "terminal-panel")).toContain(
+    `height: var(--terminal-height, ${INITIAL_TERMINAL_HEIGHT.value}px);`,
   );
+});
+
+test("ターミナルのいちばん低い高さは、見出し、1行分の出力、候補の1段と、上の線を足したものと同じにする", () => {
+  const size = (name: string, pattern: RegExp) =>
+    (pattern.exec(rule(terminal, name)) ?? []).slice(1).map(Number);
+  const [head = NaN] = size("terminal-head", /md:h-\[(\d+)px\]/);
+  const [font = NaN] = size("terminal-scroll", /md:text-\[(\d+)px\]/);
+  const [lines = NaN, padding = NaN] = size(
+    "terminal-scroll",
+    /min-height: calc\(([\d.]+)em \+ ([\d.]+)rem\);/,
+  );
+  const [button = NaN, space = NaN] = size(
+    "terminal-chips",
+    /md:min-h-\[calc\((\d+)px\+([\d.]+)rem\)\]/,
+  );
+  const topLine = /border-t /.test(rule(terminal, "terminal-panel")) ? 1 : 0;
+  const least =
+    topLine + head + lines * font + padding * 16 + button + space * 16;
+  expect(INITIAL_TERMINAL_HEIGHT.min).toBe(Math.round(least));
 });
 
 test("ツリーの幅の上限は、動かせる範囲の計算と同じにする", () => {

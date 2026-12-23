@@ -9,6 +9,9 @@ import { SAMPLES } from "./samples";
 export const CONTENT_APIS = ["careers", "sandboxes", "profile"] as const;
 export type ContentApi = (typeof CONTENT_APIS)[number];
 
+/** 問い合わせを残す API。サイトに出さないので、変わっても表示を新しくしない */
+export const CONTACT_API = "contacts";
+
 /** 更新の知らせが届かなくても、読み直すまでの秒数 */
 const REVALIDATE_SECONDS = 60 * 60;
 
@@ -66,7 +69,7 @@ export async function readList(
 
 /** 問い合わせの API に1件作る。作れなければ投げる。中身を読む口は作らない */
 export async function createContactContent(content: Content): Promise<void> {
-  await connect().create({ endpoint: "contacts", content });
+  await connect().create({ endpoint: CONTACT_API, content });
 }
 
 /** 1つだけのデータの API を読む。読めないときは投げる */

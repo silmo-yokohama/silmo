@@ -2,7 +2,7 @@
 // 設計: ARC-api
 import { revalidateTag } from "next/cache";
 
-import { CONTENT_APIS } from "@/data/microcms";
+import { CONTACT_API, CONTENT_APIS } from "@/data/microcms";
 import { changedApi, isSignedByMicrocms } from "@/domain/webhook";
 
 const reply = (status: number, message: string) =>
@@ -22,8 +22,8 @@ export async function POST(request: Request): Promise<Response> {
     return reply(401, "署名が合いません");
   }
 
-  const api = changedApi(body, CONTENT_APIS);
-  if (api === "contacts") {
+  const api = changedApi(body, [...CONTENT_APIS, CONTACT_API]);
+  if (api === CONTACT_API) {
     return reply(200, "問い合わせはサイトに出さないので、そのままにしました");
   }
   if (!api) return reply(400, "知らないAPIの名前です");

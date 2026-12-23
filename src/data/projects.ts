@@ -29,13 +29,14 @@ const FIELDS = [
 
 function toProject(content: Content): Project {
   const id = mustHave("sandboxes")("id", text(content["id"]));
-  const must = mustHave(`sandboxes/${id}`);
+  const where = `sandboxes/${id}`;
+  const must = mustHave(where);
   const links = group(content["links"]);
   return {
     id,
     name: must("name", text(content["name"])),
     status: must("status", oneOf(PROJECT_STATUSES, choice(content["status"]))),
-    period: period(`sandboxes/${id}`, content),
+    period: period(where, content),
     summary: must("summary", text(content["summary"])),
     stack: must("stack", choices(content["stack"])),
     purpose: must("purpose", choice(content["purpose"])),

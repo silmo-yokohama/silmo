@@ -32,18 +32,15 @@ function apiOf(body: Buffer): unknown {
   }
 }
 
-/** 問い合わせの API。サイトに出さないので、変わっても表示を新しくしない */
-const CONTACTS = "contacts";
-
 /**
  * microCMS の知らせから、中身の変わった API を読む
- * @param shown サイトが中身を出している API
+ * @param known サイトが知っている API の名前
  * @returns 本文が読めないか、知らない API なら `undefined`
  */
 export function changedApi<T extends string>(
   body: Buffer,
-  shown: readonly T[],
-): T | typeof CONTACTS | undefined {
+  known: readonly T[],
+): T | undefined {
   const api = apiOf(body);
-  return api === CONTACTS ? CONTACTS : shown.find((name) => name === api);
+  return known.find((name) => name === api);
 }

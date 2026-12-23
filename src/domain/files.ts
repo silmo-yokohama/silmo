@@ -25,7 +25,8 @@ export const FILES = {
 } as const;
 
 /** 1件ずつのファイルを入れるフォルダ */
-type EntryFolder = "works" | "projects";
+const ENTRY_FOLDERS = ["works", "projects"] as const;
+type EntryFolder = (typeof ENTRY_FOLDERS)[number];
 
 const entryFile = (folder: EntryFolder, id: string) => `${folder}/${id}.md`;
 
@@ -38,9 +39,10 @@ export const projectFile = (id: string) => entryFile("projects", id);
 export function toEntry(
   file: string,
 ): { folder: EntryFolder; id: string } | undefined {
-  const [folder, name, ...rest] = file.split("/");
-  if (folder !== "works" && folder !== "projects") return undefined;
+  const [parent, name, ...rest] = file.split("/");
+  const folder = ENTRY_FOLDERS.find((entry) => entry === parent);
   if (
+    !folder ||
     !name?.endsWith(".md") ||
     name === README ||
     name === ".md" ||

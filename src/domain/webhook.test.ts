@@ -23,11 +23,11 @@ test("署名がない、シークレットが違う、本文が書き換えら�
   expect(isSignedByMicrocms(other, sign(BODY, "secret"), "secret")).toBe(false);
 });
 
-const SHOWN = ["careers", "profile"] as const;
+const KNOWN = ["careers", "contacts"] as const;
 
-test("本文から、中身の変わった API の名前を読む。問い合わせは、サイトに出さなくても見分ける", () => {
+test("本文から、中身の変わった API の名前を読む", () => {
   const read = (api: string) =>
-    changedApi(Buffer.from(JSON.stringify({ api })), SHOWN);
+    changedApi(Buffer.from(JSON.stringify({ api })), KNOWN);
   expect(read("careers")).toBe("careers");
   expect(read("contacts")).toBe("contacts");
 });
@@ -35,6 +35,6 @@ test("本文から、中身の変わった API の名前を読む。問い合わ
 test.each(["", "{", "null", "[]", "{}", '{"api":"blogs"}', '{"api":1}'])(
   "本文が %j なら、どの API か分からないものとして扱う",
   (body) => {
-    expect(changedApi(Buffer.from(body), SHOWN)).toBeUndefined();
+    expect(changedApi(Buffer.from(body), KNOWN)).toBeUndefined();
   },
 );
