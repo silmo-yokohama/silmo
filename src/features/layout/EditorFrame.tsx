@@ -88,11 +88,14 @@ export function EditorFrame({ data, links, children }: Props) {
   useEffect(() => {
     const onMove = () => {
       const next = findByPath(files, window.location.pathname);
-      if (next) setTarget(next.file);
+      if (!next) return;
+      setMenuOpen(false);
+      setTabs((open) => addTab(open, next.file));
+      setTarget(next.file);
     };
     window.addEventListener("popstate", onMove);
     return () => window.removeEventListener("popstate", onMove);
-  }, [files]);
+  }, [files, setMenuOpen]);
 
   /** ファイルの開け閉めは、どこから押しても、ここを通る */
   const change = ({ move, ...next }: Change) => {
@@ -102,8 +105,14 @@ export function EditorFrame({ data, links, children }: Props) {
     if (move !== "none") router[move](toPath(next.target), { scroll: false });
   };
 
-  const openFile = (file: string) =>
-    change(openTab({ tabs, current, target }, file));
+  const tabState = () => ({
+    tabs,
+    current,
+    target,
+    addressLeft: window.location.pathname !== pathname,
+  });
+
+  const openFile = (file: string) => change(openTab(tabState(), file));
 
   const openLink = (event: MouseEvent) => {
     const pressed = event.target;
@@ -183,9 +192,7 @@ export function EditorFrame({ data, links, children }: Props) {
                 (tab) => files.find(({ file }) => file === tab) ?? [],
               )}
               current={current}
-              onClose={(file) =>
-                change(closeTab({ tabs, current, target }, file))
-              }
+              onClose={(file) => change(closeTab(tabState(), file))}
             />
             <ModeSwitch
               mode={mode}

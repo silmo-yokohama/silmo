@@ -6,9 +6,18 @@ import { README } from "./files";
  * 開いているタブと、前に出ているファイル（`current`）、最後に開くと決めたファイル（`target`）。
  * 移り終わるまでの間は、`current` と `target` が違う
  */
-type State = { tabs: readonly string[]; current: string; target: string };
+type State = {
+  tabs: readonly string[];
+  current: string;
+  target: string;
+  /** 戻る・進むで、住所だけが先に `current` から離れているか */
+  addressLeft: boolean;
+};
 
-/** 開け閉めしたあとのタブと、住所の移り方。`replace` は、途中の移動をやめて今の住所に残る */
+/**
+ * 開け閉めしたあとのタブと、住所の移り方。`replace` は、途中の移動をやめて今の住所に残る。
+ * 住所がもう離れているときは、戻り先を履歴から消さないように、`push` で今のファイルへ戻る
+ */
 export type Change = {
   tabs: string[];
   target: string;
@@ -24,9 +33,11 @@ export const isClosable = (tabs: readonly string[], file: string) =>
   tabs.length > 1 || file !== README;
 
 export function openTab(state: State, file: string): Change {
-  const { current, target } = state;
+  const { current, target, addressLeft } = state;
   const tabs = addTab(state.tabs, file);
-  if (file !== current) return { tabs, target: file, move: "push" };
+  if (file !== current || addressLeft) {
+    return { tabs, target: file, move: "push" };
+  }
   return { tabs, target: file, move: target === current ? "none" : "replace" };
 }
 

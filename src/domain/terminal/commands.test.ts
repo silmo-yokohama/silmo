@@ -243,6 +243,7 @@ describe("個人開発の STATUS", () => {
     ["active", "2026-01", undefined, "Up 1 year"],
     ["active", "2024-01", undefined, "Up 3 years"],
     ["paused", "2026-11", undefined, "Up 2 months (Paused)"],
+    ["paused", "2024-01", "2024-06", "Up 6 months (Paused)"],
     ["archived", "2024-01", "2024-05", "Exited (0)"],
   ] as const)("%s で %s から %s は %s", (status, start, end, shown) => {
     expect(projectStatus({ status, period: { start, end } }, now)).toBe(shown);

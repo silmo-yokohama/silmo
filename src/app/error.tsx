@@ -46,7 +46,9 @@ export default function ErrorPage({ error, reset }: Props) {
     // Next.js の retry は枠まで読み直すので、読み終わるまでほかのファイルへ移れない。同じ住所を開き直すと、ページだけを読む
     const reload = () =>
       startReload(() => {
-        router.replace(pathname, { scroll: false });
+        // 戻る・進むの途中なら、住所がもう離れている。戻り先を履歴から消さないように足す
+        const move = window.location.pathname === pathname ? "replace" : "push";
+        router[move](pathname, { scroll: false });
         reset();
       });
     shown = { path: pathname, reload };
