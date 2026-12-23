@@ -69,4 +69,12 @@ jobs:
           else
             range="${PUSH_BEFORE}..${PUSH_AFTER}"
           fi
+          # 範囲を読めないと gitleaks は「0 件見て合格」になるので、先に数えて止める
+          # shellcheck disable=SC2086
+          count="$(git rev-list --count ${range})"
+          if [ "${count}" -eq 0 ]; then
+            echo "::error::調べるコミットが 0 件だった（範囲: ${range}）"
+            exit 1
+          fi
+          echo "調べるコミット: ${count} 件"
           "${RUNNER_TEMP}/gitleaks" git --no-banner --redact --verbose --exit-code 1 --log-opts="${range}" .

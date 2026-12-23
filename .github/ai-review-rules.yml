@@ -4,7 +4,7 @@
 # このファイルを変える PR は、ここに書かなくても OK が要る（dev-guideline の APV-06）。
 approval:
   - item: APV-01 仕様と画面（画面を描く部品の大きい版上げ）
-    major-bump: [next, react, react-dom, tailwindcss, "@tailwindcss/*", motion]
+    major-bump: [next, react, react-dom, tailwindcss, "@tailwindcss/*", motion, tailwind-merge]
   - item: APV-01 仕様と画面（プライバシーポリシーと利用規約の文）
     paths: [src/app/privacy/, src/app/terms/]
   # データベースはない。microCMS の項目の形を、これに当てる
