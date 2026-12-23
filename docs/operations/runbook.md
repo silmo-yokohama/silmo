@@ -64,9 +64,9 @@
 
 何を描くかは SCR-works（[works.md](../specs/screens/works.md)）、大きさと名前は DAT-eyecatch（[data.md](../design/data.md)）にある。
 
-1. `scripts/eyecatch/pictures.mjs` へ、絵を描く関数を1つ足す。`works/{ID}` か `projects/{ID}` の名前で、最後の `PICTURES` へ並べる。色は `canvas.mjs` にあるものから選ぶ。ほかの絵と調子をそろえるため
+1. `scripts/eyecatch/pictures.mjs` へ、絵を描く関数を1つ足す。`works/{ID}` か `projects/{ID}` の名前で、最後の `PICTURES` へ並べる。ほかの絵と調子がそろうように、色は `canvas.mjs` にあるものから選ぶ。足りない地の色や陰の色だけは、直に書いてよい
 2. `node scripts/draw-eyecatch.mjs works/{ID}` を打つ。`public/images/` に PNG ができる。同じ名前の PNG は上書きするので、持ち主が差し替えた絵の名前は渡さない
-3. `src/domain/eyecatch.ts` に、絵のある ID として足す
+3. `src/domain/eyecatch.ts` の、絵のある ID の一覧に足す。`src/domain/career-ids.ts` は前の住所の転送にも使うので、新しい経歴は足さない
 4. 客先の画面、ロゴ、商品に見えるものがないかを、大きく広げて見る
 
 - **持ち主が描いた絵に替えるとき:** 1 と 2 の代わりに、横128、縦72の PNG を同じ名前で置く

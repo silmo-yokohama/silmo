@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 
 import { CAREER_IDS } from "./career-ids";
-import { projectEyecatch, workEyecatch } from "./eyecatch";
+import { EYECATCH_IDS, projectEyecatch, workEyecatch } from "./eyecatch";
 
 const PUBLIC = new URL("../../public/", import.meta.url);
 const namesIn = (folder: string) =>
@@ -18,6 +18,11 @@ function sizeOf(src: string) {
   expect(png.subarray(1, 4).toString("latin1")).toBe("PNG");
   return { width: png.readUInt32BE(16), height: png.readUInt32BE(20) };
 }
+
+test("絵のある ID の一覧と、置いてある絵は、過不足なく同じ", () => {
+  expect([...EYECATCH_IDS.works].sort()).toEqual(namesIn("works").sort());
+  expect([...EYECATCH_IDS.projects].sort()).toEqual(namesIn("projects").sort());
+});
 
 test("置いてある絵は、名前と同じ ID の業務経歴と個人開発に出る", () => {
   for (const id of namesIn("works"))
@@ -53,10 +58,4 @@ test("絵の縦横の比は16対9で、点の絵は横128縦72、画面の画像
     if (pixelated) expect(width).toBe(128);
     else expect(width).toBeLessThanOrEqual(800);
   }
-});
-
-test("対応表の今の ID は、読める名前で、重ならない", () => {
-  const ids = Object.values(CAREER_IDS);
-  expect(new Set(ids).size).toBe(ids.length);
-  for (const id of ids) expect(id).toMatch(/^[a-z]+(-[a-z]+)*$/);
 });

@@ -18,10 +18,18 @@ const dots = (src: string): Eyecatch => ({
   pixelated: true,
 });
 
-/** 絵のある業務経歴。絵を足したら、ここにも足す */
-const WORK_IDS: ReadonlySet<string> = new Set(Object.values(CAREER_IDS));
+/** 前の ID から今の ID を引く表。`constructor` のような名前を取り違えないように、Map にする */
+const NOW_IDS: ReadonlyMap<string, string> = new Map(
+  Object.entries(CAREER_IDS),
+);
 
-/** 絵のある個人開発。絵を足したら、ここにも足す */
+/** 絵のある業務経歴 */
+const WORKS: ReadonlySet<string> = new Set([
+  ...NOW_IDS.values(),
+  // 対応表にない、新しく足した業務経歴の ID は、ここに並べる
+]);
+
+/** 絵のある個人開発 */
 const PROJECTS: ReadonlyMap<string, Eyecatch> = new Map([
   [
     "mpoop3dpq",
@@ -34,11 +42,17 @@ const PROJECTS: ReadonlyMap<string, Eyecatch> = new Map([
   ],
 ]);
 
+/** 絵のある ID。置いてある PNG と同じかを、テストで比べる */
+export const EYECATCH_IDS = {
+  works: [...WORKS],
+  projects: [...PROJECTS.keys()],
+};
+
 /** 業務経歴の絵。前の ID のままでも、対応表を通して探す。なければ共通の絵にする */
 export function workEyecatch(id: string): Eyecatch {
-  const name = new Map(Object.entries(CAREER_IDS)).get(id) ?? id;
+  const name = NOW_IDS.get(id) ?? id;
   return dots(
-    WORK_IDS.has(name) ? `/images/works/${name}.png` : "/images/works.png",
+    WORKS.has(name) ? `/images/works/${name}.png` : "/images/works.png",
   );
 }
 

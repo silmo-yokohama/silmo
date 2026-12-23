@@ -7,6 +7,10 @@
     }
     & > .project-site {
       @apply border-button bg-button text-button-ink hover:bg-button hover:underline;
+      /* 青いボタンの上では、いつもの青い枠が見えにくい */
+      &:focus-visible {
+        outline-color: var(--color-button-ink);
+      }
     }
   }
 }
