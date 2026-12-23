@@ -37,6 +37,8 @@ approval:
   - item: APV-05 安全を弱める変更（守りが書いてある仕様書、設計書、運用の文書）
     paths:
       - docs/specs/overview.md
+      - docs/specs/api.md
+      - docs/specs/screens/contact.md
       - docs/design/architecture.md
       - docs/operations/environments.md
   - item: APV-05 安全を弱める変更（作業する AI の権限）
@@ -46,7 +48,9 @@ reviewers:
   security:
     - src/
     - .claude/
+    - .githooks/
     - .github/
+    - .npmrc
     - next.config.ts
     - package.json
     - package-lock.json

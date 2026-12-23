@@ -16,9 +16,9 @@ const MICROCMS_GENERAL = /^microcms_get_(?:api_list|media|services)$/;
 const MICROCMS_CONTENT =
   /^microcms_(?:get_(?:list|content)(?:_meta)?|get_api_info|create_contents?(?:_bulk)?_(?:draft|published)|update_content(?:_(?:draft|draft_only|published))?|patch_content)$/;
 
-/** 読むだけの Vercel の道具 */
+/** 読むだけの Vercel の道具。なければ作る get_or_create_… は、読むだけではないので外す */
 const VERCEL_READ =
-  /^(?:(?:aggregate|count|find|get|list|search)_|open_deployments$|web_fetch_vercel_url$)/;
+  /^(?:(?:aggregate|count|find|get|list|search)_(?!or_create_)|open_deployments$|web_fetch_vercel_url$)/;
 
 /** 読むだけでも、環境変数やトークンの値、保護を通り抜ける住所が返る Vercel の道具 */
 const VERCEL_SECRET = /_envs?(?:_|$)|token|secret|key|access/;
@@ -37,10 +37,11 @@ export function refusal(call) {
   ) {
     return "呼び出しの形が読めず、確かめられない";
   }
-  const [, server = "", ...rest] = call.tool_name.toLowerCase().split("__");
-  const tool = rest.join("__");
+  const name = call.tool_name.toLowerCase();
+  const tool = name.slice(name.lastIndexOf("__") + 2);
 
-  if (tool.startsWith("microcms_")) {
+  // コネクタと道具のどちらかの名前で見分ける。道具の名前の付け方が変わったら、通さずに止まる
+  if (name.includes("microcms")) {
     if (MICROCMS_GENERAL.test(tool)) return null;
     if (!MICROCMS_CONTENT.test(tool)) {
       return "microCMS で消すこと、公開の状態を変えること、API や権限を変えることは、持ち主が管理画面でする";
@@ -55,7 +56,7 @@ export function refusal(call) {
       : "AI が触ってよいのは careers、sandboxes、profile だけ。問い合わせは、持ち主が管理画面で見る";
   }
 
-  if (`${server}__${tool}`.includes("vercel")) {
+  if (name.includes("vercel")) {
     return VERCEL_READ.test(tool) && !VERCEL_SECRET.test(tool)
       ? null
       : "Vercel では読むことだけをする。デプロイと設定の変更は、main へのマージか、持ち主の操作で行う";

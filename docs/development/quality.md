@@ -46,7 +46,8 @@ Lighthouse、axe、応答のヘッダーの採点は、CI では回さない。�
 | main へ直接 push すること                                                                 | [pre-push](../../.githooks/pre-push) が、push の先を見て止める。`--no-verify` は settings.json で止める |
 
 - スクリプトは、呼び出しの形が読めなくて確かめられないときも止める
-- コマンドの形で止めるのは、よくある打ち方だけ。別の打ち方までは防げない。確実に守るのは、鍵の権限と、GitHub の main の守りの2つ。Claude 用の API キーには、消す権限と問い合わせの権限を付けない（[鍵と変数の置き場所](../operations/environments.md#鍵と変数の置き場所)）
+- コマンドの形で止めるのは、よくある打ち方だけ。別の打ち方までは防げない。確実に守れるのは、鍵の権限と、GitHub の main の守りの2つ。Claude 用の API キーには、消す権限と問い合わせの権限を付けない（[鍵と変数の置き場所](../operations/environments.md#鍵と変数の置き場所)）
+- GitHub の main の守りは、まだない。公開のあとの片付け（T17）で入れる。それまで main を守るのは pre-push だけ
 - settings.json とスクリプトが効くのは、このリポジトリを開いた Claude Code だけ。pre-push は、[作業の始めに](../../AGENTS.md#作業の始めに) の手順を済ませた所でだけ効く
 
 ## 止めている検査の決まり

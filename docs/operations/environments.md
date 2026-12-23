@@ -22,6 +22,7 @@
 | microCMS の Webhook のシークレット（`MICROCMS_WEBHOOK_SECRET`）           | microCMS の Webhook の設定と、Vercel の環境変数 | API-revalidate の署名を確かめる                                                                                                   | [Webhook のシークレット](runbook.md#microcms-の-webhook-のシークレット) |
 | Microsoft Clarity のプロジェクトの ID（`NEXT_PUBLIC_CLARITY_PROJECT_ID`） | Vercel の環境変数                               | 画面の使われ方の記録。画面に出るので秘密ではない。消すと Clarity が止まる                                                         | プロジェクトを変えたときだけ                                            |
 
+- 手元で動かすときは、`.env.local` に、同じ名前で書く。鍵を入れ替えたら、ここも書き直す
 - 問い合わせのボットの判定は、Vercel の OIDC のトークンを使う。Vercel のプロジェクトの設定で OIDC を切ると、問い合わせが全部断られる
 - データを消したいときは、持ち主が microCMS の管理画面で消す
 - microCMS の中身の控えは、月1回、Claude が取る。careers、sandboxes、profile を、非公開リポジトリ career-log に置く。問い合わせは、個人情報の置き場所を増やさないために取らない

@@ -61,6 +61,14 @@ describe("microCMS", () => {
     ).toBe(true);
   });
 
+  test("知らない名前の道具は、触ってよい API を指していても止める", () => {
+    for (const tool of ["get_list", "delete_content", "microcms_get_all"]) {
+      expect(blocked(`mcp__microCMS__${tool}`, { endpoint: "careers" })).toBe(
+        true,
+      );
+    }
+  });
+
   test("API の一覧は読める", () => {
     expect(blocked("mcp__microCMS__microcms_get_api_list")).toBe(false);
   });
@@ -91,6 +99,7 @@ describe("Vercel", () => {
       "request_rollback",
       "update_project",
       "delete_sandbox",
+      "get_or_create_drive",
       "import-claude-design-from-url",
       "revoke_kms_signing_key",
     ]) {
