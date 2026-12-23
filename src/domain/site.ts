@@ -5,7 +5,7 @@
 export const SITE_NAME = "SilMo";
 /** ページの題。`{ページの名前} | SilMo` の形 */
 export const pageTitle = (name: string) => `${name} | ${SITE_NAME}`;
-/** エディタで開いている作業場の名前。画面の枠、パンくず、プロンプト、自己紹介の見出しに出す */
+/** エディタで開いている作業場の名前。画面の枠、パンくず、自己紹介の見出しに出す */
 export const WORKSPACE = "silmo";
 /** 公開する住所 */
 export const SITE_URL = "https://silmo.jp";

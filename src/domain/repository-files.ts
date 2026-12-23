@@ -4,7 +4,7 @@ import { toYears } from "./experience";
 import { FILES, type PlayFileName, toPath } from "./files";
 import type { Skill } from "./profile";
 import { SITE_URL, toSiteUrl } from "./site";
-import { WORKING_FOLDER } from "./terminal/lines";
+import { CONTAINER_NAME, WORKING_FOLDER } from "./terminal/lines";
 import type { YearMonth } from "./year-month";
 
 /** package.json に並べるスキル */
@@ -55,13 +55,13 @@ export function packageSource(
 export const composeSource = (
   version: string,
 ) => `# 下のターミナルで docker compose up -d すると立ち上がります
-name: silmo
+name: ${CONTAINER_NAME}
 
 services:
-  silmo:
+  ${CONTAINER_NAME}:
     build: .
-    image: silmo:${version}
-    container_name: silmo
+    image: ${CONTAINER_NAME}:${version}
+    container_name: ${CONTAINER_NAME}
     # 休みの日は止まります
     restart: unless-stopped
     environment:
