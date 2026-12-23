@@ -145,6 +145,14 @@ export const WORKING_FOLDER = "/home/silmo/yokohama";
 export const ENTER_COMMAND = "docker compose exec silmo sh";
 export const UP_COMMAND = "docker compose up -d";
 export const DOWN_COMMAND = "docker compose down";
+export const PS_COMMAND = "docker ps";
+/** 外のシェルで使える `docker` のコマンド。候補、補完、受けないコマンドへの返事を、ここから作る */
+export const HOST_COMMANDS = [
+  ENTER_COMMAND,
+  UP_COMMAND,
+  DOWN_COMMAND,
+  PS_COMMAND,
+] as const;
 
 /** `help` に出すコマンド。この並びが、`help` と候補の並びになる */
 export const COMMANDS: readonly {

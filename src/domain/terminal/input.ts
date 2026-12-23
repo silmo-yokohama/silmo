@@ -5,6 +5,8 @@ import {
   COMMANDS,
   DOWN_COMMAND,
   ENTER_COMMAND,
+  HOST_COMMANDS,
+  PS_COMMAND,
   type Shell,
   type TerminalData,
   UP_COMMAND,
@@ -31,8 +33,8 @@ const idle = ({ place, up }: Shell): string[] => {
     ];
   }
   return up
-    ? [ENTER_COMMAND, "docker ps", DOWN_COMMAND]
-    : [UP_COMMAND, "docker ps"];
+    ? [ENTER_COMMAND, PS_COMMAND, DOWN_COMMAND]
+    : [UP_COMMAND, PS_COMMAND];
 };
 
 /** 補完と候補に使う、打てるコマンドの全部。`help` に出ない隠しコマンドは、見つけた人だけのものなので入れない */
@@ -40,14 +42,7 @@ function typeable(data: TerminalData, place: Shell["place"]): string[] {
   const { files, works, projects } = data;
   if (place === "claude") return [...CLAUDE_BUTTONS];
   if (place === "host") {
-    return [
-      ENTER_COMMAND,
-      UP_COMMAND,
-      DOWN_COMMAND,
-      "docker ps",
-      "history",
-      "clear",
-    ];
+    return [...HOST_COMMANDS, "history", "clear"];
   }
   return [
     ...COMMANDS.map(({ name }) => name),

@@ -268,7 +268,7 @@ describe("外でも動くもの", () => {
   test("ほかの docker のコマンドには、コンテナの中にあるとは言わず、使えるものを出す", () => {
     const result = run("docker images", { shell: HOST });
     expect(words(result.lines)).not.toContain("コンテナの中にあります");
-    expect(words(result.lines)).toContain("使えるのは compose up");
+    expect(words(result.lines)).toContain("使えるのは docker compose exec");
     expect(commands(result.lines)).toEqual(["docker compose exec silmo sh"]);
   });
 });

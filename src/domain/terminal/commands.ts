@@ -21,6 +21,7 @@ import {
   COMMANDS,
   DOWN_COMMAND,
   ENTER_COMMAND,
+  HOST_COMMANDS,
   type OutputLine,
   resourceLine,
   row,
@@ -375,10 +376,7 @@ function runOnHost(context: CommandContext, typed: string): Result {
   if (name === "docker") {
     return fail(
       `${command}: ここでは動きません`,
-      text(
-        "使えるのは compose up / compose exec / compose down / ps です。",
-        "muted",
-      ),
+      text(`使えるのは ${HOST_COMMANDS.join(" / ")} です。`, "muted"),
       next,
     );
   }
