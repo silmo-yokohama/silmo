@@ -2,32 +2,12 @@
 
 ## Git 運用
 
-### ブランチ戦略
+ブランチ、コミット、PR、マージの流れは、共通の [変更の進め方](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/workflow.md) に従う。
 
-- **`main`**: 本番デプロイ用。直接コミット・Push 禁止
-- **`develop`**: 開発ブランチ。通常の開発作業はここで行う
-- **`feature/*`**: 大きな機能追加時に `develop` から分岐（任意）
-- `main` へのマージは **GitHub 上の PR 経由のみ**（ローカルマージ禁止）
-
-### コミットルール
-
-- メッセージは **日本語** で記述する
-- Conventional Commits 形式に準拠する
-  - `feat:` 新機能
-  - `fix:` バグ修正
-  - `refactor:` リファクタリング
-  - `style:` スタイル変更（UI/CSS）
-  - `docs:` ドキュメント
-  - `chore:` 雑務（依存更新、設定変更等）
-  - `test:` テスト追加・修正
-- 例: `feat: ブログ詳細ページにOGP画像を追加`
-- `main` への force push は **絶対禁止**
-
-### PR ルール
-
-- `develop` → `main` への PR を作成する
-- タイトルは変更内容を端的に（日本語）
-- 本文に変更概要とテスト確認事項を記載する
+- ブランチは main から切り、main へ PR を出す。`develop` は使わない
+- サイトの作り直しは `feat/rebuild` で進めていて、作り直しのブランチは `feat/rebuild` から切る（`.github/ai-review-rules.yml` の FLOW-03 の上書き）。公開の切り替えまで、main に入れるのは、公開中のサイトの急ぎの直しと、レビューと検査の仕組みだけ
+- 検査は、手元でも CI でも `npm run check` で回す
+- `main` に直接 push しない。force push もしない
 
 ---
 
