@@ -141,7 +141,7 @@ main に入ったものは、そのまま silmo.jp に出る。検査が通っ�
    - 「Block force pushes」（はじめから入っている）
 7. 一番下の「Create」を押す
 
-- **できたかの確かめ方:** Claude に頼む。main に付いている決まりを GitHub から読み、上の4つがあり、3つの検査の出どころが GitHub Actions に決まっているのを見る
+- **できたかの確かめ方:** Claude に頼む。`gh api repos/silmo-yokohama/silmo/rules/branches/main` で、上の4つがあるのを見る。`required_status_checks` の3つの検査に `integration_id` があり、数が GitHub Actions のもの（15368）になっているのも見る。無ければ、出どころが決まっていない
 - **知っておくこと:** Dependabot が作り直した PR では、AI レビューが動かないのに、合格と同じ扱いになる。マージの前に、最新のコミットへのレビューが付いているかを見る（共通の FLOW-11）
 - **うまくいかないとき:** 3つの検査が探しても出なければ、main 宛の PR で一度動かしてから足す。検査が壊れて急ぎの直しを入れられないときは、「Require status checks to pass」のチェックだけを外して保存し、済んだら戻す。ほかの決まりは外さない。この操作は持ち主がする
 

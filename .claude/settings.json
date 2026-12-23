@@ -13,6 +13,8 @@
       "Bash(git push *--no-verify*)",
       "Bash(gh api *rulesets*)",
       "Bash(gh api *branches/*/protection*)",
+      "Bash(gh api graphql*Ruleset*)",
+      "Bash(gh api graphql*BranchProtection*)",
       "Bash(gh api */statuses/*)",
       "Bash(curl *api.github.com*rulesets*)",
       "Bash(curl *api.github.com*branches/*/protection*)",
