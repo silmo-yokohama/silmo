@@ -1,0 +1,43 @@
+# 仕様: https://github.com/silmo-yokohama/ai-review/blob/v1/README.md#担当と-ok-の一覧
+# AI レビューの担当と、持ち主の OK が要る変更のうち、ファイルの場所や部品の版で決まるものの一覧。
+# main にある、公開中のサイトの分。作り直しの分は feat/rebuild にあり、公開の切り替えで置き換わる。
+# このファイルを変える PR は、ここに書かなくても OK が要る（dev-guideline の APV-06）。
+approval:
+  - item: APV-01 仕様と画面（画面を描く部品の大きい版上げ）
+    major-bump: [next, react, react-dom, tailwindcss, "@tailwindcss/*"]
+  - item: APV-01 仕様と画面（プライバシーポリシーと利用規約の文）
+    paths: [src/app/privacy/, src/app/terms/]
+  # データベースはない。microCMS の項目の形を、これに当てる
+  - item: APV-02 データベースの形（microCMS の項目）
+    paths: [src/types/]
+  - item: APV-04 部品と参照先（依存の定義と lock）
+    paths: [package.json, package-lock.json]
+    # 部品の版上げは、Dependabot の PR なら OK が要らないので当てない。画面を描く部品の大きい版上げは、上の major-bump で当てる
+    except-dependabot: true
+  - item: APV-04 部品と参照先（AI レビューの呼び出し先）、APV-06 AI の裁量を広げる変更（AI レビューへの案内）
+    paths: [.github/workflows/ai-review.yml, .github/ai-review.md]
+  - item: APV-06 AI の裁量を広げる変更（作業する AI の決まりと、PR のひな形の OK の欄）
+    paths: [CLAUDE.md, .github/pull_request_template.md]
+  - item: APV-05 安全を弱める変更（CI の設定と検査の決まり）
+    paths: [.github/workflows/, eslint.config.mjs, tsconfig.json]
+    # Dependabot の Actions の版上げは OK が要らないので当てない。AI レビューの呼び出し先は、上の項目で当てる
+    except-dependabot: true
+  - item: APV-05 安全を弱める変更（応答のヘッダーとアプリの設定）
+    paths: [next.config.ts]
+reviewers:
+  # 汎用はいつも回すので書かない。書いた担当は、どれかのパターンに当たるファイルが変わったら回す
+  security:
+    - src/
+    - scripts/
+    - .github/
+    - next.config.ts
+    - package.json
+    - package-lock.json
+  performance: [src/, public/, next.config.ts]
+  test: ["src/**/*.ts", "src/**/*.tsx"]
+  refactoring: ["src/**/*.ts", "src/**/*.tsx"]
+# dev-guideline の標準のルールを、このリポジトリで使わないときだけ書く。足す、変える、消す PR は OK が要る。
+# feat/rebuild への PR では、main の一覧と feat/rebuild の一覧の両方にある上書きだけが効くので、main にも書く
+overrides:
+  - rule: FLOW-03
+    reason: 作り直しが全部そろうまで main に入れられない。main に入れると、作りかけの画面が公開されるため。公開の切り替えまでは、作り直しのブランチを feat/rebuild から切る。切り替えのあとの片付けで消す

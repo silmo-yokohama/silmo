@@ -1,0 +1,56 @@
+# 公開中のサイトで回せる検査だけを回す。作り直しの検査は feat/rebuild にあり、公開の切り替えで置き換わる
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # 取り込んだ部品から読まれないよう、トークンをディスクに残さない（DEP-05）
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      # 部品のインストールスクリプトを動かさない（DEP-03）
+      - run: npm ci --ignore-scripts
+      # package.json の lint は、見つけた所をその場で書き換えるので使わない
+      - name: Lint
+        run: npx --no-install eslint .
+      - name: 型
+        run: npx --no-install tsc --noEmit
+      # microCMS の鍵は渡さない。鍵がないときは、経歴などの一覧が空のまま組み立てられる
+      - name: 組み立て
+        run: npm run build
+
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # gitleaks は PR のコミットの一覧を読むので、PR を読む権限が要る
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: 秘密の混入
+        # GitHub 以外の作者の Action は、付け替えられるタグではなくコミットで固定する（DEP-04）
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
