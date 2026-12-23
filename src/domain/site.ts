@@ -11,7 +11,7 @@ export const SITE_HOST = new URL(SITE_URL).host;
 export const REPOSITORY_URL = "https://github.com/silmo-yokohama/silmo";
 
 /**
- * 公開しているサイトとして動いているか。プレビューと手元では、問い合わせを残さず、解析も動かさない。
+ * 公開しているサイトとして動いているか。プレビューと手元は含まない。
  * @param env Vercel が入れる環境変数 `VERCEL_ENV`
  */
 export const isProduction = (env: string | undefined) => env === "production";

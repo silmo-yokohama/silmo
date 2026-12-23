@@ -9,6 +9,7 @@ import {
   securityTxt,
 } from "./about-files";
 
+const REPOSITORY = "https://github.com/silmo-yokohama/silmo";
 /** 日本では、もう2027年1月1日 */
 const BUILT_AT = new Date("2026-12-31T15:00:00.000Z");
 
@@ -32,7 +33,7 @@ describe("humans.txt", () => {
   test("作った人、サイトとリポジトリの住所、使っている技術がある", () => {
     expect(text).toContain("Developer: handle\n");
     expect(text).toContain("URL: https://silmo.jp\n");
-    expect(text).toContain("Source: https://github.com/silmo-yokohama/silmo\n");
+    expect(text).toContain(`Source: ${REPOSITORY}\n`);
     expect(text).toMatch(/^Built with: .*Next\.js/m);
   });
 
@@ -40,8 +41,6 @@ describe("humans.txt", () => {
     expect(text).toContain("Last update: 2027-01-01\n");
   });
 });
-
-const REPOSITORY = "https://github.com/silmo-yokohama/silmo";
 
 test("HTML のコメントは、リポジトリの住所まで1つのコメントに収まる", () => {
   expect(HTML_COMMENT).toMatch(/^<!--[^>]*-->$/);

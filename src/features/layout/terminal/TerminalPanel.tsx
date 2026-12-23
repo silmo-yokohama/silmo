@@ -1,7 +1,9 @@
 "use client";
 // 仕様: SCR-common, SCR-terminal, SCR-settings
+// 設計: ARC-guards
 import type { ComponentProps, CSSProperties, RefObject } from "react";
 
+import { CLARITY_MASK } from "@/components/ui/clarity-marks";
 import { Icon } from "@/components/ui/Icon";
 import { ResizeHandle } from "@/components/ui/ResizeHandle";
 
@@ -25,6 +27,8 @@ export function TerminalPanel(props: Props) {
   return (
     <section
       ref={panel}
+      // 打った文字が、行と候補に出る
+      {...CLARITY_MASK}
       id={id}
       aria-label="ターミナル"
       className="terminal-panel"

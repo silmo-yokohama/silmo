@@ -1,7 +1,11 @@
 // 仕様: SCR-legal
 // 設計: ARC-guards
 
-/** 中の文字を伏せて、Microsoft Clarity に記録させる印。打った文字が入力欄の外に出る所に付ける。文字の数だけは送られる */
+/**
+ * 中の文字を伏せて、Microsoft Clarity に記録させる印。文字の数だけは送られる。
+ * 打った文字が入力欄の外に出る所を、まとめて囲む一番外の箱に付ける（ARC-guards）。
+ * 最初に描くときから、いつも付けておく。Clarity は、あとから付いた印を見ない
+ */
 export const CLARITY_MASK = { "data-clarity-mask": "true" } as const;
 
 /**

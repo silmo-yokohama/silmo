@@ -27,7 +27,7 @@ const FIXED_HEADERS: readonly Header[] = [
 
 /** Microsoft Clarity の住所。スクリプトと記録の送り先が、何台にも分かれている */
 const CLARITY = "https://*.clarity.ms";
-/** Clarity が、Microsoft の Cookie をそろえるときに使う住所 */
+/** Clarity が、Microsoft の Cookie と突き合わせるときに使う住所 */
 const CLARITY_COOKIE = "https://c.bing.com";
 
 /** 読み込んでよいもの。認める外のサイトは、Microsoft Clarity の分だけ */

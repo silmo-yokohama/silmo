@@ -92,82 +92,111 @@
 
 ## アクセス解析と監視を始める
 
-- **使うとき:** 新しいサイトを公開するとき。プロジェクトを作り直して、解析や監視が消えたとき
-- **する人:** 持ち主
+- **使うとき:** 新しいサイトを公開するとき。Vercel や Clarity のプロジェクトを作り直して、解析が止まったとき
+- **する人:** 持ち主。main に入れて公開するところだけは Claude
 
-Vercel の解析と Clarity は、公開の前に設定する。どちらも、設定したあとに組み立てた版から動く。UptimeRobot は、公開してから登録する。先に登録すると、切り替えの途中の一時的な失敗でも知らせが来る。3つとも無料の範囲で使い、カードは登録しない。
+3つに分けて、上から順に行う。どれも無料の範囲で使い、カードは登録しない。
 
-### Vercel の解析
+### 公開の前に、解析の設定をする
+
+設定は、このあとに組み立てた版から効く。公開より先に、6 までを済ませる。
 
 1. [Vercel](https://vercel.com/dashboard) で silmo のプロジェクトを開き、左の並びの「Analytics」を押す
 2. 上のほうにある「Enable」を押す。プランを選ぶ画面が出たら、無料のもの（Hobby）を選ぶ
-3. main に入れて公開する。もう公開したあとなら、左の並びの「Deployments」を押し、本番に出ている版の点3つから「Redeploy」を選び、開いた窓の「Redeploy」を押す
+3. [Clarity](https://clarity.microsoft.com/) にサインインし、silmo.jp のプロジェクトを開く。前のサイトで作ったものを、そのまま使う
+4. 「Settings」の「Setup」を開き、「Get tracking code」を押す。出てきたコードの終わりのほうに `"clarity", "script", "英数字"` という並びがある。この「英数字」の所がプロジェクトの ID なので、控える。コードは、どこにも貼らない
+5. 「Settings」の「Masking」を開き、「Masking mode」が「Balanced」になっているのを見る。「Relaxed」なら「Balanced」に戻す
+6. Vercel に戻り、左の並びの「Environment Variables」を押して、一覧に `NEXT_PUBLIC_CLARITY_PROJECT_ID` があるかを見る
+   - ある: 右の点3つを押して編集を選ぶ。環境に「Production」が入っていて、値が 4 の ID と同じなら、そのまま閉じる。違うか、値が見えなければ、4 の ID を入れて「Save」を押す
+   - ない: 名前に `NEXT_PUBLIC_CLARITY_PROJECT_ID`、値に 4 の ID を入れる。環境は「Production」だけを選び、「Save」を押す
+7. 設定が済んだことを Claude に伝える。新しい版を公開すると動き始める。もう公開したあとなら、[もう一度デプロイする](#もう一度デプロイする)
 
-- **できたかの確かめ方:** silmo.jp を開き、ファイルを2つか3つ移る。数分たってから 1 の画面を開くと、「Visitors」と「Page Views」に数が出ている
-- **うまくいかないとき:**
-  - **数が0のまま:** 広告を止める拡張機能を切ったブラウザか、スマホで開き直す。それでも0なら、2 のあとに組み立てた版が公開されているかを、「Deployments」の日時で見る
-  - **コンソールに `Failed to load script from /_vercel/insights/script.js` と出る:** 2 の前に組み立てた版が出ている。3 の Redeploy をする
+- **できたかの確かめ方:** 次の「公開のあとに、解析を確かめる」で見る
+- **うまくいかないとき:** 「Enable」がなければ、もうオンになっている。Clarity に silmo.jp のプロジェクトが見つからなければ、前のサイトを作ったときのアカウントでサインインしているかを見る
 
-### Microsoft Clarity
+### 公開のあとに、解析を確かめる
 
-前のサイトで作ったプロジェクトを、そのまま使う。
+PC の Chrome で行う。広告を止める拡張機能は切っておく。
 
-1. [Clarity](https://clarity.microsoft.com/) にサインインし、silmo.jp のプロジェクトを開く
-2. 「Settings」の「Setup」を開き、「Get tracking code」を押す。出てきたコードの最後の行にある `"clarity", "script",` の次の、引用符の中の英数字がプロジェクトの ID。コードは貼らず、ID だけを控える
-3. 「Settings」の「Masking」を開き、「Masking mode」が「Balanced」になっているのを見る。「Relaxed」なら「Balanced」に戻す。サイトの印は「Relaxed」でも効くが、二重に守るため
-4. Vercel で silmo のプロジェクトを開き、左の並びの「Environment Variables」を押す
-5. 一覧に `NEXT_PUBLIC_CLARITY_PROJECT_ID` があれば、点3つから編集を開き、値が 2 の ID と同じで、「Production」が選ばれているのを見る。値が見えない設定になっていたら、2 の ID を入れ直す。一覧になければ、名前に `NEXT_PUBLIC_CLARITY_PROJECT_ID`、値に 2 の ID を入れ、環境は「Production」だけを選んで「Save」を押す
-6. main に入れて公開する。もう公開したあとなら、Vercel の解析の 3 と同じように「Redeploy」をする
-
-公開したら、打った文字が送られていないことを、PC の Chrome で1回見る。
-
-1. 広告を止める拡張機能を切って silmo.jp を開く。F12 キー（Mac は Command + Option + I）で開発者ツールを開き、「Console」を選ぶ
-2. 次のコードを貼って Enter を押す。貼り付けを止める注意が出たら、`allow pasting` と打って Enter を押してから、もう一度貼る
+1. silmo.jp を開く。F12 キー（Mac は Command + Option + I）を押して開発者ツールを開き、「Console」を選ぶ
+2. 次のコードを貼って Enter を押す。貼り付けを止める注意が出たら、`allow pasting` と打って Enter を押してから、もう一度貼る。Clarity に送る中身を、送るたびに調べて1行で出すもの（2026-12-24 に、Clarity のプログラムの 0.8.78 で確かめた）
 
    ```js
+   let total = 0;
+   const check = async (body) => {
+     // ふだんは gzip で縮めて送り、送り直すときは文字列のまま送る
+     const text =
+       typeof body === "string"
+         ? body
+         : await new Response(
+             new Blob([body])
+               .stream()
+               .pipeThrough(new DecompressionStream("gzip")),
+           ).text();
+     // 42番は「欄の中身が変わった」という記録。その6つ目が、文字から計算した値
+     const changes = JSON.parse(text).a.filter(([, type]) => type === 42);
+     total += changes.length;
+     console.log(
+       `打った文字: ${text.includes("himitsu") ? "NG" : "なし"}`,
+       `計算した値: ${changes.some((change) => change[5]) ? "NG" : "なし"}`,
+       `欄を変えた記録: 合計${total}件`,
+     );
+   };
    const send = XMLHttpRequest.prototype.send;
    XMLHttpRequest.prototype.send = function (body) {
      send.call(this, body);
-     if (!(body instanceof Uint8Array)) return;
-     const unzip = new DecompressionStream("gzip");
-     const text = new Response(
-       new Blob([body]).stream().pipeThrough(unzip),
-     ).text();
-     text.then((sent) => {
-       const changes = JSON.parse(sent).a.filter(([, type]) => type === 42);
-       console.log(
-         `打った文字: ${sent.includes("himitsu") ? "NG" : "なし"}`,
-         `計算した値: ${changes.some((change) => change[5]) ? "NG" : "なし"}`,
-         `欄を変えた記録: ${changes.length}件`,
-       );
-     });
+     if (body) check(body).catch(() => console.log("読めない記録: NG"));
    };
    ```
 
-3. お問い合わせの「お名前」に `himitsu-test` と打って、Tab キーを押す。送信はしない
-4. ターミナルに `himitsu-test` と打って、Enter を押す
-5. 歯車を押し、「設定を検索」に `himitsu-test` と打って、Tab キーを押す
-6. 10秒ほど待ち、コンソールに出た行を全部見る
+3. 左の並びからお問い合わせを開き、「お名前」に `himitsu-test` と打って、Tab キーを押す。送信はしない
+4. ターミナルに `clear` と打って Enter を押す。続けて `himitsu-test` と打って Enter を押す
+5. ターミナルに出た行の上でマウスのボタンを押し、押したまま下の候補のボタンまで動かして離す
+6. ターミナルに、もう一度 `himitsu-test` と打つ。Enter は押さずに、上の本文の空いた所を押す
+7. 左下の歯車を押し、「設定を検索」に `himitsu-test` と打って、Tab キーを押す
+8. 40秒待ち、コンソールに出た行を全部見る
+9. Clarity で silmo.jp のプロジェクトを開き、「Recordings」を押して、自分の録画を再生する
+10. Vercel の「Analytics」を開く
 
-- **できたかの確かめ方:** コンソールの行がどれも「打った文字: なし」「計算した値: なし」で、「欄を変えた記録」が1件以上の行もある。「Content Security Policy」の赤いエラーが出ていない。Clarity の「Recordings」に自分の録画が出て、打った文字が点に置き換わっている。録画は、すぐ出ることも、数時間かかることもある
+- **できたかの確かめ方:** 次の4つがそろっている
+  - コンソールの行が、どれも「打った文字: なし」「計算した値: なし」で、最後の行の「欄を変えた記録」が合計3件以上
+  - コンソールに「Content Security Policy」と書かれた赤いエラーがない
+  - Clarity の録画で、打った文字が点に置き換わっている。録画は、すぐ出ることも、数時間かかることもある
+  - Vercel の「Visitors」と「Page Views」に数が出ている
 - **うまくいかないとき:**
-  - **1行も出ない:** 拡張機能を切ったか、ブラウザの Global Privacy Control がオフかを見る。次に、Vercel に入れた `NEXT_PUBLIC_CLARITY_PROJECT_ID` の値と、公開した版を組み立てた日時を見る
-  - **「NG」と出る:** 打った文字が送られている。Vercel の `NEXT_PUBLIC_CLARITY_PROJECT_ID` を消して「Redeploy」をし、Clarity を止める。直してから、もう一度始める
-  - **「Content Security Policy」のエラーが出る:** Clarity が、設計書（[ARC-guards](../design/architecture.md)）にない住所を使い始めた。出た住所を Claude に伝える
+  - **コンソールに1行も出ない:** ブラウザの Global Privacy Control がオンなら切る。オフなら、`NEXT_PUBLIC_CLARITY_PROJECT_ID` を入れたあとに組み立てた版が公開されているかを、Vercel の「Deployments」の日時で見る。前の版なら、[もう一度デプロイする](#もう一度デプロイする)
+  - **「NG」と出る:** Vercel の「Environment Variables」で `NEXT_PUBLIC_CLARITY_PROJECT_ID` を消し、[もう一度デプロイする](#もう一度デプロイする)。Clarity が止まるので、出た行を Claude に渡して直してもらう。直ったら、前の節の 6 からやり直す
+  - **合計が3件に足りない:** ページを読み直し、2 からやり直す
+  - **「Content Security Policy」のエラーが出る:** Clarity が、設計書（[ARC-guards](../design/architecture.md)）にない住所を使い始めた。エラーの文を Claude に渡す
+  - **Vercel の数が0のままか、`Failed to load script from /_vercel/insights/script.js` と出る:** 「Enable」より前の版が出ている。[もう一度デプロイする](#もう一度デプロイする)
 
-### UptimeRobot
+### 公開のあとに、死活監視を登録する
 
-1. [UptimeRobot](https://uptimerobot.com/) を開き、「Register for Free」から登録する。知らせを受けたいメールアドレスを使う。届いたメールのリンクを押して、登録を済ませる
+公開の前に登録すると、切り替えの途中の一時的な失敗でも知らせが来る。
+
+1. [UptimeRobot](https://uptimerobot.com/) を開き、「Register for Free」から登録する。知らせを受けたいメールアドレスを使う。確かめのメールが届いたら、中のリンクを押す
 2. サインインして「+ Add New Monitor」を押す
 3. 種類は「HTTP(s)」を選び、見る住所に `https://silmo.jp/` を入れる。「Friendly Name」は自動で入るので、そのままでよい
 4. 知らせる先で、メールにチェックが入っているのを見る
 5. 見る間隔を5分にする。それより短いものは有料なので選ばない
 6. 「Create monitor」を押す
+7. 作った監視の画面で「Test Notification」を押し、送り先にメールを選ぶ
 
-- **できたかの確かめ方:** 監視の画面が「Up」になる。同じ画面の「Test Notification」を押してメールを選ぶと、落ちたときと戻ったときの試しの知らせが、1通ずつメールで届く
+- **できたかの確かめ方:** 監視の画面が「Up」になる。試しの知らせが、落ちたときの分と戻ったときの分の2通、メールで届く
 - **うまくいかないとき:**
-  - **メールが来ない:** 迷惑メールのフォルダを見る。なければ、4 のチェックと、1 の登録のメールのリンクを押したかを見る
+  - **メールが来ない:** 迷惑メールのフォルダを見る。なければ、4 のチェックと、1 の確かめのメールのリンクを押したかを見る
   - **サイトは開けるのに「Down」になる:** Vercel の「Firewall」で、UptimeRobot が止められていないかを見る
+
+## もう一度デプロイする
+
+- **使うとき:** 環境変数や Vercel の設定を変えたあと、コードを変えずに、公開中のサイトへ効かせたいとき
+- **する人:** 持ち主
+
+1. Vercel で silmo のプロジェクトを開き、左の並びの「Deployments」を押す
+2. 本番に出ている版の点3つを押して「Redeploy」を選び、開いた窓の「Redeploy」を押す
+
+- **できたかの確かめ方:** 新しい版が一覧の一番上に出て、「Ready」になる
+- **うまくいかないとき:** 「Error」になったら、その版を開いて「Build Logs」を見る。それまでの版が公開されたままなので、サイトは止まらない
 
 ## 鍵を入れ替える
 
@@ -187,7 +216,7 @@ Vercel の解析と Clarity は、公開の前に設定する。どちらも、�
    - blogs: `GET`。公開の切り替えが済むまでの間だけ。前のサイトが同じキーで読むため
 3. Vercel で silmo のプロジェクトを開き、左の並びの「Environment Variables」を押す
 4. `MICROCMS_API_KEY` の右の点3つを押して編集を選び、新しい値に替えて「Save」を押す。本番とプレビューで別の行に分かれていたら、両方を替える
-5. 左の並びの「Deployments」を押し、本番に出ている版の点3つから「Redeploy」を選び、開いた窓の「Redeploy」を押す。プレビューは、次の push から新しい値で動く
+5. [もう一度デプロイする](#もう一度デプロイする)。プレビューは、次の push から新しい値で動く
 6. 下の確かめが済んだら、microCMS でサイト用の古いキーを消す
 7. 次の節の 2 から、Claude 用のキーを作り直す
 
