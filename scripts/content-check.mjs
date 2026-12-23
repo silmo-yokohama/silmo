@@ -40,6 +40,9 @@ function visible(html) {
 }
 const hash = (text) => createHash('sha256').update(text).digest('hex').slice(0, 16);
 
+// 記録を読む道具は、大きい返事だけをファイルに保存する。そのための詰め物
+for (let i = 0; i < 55; i += 1) console.log(`@@pad@@${'x'.repeat(LINE)}`);
+
 // Vercel の組み立てでは HTML が別のフォルダに移るので、部品のほかを全部探す
 const files = htmlFiles('.').map((file) => [relative('.', file).replace(/^.*(\/\$\/|server\/(app|pages)\/)/, ''), file]);
 for (const [name, file] of files.sort()) {
@@ -59,3 +62,4 @@ for (const api of ['careers', 'sandboxes']) {
 const profile = await fetch(`${base}/profile`, { headers });
 const count = profile.ok ? Object.keys(await profile.json()).length : 0;
 console.log(`##profile status=${profile.status} fields=${count}`);
+console.log('##end');
