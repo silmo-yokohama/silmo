@@ -9,8 +9,10 @@ on:
 permissions:
   contents: read
 
+# PR では新しい push で前の実行を止める。main への push はコミットごとに別のグループにして、前の実行も待っている実行も消さない。
+# cancel-in-progress を false にするだけでは、同じグループで待っている実行が次の実行に置き換えられるため
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: true
 
 jobs:
@@ -53,7 +55,7 @@ jobs:
           echo "${GITLEAKS_SHA256}  ${RUNNER_TEMP}/gitleaks.tar.gz" | sha256sum -c -
           tar -xzf "${RUNNER_TEMP}/gitleaks.tar.gz" -C "${RUNNER_TEMP}" gitleaks
       # PR はコミットの数に関係なく base から head まで全部、main への push は押したコミットを全部調べる。
-      # 公開リポジトリでログも見えるので、見つけた場所（ファイルと行）だけを出し、値は伏せる（--redact）
+      # マージのコミットで入った変更も見るよう -m を付ける。公開リポジトリでログも見えるので、見つけた場所（ファイルと行）だけを出し、値は伏せる（--redact）
       - name: 秘密の混入
         env:
           EVENT_NAME: ${{ github.event_name }}
@@ -62,19 +64,19 @@ jobs:
           PUSH_BEFORE: ${{ github.event.before }}
           PUSH_AFTER: ${{ github.sha }}
         run: |
+          # 範囲は git にそのまま渡す語の並び（配列）で持つ。"-1 <sha>" のように 2 語になることがあるため
           if [ "${EVENT_NAME}" = "pull_request" ]; then
-            range="${PR_BASE}..${PR_HEAD}"
+            range=("${PR_BASE}..${PR_HEAD}")
           elif [ -z "${PUSH_BEFORE}" ] || [ "${PUSH_BEFORE}" = "0000000000000000000000000000000000000000" ]; then
-            range="-1 ${PUSH_AFTER}"
+            range=(-1 "${PUSH_AFTER}")
           else
-            range="${PUSH_BEFORE}..${PUSH_AFTER}"
+            range=("${PUSH_BEFORE}..${PUSH_AFTER}")
           fi
           # 範囲を読めないと gitleaks は「0 件見て合格」になるので、先に数えて止める
-          # shellcheck disable=SC2086
-          count="$(git rev-list --count ${range})"
+          count="$(git rev-list --count "${range[@]}")"
           if [ "${count}" -eq 0 ]; then
-            echo "::error::調べるコミットが 0 件だった（範囲: ${range}）"
+            echo "::error::調べるコミットが 0 件だった（範囲: ${range[*]}）"
             exit 1
           fi
           echo "調べるコミット: ${count} 件"
-          "${RUNNER_TEMP}/gitleaks" git --no-banner --redact --verbose --exit-code 1 --log-opts="${range}" .
+          "${RUNNER_TEMP}/gitleaks" git --no-banner --redact --verbose --exit-code 1 --log-opts="-m ${range[*]}" .
