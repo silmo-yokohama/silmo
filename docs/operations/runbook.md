@@ -1,6 +1,6 @@
 # 運用の手順
 
-画面の名前は、Vercel と microCMS の公式の説明で確かめたもの。違っていたら、この文書を直す。
+画面の名前は、Vercel、microCMS、Claude の公式の説明で確かめたもの。違っていたら、この文書を直す。
 
 ## 前の版に戻す
 
@@ -71,14 +71,14 @@
 
 - **できたかの確かめ方:** careers と sandboxes の件数が、microCMS の返事にある全部の件数（`totalCount`）と同じになっている。profile に、[data.md](../design/data.md) の必ず入る項目が全部ある。contacts のファイルがない
 - **控えから戻すとき:** 戻す件と項目を持ち主に見せ、OK をもらってから、控えの値をコネクタで書く。消えた件は、同じコンテンツ ID で足す。個人開発は公開した順に並ぶので、控えの `publishedAt` も送る
-- **うまくいかないとき:** 100件を超えるか、一度に全部を読めないときは、読み始める位置をずらして分けて読む。返事に `totalCount` が出ないときは、分けて読んで、0件になる所まで進める
+- **うまくいかないとき:** 100件を超えるか、一度に全部を読めない（「Bad Gateway」と出る）ときは、読み始める位置をずらして分けて読む。返事に `totalCount` が出ないときは、分けて読んで、0件になる所まで進める
 
 ## 鍵を入れ替える
 
 - **使うとき:** 鍵が外に出た疑いがあるとき。鍵を使う道具やサービスをやめたとき
 - **する人:** 持ち主。値は AI に見せず、チャットや PR にも貼らない
 
-どの鍵がどこにあるかは [鍵と変数の置き場所](environments.md#鍵と変数の置き場所) にある。microCMS の API キーは、[無料の枠](environments.md#お金) の2個がサイト用と Claude 用で埋まる。新しいキーを作る前に、1個消して空きを作る。profile の API と Claude 用のキーは、作り直しの T18 で用意する。それまでは profile の権限を飛ばし、Claude 用のキーを消す手順と作り直す手順も飛ばす。
+どの鍵がどこにあるかは [鍵と変数の置き場所](environments.md#鍵と変数の置き場所) にある。microCMS の API キーは、[無料の枠](environments.md#お金) の2個がサイト用と Claude 用で埋まる。新しいキーを作る前に、1個消して空きを作る。
 
 ### サイト用の microCMS の API キー
 
@@ -102,10 +102,12 @@
 
 1. microCMS の「○個のAPIキー」で、Claude 用の古いキーを消す。サイトには影響しない
 2. 「追加」を押し、新しいキーを作る。デフォルト権限は全部外し、「個別権限を追加」で careers と sandboxes に `GET`、`POST`、`PUT`、`PATCH`、profile に `GET` と `PATCH` を付ける。`DELETE` と contacts、マネジメント API は付けない
-3. claude.ai の設定のコネクタの一覧で microCMS のコネクタを開き、ヘッダー `authorization` の値を替える。値は、`Bearer`、半角の空白1つ、新しいキーの順につなげたもの
+3. claude.ai の[自分のコネクタ](https://claude.ai/customize/connectors/yours)で、microCMS のコネクタの点3つから「Remove」を選んで消す。キーだけを替えることはできない
+4. [コネクタのページ](https://claude.ai/customize/connectors)の「Add」から「Add custom connector」を選び、住所を入れて「Continue」を押す。住所は `https://mcp.microcms.io/mcp/` のあとにサービスの名前をつなげたもの。サービスの名前は、microCMS の管理画面の住所の頭にある
+5. 名前を `microCMS` にし、サインインの方法は「API key」、送り方は「Authorization: Bearer」を選ぶ。新しいキーだけを貼って「Add」を押す。`Bearer` は画面が付ける
 
 - **できたかの確かめ方:** Claude に業務経歴の件数を聞くと、答えが返る
-- **うまくいかないとき:** ヘッダーの値を替えられないか、替えてもつながらないときは、コネクタを消して作り直す。住所は `https://mcp.microcms.io/mcp/` のあとにサービスの名前をつなげたもの、認証は「なし」、ヘッダーは 3 のもの。サービスの名前は、microCMS の管理画面の住所の頭にある
+- **うまくいかないとき:** 4 の住所と、5 の送り方、2 の権限を見直す。コネクタを直すときも、3 から 5 までをもう一度する
 
 ### microCMS の Webhook のシークレット
 
