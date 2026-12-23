@@ -25,6 +25,10 @@ export function toPath(file: string): string {
   return `/${name.includes("/") ? name : name.toLowerCase()}`;
 }
 
+/** 文に書いたリンクの行き先。サイトの中ならファイルの道筋、外なら住所で書いてある */
+export const toHref = (link: string) =>
+  link.startsWith("https://") ? link : toPath(link);
+
 /** 住所から、開くファイルを探す。`/readme` は `/` と同じファイル。ない住所なら `undefined` */
 export function findByPath(
   files: readonly SiteFile[],
