@@ -1,12 +1,14 @@
 // 仕様: SCR-legal
+import { LegalPage } from "../LegalPage";
 import { fileMetadata } from "../page-metadata";
-import { PlaceholderPage } from "../placeholder/PlaceholderPage";
+
+const FILE = "TERMS.md";
 
 export const metadata = fileMetadata(
-  "TERMS.md",
+  FILE,
   "silmo.jpをお使いいただくときの決まりです。",
 );
 
 export default function TermsPage() {
-  return <PlaceholderPage title="利用規約" />;
+  return <LegalPage file={FILE} />;
 }

@@ -22,10 +22,15 @@ async function findProject({ params }: Props) {
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const project = await findProject(props);
   if (!project) return MISSING_METADATA;
+  const path = toPath(projectFile(project.id));
   return pageMetadata({
     title: project.name,
-    path: toPath(projectFile(project.id)),
+    path,
     description: project.summary,
+    image: {
+      url: `${path}/share.png`,
+      alt: "コードエディタ風の画面に、個人開発の名前、期間、目的、使った技術が出ている",
+    },
   });
 }
 
