@@ -23,7 +23,7 @@ industry: EC
 contract: 常駐
 role: フロントエンドリード
 phases: [基本設計, 詳細設計, 実装, テスト]
-team_size: 8
+team_size: 8名
 stack:
   frontend: [Next.js, TypeScript]
   backend: [Go]
