@@ -22,7 +22,7 @@ import { STACK_KINDS, STORY_PARTS, type Work } from "./work";
 import { field, scalar } from "./yaml";
 import { formatPeriod, type Period, type YearMonth } from "./year-month";
 
-/** 一覧が1件もないときに出す1行 */
+/** 一覧と学習の記録が1件もないことを伝える文 */
 export const EMPTY_NOTE = "まだ登録がありません。";
 
 /** 一覧と学習の記録の、見出しの下の1行 */
@@ -30,8 +30,7 @@ export const WORKS_INTRO = "業務経歴。新しい順に並べています。"
 export const PROJECTS_INTRO = "個人開発。新しい順に並べています。";
 export const LEARNING_INTRO = "学んだことの記録。新しい順に並べています。";
 /** 1件もないとき。1行だけだと、あとから動くターミナルの行のほうが大きくなり、速さの目標（OVW-quality）に届かない */
-export const LEARNING_EMPTY =
-  "本や勉強会で学んだことを、新しい順に並べるページです。まだ登録がありません。";
+export const LEARNING_EMPTY = `本や勉強会で学んだことを、新しい順に並べるページです。${EMPTY_NOTE}`;
 
 /** 段落や見出しを、空の行で区切ってつなぐ。中身のないものは、区切りごと出さない */
 function join(blocks: readonly (string | readonly string[] | undefined)[]) {
