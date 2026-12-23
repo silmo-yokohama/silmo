@@ -39,7 +39,7 @@ SilMo さんが受け入れてよいと言ったものだけを残してマー�
 
 ## チェック
 
-- [ ] `npx eslint .`、`npx tsc --noEmit`、`npm run build` が手元で通る
+- [ ] `npm run check` が手元で通る
 - [ ] README と CLAUDE.md に書いてあることが変わるなら、同じ PR で直した
 - [ ] 鍵、トークン、個人的なことを入れていない
 - [ ] 画面が変わるなら、プレビューを SilMo さんに見てもらう

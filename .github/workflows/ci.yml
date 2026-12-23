@@ -28,14 +28,10 @@ jobs:
           cache: npm
       # 部品のインストールスクリプトを動かさない（DEP-03）
       - run: npm ci --ignore-scripts
-      # package.json の lint は、見つけた所をその場で書き換えるので使わない
-      - name: Lint
-        run: npx --no-install eslint .
-      - name: 型
-        run: npx --no-install tsc --noEmit
+      # 検査の並びは package.json の check が正本。ここに 1 つずつ書き写さない（QA-03）
       # microCMS の鍵は渡さない。鍵がないときは、経歴などの一覧が空のまま組み立てられる
-      - name: 組み立て
-        run: npm run build
+      - name: 検査（Lint、型、組み立て）
+        run: npm run check
 
   secrets:
     runs-on: ubuntu-latest
