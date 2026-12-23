@@ -62,15 +62,23 @@ const PAIRS: [texts: string[], backgrounds: string[]][] = [
   ],
 ];
 
-test("文字の色と背景のコントラストが、AA（4.5）に届く", () => {
-  const low = PAIRS.flatMap(([texts, backgrounds]) =>
+/** 差が足りない組 */
+const tooLow = (pairs: typeof PAIRS, least: number) =>
+  pairs.flatMap(([texts, backgrounds]) =>
     texts.flatMap((text) =>
       backgrounds
-        .filter((background) => contrast(text, background) < 4.5)
+        .filter((background) => contrast(text, background) < least)
         .map((background) => `${text} / ${background}`),
     ),
   );
-  expect(low).toEqual([]);
+
+test("文字の色と背景のコントラストが、AA（4.5）に届く", () => {
+  expect(tooLow(PAIRS, 4.5)).toEqual([]);
+});
+
+test("意味のある図形の色と背景のコントラストが、AA（3）に届く", () => {
+  // スキルの段階の点
+  expect(tooLow([[["link", "level-off"], ["editor"]]], 3)).toEqual([]);
 });
 
 test("スマホのブラウザの上のバーは、画面の上のバーと同じ色にする", () => {

@@ -118,10 +118,11 @@ export function EditorFrame({ data, links, children }: Props) {
     const pressed = event.target;
     const link = pressed instanceof Element ? pressed.closest("a") : null;
     if (!link || !opensInFrame(event, link, window.location.origin)) return;
-    const item = findByPath(files, link.pathname);
-    if (!item) return;
     event.preventDefault();
-    openFile(item.file);
+    const item = findByPath(files, link.pathname);
+    if (item) openFile(item.file);
+    // 本文のほうが新しく、枠の一覧にまだないファイル。枠ごと新しくするために、画面を開き直す
+    else window.location.assign(link.href);
   };
 
   return (
