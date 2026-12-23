@@ -21,7 +21,7 @@
 | T8   | 問い合わせ                                           | T5、T6                  | [#53](https://github.com/silmo-yokohama/silmo/issues/53)    |
 | T9   | 遊び                                                 | T8                      | [#54](https://github.com/silmo-yokohama/silmo/issues/54)    |
 | T10  | 共有したときの画像と、検索エンジン向けの設定         | T5                      | [#55](https://github.com/silmo-yokohama/silmo/issues/55)    |
-| T11  | プライバシーポリシーと利用規約の文                   | T5                      | [#56](https://github.com/silmo-yokohama/silmo/issues/56)    |
+| T11  | プライバシーポリシーと利用規約の文                   | T5                      | [#56](https://github.com/silmo-yokohama/silmo/issues/56) 済 |
 | T12  | 設定の画面                                           | T9                      | [#57](https://github.com/silmo-yokohama/silmo/issues/57)    |
 | T13  | アクセス解析と監視                                   | T12                     | [#58](https://github.com/silmo-yokohama/silmo/issues/58)    |
 | T15  | 全体の確かめ                                         | T7〜T14                 | [#60](https://github.com/silmo-yokohama/silmo/issues/60)    |
@@ -340,6 +340,7 @@
     - T16 で確かめる: 本番からの問い合わせとメールの通知、回数の制限、microCMS からの更新、解析と監視の記録、応答のヘッダーの採点
     - T17 で確かめる: microCMS の月1回の控え
   - 共通の決まりの全項目の表で、「足りない」と「確かめていない」が0件。ブランチの切り方の上書きは、T17 で消すまで残る。マージの条件（FLOW-11）は、main に入れる PR で見る
+  - プライバシーポリシーの文を、実際の作りと1文ずつ見比べて、食い違いが0件。見るのは、フォームの項目と保存先、ボットの判定と回数、ブラウザに残すもの、Vercel と Clarity に送る中身。外のページへのリンクが開くことも見る
   - 学習の記録が空のままでも、いちばん大きい中身が出るまでが2.5秒以内になっている
   - 上の3つのほかは、品質の目標の全部の行に、測った結果がある。応答のヘッダーは、手元で中身を確かめた結果を書く
   - [お金](operations/environments.md) の表の全部のサービスが、無料の枠に収まっている。ない住所を次々に開かれると、見つからないページの控えが1つずつ増えるので、Vercel の控えの書き込みの枠も見る
