@@ -7,6 +7,7 @@ import { getProfile } from "@/data/profile";
 import { getProjects } from "@/data/projects";
 import { getWorks } from "@/data/works";
 import { listFiles } from "@/domain/files";
+import { REPOSITORY_URL } from "@/domain/site";
 import { toTerminalData } from "@/domain/terminal/data";
 import { toYearMonth } from "@/domain/year-month";
 import { EditorFrame } from "@/features/layout/EditorFrame";
@@ -24,7 +25,7 @@ const jetbrainsMono = JetBrains_Mono({
 
 /** アイコン列から開く、外のサイト */
 const LINKS = {
-  repository: "https://github.com/silmo-yokohama/silmo",
+  repository: REPOSITORY_URL,
   social: "https://x.com/silmo_yokohama",
 };
 

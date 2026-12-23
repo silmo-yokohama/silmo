@@ -22,10 +22,15 @@ async function findWork({ params }: Props) {
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const work = await findWork(props);
   if (!work) return MISSING_METADATA;
+  const path = toPath(workFile(work.id));
   return pageMetadata({
     title: work.title,
-    path: toPath(workFile(work.id)),
+    path,
     description: work.summary,
+    image: {
+      url: `${path}/share.png`,
+      alt: "コードエディタ風の画面に、業務経歴の題、期間、役割、使った技術が出ている",
+    },
   });
 }
 

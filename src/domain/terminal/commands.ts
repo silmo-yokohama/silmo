@@ -10,6 +10,7 @@ import {
   toTree,
   workFile,
 } from "../files";
+import { SITE_URL } from "../site";
 import { formatPeriod, toYearMonth } from "../year-month";
 import { welcome } from "./boot";
 import { closest } from "./input";
@@ -178,7 +179,7 @@ function osRelease({ data: { build } }: CommandContext): Result {
       `PRETTY_NAME="silmo.jp ${build.version}"`,
       `BUILD_ID="${build.commit}"`,
       `DEPLOYED_AT="${formatDateTime(build.deployedAt)}"`,
-      'HOME_URL="https://silmo.jp"',
+      `HOME_URL="${SITE_URL}"`,
     ].map((line) => text(line)),
   };
 }
