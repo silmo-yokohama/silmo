@@ -2,7 +2,7 @@
  * 確かめ用（main には入れない）。
  * ビルドでできたページと、公開中のコンテンツを、ビルドの記録に書き出す。
  * 鍵の値と、問い合わせは扱わない。
- * 見比べの記録: 5回目は、プロフィールの中身を入れたあと。
+ * 見比べの記録: 6回目は、経歴を1件（KINS）入れたあと。
  */
 import { lstatSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -64,4 +64,18 @@ const profile = await fetch(`${base}/profile`, { headers });
 const body = await profile.text();
 console.log(`##profile status=${profile.status} fields=${profile.ok ? Object.keys(JSON.parse(body)).length : 0}`);
 if (profile.ok) emit('json/profile.json', body);
+/** 同じ取り方を5回くり返し、断られないかと、返事の大きさと、かかった時間を見る */
+const NEW_FIELDS = 'id,start,end,title,client,industry,contract,role,phases,team_size,stack,summary,story,aside';
+for (const [label, query] of [
+  ['old-default', ''],
+  ['old-limit100', 'limit=100'],
+  ['new-fields', `fields=${NEW_FIELDS}&limit=100`],
+]) {
+  for (let i = 1; i <= 5; i += 1) {
+    const t = Date.now();
+    const res = await fetch(`${base}/careers?${query}`, { headers, cache: 'no-store' });
+    const size = (await res.arrayBuffer()).byteLength;
+    console.log(`##try ${label} ${i} status=${res.status} bytes=${size} ms=${Date.now() - t}`);
+  }
+}
 console.log('##end');
