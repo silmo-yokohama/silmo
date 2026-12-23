@@ -1,15 +1,17 @@
 // 仕様: SCR-common, SCR-terminal, SCR-settings
-// 設計: ARC-pages
+// 設計: ARC-pages, ARC-guards
 import { JetBrains_Mono } from "next/font/google";
 import type { ReactNode } from "react";
 
 import { getProfile } from "@/data/profile";
 import { getProjects } from "@/data/projects";
 import { getWorks } from "@/data/works";
+import { CONSOLE_NOTE, HTML_COMMENT } from "@/domain/about-files";
 import { listFiles } from "@/domain/files";
-import { REPOSITORY_URL } from "@/domain/site";
+import { isProduction, REPOSITORY_URL } from "@/domain/site";
 import { toTerminalData } from "@/domain/terminal/data";
 import { toYearMonth } from "@/domain/year-month";
+import { Analytics } from "@/features/layout/Analytics";
 import { EditorFrame } from "@/features/layout/EditorFrame";
 import { APPEARANCE_SCRIPT } from "@/features/layout/settings/appearance-script";
 
@@ -64,14 +66,26 @@ export default async function RootLayout({
     // 下のスクリプトが React より先に html の属性を足すので、その食い違いだけは知らせない
     <html lang="ja" className={jetbrainsMono.variable} suppressHydrationWarning>
       <head>
+        {/* React はコメントを HTML に出せないので、画面に出ない template の中に入れる */}
+        <template dangerouslySetInnerHTML={{ __html: HTML_COMMENT }} />
         {/* viewport に書くと、ページを移るたびに最初の色へ戻る（ARC-pages） */}
         <meta name="theme-color" content="#181818" />
         <script dangerouslySetInnerHTML={{ __html: APPEARANCE_SCRIPT }} />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `console.log(${JSON.stringify(CONSOLE_NOTE)})`,
+          }}
+        />
       </head>
       <body>
         <EditorFrame data={data} links={LINKS}>
           {children}
         </EditorFrame>
+        {isProduction(process.env["VERCEL_ENV"]) && (
+          <Analytics
+            clarityId={process.env["NEXT_PUBLIC_CLARITY_PROJECT_ID"]}
+          />
+        )}
       </body>
     </html>
   );

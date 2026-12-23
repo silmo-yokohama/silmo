@@ -33,3 +33,15 @@ export const humansTxt = (handle: string, builtAt: Date): string =>
     `Last update: ${toDay(builtAt)}`,
     "Built with: Next.js, React, TypeScript, Tailwind CSS, microCMS, Vercel",
   ]);
+
+/** ページの HTML に入れるコメント。ソースを見に来た人に向けて書く */
+export const HTML_COMMENT = `<!--
+  ソースまで見に来てくれて、ありがとうございます。
+  このサイトのコードは、GitHubで公開しています。
+  ${REPOSITORY_URL}
+-->`;
+
+/** ブラウザのコンソールに出すひとこと */
+export const CONSOLE_NOTE = `画面の下のターミナルで help と打つと、使えるコマンドが出ます。
+このサイトのコードは、GitHubで公開しています。
+${REPOSITORY_URL}`;

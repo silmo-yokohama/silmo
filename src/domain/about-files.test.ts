@@ -2,7 +2,12 @@
 // 設計: ARC-guards
 import { describe, expect, test } from "vitest";
 
-import { humansTxt, securityTxt } from "./about-files";
+import {
+  CONSOLE_NOTE,
+  HTML_COMMENT,
+  humansTxt,
+  securityTxt,
+} from "./about-files";
 
 /** 日本では、もう2027年1月1日 */
 const BUILT_AT = new Date("2026-12-31T15:00:00.000Z");
@@ -36,8 +41,24 @@ describe("humans.txt", () => {
   });
 });
 
-test("どちらにも、メールアドレスを書かない", () => {
-  expect(securityTxt(BUILT_AT) + humansTxt("handle", BUILT_AT)).not.toContain(
-    "@",
-  );
+const REPOSITORY = "https://github.com/silmo-yokohama/silmo";
+
+test("HTML のコメントは、リポジトリの住所まで1つのコメントに収まる", () => {
+  expect(HTML_COMMENT).toMatch(/^<!--[^>]*-->$/);
+  expect(HTML_COMMENT).toContain(REPOSITORY);
+});
+
+test("コンソールのひとことで、help とリポジトリの住所を伝える", () => {
+  expect(CONSOLE_NOTE).toMatch(/ターミナルで help /);
+  expect(CONSOLE_NOTE).toContain(REPOSITORY);
+});
+
+test("どれにも、メールアドレスを書かない", () => {
+  const texts = [
+    securityTxt(BUILT_AT),
+    humansTxt("handle", BUILT_AT),
+    HTML_COMMENT,
+    CONSOLE_NOTE,
+  ];
+  expect(texts.join("\n")).not.toContain("@");
 });

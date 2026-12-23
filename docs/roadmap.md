@@ -24,7 +24,7 @@
 | T10  | 共有したときの画像と、検索エンジン向けの設定         | T5           | [#55](https://github.com/silmo-yokohama/silmo/issues/55) 済 |
 | T11  | プライバシーポリシーと利用規約の文                   | T5           | [#56](https://github.com/silmo-yokohama/silmo/issues/56) 済 |
 | T12  | 設定の画面                                           | T9           | [#57](https://github.com/silmo-yokohama/silmo/issues/57) 済 |
-| T13  | アクセス解析と監視                                   | T12          | [#58](https://github.com/silmo-yokohama/silmo/issues/58)    |
+| T13  | アクセス解析と監視                                   | T12          | [#58](https://github.com/silmo-yokohama/silmo/issues/58) 済 |
 | T15  | 全体の確かめ                                         | T7〜T14、T19 | [#60](https://github.com/silmo-yokohama/silmo/issues/60)    |
 | OK2  | 公開してよいか（持ち主）                             | T15          | なし                                                        |
 | T16  | 公開の切り替え                                       | OK2          | [#61](https://github.com/silmo-yokohama/silmo/issues/61)    |
@@ -358,6 +358,8 @@
 - **やらないこと:** スイッチを入れることと登録（T16 で持ち主が行う）
 - **触る場所:** 部品の一覧、`src/app/layout.tsx`、`src/features/layout/` の解析の部品、応答のヘッダー、`docs/operations/runbook.md`
 - **前のコード:** 使い回す。Clarity に送る中身を一度確かめてあるため
+- **確かめたこと（2026-12-24）:** 手元で本番と同じ扱いにして組み立て、Clarity の公開されたプログラム（0.8.78）を動かして、送る中身を読んだ。フォーム、ターミナル、設定を探す欄に打った文字も、文字から計算した値も、送られていない。印を外すとどちらも送られるので、印が効いている
+  - **T16 に残したもの:** 本物の Clarity は、開発の環境からつなげないので、返事を手元で代えた。本物が CSP を通ることと、送る中身は、[運用の手順書](operations/runbook.md#アクセス解析と監視を始める) の手順で見る
 
 ### T14 AI レビューをつなぐ
 
@@ -425,10 +427,10 @@
 進める順番:
 
 1. 更新履歴、ポリシー、規約の日付を公開する日にして、検査と AI レビューを通す
-2. Vercel と microCMS の設定を入れる
+2. Vercel と microCMS の設定を入れる。解析のスイッチと Clarity の ID は、[運用の手順書](operations/runbook.md#アクセス解析と監視を始める) のとおりに入れる。公開より先に入れないと、もう一度デプロイするまで動かない
 3. 業務経歴の ID を、対応表（`src/domain/career-ids.ts`）のとおりに変える。OK2 で ID の案が変わったら、先に対応表と、DAT-eyecatch（[data.md](design/data.md)）の「名前」にあるものを直す
 4. すぐに main へ入れて公開する。3 からここまでの間は、前の詳しいページの住所が開けないので、続けて行う
-5. 受け入れ条件を上から確かめる
+5. 受け入れ条件を上から確かめる。死活監視は、ここで登録する
 6. タグとリリースノートを公開する
 
 その日のうちに公開できなければ、1 からやり直す。前の版に戻すときも、ID は戻さない（前のサイトは、新しい ID のまま表示できる）。前の版に戻せるのは、T17 で古い項目を消すまで。ブラウザは転送を覚えるので、新しいサイトを一度開いた人は、戻したあとも前の住所を開けないことがある。

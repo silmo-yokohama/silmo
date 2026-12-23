@@ -20,7 +20,7 @@
 | microCMS のサービスの名前（`MICROCMS_SERVICE_DOMAIN`）                    | Vercel の環境変数                               | microCMS の住所。秘密ではない                                                                                                                        | サービスを変えたときだけ                                                |
 | Claude 用の microCMS の API キー                                          | claude.ai のカスタムコネクタ                    | careers と sandboxes の取得、作成、更新。profile の取得、更新。どれも削除なし。問い合わせには付けない。メディアやメンバーなどの管理の API も付けない | [Claude 用のキー](runbook.md#claude-用の-microcms-の-api-キー)          |
 | microCMS の Webhook のシークレット（`MICROCMS_WEBHOOK_SECRET`）           | microCMS の Webhook の設定と、Vercel の環境変数 | API-revalidate の署名を確かめる                                                                                                                      | [Webhook のシークレット](runbook.md#microcms-の-webhook-のシークレット) |
-| Microsoft Clarity のプロジェクトの ID（`NEXT_PUBLIC_CLARITY_PROJECT_ID`） | Vercel の環境変数                               | 画面の使われ方の記録。画面に出るので秘密ではない。消すと Clarity が止まる                                                                            | プロジェクトを変えたときだけ                                            |
+| Microsoft Clarity のプロジェクトの ID（`NEXT_PUBLIC_CLARITY_PROJECT_ID`） | Vercel の環境変数                               | 画面の使われ方の記録。画面に出るので秘密ではない。消して組み立て直すと、Clarity が止まる                                                             | プロジェクトを変えたときだけ                                            |
 
 - 手元で動かすときは、`.env.local` に、同じ名前で書く。鍵を入れ替えたら、ここも書き直す
 - 鍵なしで動かすときは、`USE_SAMPLE_CONTENT=1` を付けると、架空の見本が出る（`USE_SAMPLE_CONTENT=1 npm run dev`）。Vercel には置かない
