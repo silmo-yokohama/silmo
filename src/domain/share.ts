@@ -2,6 +2,7 @@
 import { projectFile, README, workFile } from "./files";
 import type { Profile } from "./profile";
 import { formatProjectPeriod, type Project } from "./project";
+import { SITE_URL } from "./site";
 import { LOGO } from "./terminal/lines";
 import { stackNames, type Work } from "./work";
 import { formatPeriod } from "./year-month";
@@ -21,7 +22,7 @@ export type ShareCard = {
 /** 使った技術を描く数 */
 const STACK_MAX = 5;
 
-/** 絵文字と、絵文字をつなぐ見えない文字。© ® ™ は、文字として描けるので残す */
+/** 絵文字、絵文字にもなる記号、それをつなぐ見えない文字。© ® ™ は、文字として描けるので残す */
 const EMOJI =
   /(?![©®™])\p{Extended_Pictographic}|\p{Emoji_Modifier}|\p{Regional_Indicator}|[\uFE0F\u200D\u20E3\u{E0020}-\u{E007F}]/gu;
 
@@ -41,6 +42,49 @@ const toFacts = (rows: Record<string, string>): ShareCard["facts"] =>
 
 const toStack = (names: readonly string[]) =>
   names.slice(0, STACK_MAX).join("、");
+
+/** エディタの枠に描く文字 */
+export const SHARE_FRAME = {
+  badge: "MD",
+  branch: "main",
+  host: new URL(SITE_URL).host,
+};
+
+/** 開いているファイルの道筋 */
+export const breadcrumb = (file: string) =>
+  ["silmo", ...file.split("/")].join(" › ");
+
+/** 画像に出る文字を、重なりなしで全部並べたもの。フォントを、この文字だけに絞って取る */
+export function cardText({ file, heading, facts }: ShareCard): string {
+  const texts = [
+    ...Object.values(SHARE_FRAME),
+    breadcrumb(file),
+    heading.text,
+    ...facts.flatMap(({ name, value }) => [name, value]),
+    // 行番号と、項目の名前の後ろと、入りきらない文の終わり
+    "0123456789:…",
+  ];
+  return [...new Set(texts.join(""))].sort().join("");
+}
+
+/** 題の文字の大きさ（px）。小さい画面のカードでも読める範囲にする */
+const TITLE_SIZE = { max: 68, twoLines: 58, min: 48 };
+/** `twoLines` の大きさで、2行に入る文字の数 */
+const TWO_LINES_LENGTH = 32;
+
+/**
+ * 題の文字の大きさ。1行に入るなら1行にして、最後の1文字だけが次の行に落ちないようにする。
+ * 入らなければ、3行に収まるように小さくする
+ * @param width 題を描く幅（px）
+ */
+export function titleSize(title: string, width: number): number {
+  // 日本語の1文字の幅は、文字の大きさと同じ
+  const oneLine = Math.floor(width / title.length);
+  if (oneLine >= TITLE_SIZE.min) return Math.min(oneLine, TITLE_SIZE.max);
+  return title.length <= TWO_LINES_LENGTH
+    ? TITLE_SIZE.twoLines
+    : TITLE_SIZE.min;
+}
 
 /** 業務経歴と個人開発のほかのページが使う画像 */
 export const profileCard = (

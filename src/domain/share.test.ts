@@ -2,7 +2,7 @@
 import { describe, expect, test } from "vitest";
 
 import type { Project } from "./project";
-import { profileCard, projectCard, workCard } from "./share";
+import { profileCard, projectCard, titleSize, workCard } from "./share";
 import type { Work } from "./work";
 
 const work: Work = {
@@ -113,4 +113,29 @@ test("商標などの記号は、絵文字ではないので残す", () => {
 test("絵文字を外して中身がなくなった項目は、行ごと出さない", () => {
   const names = workCard({ ...work, role: "🚀" }).facts.map(({ name }) => name);
   expect(names).toEqual(["period", "stack"]);
+});
+
+describe("題の文字の大きさ", () => {
+  const WIDTH = 1040;
+  /** 日本語の題が何行になるか */
+  const lines = (length: number) =>
+    Math.ceil(
+      length / Math.floor(WIDTH / titleSize("あ".repeat(length), WIDTH)),
+    );
+
+  test.each([1, 15, 16, 18, 21])(
+    "%i文字は、1行に入る長さなので1行にする",
+    (length) => {
+      expect(lines(length)).toBe(1);
+    },
+  );
+
+  test.each([22, 32, 33, 63])("%i文字は、3行までに収める", (length) => {
+    expect(lines(length)).toBeGreaterThan(1);
+    expect(lines(length)).toBeLessThanOrEqual(3);
+  });
+
+  test("短い題も、決めた大きさより大きくしない", () => {
+    expect(titleSize("あ", WIDTH)).toBe(titleSize("あ".repeat(10), WIDTH));
+  });
 });

@@ -3,8 +3,13 @@
 import type { ReactNode } from "react";
 
 import { baseName } from "@/domain/files";
-import { SHARE_SIZE, type ShareCard } from "@/domain/share";
-import { SITE_URL } from "@/domain/site";
+import {
+  breadcrumb,
+  SHARE_FRAME,
+  SHARE_SIZE,
+  type ShareCard,
+  titleSize,
+} from "@/domain/share";
 
 /** 画面と同じ色。画像では CSS の変数を使えないので写し、ずれは colors.test.ts で見つける */
 export const SHARE_COLORS = {
@@ -28,37 +33,6 @@ const LINE_NUMBER_WIDTH = 72;
 const TITLE_WIDTH = SHARE_SIZE.width - PADDING * 2 - LINE_NUMBER_WIDTH;
 const NAME_WIDTH = 170;
 const VALUE_WIDTH = TITLE_WIDTH - NAME_WIDTH;
-
-const BADGE = "MD";
-const BRANCH = "main";
-const HOST = new URL(SITE_URL).host;
-
-const breadcrumb = (file: string) => ["silmo", ...file.split("/")].join(" › ");
-
-/** 画像に出る文字を、重なりなしで全部並べたもの。フォントを、この文字だけに絞って取る */
-export function cardText({ file, heading, facts }: ShareCard): string {
-  const texts = [
-    BADGE,
-    BRANCH,
-    HOST,
-    breadcrumb(file),
-    heading.text,
-    ...facts.flatMap(({ name, value }) => [name, value]),
-    // 行番号と、項目の名前の後ろと、入りきらない文の終わり
-    "0123456789:…",
-  ];
-  return [...new Set(texts.join(""))].sort().join("");
-}
-
-/**
- * 題の文字の大きさ（px）。1行に入るなら1行にして、最後の1文字だけが次の行に落ちないようにする。
- * 入らなければ、3行に収まるように小さくする。それでも入らない分は省く
- */
-function titleSize(title: string): number {
-  const oneLine = Math.floor(TITLE_WIDTH / title.length);
-  if (oneLine >= 48) return Math.min(oneLine, 68);
-  return title.length <= 32 ? 58 : 48;
-}
 
 /** 行番号と、その行の中身 */
 function Row({ number, children }: { number: number; children?: ReactNode }) {
@@ -97,7 +71,7 @@ function Heading({ kind, text }: ShareCard["heading"]) {
         display: "block",
         lineClamp: 3,
         fontFamily: "text",
-        fontSize: titleSize(text),
+        fontSize: titleSize(text, TITLE_WIDTH),
         lineHeight: 1.3,
         // 区切りのない長い英字も、画像の外へはみ出させない
         wordBreak: "break-word",
@@ -145,7 +119,7 @@ export function ShareImage({ card }: { card: ShareCard }) {
           }}
         >
           <span style={{ color: SHARE_COLORS["file-md"], fontSize: 20 }}>
-            {BADGE}
+            {SHARE_FRAME.badge}
           </span>
           {baseName(file)}
         </div>
@@ -208,8 +182,8 @@ export function ShareImage({ card }: { card: ShareCard }) {
           fontSize: 23,
         }}
       >
-        <span>{BRANCH}</span>
-        <span>{HOST}</span>
+        <span>{SHARE_FRAME.branch}</span>
+        <span>{SHARE_FRAME.host}</span>
       </div>
     </div>
   );
