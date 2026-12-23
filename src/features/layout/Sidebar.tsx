@@ -36,10 +36,12 @@ type Props = {
   files: readonly SiteFile[];
   current: string;
   links: SiteLinks;
+  /** 住所のないファイルを開く */
+  onOpen: (file: string) => void;
 };
 
 /** アイコン列とツリー。PC では左に並べ、スマホでは同じものをメニューの中に縦に並べる */
-export function Sidebar({ files, current, links }: Props) {
+export function Sidebar({ files, current, links, onOpen }: Props) {
   const [treeOpen, setTreeOpen] = useState(true);
   const [width, setWidth] = useState(TREE_WIDTH.initial);
   return (
@@ -76,7 +78,7 @@ export function Sidebar({ files, current, links }: Props) {
         style={{ "--tree-width": `${width}px` } as CSSProperties}
       >
         <p className="tree-title">エクスプローラー</p>
-        <FileTree files={files} current={current} />
+        <FileTree files={files} current={current} onOpen={onOpen} />
       </nav>
       {treeOpen && (
         <ResizeHandle

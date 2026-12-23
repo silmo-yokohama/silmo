@@ -1,7 +1,8 @@
-// 仕様: SCR-terminal
+// 仕様: SCR-terminal, SCR-play
 import { listFiles } from "../files";
+import { type CommandContext, runCommand } from "./commands";
 import { toTerminalData } from "./data";
-import type { TerminalData } from "./lines";
+import type { OutputLine, TerminalData } from "./lines";
 
 const works: TerminalData["works"] = [
   {
@@ -34,12 +35,42 @@ export const DATA = toTerminalData(
     files: listFiles(works, projects),
     works,
     projects,
-    profile: { handle: "handle", title: "エンジニア", motd: ["ひとこと"] },
+    profile: {
+      handle: "handle",
+      title: "エンジニア",
+      motd: ["ひとこと"],
+      freelanceSince: 2021,
+      skills: [{ name: "Next.js", level: 5 }],
+    },
     build: {
       version: "2.0.0",
+      // 本番の外では、実際のブランチは main ではない
+      branch: "feat/a",
       commit: "abc1234",
       deployedAt: "2026-12-20T00:00:00.000Z",
     },
   },
   "2026-12",
 );
+
+/** コンテナの中で打つ。乱数はいつも同じなので、返事も変わらない */
+export const run = (input: string, extra: Partial<CommandContext> = {}) =>
+  runCommand(input, {
+    data: DATA,
+    shell: { place: "container", up: true },
+    history: [],
+    now: new Date("2026-12-22T01:05:00.000Z"),
+    motd: "ひとこと",
+    random: () => 0.5,
+    ...extra,
+  });
+
+export const HOST = { place: "host", up: true } as const;
+
+/** 出た行の文を、改行でつないだもの */
+export const words = (lines: readonly OutputLine[]) =>
+  lines.map((line) => ("text" in line ? line.text : "")).join("\n");
+
+/** 押せる行が打つコマンド */
+export const commands = (lines: readonly OutputLine[]) =>
+  lines.flatMap((line) => (line.kind === "row" ? [line.command] : []));

@@ -1,4 +1,6 @@
-// 仕様: SCR-terminal
+// 仕様: SCR-terminal, SCR-play
+import { CLAUDE_BUTTONS } from "./claude";
+import { branchNames, checkoutCommand } from "./git";
 import {
   COMMANDS,
   DOWN_COMMAND,
@@ -49,10 +51,22 @@ export function closest(
   return best?.candidate;
 }
 
+/** 押すたびに、ジョークのコマンドのどれかを打つ候補 */
+export const JOKE_BUTTON = "???";
+
 /** 何も打っていないときの候補 */
 const idle = ({ place, up }: Shell): string[] => {
+  if (place === "claude") return [...CLAUDE_BUTTONS];
   if (place === "container") {
-    return ["help", "whoami", "works", "projects", "skills", "contact"];
+    return [
+      "help",
+      "whoami",
+      "works",
+      "projects",
+      "skills",
+      "contact",
+      JOKE_BUTTON,
+    ];
   }
   return up
     ? [ENTER_COMMAND, "docker ps", DOWN_COMMAND]
@@ -60,10 +74,9 @@ const idle = ({ place, up }: Shell): string[] => {
 };
 
 /** 補完と候補に使う、打てるコマンドの全部。`help` に出ない隠しコマンドは、見つけた人だけのものなので入れない */
-function typeable(
-  { files, works, projects }: TerminalData,
-  place: Shell["place"],
-): string[] {
+function typeable(data: TerminalData, place: Shell["place"]): string[] {
+  const { files, works, projects } = data;
+  if (place === "claude") return [...CLAUDE_BUTTONS];
   if (place === "host") {
     return [
       ENTER_COMMAND,
@@ -80,6 +93,7 @@ function typeable(
     ...projects.map(({ id }) => `projects ${id}`),
     ...files.map(({ file }) => `code ${file}`),
     ...files.map(({ file }) => `cat ${file}`),
+    ...branchNames(data).map(checkoutCommand),
   ];
 }
 
@@ -129,6 +143,46 @@ export function oneLine(
 ): { text: string; caret: number } {
   const join = (part: string) => part.replace(/[\r\n]/g, "");
   return { text: join(text), caret: join(text.slice(0, caret)).length };
+}
+
+/** Ctrl+C を押したときの、画面の様子 */
+type Interrupted = {
+  /** スクリプトか `claude` の返事が流れているか */
+  playing: boolean;
+  /** 起動演出か、押したコマンドを打って見せている間も入れて、打てない間か */
+  busy: boolean;
+  place: Shell["place"];
+  draft: string;
+  /** ターミナルの外の入力欄に打っているか */
+  elsewhere: boolean;
+  /** ターミナルを隠しているか、手前に一覧を出しているか。見えない所で、打ちかけの文を消さないように見分ける */
+  hidden: boolean;
+  /** 押しっぱなしで繰り返されたキーか。止めるつもりが、終わらせてしまわないように見分ける */
+  repeated: boolean;
+  /** 日本語の変換中か */
+  composing: boolean;
+  /** 画面の文字を選んでいるか */
+  selected: boolean;
+  /** 打っている欄で選んでいる範囲。欄の外なら `null`。メールアドレスの欄は、始まりも終わりも `null` になる */
+  field: { start: number | null; end: number | null } | null;
+};
+
+/** Ctrl+C ですること。流れているものを止める、打ちかけの文を消す、`claude` を終わらせる、の順に当てはめる */
+export function interrupt(
+  state: Interrupted,
+): "stop" | "erase" | "exit" | undefined {
+  const { playing, busy, place, draft, field } = state;
+  // 選んでいるか分からない欄では、選んでいることにして、写すほうを先にする
+  const copying =
+    state.selected ||
+    (field !== null && (field.start === null || field.start !== field.end));
+  if (state.composing || copying) return undefined;
+  if (playing) return "stop";
+  if (busy || state.elsewhere || state.hidden || state.repeated) {
+    return undefined;
+  }
+  if (place !== "claude") return undefined;
+  return draft ? "erase" : "exit";
 }
 
 /** ↑↓ で見ている履歴の番号と、見始める前に打ちかけていた文字 */

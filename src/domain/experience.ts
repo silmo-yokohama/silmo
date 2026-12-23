@@ -21,9 +21,23 @@ export function countMonths(
   return months.size;
 }
 
-/** 月数を、画面に出す年数の言葉にする。多めに見せないよう、端数は切り捨てる */
+/**
+ * 働き始めた月。業務経歴のいちばん古い月で、1件もなければ今月
+ * @param now 今月
+ */
+export const careerStart = (
+  periods: readonly Period[],
+  now: YearMonth,
+): YearMonth =>
+  // 年月は桁がそろっているので、文字の順で比べられる
+  periods.reduce((first, { start }) => (start < first ? start : first), now);
+
+/** 月数を年数にする。多めに見せないよう、端数は切り捨てる */
+export const toYears = (months: number) => Math.floor(months / 12);
+
+/** 月数を、画面に出す年数の言葉にする */
 export function formatYears(months: number): string {
-  return months < 12 ? "1年未満" : `${Math.floor(months / 12)}年`;
+  return months < 12 ? "1年未満" : `${toYears(months)}年`;
 }
 
 /** 業務経歴から数えた、スキル1つの経験。業務で使っていなければ、どちらもない */

@@ -1,5 +1,5 @@
 "use client";
-// 仕様: SCR-terminal
+// 仕様: SCR-terminal, SCR-play
 import {
   type MouseEvent,
   type ReactNode,
@@ -8,19 +8,24 @@ import {
 } from "react";
 
 import { CLARITY_MASK } from "@/components/ui/clarity-marks";
+import { JOKE_BUTTON } from "@/domain/terminal/input";
 
 type ChipProps = {
   children: ReactNode;
+  /** 字だけでは何が起きるか分からないときの、読み上げの名前 */
+  label?: string | undefined;
   className?: string;
   disabled?: boolean;
   onClick: (event: MouseEvent) => void;
 };
 
-function Chip({ children, className, disabled, onClick }: ChipProps) {
+function Chip(props: ChipProps) {
+  const { children, label, className, disabled, onClick } = props;
   return (
     <button
       type="button"
       className={`chip-button ${className ?? ""}`}
+      aria-label={label}
       // disabled にすると、押した直後にフォーカスが消える
       aria-disabled={disabled}
       onClick={onClick}
@@ -34,18 +39,21 @@ type Props = {
   ref: RefObject<HTMLDivElement | null>;
   commands: readonly string[];
   booting: boolean;
+  /** スクリプトか、`claude` の返事が流れているか */
+  playing: boolean;
   busy: boolean;
   /** 打ちかけの文字。あるときだけ「↵ 実行」を出す */
   draft: string;
   onSkip: () => void;
+  onStop: () => void;
   onSubmit: (event: MouseEvent) => void;
   onPress: (command: string, event: MouseEvent) => void;
 };
 
-/** プロンプトの下に並べる候補のボタン。起動演出の間は、スキップだけを出す */
+/** プロンプトの下に並べる候補のボタン。起動演出とスクリプトの間は、止めるボタンだけを出す */
 export function Candidates(props: Props) {
-  const { ref, commands, booting, busy, draft } = props;
-  const { onSkip, onSubmit, onPress } = props;
+  const { ref, commands, booting, playing, busy, draft } = props;
+  const { onSkip, onStop, onSubmit, onPress } = props;
   // 横に送ってあっても、打ったら先頭の「↵ 実行」から見せる
   useEffect(() => {
     ref.current?.scrollTo({ left: 0 });
@@ -60,7 +68,13 @@ export function Candidates(props: Props) {
       className="terminal-chips"
     >
       {booting ? (
-        <Chip onClick={onSkip}>起動をスキップ</Chip>
+        <Chip key="skip" onClick={onSkip}>
+          起動をスキップ
+        </Chip>
+      ) : playing ? (
+        <Chip key="stop" onClick={onStop}>
+          ^C 止める
+        </Chip>
       ) : (
         <>
           {draft.trim() && (
@@ -71,6 +85,7 @@ export function Candidates(props: Props) {
           {commands.map((command) => (
             <Chip
               key={command}
+              label={command === JOKE_BUTTON ? "おまかせで何か打つ" : undefined}
               disabled={busy}
               onClick={(event) => onPress(command, event)}
             >

@@ -6,6 +6,7 @@ import {
   type Step,
   type TerminalData,
   text,
+  typingSteps,
   UP_COMMAND,
   upLines,
 } from "./lines";
@@ -43,14 +44,13 @@ const input = (command: string): OutputLine => ({
 const login = (now: Date) =>
   text(`Last login: ${now.toDateString().slice(0, 10)} on ttys001`, "muted");
 
-/** 1文字ずつ打って見せ、最後に打った行として残す */
-const typed = (command: string, wait: number): Step[] => [
-  ...Array.from(command, (_, i) => ({
-    after: i === 0 ? wait : TYPE_INTERVAL,
-    typing: command.slice(0, i + 1),
-  })),
-  { after: ENTER_WAIT, line: input(command) },
-];
+const typed = (command: string, wait: number): Step[] =>
+  typingSteps(command, {
+    place: "host",
+    wait,
+    interval: TYPE_INTERVAL,
+    enterWait: ENTER_WAIT,
+  });
 
 /** 起動演出の流れ。最後の1こまが済んだら、コンテナの中に入る */
 export const bootSteps = (now: Date): Step[] => [

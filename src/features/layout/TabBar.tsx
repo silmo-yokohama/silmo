@@ -1,7 +1,7 @@
 "use client";
 // 仕様: SCR-common
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 
 import { Icon } from "@/components/ui/Icon";
 import { baseName, README, type SiteFile } from "@/domain/files";
@@ -12,12 +12,18 @@ import { FileBadge } from "./FileBadge";
 type Props = {
   tabs: readonly SiteFile[];
   current: string;
+  /** 住所のないファイルを開く。住所のあるものはリンクなので、枠が受け取る */
+  onOpen: (file: string) => void;
   onClose: (file: string) => void;
 };
 
 /** 開いているファイルのタブ。入りきらないときは横に送る */
-export function TabBar({ tabs, current, onClose }: Props) {
-  const active = useRef<HTMLAnchorElement>(null);
+export function TabBar({ tabs, current, onOpen, onClose }: Props) {
+  const active = useRef<HTMLElement>(null);
+  /** リンクとボタンの、どちらにも付ける */
+  const setActive = useCallback((element: HTMLElement | null) => {
+    active.current = element;
+  }, []);
   const closed = useRef(false);
   const names = tabs.map(({ file }) => file);
 
@@ -45,15 +51,12 @@ export function TabBar({ tabs, current, onClose }: Props) {
     >
       {tabs.map(({ file, path }) => {
         const selected = file === current;
-        return (
-          <li key={file} className="tab" data-active={selected}>
-            <Link
-              ref={selected ? active : null}
-              href={path}
-              scroll={false}
-              className="tab-name"
-              aria-current={selected ? "page" : undefined}
-            >
+        const name = {
+          ref: selected ? setActive : null,
+          className: "tab-name",
+          "aria-current": selected ? ("page" as const) : undefined,
+          children: (
+            <>
               <FileBadge file={file} />
               {baseName(file)}
               {/* README.md は3つあるので、フォルダも出して見分ける */}
@@ -62,7 +65,16 @@ export function TabBar({ tabs, current, onClose }: Props) {
                   {file.slice(0, -README.length - 1)}
                 </span>
               )}
-            </Link>
+            </>
+          ),
+        };
+        return (
+          <li key={file} className="tab" data-active={selected}>
+            {path === null ? (
+              <button type="button" onClick={() => onOpen(file)} {...name} />
+            ) : (
+              <Link href={path} scroll={false} {...name} />
+            )}
             {isClosable(names, file) && (
               <button
                 type="button"

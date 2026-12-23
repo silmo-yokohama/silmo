@@ -1,4 +1,4 @@
-// 仕様: SCR-common
+// 仕様: SCR-common, SCR-play
 import { describe, expect, test } from "vitest";
 
 import {
@@ -6,6 +6,7 @@ import {
   findByPath,
   languageOf,
   listFiles,
+  listPages,
   projectFile,
   toEntry,
   toHref,
@@ -14,13 +15,14 @@ import {
   workFile,
 } from "./files";
 
-const files = listFiles(
+const entries: Parameters<typeof listFiles> = [
   [
     { id: "item10", title: "十" },
     { id: "Item2", title: "二" },
   ],
   [{ id: "app", name: "見本のアプリ" }],
-);
+];
+const files = listFiles(...entries);
 
 describe("ファイルの道筋と住所", () => {
   test.each([
@@ -53,7 +55,24 @@ describe("ファイルの道筋と住所", () => {
   });
 
   test("違うファイルの住所は重ならない", () => {
-    expect(new Set(files.map(({ path }) => path)).size).toBe(files.length);
+    const pages = listPages(...entries);
+    expect(new Set(pages.map(({ path }) => path)).size).toBe(pages.length);
+  });
+
+  test("遊びのファイルはツリーに並ぶが、住所はない", () => {
+    const names = listPages(...entries).map(({ file }) => file);
+    const others = files.filter(({ file }) => !names.includes(file));
+    expect(others).toEqual(
+      [
+        "compose.yaml",
+        "Dockerfile",
+        "package.json",
+        ".gitignore",
+        "_script/soreppoi.py",
+        "_script/neko.py",
+      ].map((file) => ({ file, path: null })),
+    );
+    expect(findByPath(files, "/package.json")).toBeUndefined();
   });
 });
 
@@ -90,11 +109,16 @@ describe("ツリー", () => {
 
   test("フォルダを先に置き、大文字と小文字を分けずに名前順に並べる。README.md だけは一番上に置く", () => {
     expect(names(toTree(files))).toEqual([
+      "_script",
       "projects",
       "works",
       "README.md",
+      ".gitignore",
+      "compose.yaml",
       "CONTACT.md",
+      "Dockerfile",
       "learning.md",
+      "package.json",
       "PRIVACY.md",
       "skills.yml",
       "TERMS.md",
@@ -115,7 +139,8 @@ describe("ツリー", () => {
   });
 
   test("業務経歴と個人開発が1件もなくても、一覧のファイルは残る", () => {
-    expect(names(toTree(listFiles([], []))).slice(0, 2)).toEqual([
+    expect(names(toTree(listFiles([], []))).slice(0, 3)).toEqual([
+      "_script",
       "projects",
       "works",
     ]);
@@ -130,6 +155,12 @@ test("文のリンクは、サイトの中なら画面の住所にし、外の�
 test.each([
   ["works/a.md", "markdown"],
   ["skills.yml", "yaml"],
+  ["compose.yaml", "yaml"],
+  ["package.json", "json"],
+  ["_script/neko.py", "python"],
+  ["Dockerfile", "docker"],
+  ["undefined.ts", "typescript"],
+  [".gitignore", "text"],
 ])("%s の種類は %s", (file, language) => {
   expect(languageOf(file)).toBe(language);
 });

@@ -4,9 +4,9 @@ import { useEffect, useRef, useState } from "react";
 
 import { useReducedMotion } from "../useReducedMotion";
 import { steadyDelay } from "./steady-delay";
+import { useFrames } from "./useFrames";
 
-const FRAMES = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏";
-const FRAME_INTERVAL = 80;
+const FRAMES = [..."⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"];
 
 /** 短い待ちでは出さず、出したら少しの間は消さない */
 function useSteady(label: string | null): string | null {
@@ -28,17 +28,9 @@ function useSteady(label: string | null): string | null {
 }
 
 function Frames() {
-  const [frame, setFrame] = useState(0);
-  useEffect(() => {
-    const timer = setInterval(
-      () => setFrame((prev) => prev + 1),
-      FRAME_INTERVAL,
-    );
-    return () => clearInterval(timer);
-  }, []);
   return (
     <span aria-hidden="true" className="text-term-ok">
-      {FRAMES[frame % FRAMES.length]}{" "}
+      {useFrames(FRAMES, 80)}{" "}
     </span>
   );
 }

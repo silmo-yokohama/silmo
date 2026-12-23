@@ -1,7 +1,7 @@
 // 仕様: SCR-skills
 import { describe, expect, test } from "vitest";
 
-import { countMonths, formatYears, withUsage } from "./experience";
+import { careerStart, countMonths, formatYears, withUsage } from "./experience";
 import type { Skill } from "./profile";
 import type { Work } from "./work";
 import type { Period } from "./year-month";
@@ -40,6 +40,16 @@ test("12か月で1年とし、端数は切り捨てる", () => {
 
 test("始まりと終わりが同じ月なら、1か月と数える", () => {
   expect(countMonths([{ start: "2026-05", end: "2026-05" }], NOW)).toBe(1);
+});
+
+test("働き始めた月は、並びに関わらずいちばん古い月。業務経歴がなければ今月", () => {
+  const periods: Period[] = [
+    { start: "2020-10", end: "2021-03" },
+    { start: "2019-04", end: "2020-09" },
+    { start: "2021-04", end: ongoing },
+  ];
+  expect(careerStart(periods, NOW)).toBe("2019-04");
+  expect(careerStart([], NOW)).toBe(NOW);
 });
 
 describe("スキルごとの経験", () => {

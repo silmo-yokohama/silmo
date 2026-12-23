@@ -1,4 +1,4 @@
-// 仕様: SCR-terminal
+// 仕様: SCR-terminal, SCR-play
 import { describe, expect, test } from "vitest";
 
 import { DATA } from "./fixture";
@@ -6,6 +6,7 @@ import {
   candidates,
   closest,
   complete,
+  interrupt,
   isEnter,
   oneLine,
   recall,
@@ -18,7 +19,7 @@ describe("候補", () => {
     [
       "コンテナの中",
       inside,
-      ["help", "whoami", "works", "projects", "skills", "contact"],
+      ["help", "whoami", "works", "projects", "skills", "contact", "???"],
     ],
     [
       "コンテナの外（動いているとき）",
@@ -51,6 +52,27 @@ describe("候補", () => {
     expect(
       candidates("docker compose d", DATA, { place: "host", up: true }),
     ).toEqual(["docker compose down"]);
+  });
+
+  test("claude の入力欄では、送る文の例と /exit を並べる。シェルのコマンドは出さない", () => {
+    const claude = { place: "claude", up: true } as const;
+    expect(candidates("", DATA, claude)).toContain("/exit");
+    expect(candidates("proj", DATA, claude)).toEqual([]);
+    expect(complete("proj", DATA, claude)).toBe("proj");
+    expect(complete("/e", DATA, claude)).toBe("/exit");
+  });
+
+  test("普段打つコマンドへの返しは、候補にも補完にも出さない", () => {
+    for (const draft of ["npm", "vim", "git st", "pyth", "clau", "sudo"]) {
+      expect(candidates(draft, DATA, inside)).toEqual([]);
+      expect(complete(draft, DATA, inside)).toBe(draft);
+    }
+    expect(complete("git checkout bugfix/u", DATA, inside)).toBe(
+      "git checkout bugfix/undefined",
+    );
+    expect(complete("git checkout f", DATA, inside)).toBe(
+      "git checkout feat/a",
+    );
   });
 
   test("隠しコマンドと、contact と同じ mail は、候補にも補完にも出さない", () => {
@@ -131,5 +153,62 @@ describe("打つ欄に入った改行", () => {
     expect(isEnter({ inputType: "insertLineBreak" })).toBe(true);
     expect(isEnter({ inputType: "insertFromPaste" })).toBe(false);
     expect(isEnter({ inputType: "insertCompositionText" })).toBe(false);
+  });
+});
+
+describe("Ctrl+C", () => {
+  const still = {
+    playing: false,
+    busy: false,
+    place: "container",
+    draft: "",
+    elsewhere: false,
+    hidden: false,
+    repeated: false,
+    composing: false,
+    selected: false,
+    field: null,
+  } as const;
+  const caret = { start: 2, end: 2 };
+
+  test("流れているものがあれば、止めるだけ。どこを見ていても止まる", () => {
+    const playing = { ...still, playing: true, busy: true };
+    expect(interrupt(playing)).toBe("stop");
+    expect(interrupt({ ...playing, place: "claude", draft: "文" })).toBe(
+      "stop",
+    );
+    expect(
+      interrupt({ ...playing, elsewhere: true, hidden: true, field: caret }),
+    ).toBe("stop");
+  });
+
+  test.each([
+    ["画面の文字を選んでいる間", { selected: true }],
+    ["欄の文字を選んでいる間", { field: { start: 0, end: 2 } }],
+    ["選んでいるか分からない欄", { field: { start: null, end: null } }],
+    ["日本語の変換中", { composing: true }],
+  ])("%sは、流れていても止めない", (_, extra) => {
+    expect(interrupt({ ...still, playing: true, ...extra })).toBeUndefined();
+  });
+
+  test("claude では、打ちかけの文があれば消し、なければシェルに戻る", () => {
+    const claude = { ...still, place: "claude", field: caret } as const;
+    expect(interrupt({ ...claude, draft: "文" })).toBe("erase");
+    expect(interrupt(claude)).toBe("exit");
+  });
+
+  test.each([
+    ["ほかの入力欄に打っている間", { elsewhere: true }],
+    ["ターミナルを隠している間", { hidden: true }],
+    ["押しっぱなしのとき", { repeated: true }],
+    ["打てない間", { busy: true }],
+  ])("%sは、打ちかけの文を消さず、シェルにも戻さない", (_, extra) => {
+    const claude = { ...still, place: "claude", ...extra } as const;
+    expect(interrupt(claude)).toBeUndefined();
+    expect(interrupt({ ...claude, draft: "文" })).toBeUndefined();
+  });
+
+  test("シェルで何も流れていなければ、何もしない", () => {
+    expect(interrupt({ ...still, draft: "ls" })).toBeUndefined();
   });
 });
