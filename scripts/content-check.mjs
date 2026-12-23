@@ -3,11 +3,11 @@
  * ビルドでできたページと、公開中のコンテンツを、ビルドの記録に書き出す。
  * 鍵の値と、問い合わせは扱わない。
  */
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { lstatSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { gzipSync } from 'node:zlib';
 
-const LINE = 3000;
+const LINE = 1800;
 
 /** 1つの中身を、名前付きの行に分けて書き出す */
 function emit(name, text) {
@@ -21,14 +21,17 @@ function emit(name, text) {
 /** フォルダの中の HTML を全部集める */
 function htmlFiles(dir) {
   return readdirSync(dir).flatMap((name) => {
+    if (name === 'node_modules' || name === '.git') return [];
     const path = join(dir, name);
-    if (statSync(path).isDirectory()) return htmlFiles(path);
+    if (lstatSync(path).isDirectory()) return htmlFiles(path);
     return name.endsWith('.html') ? [path] : [];
   });
 }
 
-const root = '.next/server/app';
-for (const file of htmlFiles(root)) emit(`html/${relative(root, file)}`, readFileSync(file, 'utf8'));
+// Vercel の組み立てでは HTML が別のフォルダに移るので、部品のほかを全部探す
+const files = htmlFiles('.');
+console.log(`##html files=${files.length}`);
+for (const file of files) emit(`html/${relative('.', file)}`, readFileSync(file, 'utf8'));
 
 const base = `https://${process.env.MICROCMS_SERVICE_DOMAIN}.microcms.io/api/v1`;
 const headers = { 'X-MICROCMS-API-KEY': process.env.MICROCMS_API_KEY ?? '' };
