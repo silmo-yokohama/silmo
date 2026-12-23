@@ -3,10 +3,8 @@ import type { Metadata } from "next";
 
 import { listFiles } from "@/domain/files";
 import type { Profile } from "@/domain/profile";
-
-/** 公開する住所。canonical を作るときの頭にする */
-const SITE_URL = "https://silmo.jp";
-const SITE_NAME = "SilMo";
+import { SHARE_SIZE } from "@/domain/share";
+import { SITE_NAME, SITE_URL } from "@/domain/site";
 
 /** 全部のページに共通のもの */
 export const SITE_METADATA: Metadata = {
@@ -19,15 +17,35 @@ type Page = {
   title: string;
   /** そのページの、ただ1つの正しい住所 */
   path: string;
-  /** 検索の結果に出る、短い説明 */
+  /** 検索の結果と、共有したときのカードに出る、短い説明 */
   description: string;
+  /** 共有したときの画像。専用のものがなければ、ロゴと氏名のもの */
+  image?: { url: string; alt: string };
 };
 
-/** ページごとの題、説明、canonical */
-export const pageMetadata = ({ title, path, description }: Page) => ({
+const PROFILE_IMAGE = {
+  url: "/share.png",
+  alt: "コードエディタ風の画面に、SilMoのロゴと氏名、肩書きが出ている",
+};
+
+/** ページごとの題、説明、canonical と、共有したときのカード。カードの題と説明は、書かなければページと同じものになる */
+export const pageMetadata = ({
+  title,
+  path,
+  description,
+  image = PROFILE_IMAGE,
+}: Page): Metadata => ({
   title,
   description,
   alternates: { canonical: path },
+  openGraph: {
+    type: "website",
+    siteName: SITE_NAME,
+    locale: "ja_JP",
+    url: path,
+    images: [{ ...image, ...SHARE_SIZE, type: "image/png" }],
+  },
+  twitter: { card: "summary_large_image" },
 });
 
 /** 業務経歴と個人開発のほかの、いつもあるファイル */

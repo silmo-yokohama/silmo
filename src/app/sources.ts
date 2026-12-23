@@ -1,4 +1,4 @@
-// 仕様: SCR-common, SCR-terminal
+// 仕様: SCR-common, SCR-terminal, SCR-legal
 // 設計: ARC-api, ARC-layers
 import { CHANGELOG } from "@/data/changelog";
 import { getProfile } from "@/data/profile";
@@ -14,6 +14,7 @@ import {
   workSource,
   worksSource,
 } from "@/domain/documents";
+import { PRIVACY_SOURCE, TERMS_SOURCE } from "@/domain/legal";
 import { toYearMonth } from "@/domain/year-month";
 
 /** ID のないファイルのソース */
@@ -36,6 +37,8 @@ const SOURCES = new Map<string, () => Promise<string>>([
     },
   ],
   ["learning.md", async () => learningSource((await getProfile()).learning)],
+  ["PRIVACY.md", async () => PRIVACY_SOURCE],
+  ["TERMS.md", async () => TERMS_SOURCE],
 ]);
 
 /**

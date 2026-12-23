@@ -9,7 +9,7 @@ import {
 } from "react";
 
 import { CLARITY_MASK, CLARITY_SECRET } from "@/components/ui/clarity-marks";
-import { TextLink } from "@/components/ui/TextLink";
+import { Markdown } from "@/components/ui/markdown/Markdown";
 import {
   CONTACT_LABELS,
   CONTACT_SUBJECTS,
@@ -21,6 +21,7 @@ import {
   type ContactErrors,
   type ContactField,
 } from "@/domain/contact";
+import { toHref } from "@/domain/files";
 import type { Outcome } from "@/domain/terminal/delivery";
 
 import {
@@ -223,11 +224,7 @@ export function ContactForm({ onSend }: Props) {
             />
           </div>
         </fieldset>
-        <p className="contact-use">
-          {CONTACT_USE.before}
-          <TextLink href={CONTACT_USE.path}>{CONTACT_USE.link}</TextLink>
-          {CONTACT_USE.after}
-        </p>
+        <Markdown source={CONTACT_USE} toHref={toHref} />
         {(phase === "failed" || phase === "unknown") && (
           <div
             className="contact-result"

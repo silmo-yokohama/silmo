@@ -1,5 +1,4 @@
 // 仕様: SCR-contact
-import { toPath } from "./files";
 import { field } from "./yaml";
 
 /** 件名の選択肢。`value` は microCMS に入れる値 */
@@ -136,21 +135,16 @@ export const FAILURE_TITLES = {
 export const REPLY_WITHIN = "通常2営業日以内";
 
 /** フォームの前に置く見出しと案内 */
-export const CONTACT_TITLE = "CONTACT";
-export const CONTACT_INTRO = [
-  "案件のご相談、お見積もりのご依頼など、お気軽にお問い合わせください。",
-  `${REPLY_WITHIN}にお返事します。`,
-] as const;
+export const CONTACT_HEAD = `# CONTACT
 
-const PRIVACY = "PRIVACY.md";
+案件のご相談、お見積もりのご依頼など、お気軽にお問い合わせください。
 
-/** フォームのそばに出す、使いみちの一言。`link` の文字だけをリンクにする */
-export const CONTACT_USE = {
-  before: "いただいた情報は、内容の確認とお返事に使います。くわしくは",
-  link: "プライバシーポリシー",
-  path: toPath(PRIVACY),
-  after: "にまとめています。",
-} as const;
+${REPLY_WITHIN}にお返事します。
+`;
+
+/** フォームのそばに出す、使いみちの一言 */
+export const CONTACT_USE =
+  "いただいた情報は、内容の確認とお返事に使います。くわしくは[プライバシーポリシー](PRIVACY.md)にまとめています。";
 
 /** CONTACT.md のソース。フォームの項目は、頭の YAML に書く */
 export function contactSource(): string {
@@ -166,10 +160,8 @@ export function contactSource(): string {
     item("message", `min: ${MESSAGE_MIN}, max: ${MESSAGE_MAX}`),
     "---",
     "",
-    `# ${CONTACT_TITLE}`,
-    "",
-    ...CONTACT_INTRO.flatMap((line) => [line, ""]),
-    `${CONTACT_USE.before}[${CONTACT_USE.link}](${PRIVACY})${CONTACT_USE.after}`,
+    CONTACT_HEAD,
+    CONTACT_USE,
     "",
   ].join("\n");
 }

@@ -1,4 +1,4 @@
-// 仕様: SCR-terminal, SCR-common
+// 仕様: SCR-terminal, SCR-common, SCR-legal
 // 設計: ARC-api, ARC-services
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
@@ -28,6 +28,8 @@ test.each([
   ["projects/app.md", "---\nid: app\n"],
   ["skills.yml", "# experience と"],
   ["learning.md", "# learning\n"],
+  ["PRIVACY.md", "# プライバシーポリシー\n"],
+  ["TERMS.md", "# 利用規約\n"],
 ])("%s のソースを、文字として返す", async (file, start) => {
   const response = await get(file);
   expect(response.status).toBe(200);

@@ -1,5 +1,5 @@
 // 仕様: SCR-common, SCR-readme, SCR-notfound
-import { expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
 
 import {
   fileMetadata,
@@ -13,7 +13,7 @@ test("題は「ページの名前 | SilMo」の形にする", () => {
   expect(SITE_METADATA.title).toMatchObject({ template: "%s | SilMo" });
   expect(
     pageMetadata({ title: "題", path: "/works/a", description: "要約" }),
-  ).toEqual({
+  ).toMatchObject({
     title: "題",
     description: "要約",
     alternates: { canonical: "/works/a" },
@@ -50,4 +50,41 @@ test("自己紹介の題は「ハンドル - 肩書き」にし、canonical は 
 
 test("見つからない画面の題は「ファイルが見つかりません」にする", () => {
   expect(MISSING_METADATA.title).toBe("ファイルが見つかりません");
+});
+
+describe("共有したときのカード", () => {
+  const page = { title: "題", path: "/works/a", description: "要約" };
+
+  test("専用の画像がなければ、ロゴと氏名の画像を1200×630で出す", () => {
+    expect(pageMetadata(page).openGraph).toMatchObject({
+      url: "/works/a",
+      siteName: "SilMo",
+      images: [{ url: "/share.png", width: 1200, height: 630 }],
+    });
+  });
+
+  test("専用の画像があれば、それを出す", () => {
+    const image = { url: "/works/a/share.png", alt: "画像の説明" };
+    expect(pageMetadata({ ...page, image }).openGraph).toMatchObject({
+      images: [image],
+    });
+  });
+
+  test("カードの題と説明は、ページのものがそのまま使われるように書かない", () => {
+    const { openGraph, twitter } = pageMetadata(page);
+    for (const card of [openGraph, twitter]) {
+      expect(card).not.toHaveProperty("title");
+      expect(card).not.toHaveProperty("description");
+    }
+  });
+
+  test("X では、画像を大きく出す", () => {
+    expect(pageMetadata(page).twitter).toMatchObject({
+      card: "summary_large_image",
+    });
+  });
+
+  test("見つからない画面には付けない", () => {
+    expect(MISSING_METADATA).not.toHaveProperty("openGraph");
+  });
 });

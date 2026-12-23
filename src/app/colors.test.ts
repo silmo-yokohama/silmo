@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 
 import { expect, test } from "vitest";
 
+import { SHARE_COLORS } from "@/features/share/ShareImage";
+
 const read = (name: string) =>
   readFileSync(new URL(name, import.meta.url), "utf8");
 
@@ -90,4 +92,8 @@ test("スマホのブラウザの上のバーは、画面の上のバーと同�
   expect(read("./layout.tsx")).toContain(
     `name="theme-color" content="${colors.get("panel")}"`,
   );
+});
+
+test("共有したときの画像は、画面と同じ色で描く", () => {
+  expect(Object.fromEntries(colors)).toMatchObject(SHARE_COLORS);
 });

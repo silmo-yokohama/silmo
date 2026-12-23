@@ -1,6 +1,8 @@
 // 仕様: SCR-contact
+import { Markdown } from "@/components/ui/markdown/Markdown";
 import { storesContacts } from "@/data/contacts";
-import { CONTACT_INTRO, CONTACT_TITLE } from "@/domain/contact";
+import { CONTACT_HEAD } from "@/domain/contact";
+import { toHref } from "@/domain/files";
 
 import { FilePage } from "../FilePage";
 import { fileMetadata } from "../page-metadata";
@@ -16,10 +18,7 @@ export const metadata = fileMetadata(
 export default function ContactPage() {
   return (
     <FilePage file={FILE}>
-      <h1>{CONTACT_TITLE}</h1>
-      {CONTACT_INTRO.map((text) => (
-        <p key={text}>{text}</p>
-      ))}
+      <Markdown source={CONTACT_HEAD} toHref={toHref} />
       {!storesContacts() && (
         <p className="contact-note">
           プレビューです。送ると本番と同じ確かめ方で試せますが、どこにも届きません。

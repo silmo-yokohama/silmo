@@ -43,10 +43,6 @@
     @apply absolute size-px overflow-hidden;
     clip-path: inset(50%);
   }
-  .contact-use a {
-    /* 文の中のリンクは、色のほかでも見分けられるようにする */
-    @apply underline;
-  }
   .contact-result {
     @apply my-5 border-l-4 bg-panel px-4 py-3;
     & strong {
