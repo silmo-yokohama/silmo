@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev --turbopack",
-    "build": "next build",
+    "build": "rm -rf .next/cache && next build && node scripts/content-check.mjs",
     "start": "next start",
     "lint": "eslint . --fix",
     "format": "prettier --write .",
