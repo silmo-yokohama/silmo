@@ -13,6 +13,29 @@ type Props = { error: unknown; reset: () => void };
 /** 今出ている失敗の画面を読み直す。ターミナルに残った前のボタンを押しても、今の画面に効かせる */
 let reloadShown: (() => void) | undefined;
 
+/**
+ * 本文とターミナルの「もう一度試す」。リンクにすると、押したことが枠を通る。
+ * ほかのファイルへ移ったあとなら、枠がこの住所を開き直す。移っている途中なら、枠が移るのをやめる
+ */
+function RetryLink({ path }: { path: string }) {
+  return (
+    <Link
+      href={path}
+      scroll={false}
+      prefetch={false}
+      className="chip-button my-1"
+      onClick={({ currentTarget }) => {
+        if (window.location.pathname !== path) return;
+        // 読めると本文のボタンは消えるので、本文の箱へフォーカスを移しておく
+        currentTarget.closest<HTMLElement>("[role=region]")?.focus();
+        reloadShown?.();
+      }}
+    >
+      もう一度試す
+    </Link>
+  );
+}
+
 /** ページの中身を読めなかったとき。枠は残るので、ツリーからほかのファイルも開ける */
 export default function ErrorPage({ error, reset }: Props) {
   const pathname = usePathname();
@@ -36,20 +59,7 @@ export default function ErrorPage({ error, reset }: Props) {
       text("Error: ファイルを読み込めませんでした", "error"),
       {
         kind: "live",
-        // ほかのファイルへ移ったあとに押したら、枠がこの住所を開き直す。リンクにすると、どちらも同じ道を通る
-        node: (
-          <Link
-            href={pathname}
-            scroll={false}
-            prefetch={false}
-            className="chip-button my-1"
-            onClick={() => {
-              if (window.location.pathname === pathname) reloadShown?.();
-            }}
-          >
-            もう一度試す
-          </Link>
-        ),
+        node: <RetryLink path={pathname} />,
       },
     ]),
   );
@@ -60,17 +70,7 @@ export default function ErrorPage({ error, reset }: Props) {
     <article className="preview">
       <h1>読み込めませんでした</h1>
       <p>通信か、データの置き場所で問題が起きています。</p>
-      <button
-        type="button"
-        className="chip-button"
-        onClick={({ currentTarget }) => {
-          // 読めるとボタンが消えるので、本文の箱へフォーカスを移しておく
-          currentTarget.closest<HTMLElement>("[role=region]")?.focus();
-          reloadShown?.();
-        }}
-      >
-        もう一度試す
-      </button>
+      <RetryLink path={pathname} />
     </article>
   );
 }
