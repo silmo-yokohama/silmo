@@ -20,7 +20,7 @@
 | T7   | 業務経歴と個人開発のデザイン                         | T5                      | [#52](https://github.com/silmo-yokohama/silmo/issues/52)    |
 | T8   | 問い合わせ                                           | T5、T6                  | [#53](https://github.com/silmo-yokohama/silmo/issues/53)    |
 | T9   | 遊び                                                 | T8                      | [#54](https://github.com/silmo-yokohama/silmo/issues/54)    |
-| T10  | 共有したときの画像と、検索エンジン向けの設定         | T5                      | [#55](https://github.com/silmo-yokohama/silmo/issues/55)    |
+| T10  | 共有したときの画像と、検索エンジン向けの設定         | T5                      | [#55](https://github.com/silmo-yokohama/silmo/issues/55) 済 |
 | T11  | プライバシーポリシーと利用規約の文                   | T5                      | [#56](https://github.com/silmo-yokohama/silmo/issues/56)    |
 | T12  | 設定の画面                                           | T9                      | [#57](https://github.com/silmo-yokohama/silmo/issues/57)    |
 | T13  | アクセス解析と監視                                   | T12                     | [#58](https://github.com/silmo-yokohama/silmo/issues/58)    |
@@ -277,6 +277,9 @@
 - **やらないこと:** 検索の順位を上げる記事や広告
 - **触る場所:** `src/features/share/`、`src/app/` の画像と検索のファイル
 - **前のコード:** 直して使う。計算が `src/app/` の中にあり、共通の決まりの置き場所に合わないため。`humans.txt` は新しく作る
+- **見比べた画面:** `feat/finish` で描いた、トップ、業務経歴、個人開発の3枚。位置、大きさ、色は同じで、違うのは次の所だけ
+  - **出さないもの:** 題の「（見本）」の印。本物のデータだけを出すため。カードの、X のアカウントの名前。今の X のカードには出ないため
+  - **変えたもの:** 題が1行に入る長さなら、文字を少し小さくして1行に収める。前は、最後の1文字だけが次の行に落ちることがあった。区切りのない長い英字は、画像の外へはみ出さずに折り返す
 
 ### T11 プライバシーポリシーと利用規約の文
 
