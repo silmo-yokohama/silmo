@@ -4,6 +4,7 @@ import { describe, expect, test } from "vitest";
 import {
   checkContact,
   contactSource,
+  messageLength,
   readContact,
   type ContactValues,
 } from "./contact";
@@ -55,6 +56,10 @@ describe("入力の確かめ", () => {
     ],
   ])("%s は通す", (_, change) => {
     expect(checkContact({ ...VALID, ...change })).toEqual({});
+  });
+
+  test("文字数に、前後の空白は数えない", () => {
+    expect(messageLength(" 見本 です\n　")).toBe(5);
   });
 });
 

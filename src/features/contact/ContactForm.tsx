@@ -16,6 +16,7 @@ import {
   CONTACT_USE,
   FAILURE_TITLES,
   MESSAGE_MAX,
+  messageLength,
   REPLY_WITHIN,
   TRAP_FIELD,
   type ContactErrors,
@@ -207,7 +208,7 @@ export function ContactForm({ onSend }: Props) {
           <Row field="message" errors={errors}>
             <textarea {...bind("message", state, COUNT_ID)} rows={8} />
             <p id={COUNT_ID} className="contact-count">
-              {state.values.message.trim().length} / {MESSAGE_MAX}文字
+              {messageLength(state.values.message)} / {MESSAGE_MAX}文字
             </p>
           </Row>
           <div className="contact-trap" aria-hidden="true">

@@ -3,7 +3,7 @@
 import { checkBotId } from "botid/server";
 
 import { createContact, storesContacts } from "@/data/contacts";
-import { readContact } from "@/domain/contact";
+import { BOT_CHECK_LEVEL, readContact } from "@/domain/contact";
 
 /**
  * 判定か microCMS が答えないときに止まるまでの秒数。画面が待つ上限（20秒）より短くする。
@@ -14,9 +14,8 @@ export const maxDuration = 15;
 /** 問い合わせを受け取る。`stored` は、本当に残したか。プレビューと手元では残さない */
 export async function POST(request: Request): Promise<Response> {
   try {
-    // 有料の判定に切り替わらないように、無料の段階（basic）を名指しする。画面の側と同じにする
     const { isBot } = await checkBotId({
-      advancedOptions: { checkLevel: "basic" },
+      advancedOptions: { checkLevel: BOT_CHECK_LEVEL },
     });
     if (isBot) return Response.json({}, { status: 403 });
     // 判定のサービスがエラーを返すと、投げずに undefined になる。人と決まったときだけ通す

@@ -1,6 +1,7 @@
 // 仕様: SCR-contact
 // 設計: ARC-api, ARC-guards
 import {
+  BOT_CHECK_LEVEL,
   CONTACT_FIELDS,
   type ContactErrors,
   type ContactValues,
@@ -65,7 +66,7 @@ function prepareBotCheck(): Promise<void> {
           {
             path: ENDPOINT,
             method: "POST",
-            advancedOptions: { checkLevel: "basic" },
+            advancedOptions: { checkLevel: BOT_CHECK_LEVEL },
           },
         ],
       });

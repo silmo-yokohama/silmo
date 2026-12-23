@@ -35,6 +35,8 @@ export const CONTACT_LABELS: ContactValues = {
 export const NAME_MAX = 100;
 export const MESSAGE_MIN = 10;
 export const MESSAGE_MAX = 5000;
+/** メッセージの文字数。前後の空白は数えない。確かめるときと、画面に出すときの両方で使う */
+export const messageLength = (message: string): number => message.trim().length;
 /** メールの決まりで、住所に使える長さの上限 */
 const EMAIL_MAX = 254;
 
@@ -43,6 +45,12 @@ const EMAIL_MAX = 254;
  * 名前や住所のような言葉にすると、ブラウザの自動入力が埋めてしまい、人が送れなくなる
  */
 export const TRAP_FIELD = "memo";
+
+/**
+ * ボットの判定の段階。有料の判定に切り替わらないように、無料の段階を名指しする。
+ * 画面とサーバーで違うと、判定が通らない
+ */
+export const BOT_CHECK_LEVEL = "basic";
 
 export const EMPTY_CONTACT: ContactValues = {
   name: "",
@@ -76,12 +84,14 @@ function errorOf(field: ContactField, raw: string): string | undefined {
         : undefined;
     case "subject":
       return isSubject(value) ? undefined : "件名を選んでください";
-    case "message":
-      if (value.length < MESSAGE_MIN)
+    case "message": {
+      const length = messageLength(raw);
+      if (length < MESSAGE_MIN)
         return `メッセージは${MESSAGE_MIN}文字以上でお願いします`;
-      return value.length > MESSAGE_MAX
-        ? `メッセージは${MESSAGE_MAX}文字までにしてください（今は${value.length}文字）`
+      return length > MESSAGE_MAX
+        ? `メッセージは${MESSAGE_MAX}文字までにしてください（今は${length}文字）`
         : undefined;
+    }
   }
 }
 
