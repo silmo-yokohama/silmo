@@ -34,6 +34,10 @@
     @apply h-8 rounded px-2.5 text-xs text-muted hover:text-bright md:h-6;
     &[aria-pressed="true"] {
       @apply bg-button text-button-ink;
+      /* 青いボタンの上では、いつもの青い枠が見えにくい */
+      &:focus-visible {
+        outline-color: var(--color-button-ink);
+      }
     }
   }
 

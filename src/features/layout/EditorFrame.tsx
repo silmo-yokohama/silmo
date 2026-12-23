@@ -6,9 +6,9 @@ import { useState, type MouseEvent, type ReactNode } from "react";
 
 import { Icon } from "@/components/ui/Icon";
 import { formatDateTime } from "@/domain/date-time";
-import { findByPath, languageOf, type SiteFile } from "@/domain/files";
+import { findByPath, languageOf, toPath, type SiteFile } from "@/domain/files";
 import { opensInFrame } from "@/domain/link-press";
-import { addTab, closeTab } from "@/domain/tabs";
+import { addTab, closeTab, openTab, type Change } from "@/domain/tabs";
 
 import { ModeSwitch } from "./ModeSwitch";
 import { Sidebar, type SiteLinks } from "./Sidebar";
@@ -56,14 +56,12 @@ export function EditorFrame({ files, links, build, children }: Props) {
     if (opened) setTabs(addTab(tabs, opened.file));
   }
 
-  /** ファイルを開く。どこから開いても、ここを通る */
-  const openFile = (item: SiteFile, opening: readonly string[] = tabs) => {
+  /** ファイルの開け閉めは、どこから押しても、ここを通る */
+  const change = ({ move, ...next }: Change) => {
     setMenuOpen(false);
-    setTabs(addTab(opening, item.file));
-    setTarget(item.file);
-    if (item.file !== current) router.push(item.path, { scroll: false });
-    // ほかのファイルへ移っている途中なら、今の住所に移り直して、その移動をやめる
-    else if (target !== current) router.replace(item.path, { scroll: false });
+    setTabs(next.tabs);
+    setTarget(next.target);
+    if (move !== "none") router[move](toPath(next.target), { scroll: false });
   };
 
   const openLink = (event: MouseEvent) => {
@@ -73,14 +71,7 @@ export function EditorFrame({ files, links, build, children }: Props) {
     const item = findByPath(files, link.pathname);
     if (!item) return;
     event.preventDefault();
-    openFile(item);
-  };
-
-  const close = (file: string) => {
-    const next = closeTab(tabs, target, file);
-    const item = files.find((candidate) => candidate.file === next.current);
-    if (item) openFile(item, next.tabs);
-    else setTabs(next.tabs);
+    change(openTab({ tabs, current, target }, item.file));
   };
 
   return (
@@ -146,7 +137,9 @@ export function EditorFrame({ files, links, build, children }: Props) {
                 (tab) => files.find(({ file }) => file === tab) ?? [],
               )}
               current={current}
-              onClose={close}
+              onClose={(file) =>
+                change(closeTab({ tabs, current, target }, file))
+              }
             />
             <ModeSwitch
               mode={mode}

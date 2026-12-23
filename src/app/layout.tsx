@@ -22,7 +22,8 @@ const LINKS = {
 /** 組み立てたときの実際の値。Vercel の外では、コミットの代わりに local と出す */
 const BUILD = {
   commit: process.env["VERCEL_GIT_COMMIT_SHA"]?.slice(0, 7) ?? "local",
-  deployedAt: process.env["BUILD_TIME"] ?? new Date().toISOString(),
+  // next.config.ts が、組み立てのたびに入れる
+  deployedAt: process.env["BUILD_TIME"]!,
 };
 
 /** 全部のページの一番外側。エディタの枠を、ページを移っても残る所に置く */
