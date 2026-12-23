@@ -1,0 +1,71 @@
+// 仕様: SCR-works, SCR-work
+// 設計: DAT-careers
+import { sortWorks, type Work } from "@/domain/work";
+
+import {
+  choice,
+  choices,
+  type Content,
+  group,
+  mustHave,
+  text,
+  yearMonth,
+} from "./fields";
+import { readList } from "./microcms";
+
+const FIELDS = [
+  "start",
+  "end",
+  "title",
+  "client",
+  "industry",
+  "contract",
+  "role",
+  "phases",
+  "team_size",
+  "stack",
+  "summary",
+  "story",
+  "aside",
+] as const;
+
+function toWork(content: Content): Work {
+  const id = mustHave("careers")("id", text(content["id"]));
+  const must = mustHave(`careers/${id}`);
+  const stack = group(content["stack"]);
+  const story = group(content["story"]);
+  const technologies = {
+    frontend: choices(stack["frontend"]),
+    backend: choices(stack["backend"]),
+    infra: choices(stack["infra"]),
+    tools: choices(stack["tools"]),
+  };
+  must("stack", Object.values(technologies).flat());
+  return {
+    id,
+    title: must("title", text(content["title"])),
+    period: {
+      start: must("start", yearMonth(content["start"])),
+      end: yearMonth(content["end"]),
+    },
+    role: must("role", text(content["role"])),
+    summary: must("summary", text(content["summary"])),
+    stack: technologies,
+    client: text(content["client"]),
+    industry: choice(content["industry"]),
+    contract: choice(content["contract"]),
+    phases: choices(content["phases"]),
+    teamSize: text(content["team_size"]),
+    story: {
+      problem: text(story["problem"]),
+      action: text(story["action"]),
+      result: text(story["result"]),
+    },
+    aside: text(content["aside"]),
+  };
+}
+
+/** 業務経歴を、始まりの新しい順に全部読む */
+export async function getWorks(): Promise<Work[]> {
+  return sortWorks((await readList("careers", FIELDS)).map(toWork));
+}
