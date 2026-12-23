@@ -6,11 +6,9 @@ import { useState, type CSSProperties } from "react";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { ResizeHandle } from "@/components/ui/ResizeHandle";
 import type { SiteFile } from "@/domain/files";
+import { limitTreeWidth, TREE_WIDTH } from "@/domain/tree-width";
 
 import { FileTree } from "./FileTree";
-
-/** ツリーの幅（px）。一番狭くしても README.md の名前が切れず、一番広くしても本文が残る幅 */
-const WIDTH = { initial: 260, min: 160, max: 480 };
 
 const TREE_ID = "file-tree";
 
@@ -43,7 +41,7 @@ type Props = {
 /** アイコン列とツリー。PC では左に並べ、スマホでは同じものをメニューの中に縦に並べる */
 export function Sidebar({ files, current, links }: Props) {
   const [treeOpen, setTreeOpen] = useState(true);
-  const [width, setWidth] = useState(WIDTH.initial);
+  const [width, setWidth] = useState(TREE_WIDTH.initial);
   return (
     <>
       <nav aria-label="リンク" className="activity-bar">
@@ -81,9 +79,9 @@ export function Sidebar({ files, current, links }: Props) {
           label="ツリーの幅"
           controls={TREE_ID}
           value={width}
-          min={WIDTH.min}
-          max={WIDTH.max}
-          onChange={setWidth}
+          min={TREE_WIDTH.min}
+          max={TREE_WIDTH.max}
+          onChange={(size) => setWidth(limitTreeWidth(size, window.innerWidth))}
         />
       )}
     </>

@@ -1,5 +1,5 @@
 /* 仕様: SCR-common */
-/* エディタの枠。PC とスマホの境目は、Tailwind の md（48rem。文字の大きさが標準なら768px） */
+/* エディタの枠。PC とスマホの境目は、Tailwind の md（48rem） */
 @layer components {
   .editor-frame {
     @apply flex h-dvh flex-col bg-editor;
@@ -12,7 +12,9 @@
   }
   .editor-pane {
     /* relative がないと、中に隠した要素がこの箱を抜けて、画面の下に余分な高さを作る */
-    @apply relative min-h-0 flex-1 overflow-y-auto overscroll-contain;
+    @apply relative flex-1 overflow-y-auto overscroll-contain;
+    /* 横向きのスマホや、大きく拡大した画面でも、本文が読めるように残す */
+    min-height: min(8rem, 50%);
   }
 
   /* 上のバー */
@@ -43,7 +45,6 @@
       transition:
         translate 0.18s ease-out,
         visibility 0.18s;
-      padding-bottom: env(safe-area-inset-bottom);
       &[data-open="true"] {
         @apply visible translate-x-0 shadow-[8px_0_24px_var(--color-shadow)];
         /* 開くときはすぐ見えるようにする。隠れている間は、中のボタンへフォーカスを移せない */
@@ -91,7 +92,11 @@
   .tree-row {
     @apply flex h-10 w-full items-center gap-1.5 pr-3 pl-9 text-left whitespace-nowrap text-ink hover:bg-hover hover:text-bright md:h-[22px] md:pl-[34px];
     &[aria-current] {
-      @apply bg-selected text-bright outline -outline-offset-1 outline-line-active;
+      @apply bg-selected text-bright;
+    }
+    /* 開いている印。キーボードで選んでいる間は、ほかの行と同じ枠に譲る */
+    &[aria-current]:not(:focus-visible) {
+      @apply outline -outline-offset-1 outline-line-active;
     }
     /* 選んだ行とマウスを載せた行は背景が明るいので、印も一番明るい色にそろえる */
     &:is(:hover, [aria-current]) .file-badge {
@@ -104,15 +109,10 @@
   .tree-children .tree-row {
     @apply pl-[54px] md:pl-[50px];
   }
-  .resize-handle {
-    @apply relative z-1 -mx-1 w-2 shrink-0 cursor-col-resize touch-none select-none max-md:hidden;
-    &::after {
-      content: "";
-      @apply absolute inset-y-0 left-[3px] w-0.5 bg-line-active opacity-0 transition-opacity;
-    }
-    &:is(:hover, :active, :focus-visible)::after {
-      @apply opacity-100;
-    }
+
+  /* 幅を変えられるのは PC だけ */
+  .sidebar > .resize-handle {
+    @apply max-md:hidden;
   }
 
   /* タブ */
@@ -136,12 +136,12 @@
     @apply grid h-full w-9 place-items-center text-muted hover:text-bright md:w-7;
   }
   .breadcrumb {
-    @apply flex h-[22px] shrink-0 items-center overflow-hidden px-4 font-code text-xs whitespace-nowrap text-muted max-md:hidden;
+    @apply shrink-0 truncate px-4 font-code text-xs leading-[22px] text-muted max-md:hidden;
   }
 
   /* 下のパネル */
   .panel {
-    @apply h-[38dvh] max-h-[70dvh] shrink-0 border-t border-line-strong bg-panel max-md:shadow-[0_-8px_24px_var(--color-shadow)] md:h-[300px] md:border-line;
+    @apply h-[38dvh] overflow-hidden border-t border-line-strong bg-panel max-md:shadow-[0_-8px_24px_var(--color-shadow)] md:h-[300px] md:border-line;
   }
   .panel-title {
     @apply mx-4 inline-flex h-9 items-center border-line-active text-xs tracking-wide text-bright md:h-[33px] md:border-b md:text-[11px];
@@ -149,8 +149,6 @@
 
   /* 下端のステータスバー */
   .status-bar {
-    @apply flex h-8 shrink-0 items-center gap-3 border-t border-line bg-panel px-3 text-[11px] whitespace-nowrap text-muted md:h-6 md:gap-4 md:text-xs;
-    padding-bottom: env(safe-area-inset-bottom);
-    box-sizing: content-box;
+    @apply box-content flex h-8 shrink-0 items-center gap-3 border-t border-line bg-panel px-3 text-[11px] whitespace-nowrap text-muted md:h-6 md:gap-4 md:text-xs;
   }
 }

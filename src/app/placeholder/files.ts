@@ -1,7 +1,7 @@
 // 仕様: SCR-common
 import { listFiles } from "@/domain/files";
 
-/** 架空の業務経歴と個人開発。本物のデータを読むようになったら（T5）、フォルダごと消す */
+/** 架空の業務経歴と個人開発を入れた、全部のファイル。T5 で、本物のデータから作った一覧に替える */
 export const FILES = listFiles(
   [
     { id: "sample-shop", title: "見本の業務経歴1" },

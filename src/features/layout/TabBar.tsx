@@ -29,12 +29,20 @@ export function TabBar({ tabs, current, onClose }: Props) {
       inline: "nearest",
     });
     // × は押すと消えるので、キーボードで続けられるように、前に出たタブへフォーカスを移す
-    if (closed.current) active.current.focus();
+    // 待っている間に、見る人がほかの所を選んでいたら奪わない
+    if (closed.current && document.activeElement === document.body) {
+      active.current.focus();
+    }
     closed.current = false;
   }, [tabs.length, current]);
 
   return (
-    <ul aria-label="開いているファイル" className="tab-bar">
+    <ul
+      aria-label="開いているファイル"
+      className="tab-bar"
+      // 縦のホイールしかないマウスでも、隠れたタブへ送れるようにする
+      onWheel={(event) => (event.currentTarget.scrollLeft += event.deltaY)}
+    >
       {tabs.map(({ file, path }) => {
         const selected = file === current;
         return (

@@ -35,6 +35,14 @@ describe("タブを閉じる", () => {
     });
   });
 
+  test("前のタブを続けて閉じると、1つずつ左隣へ移る", () => {
+    const first = closeTab(tabs, "c.md", "c.md");
+    expect(closeTab(first.tabs, first.current, "b.md")).toEqual({
+      tabs: ["a.md"],
+      current: "a.md",
+    });
+  });
+
   test("1つも残らなければ README.md を開く。見つからない住所を開いていたときも同じ", () => {
     const empty = { tabs: [], current: "README.md" };
     expect(closeTab(["a.md"], "a.md", "a.md")).toEqual(empty);

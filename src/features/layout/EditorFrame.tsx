@@ -7,6 +7,7 @@ import { useState, type MouseEvent, type ReactNode } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { formatDateTime } from "@/domain/date-time";
 import { findByPath, languageOf, type SiteFile } from "@/domain/files";
+import { opensInFrame } from "@/domain/link-press";
 import { addTab, closeTab } from "@/domain/tabs";
 
 import { ModeSwitch } from "./ModeSwitch";
@@ -15,6 +16,9 @@ import { TabBar } from "./TabBar";
 import { useMenu } from "./useMenu";
 import { useScrollPosition } from "./useScrollPosition";
 import { ViewModeContext, type ViewMode } from "./view-mode";
+
+/** ない住所を開いたときに、ファイルの名前の代わりに出すもの。先に作っておく404の画面では、開いた住所が分からない */
+const MISSING = "見つからないファイル";
 
 const LANGUAGES = { markdown: "Markdown", yaml: "YAML" };
 
@@ -26,25 +30,18 @@ type Props = {
   children: ReactNode;
 };
 
-/** 押されたリンクのうち、枠で開くもの。新しいタブで開くなど、ブラウザに任せるものは `null` */
-function pressedLink(event: MouseEvent): HTMLAnchorElement | null {
-  const { button, metaKey, ctrlKey, shiftKey, altKey, target } = event;
-  if (button !== 0 || metaKey || ctrlKey || shiftKey || altKey) return null;
-  const link = target instanceof Element ? target.closest("a") : null;
-  if (!link || link.target === "_blank") return null;
-  return link.origin === window.location.origin ? link : null;
-}
-
 /** エディタの枠。ファイルを移っても作り直されないので、タブ、大きさ、表示の切り替えが残る */
 export function EditorFrame({ files, links, build, children }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const opened = findByPath(files, pathname);
-  /** 前に出ているファイル。ない住所では、その住所をそのまま名前にする */
-  const current = opened?.file ?? pathname.slice(1);
+  /** 前に出ているファイル */
+  const current = opened?.file ?? MISSING;
 
   const [mode, setMode] = useState<ViewMode>("preview");
   const [tabs, setTabs] = useState(opened ? [opened.file] : []);
+  /** 最後に開くと決めたファイル。移り終わるまでは、前に出ているファイルと違う */
+  const [target, setTarget] = useState(current);
   const { menuOpen, setMenuOpen, openButton, closeButton } = useMenu();
   const { box, remember } = useScrollPosition<HTMLDivElement>(
     `${mode}:${current}`,
@@ -54,28 +51,36 @@ export function EditorFrame({ files, links, build, children }: Props) {
   const [seen, setSeen] = useState(current);
   if (seen !== current) {
     setSeen(current);
+    setTarget(current);
+    setMenuOpen(false);
     if (opened) setTabs(addTab(tabs, opened.file));
   }
 
   /** ファイルを開く。どこから開いても、ここを通る */
-  const openFile = (item: SiteFile) => {
+  const openFile = (item: SiteFile, opening: readonly string[] = tabs) => {
     setMenuOpen(false);
+    setTabs(addTab(opening, item.file));
+    setTarget(item.file);
     if (item.file !== current) router.push(item.path, { scroll: false });
+    // ほかのファイルへ移っている途中なら、今の住所に移り直して、その移動をやめる
+    else if (target !== current) router.replace(item.path, { scroll: false });
   };
 
   const openLink = (event: MouseEvent) => {
-    const link = pressedLink(event);
-    const item = link && findByPath(files, link.pathname);
+    const pressed = event.target;
+    const link = pressed instanceof Element ? pressed.closest("a") : null;
+    if (!link || !opensInFrame(event, link, window.location.origin)) return;
+    const item = findByPath(files, link.pathname);
     if (!item) return;
     event.preventDefault();
     openFile(item);
   };
 
   const close = (file: string) => {
-    const next = closeTab(tabs, current, file);
-    setTabs(next.tabs);
+    const next = closeTab(tabs, target, file);
     const item = files.find((candidate) => candidate.file === next.current);
-    if (item) openFile(item);
+    if (item) openFile(item, next.tabs);
+    else setTabs(next.tabs);
   };
 
   return (
