@@ -118,6 +118,19 @@ export function complete(
   return shared.length > draft.trimStart().length ? shared : draft;
 }
 
+/** 打つ欄の変わり方から、Enter を押したかを見分ける。キーで見ると、変換を確定する Enter や、Android の変換中の Enter を取り違える */
+export const isEnter = (event: object): boolean =>
+  "inputType" in event && event.inputType === "insertLineBreak";
+
+/** 貼り付けた文字に入っている改行を取る。カーソルは、取った分だけ前にずらす */
+export function oneLine(
+  text: string,
+  caret: number,
+): { text: string; caret: number } {
+  const join = (part: string) => part.replace(/[\r\n]/g, "");
+  return { text: join(text), caret: join(text.slice(0, caret)).length };
+}
+
 /** ↑↓ で見ている履歴の番号と、見始める前に打ちかけていた文字 */
 export type Recalled = { index: number; draft: string };
 

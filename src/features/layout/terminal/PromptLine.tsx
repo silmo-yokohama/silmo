@@ -4,6 +4,7 @@
 import type { KeyboardEvent, Ref } from "react";
 
 import { CLARITY_SECRET } from "@/components/ui/clarity-marks";
+import { isEnter, oneLine } from "@/domain/terminal/input";
 import type { Place } from "@/domain/terminal/lines";
 
 import { Prompt } from "./Prompt";
@@ -24,9 +25,6 @@ type Props = {
   onSubmit: () => void;
   onKeyDown: (event: KeyboardEvent<HTMLTextAreaElement>) => void;
 };
-
-/** 貼り付けた文字に入っている改行を取る */
-const oneLine = (text: string) => text.replace(/[\r\n]/g, "");
 
 /** 最後のプロンプトの行。文字の透明な入力欄に、打った文字とカーソルを重ねて描く（ARC-pages）。長い文字を折り返すので textarea にする */
 export function PromptLine(props: Props) {
@@ -53,18 +51,9 @@ export function PromptLine(props: Props) {
             spellCheck={false}
             enterKeyHint="go"
             onChange={({ target, nativeEvent }) => {
-              // Enter はキーではなく、改行が入ることで見分ける。変換を確定する Enter では入らず、Android の変換中の Enter でも入る
-              if (
-                nativeEvent instanceof InputEvent &&
-                nativeEvent.inputType === "insertLineBreak"
-              ) {
-                return onSubmit();
-              }
-              const { value, selectionStart } = target;
-              onChange(
-                oneLine(value),
-                oneLine(value.slice(0, selectionStart)).length,
-              );
+              if (isEnter(nativeEvent)) return onSubmit();
+              const typed = oneLine(target.value, target.selectionStart);
+              onChange(typed.text, typed.caret);
             }}
             onSelect={({ currentTarget }) =>
               onCaret(currentTarget.selectionStart)

@@ -2,7 +2,14 @@
 import { describe, expect, test } from "vitest";
 
 import { DATA } from "./fixture";
-import { candidates, closest, complete, recall } from "./input";
+import {
+  candidates,
+  closest,
+  complete,
+  isEnter,
+  oneLine,
+  recall,
+} from "./input";
 
 const inside = { place: "container", up: true } as const;
 
@@ -105,5 +112,24 @@ describe("もしかして", () => {
   test("全部の文字が違うものは出さない", () => {
     expect(closest("xy", ["ls"])).toBeUndefined();
     expect(closest("x", ["ls"])).toBeUndefined();
+  });
+});
+
+describe("打つ欄に入った改行", () => {
+  test("カーソルより前の改行を取ったら、その分だけカーソルも前にずらす", () => {
+    expect(oneLine("cat\r\n README.md\n", 6)).toEqual({
+      text: "cat README.md",
+      caret: 4,
+    });
+  });
+
+  test("カーソルより後ろの改行では、カーソルを動かさない", () => {
+    expect(oneLine("ls\npwd", 1)).toEqual({ text: "lspwd", caret: 1 });
+  });
+
+  test("改行が入る打ち方だけを Enter とみなし、改行の入った貼り付けは分ける", () => {
+    expect(isEnter({ inputType: "insertLineBreak" })).toBe(true);
+    expect(isEnter({ inputType: "insertFromPaste" })).toBe(false);
+    expect(isEnter({ inputType: "insertCompositionText" })).toBe(false);
   });
 });

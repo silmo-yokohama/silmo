@@ -1,29 +1,35 @@
 "use client";
 // 仕様: SCR-common
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useContext, useEffect, useEffectEvent } from "react";
 
 import { text } from "@/domain/terminal/lines";
 import { ReloadContext } from "@/features/layout/reload";
 import { usePrint } from "@/features/layout/terminal/usePrint";
 
-type Props = { error: unknown; retry: () => void };
+type Props = { error: unknown; reset: () => void };
 
 /** 今出ている失敗の画面を読み直す。ターミナルに残った前のボタンを押しても、今の画面に効かせる */
 let reloadShown: (() => void) | undefined;
 
 /** ページの中身を読めなかったとき。枠は残るので、ツリーからほかのファイルも開ける */
-export default function ErrorPage({ error, retry }: Props) {
+export default function ErrorPage({ error, reset }: Props) {
   const pathname = usePathname();
+  const router = useRouter();
   const print = usePrint();
   const startReload = useContext(ReloadContext);
   useEffect(() => {
-    reloadShown = () => startReload(retry);
+    // Next.js の retry は枠まで読み直すので、読み終わるまでほかのファイルへ移れない。同じ住所を開き直すと、ページだけを読む
+    reloadShown = () =>
+      startReload(() => {
+        router.replace(pathname, { scroll: false });
+        reset();
+      });
     return () => {
       reloadShown = undefined;
     };
-  }, [startReload, retry]);
+  }, [startReload, router, pathname, reset]);
 
   const report = useEffectEvent(() =>
     print([
