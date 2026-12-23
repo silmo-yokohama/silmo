@@ -127,23 +127,25 @@
 - **使うとき:** 新しいサイトを公開するとき。main へ入れるより先に置く
 - **する人:** 持ち主
 
-main に入ったものは、そのまま silmo.jp に出る。検査が通っていないものと、AI レビューが動いている途中か失敗したものを、GitHub の側で断る。レビューの結果が「マージ可」かどうかまでは、GitHub は見ない。公開リポジトリなので無料。
+main に入ったものは、そのまま silmo.jp に出る。検査が通っていないものと、AI レビューが動いている途中か失敗したものを、GitHub の側で断る。レビューの結果が「マージ可」かどうかまでは、GitHub は見ない。公開リポジトリなので無料。非公開にすると、今のプランでは効かなくなる。
 
 1. GitHub で silmo のリポジトリを開き、「Settings」を押す
 2. 左の並びの「Rulesets」を押す。もう一度「Rulesets」が出たら、それも押す
 3. 「New ruleset」を押し、「New branch ruleset」を選ぶ
 4. 「Ruleset name」に `main` と入れ、「Enforcement status」を「Active」にする。「Bypass list」は空のままにする
-5. 「Target branches」の「Add target」を押し、「Include default branch」を選ぶ
+5. 「Target branches」の「Add target」を押し、「Include by pattern」を選んで `main` と入れる。「Include default branch」だけにすると、既定のブランチを変えたときに main が守りから外れる
 6. 下の決まりのうち、次の4つにチェックを入れる
    - 「Restrict deletions」（はじめから入っている）
    - 「Require a pull request before merging」。「Required approvals」は 0 のままにする。1人で使うので、1 にすると自分の PR をマージできなくなる
-   - 「Require status checks to pass」。「Add checks」を押し、`check`、`secrets`、`review / review` の3つを1つずつ探して足す
+   - 「Require status checks to pass」。「Add checks」を押し、`check`、`secrets`、`review / review` の3つを1つずつ探して足す。どれも、出どころを「GitHub Actions」にする。決めないと、同じ名前の印をほかから付けても通る
    - 「Block force pushes」（はじめから入っている）
 7. 一番下の「Create」を押す
 
-- **できたかの確かめ方:** Claude に頼む。main に付いている決まりを GitHub から読み、上の4つがあるのを見る
+- **できたかの確かめ方:**
+  - 持ち主が画面で、対象が `main` の名前で決まっているのを見る
+  - 残りは Claude に頼む。`gh api repos/silmo-yokohama/silmo/rules/branches/main` で、上の4つがあるのを見る。`required_status_checks` の3つの検査に `integration_id` があり、数が GitHub Actions のもの（15368）になっているのも見る。無ければ、出どころが決まっていない
 - **知っておくこと:** Dependabot が作り直した PR では、AI レビューが動かないのに、合格と同じ扱いになる。マージの前に、最新のコミットへのレビューが付いているかを見る（共通の FLOW-11）
-- **うまくいかないとき:** 3つの検査が探しても出なければ、main 宛の PR で一度動かしてから足す。検査が壊れて急ぎの直しを入れられないときは、「Require status checks to pass」のチェックだけを外して保存し、済んだら戻す。ほかの決まりは外さない
+- **うまくいかないとき:** 3つの検査が探しても出なければ、main 宛の PR で一度動かしてから足す。検査が壊れて急ぎの直しを入れられないときは、「Require status checks to pass」のチェックだけを外して保存し、済んだら戻す。ほかの決まりは外さない。この操作は持ち主がする
 
 ## 開かれすぎたときに止める
 
