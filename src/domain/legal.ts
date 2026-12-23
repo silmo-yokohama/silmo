@@ -37,11 +37,11 @@ export const PRIVACY_SOURCE = `# プライバシーポリシー
 
 画面での動きは、私があとから録画のように再生して見られます。私が見られる記録は、長くても9か月で消えます。
 
-Microsoftは、Clarityで受け取った個人に関する情報を、自社の広告や、製品とサービスの改善にも使います。見た人に合わせた広告を出すために使うこともあります。ほかのサイトを見たときと同じブラウザかどうかを、MicrosoftがCookieで見分けることもあります。くわしくは[Microsoftのプライバシーに関する声明](https://www.microsoft.com/privacy/privacystatement)をご覧ください。
+Microsoftは、Clarityで受け取った個人に関する情報を、自社の広告や、製品とサービスの改善などにも使います。見た人に合わせた広告を出すために使うこともあります。ほかのサイトを見たときと同じブラウザかどうかを、MicrosoftがCookieで見分けることもあります。くわしくは[Microsoftのプライバシーに関する声明](https://www.microsoft.com/privacy/privacystatement)をご覧ください。
 
 どちらの記録を見ても、訪れた人のお名前や連絡先は分かりません。お問い合わせフォームやターミナルなど、このサイトで入力した文字は、どちらにも送りません。文字の数だけは、Clarityに伝わります。
 
-Clarityの記録を止めたいときは、Firefoxなどの対応しているブラウザなら、Global Privacy Control（GPC）という設定をオンにしてください。ほかのブラウザでは、[Clarityのよくある質問（英語）](https://learn.microsoft.com/en-us/clarity/faq)にある停止の手続きを使えます。Cookieだけなら、ブラウザの設定でも止められます。
+Clarityの記録を止めたいときは、Firefoxなどの対応しているブラウザなら、Global Privacy Control（GPC）という設定をオンにしてください。ほかのブラウザ向けには、[Clarityのよくある質問（英語）](https://learn.microsoft.com/en-us/clarity/faq)に停止の手続きがあります。ただ、Safariのように、ほかのサイトのCookieを止めているブラウザでは、うまく働かないことがあります。Cookieだけなら、ブラウザの設定でも止められます。
 
 ## サーバーの記録
 
