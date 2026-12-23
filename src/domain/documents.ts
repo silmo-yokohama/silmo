@@ -10,6 +10,7 @@ import {
 import { FILES, projectFile, workFile } from "./files";
 import {
   AVATAR,
+  countFreelanceYears,
   groupSkills,
   type LearningItem,
   type Profile,
@@ -165,7 +166,7 @@ export function readmeContent(
     works.map(({ period }) => period),
     now,
   );
-  const freelanceYears = Number(now.slice(0, 4)) - profile.freelanceSince;
+  const freelanceYears = countFreelanceYears(profile, now);
   return {
     facts: [
       ...(works.length > 0

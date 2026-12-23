@@ -15,6 +15,7 @@ const markup = renderToStaticMarkup(
     loading: false,
     offline: false,
     onOpen: () => {},
+    onSwitchBranch: () => {},
   }),
 );
 

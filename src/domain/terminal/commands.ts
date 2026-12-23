@@ -1,4 +1,4 @@
-// 仕様: SCR-terminal
+// 仕様: SCR-terminal, SCR-play
 // 設計: ARC-layers
 import { formatDateTime } from "../date-time";
 import { countMonths } from "../experience";
@@ -14,19 +14,25 @@ import {
 import { SITE_HOST, SITE_URL } from "../site";
 import { formatPeriod, toYearMonth } from "../year-month";
 import { welcome } from "./boot";
+import { chat } from "./claude";
 import { closest } from "./input";
+import { catNda, catWithoutFile, JOKES, NDA_FILE } from "./jokes";
 import {
   COMMANDS,
   DOWN_COMMAND,
   ENTER_COMMAND,
   type OutputLine,
+  resourceLine,
   row,
   type Shell,
+  type Step,
   type TerminalData,
   text,
   UP_COMMAND,
   upLines,
 } from "./lines";
+import { runDirectly } from "./python";
+import { scriptCommand, scriptOf } from "./scripts";
 
 /** コマンドの返事。画面を動かすところ（開く、消すなど）は、受けた側がする */
 export type Result = {
@@ -37,6 +43,10 @@ export type Result = {
   cat?: string;
   clear?: true;
   shell?: Partial<Shell>;
+  /** 切り替えるブランチ */
+  branch?: string;
+  /** 流すジョークスクリプトか、`claude` の返事。`name` は、流している間に見せる名前 */
+  play?: { name: string; steps: readonly Step[] };
 };
 
 export type CommandContext = {
@@ -46,6 +56,8 @@ export type CommandContext = {
   now: Date;
   /** ひとこと。打つたびに1つ選ばれている */
   motd: string;
+  /** 0以上1未満の乱数 */
+  random: () => number;
 };
 
 /** 間違いを1行で伝え、次に打つとよいものがあれば、押せる行で添える */
@@ -135,24 +147,36 @@ function projects({ data, now }: CommandContext, key?: string): Result {
   };
 }
 
-const fileRow = ({ file, label }: SiteFile) =>
-  row("file", baseName(file), `code ${file}`, { note: label });
+function fileRow({ file, label }: SiteFile): OutputLine {
+  if (scriptOf(file)) {
+    return row("exec", `${baseName(file)}*`, scriptCommand(file));
+  }
+  // 開けないので、読もうとしたことにする
+  const command = file === NDA_FILE ? "cat" : "code";
+  return row("file", baseName(file), `${command} ${file}`, {
+    ...(label && { note: label }),
+  });
+}
 
 const LIST_ROW = row("ls", "一覧を出す", "ls");
 
 function ls({ data }: CommandContext, args: readonly string[]): Result {
   const target = args.find((arg) => !arg.startsWith("-")) ?? "";
   const name = normalize(target).replace(/^[.~]$/, "");
-  const tree = toTree(data.files);
   if (name === "") {
+    const all = args.some((arg) => /^-\w*a/.test(arg));
+    const files = all
+      ? [...data.files, { file: NDA_FILE, path: null }]
+      : data.files.filter(({ file }) => !file.startsWith("."));
     return {
-      lines: tree.map((node) =>
+      lines: toTree(files).map((node) =>
         node.type === "folder"
           ? row("dir", `${node.name}/`, `ls ${node.name}`, { note: "中を見る" })
           : fileRow(node.item),
       ),
     };
   }
+  const tree = toTree(data.files);
   const folder = tree.find(
     (node) => node.type === "folder" && node.name === name,
   );
@@ -179,6 +203,7 @@ function osRelease({ data: { build } }: CommandContext): Result {
       `VERSION="${build.version}"`,
       `PRETTY_NAME="${SITE_HOST} ${build.version}"`,
       `BUILD_ID="${build.commit}"`,
+      `VARIANT="${build.branch}"`,
       `DEPLOYED_AT="${formatDateTime(build.deployedAt)}"`,
       `HOME_URL="${SITE_URL}"`,
     ].map((line) => text(line)),
@@ -186,9 +211,10 @@ function osRelease({ data: { build } }: CommandContext): Result {
 }
 
 function cat(context: CommandContext, arg?: string): Result {
-  if (!arg) return fail("cat: ファイルの名前を付けてください", LIST_ROW);
+  if (!arg) return catWithoutFile();
   if (arg === "/etc/os-release") return osRelease(context);
   const name = normalize(arg);
+  if (name === NDA_FILE) return catNda();
   if (isFolder(context.data, name)) {
     return fail(
       `cat: ${arg}: Is a directory`,
@@ -234,6 +260,10 @@ const help = (): Result => ({
     ...COMMANDS.map(({ name, summary, example }) =>
       row(name, summary, example ?? name),
     ),
+    text(
+      "git や npm など、普段打つコマンドもだいたい何か返ってきます。",
+      "muted",
+    ),
   ],
 });
 
@@ -247,7 +277,7 @@ function notFound(name: string, args: readonly string[]): Result {
   return fail(`sh: ${name}: not found`, row("もしかして", command, command));
 }
 
-type Run = (context: CommandContext, args: readonly string[]) => Result;
+export type Run = (context: CommandContext, args: readonly string[]) => Result;
 
 const open =
   (file: string): Run =>
@@ -255,6 +285,7 @@ const open =
 
 /** コンテナの中で動くコマンド */
 const CONTAINER_COMMANDS = new Map<string, Run>([
+  ...JOKES,
   ["help", help],
   [
     "whoami",
@@ -305,9 +336,7 @@ function runOnHost(context: CommandContext, command: string): Result {
   }
   if (/^docker compose up( -d)?$/.test(command)) {
     return {
-      lines: shell.up
-        ? [text(" ✔ Container silmo         Running", "ok")]
-        : upLines(),
+      lines: shell.up ? [resourceLine("container", "Running")] : upLines(),
       shell: { up: true },
     };
   }
@@ -316,8 +345,8 @@ function runOnHost(context: CommandContext, command: string): Result {
     return {
       lines: [
         text("[+] Running 2/2", "muted"),
-        text(" ✔ Container silmo         Removed", "ok"),
-        text(" ✔ Network silmo_default   Removed", "ok"),
+        resourceLine("container", "Removed"),
+        resourceLine("network", "Removed"),
         text("経歴のボリュームは残してあります。消えません。", "muted"),
       ],
       shell: { up: false },
@@ -336,14 +365,17 @@ function runOnHost(context: CommandContext, command: string): Result {
   if (name === "exit") {
     return { lines: [text("これより外はありません。", "muted"), next] };
   }
-  const inside = CONTAINER_COMMANDS.has(name)
-    ? [text(`${name} はコンテナの中にあります。`, "muted")]
-    : [];
+  const where =
+    name === "silmo"
+      ? "silmoはコンテナの中にいます。"
+      : `${name} はコンテナの中にあります。`;
+  const inside = CONTAINER_COMMANDS.has(name) ? [text(where, "muted")] : [];
   return fail(`zsh: command not found: ${name}`, ...inside, next);
 }
 
 /** コマンド1つの返事を決める */
 export function runCommand(input: string, context: CommandContext): Result {
+  if (context.shell.place === "claude") return chat(input, context);
   const words = input.trim().split(/\s+/);
   const [name = "", ...args] = words;
   if (name === "") return { lines: [] };
@@ -353,5 +385,6 @@ export function runCommand(input: string, context: CommandContext): Result {
     return runOnHost(context, words.join(" "));
   }
   const run = CONTAINER_COMMANDS.get(name);
-  return run ? run(context, args) : notFound(name, args);
+  if (run) return run(context, args);
+  return runDirectly(context, name) ?? notFound(name, args);
 }

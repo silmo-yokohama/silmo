@@ -20,6 +20,24 @@
     @apply min-w-0 flex-1 pr-4 whitespace-pre-wrap;
     overflow-wrap: anywhere;
   }
+  /* 問題のある行。波線と、行の右（スマホでは下）に出す文 */
+  .code-line[data-problem] {
+    --problem: var(--color-term-error);
+    background: color-mix(in srgb, var(--problem) 5%, transparent);
+    &[data-problem="warning"] {
+      --problem: var(--color-term-warning);
+    }
+    & [data-marked] {
+      text-decoration: underline wavy var(--problem) 1px;
+      text-decoration-skip-ink: none;
+      text-underline-offset: 3px;
+    }
+  }
+  .code-problem {
+    /* 写し取ったときに、ソースに混ざらないようにする */
+    @apply select-none max-md:block max-md:text-[0.92em] md:ml-8;
+    color: var(--problem);
+  }
   .tok-key {
     color: var(--color-tok-key);
   }

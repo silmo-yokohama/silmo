@@ -1,13 +1,50 @@
-// 仕様: SCR-common
+// 仕様: SCR-common, SCR-play
+// 設計: ARC-pages
 
 /** ソースの色分けに使う、ファイルの種類 */
-export type Language = "markdown" | "yaml";
+export type Language =
+  | "markdown"
+  | "yaml"
+  | "json"
+  | "python"
+  | "docker"
+  | "typescript"
+  | "text";
 
-/** ツリーに並ぶファイル。`path` は住所、`label` は中身の呼び名 */
-export type SiteFile = { file: string; path: string; label: string };
+/** linter や型の検査が見つけたことにする問題。`text` は、その行の中で波線を引く所 */
+export type Problem = {
+  level: "error" | "warning";
+  line: number;
+  text: string;
+  message: string;
+  rule: string;
+};
+
+/** 住所のあるファイル。`path` は住所、`label` は中身の呼び名 */
+export type PageFile = {
+  file: string;
+  path: string;
+  label: string;
+  problems?: undefined;
+};
+
+/** 遊びのファイル。住所がないので、開いても住所を変えず、検索にも出さない */
+type PlayFile = {
+  file: string;
+  path: null;
+  label?: undefined;
+  /** ブランチ遊びで増えた、バグったファイルにだけある */
+  problems?: readonly Problem[];
+};
+
+/** ツリーに並ぶファイル */
+export type SiteFile = PageFile | PlayFile;
 
 /** トップのファイル。タブを全部閉じたときも、ここへ戻る */
 export const README = "README.md";
+
+/** ジョークスクリプトを置くフォルダ */
+export const SCRIPT_FOLDER = "_script";
 
 /**
  * いつもあるファイルの道筋。ほかのコードでは文字で書かず、ここから使う。
@@ -22,6 +59,12 @@ export const FILES = {
   learning: "learning.md",
   privacy: "PRIVACY.md",
   terms: "TERMS.md",
+  compose: "compose.yaml",
+  dockerfile: "Dockerfile",
+  package: "package.json",
+  gitignore: ".gitignore",
+  soreppoi: `${SCRIPT_FOLDER}/soreppoi.py`,
+  neko: `${SCRIPT_FOLDER}/neko.py`,
 } as const;
 
 /** 1件ずつのファイルを入れるフォルダ */
@@ -72,17 +115,37 @@ export const toHref = (link: string) =>
 export function findByPath(
   files: readonly SiteFile[],
   pathname: string,
-): SiteFile | undefined {
+): PageFile | undefined {
   const path = pathname === "/readme" ? "/" : pathname;
-  return files.find((item) => item.path === path);
+  return files.find((item): item is PageFile => item.path === path);
 }
 
+const EXTENSIONS = new Map<string, Language>([
+  ["md", "markdown"],
+  ["yml", "yaml"],
+  ["yaml", "yaml"],
+  ["json", "json"],
+  ["py", "python"],
+  ["ts", "typescript"],
+]);
+
 export function languageOf(file: string): Language {
-  return file.endsWith(".md") ? "markdown" : "yaml";
+  if (file === FILES.dockerfile) return "docker";
+  const extension = file.slice(file.lastIndexOf(".") + 1);
+  return EXTENSIONS.get(extension) ?? "text";
 }
 
 /** ファイルの種類の印。文字だけで作り、VS Code のアイコンは使わない */
-export const BADGES: Record<Language, string> = { markdown: "MD", yaml: "YML" };
+export const BADGES: Record<Language, string> = {
+  markdown: "MD",
+  yaml: "YML",
+  json: "{ }",
+  python: "PY",
+  docker: "DOC",
+  typescript: "TS",
+  // 今あるのは .gitignore だけ
+  text: "GIT",
+};
 
 /** ファイルの名前だけ（フォルダを外す） */
 export const baseName = (file: string) => file.slice(file.lastIndexOf("/") + 1);
@@ -96,17 +159,28 @@ export const BREADCRUMB_ROOT = `silmo${CRUMB}`;
 export const breadcrumb = (file: string) =>
   BREADCRUMB_ROOT + file.split("/").join(CRUMB);
 
-const page = (file: string, label: string): SiteFile => ({
+const page = (file: string, label: string): PageFile => ({
   file,
   path: toPath(file),
   label,
 });
 
-/** サイトの全部のファイル。ツリーの並びは toTree で決める */
-export function listFiles(
+const PLAY_FILES: readonly PlayFile[] = [
+  FILES.compose,
+  FILES.dockerfile,
+  FILES.package,
+  FILES.gitignore,
+  FILES.soreppoi,
+  FILES.neko,
+].map((file) => ({ file, path: null }));
+
+type Entries = [
   works: readonly { id: string; title: string }[],
   projects: readonly { id: string; name: string }[],
-): SiteFile[] {
+];
+
+/** 住所のある全部のファイル */
+export function listPages(...[works, projects]: Entries): PageFile[] {
   return [
     page(README, "自己紹介"),
     page(FILES.contact, "お問い合わせ"),
@@ -120,6 +194,12 @@ export function listFiles(
     page(FILES.terms, "利用規約"),
   ];
 }
+
+/** ツリーに並べる全部のファイル。並びは toTree で決める */
+export const listFiles = (...entries: Entries): SiteFile[] => [
+  ...listPages(...entries),
+  ...PLAY_FILES,
+];
 
 export type TreeNode =
   | { type: "folder"; name: string; children: SiteFile[] }

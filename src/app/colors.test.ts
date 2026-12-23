@@ -39,21 +39,29 @@ const PAIRS: [texts: string[], backgrounds: string[]][] = [
   [["bright"], ["selected"]],
   [["muted"], ["field"]],
   [["button-ink"], ["button"]],
-  [["folder", "file-md", "file-yml"], ["panel"]],
+  [
+    ["folder", "file-md", "file-yml", "file-py", "file-ts", "file-docker"],
+    ["panel"],
+  ],
   [["folder"], ["hover"]],
   // ターミナルのプロンプトと、返事の行
-  [["term-ok", "term-path", "term-error"], ["panel"]],
+  [
+    ["term-ok", "term-path", "term-error"],
+    ["panel", "hover"],
+  ],
   // 更新履歴の、変わったことの種類
   [["term-ok"], ["editor"]],
   // 問い合わせの入力欄と、直してほしい理由
   [["ink"], ["input"]],
   [["term-error"], ["editor"]],
+  // コミットの番号と、エラーの出たソースの行
+  [["term-warning"], ["editor", "panel", "hover"]],
   // 塗ったカーソルの上の文字
   [["panel"], ["ink"]],
   // ターミナルの候補のボタン
   [["ink"], ["field"]],
   // タブの印
-  [["file-md", "file-yml"], ["editor"]],
+  [["file-md", "file-yml", "file-py", "file-ts", "file-docker"], ["editor"]],
   [
     [
       "tok-key",

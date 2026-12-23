@@ -21,9 +21,12 @@ export function countMonths(
   return months.size;
 }
 
-/** 月数を、画面に出す年数の言葉にする。多めに見せないよう、端数は切り捨てる */
+/** 月数を年数にする。多めに見せないよう、端数は切り捨てる */
+export const toYears = (months: number) => Math.floor(months / 12);
+
+/** 月数を、画面に出す年数の言葉にする */
 export function formatYears(months: number): string {
-  return months < 12 ? "1年未満" : `${Math.floor(months / 12)}年`;
+  return months < 12 ? "1年未満" : `${toYears(months)}年`;
 }
 
 /** 業務経歴から数えた、スキル1つの経験。業務で使っていなければ、どちらもない */

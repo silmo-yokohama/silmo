@@ -1,6 +1,12 @@
-// 仕様: SCR-terminal
+// 仕様: SCR-terminal, SCR-play
 import type { Result } from "@/domain/terminal/commands";
-import type { OutputLine, Shell, Step } from "@/domain/terminal/lines";
+import {
+  error,
+  muted,
+  type OutputLine,
+  type Shell,
+  type Step,
+} from "@/domain/terminal/lines";
 
 import type { PrintedLine, TerminalLine } from "./usePrint";
 
@@ -14,10 +20,16 @@ export type TerminalState = {
   history: string[];
   /** 起動演出を流しているか */
   booting: boolean;
-  /** 起動演出の間に出ようとした行。済んだら出す */
+  /** 流しているジョークスクリプトか、`claude` の返事。`rest` は、まだ出していないこま */
+  playing: { name: string; rest: readonly Step[] } | null;
+  /** 最後に終わったスクリプトの名前。読み上げで伝える */
+  played: string | null;
+  /** 起動演出か、スクリプトの間に出ようとした行。済んだら出す */
   held: TerminalLine[];
   /** 自動で打っている途中の文字 */
   typing: string;
+  /** `claude` が考えている間の言葉 */
+  thinking: string;
   /** コマンドで開こうとしているファイル。打った行がもうあるので、`code` の行を足さない */
   opening: string | null;
   /** `cat` で読んでいるファイル。続けて打つと、いくつか並ぶ */
@@ -30,17 +42,22 @@ export const INITIAL_STATE: TerminalState = {
   shell: { place: "container", up: true },
   history: [],
   booting: true,
+  playing: null,
+  played: null,
   held: [],
   typing: "",
+  thinking: "",
   opening: null,
   reading: [],
 };
 
 export type TerminalAction =
-  /** 起動演出か、押したコマンドを打つ流れを、1こま進める */
+  /** 起動演出か、押したコマンドを打つ流れか、スクリプトを、1こま進める */
   | { type: "step"; step: Step }
   /** 起動演出が済んだ。`lines` は、演出で出した行も入れた全部 */
   | { type: "booted"; lines: readonly OutputLine[] }
+  /** スクリプトを終わらせる。`stopped` なら途中で止め、違えば、まだ出していない行を全部出す */
+  | { type: "played"; stopped?: true }
   /** コマンドを動かした。`target` は、そのとき開いているか、開こうとしているファイル */
   | { type: "ran"; command: string; result: Result; target: string }
   | { type: "reading"; file: string }
@@ -65,21 +82,26 @@ function append(
   };
 }
 
-/** 起動演出の間は、割り込まないように取っておく */
+/** 行を足す。起動演出とスクリプトの間は、割り込まないように取っておく */
+const put = (state: TerminalState, lines: readonly TerminalLine[]) =>
+  state.booting || state.playing
+    ? { ...state, held: [...state.held, ...lines] }
+    : append(state, lines);
+
 function print(
   state: TerminalState,
   printed: readonly PrintedLine[],
 ): TerminalState {
-  const { place } = state.shell;
+  // `claude` の入力欄に、シェルのコマンドを送ったようには見せない
+  const place =
+    state.shell.place === "claude" ? "container" : state.shell.place;
   const lines = printed.map(
     (line): TerminalLine =>
       line.kind === "command"
         ? { kind: "input", place, text: line.text }
         : line,
   );
-  return state.booting
-    ? { ...state, held: [...state.held, ...lines] }
-    : append(state, lines);
+  return put(state, lines);
 }
 
 export function terminalReducer(
@@ -89,9 +111,33 @@ export function terminalReducer(
   switch (action.type) {
     case "step": {
       const { step } = action;
-      return "typing" in step
-        ? { ...state, typing: step.typing }
-        : append({ ...state, typing: "" }, [step.line]);
+      const { playing } = state;
+      const next = playing
+        ? { ...state, playing: { ...playing, rest: playing.rest.slice(1) } }
+        : state;
+      if ("typing" in step) return { ...next, typing: step.typing };
+      if ("thinking" in step) return { ...next, thinking: step.thinking };
+      return append({ ...next, typing: "", thinking: "" }, [step.line]);
+    }
+    case "played": {
+      const { playing, shell, played, held } = state;
+      if (!playing) return state;
+      const inClaude = shell.place === "claude";
+      const last = action.stopped
+        ? [muted("^C"), ...(inClaude ? [] : [error("KeyboardInterrupt")])]
+        : playing.rest.flatMap((step) => ("line" in step ? [step.line] : []));
+      return append(
+        {
+          ...state,
+          playing: null,
+          // `claude` の返事は、行ごとに読み上げる
+          played: inClaude ? played : playing.name,
+          typing: "",
+          thinking: "",
+          held: [],
+        },
+        [...last, ...held],
+      );
     }
     case "booted":
       // 番号を最初から振り直す。もう出ている行は同じ番号になるので、作り直されず、読み上げもされない
@@ -109,12 +155,17 @@ export function terminalReducer(
     case "ran": {
       const { command, result, target } = action;
       const { shell, history } = state;
+      // `claude` に送った文は、シェルのコマンドではない
+      const recorded = shell.place !== "claude" && command !== "";
       const next: TerminalState = {
         ...state,
         typing: "",
+        playing: result.play
+          ? { name: result.play.name, rest: result.play.steps }
+          : null,
         shell: { ...shell, ...result.shell },
         history:
-          command && command !== history.at(-1)
+          recorded && command !== history.at(-1)
             ? [...history, command]
             : history,
         // もう開いているファイルは「開いた」が来ないので、覚えておくと、次に開いた行が消える
@@ -129,7 +180,7 @@ export function terminalReducer(
     case "reading":
       return { ...state, reading: [...state.reading, action.file] };
     case "read":
-      return append(
+      return put(
         {
           ...state,
           // 同じファイルを続けて読んでいたら、1つだけ外す
@@ -141,9 +192,11 @@ export function terminalReducer(
       );
     case "opened": {
       // 打って見せている途中のコマンドは、ここで取りやめになる
-      const typing = state.booting ? state.typing : "";
+      const typing = state.booting || state.playing ? state.typing : "";
       const next = { ...state, opening: null, typing };
-      if (state.opening === action.file) return next;
+      if (state.opening === action.file || state.shell.place === "claude") {
+        return next;
+      }
       return print(next, [{ kind: "command", text: `code ${action.file}` }]);
     }
     case "printed":

@@ -1,27 +1,35 @@
-// 仕様: SCR-common
+// 仕様: SCR-common, SCR-play
 // 設計: ARC-pages
 import { README } from "./files";
 
 /**
- * 開いているタブと、前に出ているファイル（`current`）、最後に開くと決めたファイル（`target`）。
- * 移り終わるまでの間は、`current` と `target` が違う
+ * 開いているタブと、どのファイルが出ているか。移り終わるまでの間は、出ているものと `target` が違う
  */
 type State = {
   tabs: readonly string[];
-  current: string;
+  /** 今の住所のファイル */
+  page: string;
+  /** `page` の手前に出している、住所のないファイル */
+  cover: string | undefined;
+  /** 最後に開くと決めたファイル */
   target: string;
-  /** 戻る・進むで、住所だけが先に `current` から離れているか */
+  /** 戻る・進むで、住所だけが先に `page` から離れているか */
   addressLeft: boolean;
 };
 
+/** 前に出ているファイル */
+export const frontOf = ({ page, cover }: Pick<State, "page" | "cover">) =>
+  cover ?? page;
+
 /**
- * 開け閉めしたあとのタブと、住所の移り方。`replace` は、途中の移動をやめて今の住所に残る。
- * 住所がもう離れているときは、戻り先を履歴から消さないように、`push` で今のファイルへ戻る
+ * 開け閉めしたあとのタブと、住所の移り方。
+ * - open: `target` の住所へ移る
+ * - stay: 途中の移動をやめて、今の住所に残る
+ * - return: 住所がもう離れているので、戻り先を履歴から消さないように、今の住所を足して戻る
  */
-export type Change = {
+export type Change = Pick<State, "cover" | "target"> & {
   tabs: string[];
-  target: string;
-  move: "push" | "replace" | "none";
+  move: "open" | "stay" | "return" | "none";
 };
 
 /** 開いたファイルを、開いた順の最後に足す。もう開いていれば、並びは変えない */
@@ -32,25 +40,69 @@ export const addTab = (tabs: readonly string[], file: string): string[] =>
 export const isClosable = (tabs: readonly string[], file: string) =>
   tabs.length > 1 || file !== README;
 
-export function openTab(state: State, file: string): Change {
-  const { current, target, addressLeft } = state;
+/**
+ * ファイルを開く
+ * @param hasAddress 住所のあるファイルか。なければ、今の住所のまま手前に出す
+ */
+export function openTab(
+  state: State,
+  file: string,
+  hasAddress: (file: string) => boolean,
+): Change {
+  const { page, target, addressLeft } = state;
   const tabs = addTab(state.tabs, file);
-  if (file !== current || addressLeft) {
-    return { tabs, target: file, move: "push" };
+  const covers = !hasAddress(file);
+  if (!covers && file !== page) {
+    // 手前のファイルは、移り終わるまで出しておく。先に消すと、後ろのページが一瞬見える
+    return { tabs, cover: state.cover, target: file, move: "open" };
   }
-  return { tabs, target: file, move: target === current ? "none" : "replace" };
+  const moving = target !== frontOf(state);
+  return {
+    tabs,
+    cover: covers ? file : undefined,
+    target: file,
+    move: addressLeft ? "return" : moving ? "stay" : "none",
+  };
 }
 
 /**
  * タブを閉じる。前に出ているタブを閉じたら左隣を、左隣がなければ右隣を開く。1つも残らなければ README.md を開く。
  * 移っている途中なら、これから前に出るファイルを、前に出ているものとして扱う
  */
-export function closeTab(state: State, closing: string): Change {
-  const { tabs, target } = state;
-  const rest = tabs.filter((tab) => tab !== closing);
-  if (rest.length > 0 && closing !== target) {
-    return { tabs: rest, target, move: "none" };
+export function closeTab(
+  state: State,
+  file: string,
+  hasAddress: (file: string) => boolean,
+): Change {
+  const { cover, target } = state;
+  const index = state.tabs.indexOf(file);
+  const tabs = state.tabs.filter((tab) => tab !== file);
+  if (tabs.length > 0 && file !== target) {
+    return { tabs, cover, target, move: "none" };
   }
-  const left = Math.max(0, tabs.indexOf(closing) - 1);
-  return openTab({ ...state, tabs: rest }, rest[left] ?? README);
+  const next = tabs[Math.max(0, index - 1)] ?? README;
+  return openTab({ ...state, tabs }, next, hasAddress);
+}
+
+/**
+ * ファイルそのものが消えたとき、開いていたタブも消す。消えるのは住所のないファイルだけなので、住所は動かさない。
+ * 前に出ていたファイルが消えたら、後ろのページを出す
+ */
+export function dropTabs(
+  state: State,
+  gone: readonly string[],
+  hasAddress: (file: string) => boolean,
+): Change {
+  const { page, target } = state;
+  const isGone = (file: string) => gone.includes(file);
+  const tabs = state.tabs.filter((tab) => !isGone(tab));
+  const cover = state.cover && !isGone(state.cover) ? state.cover : undefined;
+  if (!isGone(target)) return { tabs, cover, target, move: "none" };
+  return {
+    // 見つからない画面には、タブがない
+    tabs: hasAddress(page) ? addTab(tabs, page) : tabs,
+    cover,
+    target: page,
+    move: "none",
+  };
 }

@@ -1,12 +1,15 @@
 "use client";
-// 仕様: SCR-terminal
+// 仕様: SCR-terminal, SCR-play
 import { memo } from "react";
 
 import { CodeView } from "@/components/ui/code/CodeView";
 import { LOGO } from "@/domain/terminal/lines";
 
-import type { TerminalLine } from "./usePrint";
+import { CommitGraph } from "../CommitGraph";
+import { ClaudeWelcome } from "./ClaudeWelcome";
 import { Prompt } from "./Prompt";
+import { Train } from "./Train";
+import type { TerminalLine } from "./usePrint";
 
 type Props = {
   line: TerminalLine;
@@ -56,6 +59,18 @@ export const OutputRow = memo(function OutputRow(props: Props) {
       );
     case "source":
       return <CodeView source={line.source} language={line.language} />;
+    case "graph":
+      return (
+        <CommitGraph
+          rows={line.rows}
+          disabled={disabled}
+          onPick={(id) => onCommand(`works ${id}`)}
+        />
+      );
+    case "claude":
+      return <ClaudeWelcome />;
+    case "train":
+      return <Train />;
     case "logo":
       return (
         <pre role="img" aria-label="SilMo" className="terminal-logo">

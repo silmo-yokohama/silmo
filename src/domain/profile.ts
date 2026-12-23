@@ -1,5 +1,6 @@
 // 仕様: SCR-readme, SCR-skills, SCR-learning
 // 設計: DAT-profile
+import type { YearMonth } from "./year-month";
 
 /** スキルの分類。画面とソースには、この順に出す */
 export const SKILL_CATEGORIES = ["frontend", "backend", "ai", "tools"] as const;
@@ -49,6 +50,15 @@ export type Profile = {
   skills: Skill[];
   learning: LearningItem[];
 };
+
+/**
+ * フリーランスになった年からの年数
+ * @param now 今月
+ */
+export const countFreelanceYears = (
+  { freelanceSince }: Pick<Profile, "freelanceSince">,
+  now: YearMonth,
+) => Number(now.slice(0, 4)) - freelanceSince;
 
 /** 似顔絵の住所 */
 export const AVATAR = "/images/avatar.png";

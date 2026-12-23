@@ -10,6 +10,18 @@ const ICONS = {
   right: { box: 16, paths: ["M6 4l4 4-4 4"] },
   down: { box: 16, paths: ["M4 6l4 4 4-4"] },
   close: { box: 16, paths: ["M4 4l8 8M12 4l-8 8"] },
+  branch: {
+    box: 16,
+    paths: [
+      "M5.5 3.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zM5.5 12.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zM13.5 5.5a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0z",
+      "M4 5v6M12 7c0 3-4 2.5-8 4",
+    ],
+  },
+  error: {
+    box: 16,
+    paths: ["M14 8A6 6 0 1 1 2 8a6 6 0 0 1 12 0zM6 6l4 4M10 6l-4 4"],
+  },
+  warning: { box: 16, paths: ["M8 2.5l6 11H2zM8 6.5v3.5M8 11.2v1"] },
   files: { box: 24, paths: ["M7 3h7l4 4v11H7z", "M14 3v4h4M4 7v14h11"] },
   repository: {
     box: 24,

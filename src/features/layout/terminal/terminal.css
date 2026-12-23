@@ -1,4 +1,4 @@
-/* 仕様: SCR-common, SCR-terminal */
+/* 仕様: SCR-common, SCR-terminal, SCR-play */
 /* 下のパネルに置くターミナル。背景と文字は、エディタと同じグレーの系統にする */
 @layer components {
   .terminal-panel {
@@ -45,9 +45,34 @@
     &[data-tone="ok"] {
       @apply text-term-ok;
     }
+    &[data-tone="strong"] {
+      @apply font-semibold text-bright;
+    }
   }
   .terminal-logo {
     @apply my-1.5 overflow-hidden leading-[1.15] font-bold text-link;
+  }
+  .terminal-train {
+    @apply overflow-hidden leading-tight text-term-ok;
+  }
+  /* `claude` の起動画面。題は、上の線に重ねる。スマホでは、本物の狭い画面と同じで左の列だけにする */
+  .claude-welcome {
+    @apply relative mt-2.5 mb-1 max-w-4xl rounded-md border border-term-error px-4 pt-1.5 pb-1 md:grid md:grid-cols-[2fr_3fr];
+  }
+  .claude-title {
+    @apply absolute -top-[0.8em] left-3 bg-panel px-1.5 text-term-error;
+  }
+  .claude-cat {
+    @apply my-0.5 text-left leading-[1.15] text-term-error;
+  }
+  .claude-tips {
+    @apply border-l border-term-error/50 pl-4 max-md:hidden;
+    & hr {
+      @apply my-1 border-term-error/50;
+    }
+  }
+  .claude-heading {
+    @apply font-semibold text-term-error;
   }
   /* 名前、中身、おまけの3列。スマホでは、おまけを中身の下に回す */
   .terminal-row {
@@ -69,6 +94,10 @@
   /* 打つ行。文字の透明な入力欄を、描いた文字とぴったり重ねる */
   .terminal-prompt {
     @apply max-md:min-h-8 max-md:pt-1;
+    /* `claude` の入力欄。本物と同じで、上下に線を引く。下を詰めて、一番低くしても打つ行が見えるようにする */
+    &[data-place="claude"] {
+      @apply mt-1.5 border-y border-line-strong py-1;
+    }
   }
   .terminal-line {
     @apply flex cursor-text;
@@ -133,6 +162,9 @@
     }
     .terminal-scroll {
       @apply py-0 max-md:min-h-9 md:min-h-[1.6em];
+    }
+    .terminal-prompt[data-place="claude"] {
+      @apply mt-0 py-0;
     }
     .terminal-chips {
       @apply min-h-10.5 pb-1 md:min-h-[calc(26px+0.5rem)] md:pb-1;

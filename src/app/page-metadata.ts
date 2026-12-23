@@ -1,7 +1,7 @@
 // 仕様: SCR-common, SCR-readme, SCR-notfound
 import type { Metadata } from "next";
 
-import { FILES, listFiles } from "@/domain/files";
+import { FILES, listPages } from "@/domain/files";
 import type { Profile } from "@/domain/profile";
 import { SHARE_SIZE } from "@/domain/share";
 import { SITE_NAME, SITE_URL } from "@/domain/site";
@@ -49,7 +49,7 @@ export const pageMetadata = ({
 });
 
 /** 業務経歴と個人開発のほかの、いつもあるファイル */
-const FIXED_FILES = listFiles([], []);
+const FIXED_FILES = listPages([], []);
 
 /** いつもあるファイルのページ。題と住所は、ファイルの一覧から取る */
 export function fileMetadata(file: string, description: string): Metadata {

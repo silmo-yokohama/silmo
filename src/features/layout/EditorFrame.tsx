@@ -1,11 +1,12 @@
 "use client";
-// 仕様: SCR-common, SCR-terminal
+// 仕様: SCR-common, SCR-terminal, SCR-play
 // 設計: ARC-pages
 import { usePathname, useRouter } from "next/navigation";
 import { useOffline } from "next/offline";
 import {
   useCallback,
   useEffect,
+  useEffectEvent,
   useRef,
   useState,
   useTransition,
@@ -14,23 +15,38 @@ import {
 } from "react";
 
 import { Icon } from "@/components/ui/Icon";
+import { countProblems, filesOnlyOn } from "@/domain/branches";
 import { formatDateTime } from "@/domain/date-time";
 import {
   BREADCRUMB_ROOT,
   breadcrumb,
   findByPath,
+  type Language,
   languageOf,
   toPath,
 } from "@/domain/files";
 import { howToOpen } from "@/domain/link-press";
 import { SITE_HOST } from "@/domain/site";
-import { addTab, closeTab, openTab, type Change } from "@/domain/tabs";
+import {
+  addTab,
+  type Change,
+  closeTab,
+  dropTabs,
+  frontOf,
+  openTab,
+} from "@/domain/tabs";
+import { checkoutCommand } from "@/domain/terminal/git";
 import type { TerminalData } from "@/domain/terminal/lines";
+import { scriptCommand, scriptOf } from "@/domain/terminal/scripts";
 
+import { BranchMenu } from "./BranchMenu";
 import { ModeSwitch } from "./ModeSwitch";
+import { PlayFileView } from "./PlayFileView";
+import { ProblemCount } from "./ProblemCount";
 import { ReloadContext } from "./reload";
 import { Sidebar, type SiteLinks } from "./Sidebar";
 import { TabBar } from "./TabBar";
+import type { TerminalHandle } from "./terminal/Terminal";
 import { type Print, PrintContext } from "./terminal/usePrint";
 import { TerminalPanel } from "./terminal/TerminalPanel";
 import { useKeyboardArea } from "./useKeyboardArea";
@@ -43,7 +59,16 @@ const MISSING = "見つからないファイル";
 
 const TERMINAL_ID = "terminal";
 
-const LANGUAGES = { markdown: "Markdown", yaml: "YAML" };
+/** ステータスバーに出す、ファイルの種類の名前 */
+const LANGUAGES: Record<Language, string> = {
+  markdown: "Markdown",
+  yaml: "YAML",
+  json: "JSON",
+  python: "Python",
+  docker: "Dockerfile",
+  typescript: "TypeScript",
+  text: "Plain Text",
+};
 
 type Props = {
   /** 全部のファイルと、コマンドの返事に使う中身 */
@@ -53,13 +78,23 @@ type Props = {
 };
 
 /** エディタの枠。ファイルを移っても作り直されないので、タブ、大きさ、表示の切り替え、ターミナルの行が残る */
-export function EditorFrame({ data, links, children }: Props) {
-  const { files, build } = data;
+export function EditorFrame(props: Props) {
+  const { links, children } = props;
+  const { build } = props.data;
+  /** ブランチ遊び。住所にも控えにも残さないので、読み直すと元に戻る */
+  const [branch, setBranch] = useState(props.data.branch);
+  const broken = filesOnlyOn(branch);
+  const files = [...props.data.files, ...broken];
+  const data = { ...props.data, files, branch };
   const router = useRouter();
   const pathname = usePathname();
   const opened = findByPath(files, pathname);
+  /** 今の住所のファイル */
+  const page = opened?.file ?? MISSING;
+  /** その手前に出している、住所のないファイル */
+  const [cover, setCover] = useState<string>();
   /** 前に出ているファイル */
-  const current = opened?.file ?? MISSING;
+  const current = frontOf({ page, cover });
 
   const [mode, setMode] = useState<ViewMode>("preview");
   const [tabs, setTabs] = useState(opened ? [opened.file] : []);
@@ -67,11 +102,12 @@ export function EditorFrame({ data, links, children }: Props) {
   const [target, setTarget] = useState(current);
   const { menuOpen, setMenuOpen, openButton, closeButton } = useMenu();
   const { box, remember } = useScrollPosition<HTMLDivElement>(
-    `${mode}:${current}`,
+    // 住所のないファイルは、どちらの表示でも同じ中身
+    cover === undefined ? `${mode}:${current}` : current,
   );
 
   const panel = useRef<HTMLElement>(null);
-  const terminal = useRef<{ print: Print }>(null);
+  const terminal = useRef<TerminalHandle>(null);
   const terminalButton = useRef<HTMLButtonElement>(null);
   const [terminalOpen, setTerminalOpen] = useState(true);
   const keyboard = useKeyboardArea(panel);
@@ -83,43 +119,73 @@ export function EditorFrame({ data, links, children }: Props) {
   );
 
   // 住所が変わったら、リンクでも戻る・進むでも、そのファイルのタブを出す
-  const [seen, setSeen] = useState(current);
-  if (seen !== current) {
-    setSeen(current);
-    setTarget(current);
+  const [seen, setSeen] = useState(pathname);
+  if (seen !== pathname) {
+    setSeen(pathname);
+    setCover(undefined);
+    setTarget(page);
     setMenuOpen(false);
     if (opened) setTabs(addTab(tabs, opened.file));
   }
 
   // 戻る・進むでは、住所が先に変わり、中身はあとから届く。待っている間も、移っている途中として扱う
+  const onMove = useEffectEvent(() => {
+    const next = findByPath(files, window.location.pathname);
+    if (!next) return;
+    setMenuOpen(false);
+    setTabs((open) => addTab(open, next.file));
+    setTarget(next.file);
+    // 同じ住所の履歴へ動いたときは、中身が届いたことが分からないので、ここで手前のファイルをどける
+    if (window.location.pathname === pathname) setCover(undefined);
+  });
   useEffect(() => {
-    const onMove = () => {
-      const next = findByPath(files, window.location.pathname);
-      if (!next) return;
-      setMenuOpen(false);
-      setTabs((open) => addTab(open, next.file));
-      setTarget(next.file);
-    };
-    window.addEventListener("popstate", onMove);
-    return () => window.removeEventListener("popstate", onMove);
-  }, [files, setMenuOpen]);
+    const listener = () => onMove();
+    window.addEventListener("popstate", listener);
+    return () => window.removeEventListener("popstate", listener);
+  }, []);
 
   /** ファイルの開け閉めは、どこから押しても、ここを通る */
   const change = ({ move, ...next }: Change) => {
     setMenuOpen(false);
     setTabs(next.tabs);
+    setCover(next.cover);
     setTarget(next.target);
-    if (move !== "none") router[move](toPath(next.target), { scroll: false });
+    if (move === "none") return;
+    const path = move === "open" ? toPath(next.target) : pathname;
+    router[move === "stay" ? "replace" : "push"](path, { scroll: false });
   };
 
   const tabState = () => ({
     tabs,
-    current,
+    page,
+    cover,
     target,
     addressLeft: window.location.pathname !== pathname,
   });
 
-  const openFile = (file: string) => change(openTab(tabState(), file));
+  const hasAddress = (name: string) =>
+    files.some(({ file, path }) => file === name && path !== null);
+
+  const openFile = (file: string) =>
+    change(openTab(tabState(), file, hasAddress));
+
+  /** ツリーで押したとき。スクリプトは、開くのに加えて、ターミナルで動かす */
+  const openFromTree = (file: string) => {
+    openFile(file);
+    if (!scriptOf(file)) return;
+    setTerminalOpen(true);
+    terminal.current?.run(scriptCommand(file), file);
+  };
+
+  const closeFile = (file: string) =>
+    change(closeTab(tabState(), file, hasAddress));
+
+  /** ブランチを切り替える。前のブランチだけにあったファイルは、タブごと閉じる */
+  const switchBranch = (name: string) => {
+    setBranch(name);
+    const gone = broken.map(({ file }) => file);
+    change(dropTabs(tabState(), gone, hasAddress));
+  };
 
   const openLink = (event: MouseEvent) => {
     const pressed = event.target;
@@ -195,7 +261,12 @@ export function EditorFrame({ data, links, children }: Props) {
               <Icon name="close" size={20} />
             </button>
           </div>
-          <Sidebar files={files} current={current} links={links} />
+          <Sidebar
+            files={files}
+            current={current}
+            links={links}
+            onOpen={openFromTree}
+          />
         </aside>
 
         <main className="editor-main" inert={menuOpen}>
@@ -205,7 +276,8 @@ export function EditorFrame({ data, links, children }: Props) {
                 (tab) => files.find(({ file }) => file === tab) ?? [],
               )}
               current={current}
-              onClose={(file) => change(closeTab(tabState(), file))}
+              onOpen={openFile}
+              onClose={closeFile}
             />
             <ModeSwitch
               mode={mode}
@@ -223,11 +295,15 @@ export function EditorFrame({ data, links, children }: Props) {
             className="editor-pane"
             onScroll={remember}
           >
-            <PrintContext value={print}>
-              <ReloadContext value={startReload}>
-                <ViewModeContext value={mode}>{children}</ViewModeContext>
-              </ReloadContext>
-            </PrintContext>
+            {cover !== undefined && <PlayFileView file={cover} data={data} />}
+            {/* 隠しても消さない。フォームに打ちかけの文字を残すため */}
+            <div hidden={cover !== undefined}>
+              <PrintContext value={print}>
+                <ReloadContext value={startReload}>
+                  <ViewModeContext value={mode}>{children}</ViewModeContext>
+                </ReloadContext>
+              </PrintContext>
+            </div>
           </div>
           <TerminalPanel
             id={TERMINAL_ID}
@@ -246,12 +322,19 @@ export function EditorFrame({ data, links, children }: Props) {
               loading: reloading || target !== current,
               offline,
               onOpen: openFile,
+              onSwitchBranch: switchBranch,
             }}
           />
         </main>
       </div>
 
       <footer className="status-bar" inert={menuOpen}>
+        <BranchMenu
+          data={data}
+          onSwitch={(name) => terminal.current?.run(checkoutCommand(name))}
+          onOpen={openFile}
+        />
+        <ProblemCount {...countProblems(broken)} />
         <span title="最後にビルドしたコミット">✓ {build.commit}</span>
         <span className="flex-1 max-md:hidden" title="最後にデプロイした日時">
           deployed {formatDateTime(build.deployedAt)}
@@ -266,9 +349,9 @@ export function EditorFrame({ data, links, children }: Props) {
         >
           ターミナル
         </button>
-        {opened && (
+        {current !== MISSING && (
           <span className="flex gap-4 max-md:hidden">
-            <span>{LANGUAGES[languageOf(opened.file)]}</span>
+            <span>{LANGUAGES[languageOf(current)]}</span>
             <span>UTF-8</span>
           </span>
         )}

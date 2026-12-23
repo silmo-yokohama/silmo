@@ -1,4 +1,4 @@
-/* 仕様: SCR-common */
+/* 仕様: SCR-common, SCR-play */
 /* エディタの枠。PC とスマホの境目は、Tailwind の md（48rem） */
 @layer components {
   .editor-frame {
@@ -89,8 +89,20 @@
     &[data-language="markdown"] {
       @apply text-file-md;
     }
-    &[data-language="yaml"] {
+    &:is([data-language="yaml"], [data-language="json"]) {
       @apply text-file-yml;
+    }
+    &[data-language="python"] {
+      @apply text-file-py;
+    }
+    &[data-language="typescript"] {
+      @apply text-file-ts;
+    }
+    &[data-language="docker"] {
+      @apply text-file-docker;
+    }
+    &[data-language="text"] {
+      @apply text-muted;
     }
   }
   .tree-row {
@@ -106,6 +118,9 @@
     &:is(:hover, [aria-current]) .file-badge {
       color: inherit;
     }
+  }
+  .tree-row[data-problem="true"]:not(:hover, [aria-current]) {
+    @apply text-term-error;
   }
   .tree-folder {
     @apply pl-4 text-folder md:pl-5;

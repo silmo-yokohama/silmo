@@ -1,7 +1,7 @@
-// 仕様: SCR-common, SCR-work, SCR-skills
+// 仕様: SCR-common, SCR-work, SCR-skills, SCR-play
 import { expect, test } from "vitest";
 
-import { highlight, type CodeLanguage } from "./highlight";
+import { highlight, markText, type CodeLanguage } from "./highlight";
 
 /** 仕様書のソース表示の見本に出てくる書き方を、ひととおり入れた文 */
 const MARKDOWN = [
@@ -29,6 +29,11 @@ test.each<[string, CodeLanguage, string]>([
   ["閉じていない引用符と括弧", "yaml", 'a: ["b, {c\n'],
   ["終わりのない頭の印", "markdown", "---\na: b\n"],
   ["空の文", "markdown", "\n"],
+  ["JSON", "json", '{\n  "a": ["b\\"c", -1.5, true]\n}\n'],
+  ["Python", "python", 'def f(x):\n    return f"{x}" # "1"\n'],
+  ["TypeScript", "typescript", "const a: number = 'b // c'; // d\n"],
+  ["Dockerfile", "docker", "# メモ\nRUN a && \\\n    b\n"],
+  ["ただの文", "text", "# メモ\nnode_modules/\n"],
 ])("%s を色分けしても、文字は1つも変わらない", (_, language, source) => {
   const text = highlight(source, language)
     .map((line) => line.map((token) => token.text).join(""))
@@ -80,4 +85,41 @@ test("Markdown は、見出し、項目の名前、リンク、コード、強�
     ["key", "**y**"],
   ]);
   expect(colored(MARKDOWN, "markdown", 12)).toEqual([["comment", "> 引用"]]);
+});
+
+test("JSON、Python、TypeScript、Dockerfile は、語とコメントと文字を見分ける", () => {
+  expect(colored('  "a": "b", 1', "json", 0)).toEqual([
+    ["key", '"a"'],
+    ["string", '"b"'],
+    ["number", "1"],
+  ]);
+  expect(colored('return "a" # 1', "python", 0)).toEqual([
+    ["key", "return"],
+    ["string", '"a"'],
+    ["comment", "# 1"],
+  ]);
+  expect(colored("const a = 'b // c'; // d", "typescript", 0)).toEqual([
+    ["key", "const"],
+    ["string", "'b // c'"],
+    ["comment", "// d"],
+  ]);
+  expect(colored("RUN a", "docker", 0)).toEqual([["key", "RUN"]]);
+  expect(colored("    learn css", "docker", 0)).toEqual([]);
+  expect(colored("# a", "text", 0)).toEqual([["comment", "# a"]]);
+});
+
+test("波線を引く所は、色の切れ目をまたいでも、文字を変えずに切り分ける", () => {
+  const [tokens = []] = highlight("const a = 1;", "typescript");
+  const parts = markText(tokens, "t a = 1");
+  expect(parts.map(({ text }) => text).join("")).toBe("const a = 1;");
+  const marked = parts.filter((part) => part.marked);
+  expect(marked.map(({ kind, text }) => [kind, text])).toEqual([
+    ["key", "t"],
+    ["text", " a = "],
+    ["number", "1"],
+  ]);
+  expect(markText(tokens, "ない").some((part) => part.marked)).toBe(false);
+  expect(
+    markText(tokens, "").map(({ kind, text }) => ({ kind, text })),
+  ).toEqual(tokens);
 });

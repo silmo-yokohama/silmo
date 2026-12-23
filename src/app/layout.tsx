@@ -29,9 +29,10 @@ const LINKS = {
   social: "https://x.com/silmo_yokohama",
 };
 
-/** 組み立てたときの実際の値。Vercel の外では、コミットの代わりに local と出す */
+/** 組み立てたときの実際の値。Vercel の外では、ブランチとコミットの代わりに local と出す */
 const BUILD = {
   version,
+  branch: process.env["VERCEL_GIT_COMMIT_REF"] ?? "local",
   commit: process.env["VERCEL_GIT_COMMIT_SHA"]?.slice(0, 7) ?? "local",
   // next.config.ts が、組み立てのたびに入れる
   deployedAt: process.env["BUILD_TIME"]!,
