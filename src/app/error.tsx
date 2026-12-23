@@ -10,8 +10,8 @@ import { usePrint } from "@/features/layout/terminal/usePrint";
 
 type Props = { error: unknown; reset: () => void };
 
-/** 今出ている失敗の画面を読み直す。ターミナルに残った前のボタンを押しても、今の画面に効かせる */
-let reloadShown: (() => void) | undefined;
+/** 今出ている失敗の画面の住所と、その読み直し。ターミナルに残った前のボタンを押しても、今の画面に効かせる */
+let shown: { path: string; reload: () => void } | undefined;
 
 /**
  * 本文とターミナルの「もう一度試す」。リンクにすると、押したことが枠を通る。
@@ -25,10 +25,10 @@ function RetryLink({ path }: { path: string }) {
       prefetch={false}
       className="chip-button my-1"
       onClick={({ currentTarget }) => {
-        if (window.location.pathname !== path) return;
+        if (shown?.path !== path) return;
         // 読めると本文のボタンは消えるので、本文の箱へフォーカスを移しておく
         currentTarget.closest<HTMLElement>("[role=region]")?.focus();
-        reloadShown?.();
+        shown.reload();
       }}
     >
       もう一度試す
@@ -44,13 +44,14 @@ export default function ErrorPage({ error, reset }: Props) {
   const startReload = useContext(ReloadContext);
   useEffect(() => {
     // Next.js の retry は枠まで読み直すので、読み終わるまでほかのファイルへ移れない。同じ住所を開き直すと、ページだけを読む
-    reloadShown = () =>
+    const reload = () =>
       startReload(() => {
         router.replace(pathname, { scroll: false });
         reset();
       });
+    shown = { path: pathname, reload };
     return () => {
-      reloadShown = undefined;
+      shown = undefined;
     };
   }, [startReload, router, pathname, reset]);
 

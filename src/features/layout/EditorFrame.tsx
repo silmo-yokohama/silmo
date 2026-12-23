@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useOffline } from "next/offline";
 import {
   useCallback,
+  useEffect,
   useRef,
   useState,
   useTransition,
@@ -82,6 +83,16 @@ export function EditorFrame({ data, links, children }: Props) {
     setMenuOpen(false);
     if (opened) setTabs(addTab(tabs, opened.file));
   }
+
+  // 戻る・進むでは、住所が先に変わり、中身はあとから届く。待っている間も、移っている途中として扱う
+  useEffect(() => {
+    const onMove = () => {
+      const next = findByPath(files, window.location.pathname);
+      if (next) setTarget(next.file);
+    };
+    window.addEventListener("popstate", onMove);
+    return () => window.removeEventListener("popstate", onMove);
+  }, [files]);
 
   /** ファイルの開け閉めは、どこから押しても、ここを通る */
   const change = ({ move, ...next }: Change) => {
