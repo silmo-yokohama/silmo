@@ -63,9 +63,10 @@ describe("スキルごとの経験", () => {
     category: Skill["category"] = "backend",
   ): Skill => ({ name, category, level: 3, comment: undefined });
   const works = [
-    // あとから始めて、先に終わった仕事を頭に置く
+    // いちばん遅く終わったものを、頭でも最後でもない所に置く
     work({ backend: ["Go"] }, { start: "2020-03", end: "2020-05" }),
     work({ backend: ["Go"] }, { start: "2020-01", end: "2020-12" }),
+    work({ backend: ["Go"] }, { start: "2019-01", end: "2019-03" }),
     work({ infra: ["AWS"] }, { start: "2026-01", end: ongoing }),
     work({ infra: ["AWS"] }, { start: "2021-01", end: "2021-12" }),
   ];
