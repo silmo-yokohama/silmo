@@ -1,4 +1,4 @@
-// 仕様: SCR-works, SCR-work
+// 仕様: SCR-works, SCR-work, SCR-projects
 // 設計: DAT-careers
 import { type Period, toMonthIndex } from "./year-month";
 
@@ -33,9 +33,10 @@ export function sortWorks(works: readonly Work[]): Work[] {
   return [...works].sort((a, b) => start(b) - start(a) || end(b) - end(a));
 }
 
-/** 使った技術の名前を、分け方の順に並べる */
-export const stackNames = ({ stack }: Work): string[] =>
-  STACK_KINDS.flatMap((kind) => stack[kind]);
+/** 使った技術の名前を、分け方の順に並べる。2つの分け方に入っているものは、1回だけにする */
+export const stackNames = ({ stack }: Work): string[] => [
+  ...new Set(STACK_KINDS.flatMap((kind) => stack[kind])),
+];
 
 /** 一覧の2件目からは、技術をここまで出す */
 const LISTED_STACK_MAX = 4;

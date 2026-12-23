@@ -51,6 +51,19 @@ test("使った技術は、フロントエンド、バックエンド、イン�
   expect(stackNames({ ...work("a", "2020-01"), stack })).toEqual(names);
 });
 
+test("2つの分け方に入っている技術は、1回だけ出す", () => {
+  const stack = {
+    frontend: ["TypeScript"],
+    backend: ["TypeScript", "Go"],
+    infra: [],
+    tools: [],
+  };
+  expect(stackNames({ ...work("a", "2020-01"), stack })).toEqual([
+    "TypeScript",
+    "Go",
+  ]);
+});
+
 test("一覧の先頭の1件は、使った技術を全部出す", () => {
   expect(listedStack(names, 0)).toEqual(names);
 });

@@ -2,7 +2,7 @@
 import type { Metadata } from "next";
 
 import { getWorks } from "@/data/works";
-import { toPath } from "@/domain/files";
+import { toPath, workFile } from "@/domain/files";
 import { WorkPreview } from "@/features/works/WorkPreview";
 
 import { FilePage } from "../../FilePage";
@@ -19,14 +19,12 @@ async function findWork({ params }: Props) {
   return (await getWorks()).find((work) => work.id === id);
 }
 
-const fileOf = ({ id }: { id: string }) => `works/${id}.md`;
-
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const work = await findWork(props);
   if (!work) return MISSING_METADATA;
   return pageMetadata({
     title: work.title,
-    path: toPath(fileOf(work)),
+    path: toPath(workFile(work.id)),
     description: work.summary,
   });
 }
@@ -35,7 +33,7 @@ export default async function WorkPage(props: Props) {
   const work = await findWork(props);
   if (!work) return <MissingFile />;
   return (
-    <FilePage file={fileOf(work)}>
+    <FilePage file={workFile(work.id)}>
       <WorkPreview work={work} />
     </FilePage>
   );

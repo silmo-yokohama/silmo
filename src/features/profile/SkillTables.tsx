@@ -4,6 +4,8 @@ import { MAX_LEVEL, type Skill, type SkillGroup } from "@/domain/profile";
 
 import { CATEGORY_LABELS } from "./category-labels";
 
+const LEVELS = Array.from({ length: MAX_LEVEL }, (_, index) => index + 1);
+
 type Props = { groups: readonly SkillGroup<Skill & SkillUsage>[] };
 
 /** スキルのプレビュー。分類ごとに表を分ける */
@@ -38,8 +40,9 @@ export function SkillTables({ groups }: Props) {
                       {MAX_LEVEL}段階の{level}
                     </span>
                     <span aria-hidden="true" className="skill-level">
-                      {"●".repeat(level)}
-                      <span>{"●".repeat(MAX_LEVEL - level)}</span>
+                      {LEVELS.map((step) => (
+                        <span key={step} data-reached={step <= level} />
+                      ))}
                     </span>
                   </td>
                   <td>{experience ?? "-"}</td>

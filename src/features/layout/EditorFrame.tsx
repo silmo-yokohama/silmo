@@ -31,7 +31,7 @@ import { useMenu } from "./useMenu";
 import { useScrollPosition } from "./useScrollPosition";
 import { ViewModeContext, type ViewMode } from "./view-mode";
 
-/** ない住所を開いたときに、ファイルの名前の代わりに出すもの。先に作っておく404の画面では、開いた住所が分からない */
+/** ない住所を開いたときに、ファイルの名前の代わりに出すもの。ファイルがないので、住所をファイルの名前のようには見せない */
 const MISSING = "見つからないファイル";
 
 const TERMINAL_ID = "terminal";

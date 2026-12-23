@@ -36,7 +36,7 @@ export function ReadmePreview(props: Props) {
           width={128}
           height={128}
           loading="eager"
-          className="pixel-image size-24 md:size-32"
+          className="pixel-image size-[96px] md:size-[128px]"
         />
         <div>
           <p className="profile-name">

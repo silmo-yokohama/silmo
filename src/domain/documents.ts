@@ -7,6 +7,7 @@ import {
   type SkillUsage,
   withUsage,
 } from "./experience";
+import { projectFile, workFile } from "./files";
 import {
   AVATAR,
   groupSkills,
@@ -69,7 +70,7 @@ export function workSource(work: Work): string {
 }
 
 const workRow = ({ id, title, period, role }: Work) =>
-  `- [${title}](works/${id}.md) ${formatPeriod(period)} / ${role}`;
+  `- [${title}](${workFile(id)}) ${formatPeriod(period)} / ${role}`;
 
 export function worksSource(works: readonly Work[]): string {
   return join([
@@ -98,7 +99,7 @@ export function projectSource(project: Project): string {
 }
 
 const projectRow = ({ id, name, status, stack }: Project) =>
-  `- [${name}](projects/${id}.md) ${status} / ${stack.join(", ")}`;
+  `- [${name}](${projectFile(id)}) ${status} / ${stack.join(", ")}`;
 
 export function projectsSource(projects: readonly Project[]): string {
   return join([

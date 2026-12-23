@@ -92,10 +92,15 @@
   .skill-comment {
     @apply block text-xs text-muted;
   }
+  /* 点は文字ではなく図形で描く。「●」は端末のフォントで幅が変わり、狭い画面で2行に折れるため */
   .skill-level {
-    @apply text-[0.6875rem] tracking-wider text-link;
+    @apply flex h-[1lh] items-center gap-0.5;
     & > span {
-      @apply text-level-off;
+      /* 列に入らないときは、折らずに縮める */
+      @apply aspect-square flex-[0_1_0.5rem] rounded-full bg-level-off;
+      &[data-reached="true"] {
+        @apply bg-link;
+      }
     }
   }
   .learning-meta {

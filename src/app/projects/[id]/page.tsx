@@ -2,7 +2,7 @@
 import type { Metadata } from "next";
 
 import { getProjects } from "@/data/projects";
-import { toPath } from "@/domain/files";
+import { projectFile, toPath } from "@/domain/files";
 import { ProjectPreview } from "@/features/projects/ProjectPreview";
 
 import { FilePage } from "../../FilePage";
@@ -19,14 +19,12 @@ async function findProject({ params }: Props) {
   return (await getProjects()).find((project) => project.id === id);
 }
 
-const fileOf = ({ id }: { id: string }) => `projects/${id}.md`;
-
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const project = await findProject(props);
   if (!project) return MISSING_METADATA;
   return pageMetadata({
     title: project.name,
-    path: toPath(fileOf(project)),
+    path: toPath(projectFile(project.id)),
     description: project.summary,
   });
 }
@@ -35,7 +33,7 @@ export default async function ProjectPage(props: Props) {
   const project = await findProject(props);
   if (!project) return <MissingFile />;
   return (
-    <FilePage file={fileOf(project)}>
+    <FilePage file={projectFile(project.id)}>
       <ProjectPreview project={project} />
     </FilePage>
   );

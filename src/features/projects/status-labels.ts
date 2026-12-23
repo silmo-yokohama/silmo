@@ -1,4 +1,4 @@
-// 仕様: SCR-project
+// 仕様: SCR-project, SCR-projects
 import type { Project } from "@/domain/project";
 
 /** 画面に出す、状態の言葉 */

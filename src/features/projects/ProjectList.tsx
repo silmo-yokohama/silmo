@@ -2,7 +2,7 @@
 import { Chips } from "@/components/ui/Chips";
 import { EntryList } from "@/components/ui/entry/EntryList";
 import { EMPTY_NOTE, PROJECTS_INTRO } from "@/domain/documents";
-import { toPath } from "@/domain/files";
+import { projectFile, toPath } from "@/domain/files";
 import type { Project } from "@/domain/project";
 import { listedStack } from "@/domain/work";
 
@@ -17,7 +17,7 @@ export function ProjectList({ projects }: { projects: readonly Project[] }) {
       {projects.length > 0 && (
         <EntryList
           entries={projects.map(({ id, name, status, stack }, index) => ({
-            href: toPath(`projects/${id}.md`),
+            href: toPath(projectFile(id)),
             meta: STATUS_LABELS[status],
             title: name,
             details: <Chips names={listedStack(stack, index)} />,

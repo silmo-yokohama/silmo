@@ -1,8 +1,9 @@
-// 仕様: SCR-common, SCR-readme
+// 仕様: SCR-common, SCR-readme, SCR-notfound
 import { expect, test } from "vitest";
 
 import {
   fileMetadata,
+  MISSING_METADATA,
   pageMetadata,
   readmeMetadata,
   SITE_METADATA,
@@ -45,4 +46,8 @@ test("自己紹介の題は「ハンドル - 肩書き」にし、canonical は 
     alternates: { canonical: "/" },
   });
   expect(metadata.description).toContain("見本 太郎");
+});
+
+test("見つからない画面の題は「ファイルが見つかりません」にする", () => {
+  expect(MISSING_METADATA.title).toBe("ファイルが見つかりません");
 });
