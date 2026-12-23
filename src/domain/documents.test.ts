@@ -259,7 +259,9 @@ describe("学習の記録", () => {
   });
 
   test("1件もなければ、まだないことを1行で出す", () => {
-    expect(learningSource([])).toBe("# learning\n\nまだ登録がありません。\n");
+    expect(learningSource([])).toBe(
+      "# learning\n\n本や勉強会で学んだことを、新しい順に並べるページです。まだ登録がありません。\n",
+    );
   });
 });
 
