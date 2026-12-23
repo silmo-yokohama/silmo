@@ -1,6 +1,6 @@
 // 仕様: SCR-settings
 // 設計: ARC-pages
-import { SETTING_ITEMS, SETTING_NAMES, textZoom } from "@/domain/settings";
+import { FONT_SIZES, SETTING_NAMES, textZoom } from "@/domain/settings";
 
 /** ブラウザに残すときの名前 */
 export const SETTINGS_KEY = "silmo:settings";
@@ -8,11 +8,7 @@ export const SETTINGS_KEY = "silmo:settings";
 export const TEXT_ZOOM = "--text-zoom";
 
 const ZOOMS = Object.fromEntries(
-  SETTING_ITEMS.flatMap(({ id, choices }) =>
-    id === "fontSize"
-      ? choices.map(({ value }) => [value, textZoom(value)])
-      : [],
-  ),
+  FONT_SIZES.map((size) => [size, textZoom(size)]),
 );
 
 /**

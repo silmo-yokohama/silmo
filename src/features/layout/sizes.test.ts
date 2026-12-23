@@ -1,6 +1,6 @@
 // 仕様: SCR-common, SCR-settings
 // 設計: ARC-layers
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 
 import { expect, test } from "vitest";
 
@@ -132,4 +132,14 @@ test("ツリーの幅の上限は、動かせる範囲の計算と同じにす�
 test("PC とスマホの境目は、Tailwind の md と同じにする", () => {
   const theme = read("../../../node_modules/tailwindcss/theme.css");
   expect(/breakpoint-md: (\S+);/.exec(theme)?.[1]).toBe(WIDE_SCREEN);
+
+  // CSS では md と max-md を使い、数字を書かない
+  const src = new URL("../../", import.meta.url);
+  const css = readdirSync(src, { recursive: true, encoding: "utf8" }).filter(
+    (name) => name.endsWith(".css"),
+  );
+  expect(css).toContain("app/globals.css");
+  expect(
+    css.filter((name) => read(new URL(name, src).href).includes(WIDE_SCREEN)),
+  ).toEqual([]);
 });

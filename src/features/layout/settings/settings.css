@@ -13,8 +13,10 @@
       @apply h-11 rounded border border-input-line bg-input px-3 text-ink md:h-8;
       font-size: var(--input-size);
       /* マウスで使う画面では拡大されないので、まわりの文字に合わせる */
-      @media (width >= 48rem) and (pointer: fine) {
-        font-size: inherit;
+      @variant md {
+        @media (pointer: fine) {
+          font-size: inherit;
+        }
       }
     }
   }

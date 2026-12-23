@@ -66,7 +66,7 @@ export const openingSteps = (
   { bootAnimation, reduced }: { bootAnimation: boolean; reduced: boolean },
 ): Step[] => (bootAnimation && !reduced ? bootSteps(now) : []);
 
-/** 起動演出が済んだあとの画面。スキップしたときも、視差効果を減らす設定のときも、ここから始める */
+/** 起動演出が済んだあとの画面。スキップしたときも、`openingSteps` が何も流さないときも、ここから始める */
 export const bootedLines = (
   data: TerminalData,
   motd: string,

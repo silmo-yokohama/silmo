@@ -6,6 +6,7 @@ import {
   DEFAULT_SETTINGS,
   parseSettings,
   searchSettings,
+  searchStatus,
   SETTING_ITEMS,
   settingsSource,
   type Settings,
@@ -116,4 +117,13 @@ describe("設定を探す", () => {
   ])("「%s」で %j が残る", (query, ids) => {
     expect(found(query)).toEqual(ids);
   });
+});
+
+test.each([
+  ["", 4, ""],
+  [" ", 4, ""],
+  ["配色", 1, "1件の設定"],
+  ["ない設定", 0, "当てはまる設定はありません。"],
+])("「%s」で %d件のとき、「%s」と伝える", (query, found, status) => {
+  expect(searchStatus(query, found)).toBe(status);
 });

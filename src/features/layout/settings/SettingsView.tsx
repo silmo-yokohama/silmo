@@ -9,6 +9,7 @@ import {
   DEFAULT_SETTINGS,
   SETTING_ITEMS,
   searchSettings,
+  searchStatus,
   type SettingItemOf,
   type Settings,
 } from "@/domain/settings";
@@ -38,8 +39,8 @@ function SettingRow<Id extends keyof Settings>(props: SettingRowProps<Id>) {
         <label htmlFor={id}>
           <span className="font-normal text-muted">{category}: </span>
           {title}
+          {value !== initial && <span className="sr-only">（変更済み）</span>}
         </label>
-        {value !== initial && <span className="sr-only">（変更済み）</span>}
       </h3>
       {typeof value === "boolean" ? (
         <p className="setting-check">
@@ -104,10 +105,7 @@ export function SettingsView() {
         role="status"
         className={found.length > 0 ? "sr-only" : "mt-6 text-muted"}
       >
-        {query.trim() &&
-          (found.length > 0
-            ? `${found.length}件の設定`
-            : "当てはまる設定はありません。")}
+        {searchStatus(query, found.length)}
       </p>
       <div className="settings-body">
         <nav aria-label="設定の分類" className="max-md:hidden">

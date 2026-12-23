@@ -44,6 +44,11 @@ import {
 import { checkoutCommand } from "@/domain/terminal/git";
 import type { TerminalData } from "@/domain/terminal/lines";
 import { scriptCommand, scriptOf } from "@/domain/terminal/scripts";
+import {
+  changeViewMode,
+  INITIAL_VIEW_MODES,
+  viewModeOf,
+} from "@/domain/view-modes";
 
 import { BranchMenu } from "./BranchMenu";
 import { ModeSwitch } from "./ModeSwitch";
@@ -148,13 +153,10 @@ export function EditorFrame(props: Props) {
   /** 前に出ているファイル */
   const current = frontOf({ page, cover });
 
-  const [fileMode, setFileMode] = useState<ViewMode>("preview");
-  /** 設定の表示。ソースで読んでいる人にも選ぶ欄を見せ、戻ったらソースのままにするため、別に覚える */
-  const [settingsMode, setSettingsMode] = useState<ViewMode>("preview");
-  const inSettings = current === FILES.settings;
-  const [mode, setMode] = inSettings
-    ? [settingsMode, setSettingsMode]
-    : [fileMode, setFileMode];
+  const [modes, setModes] = useState(INITIAL_VIEW_MODES);
+  const mode = viewModeOf(modes, current);
+  const setMode = (next: ViewMode) =>
+    setModes(changeViewMode(modes, current, next));
   /** 画面に出す、前に出ているファイルの名前 */
   const title = titleOf(current, mode);
   const [tabs, setTabs] = useState(opened ? [opened.file] : []);
@@ -163,7 +165,9 @@ export function EditorFrame(props: Props) {
   const { menuOpen, setMenuOpen, openButton, closeButton } = useMenu();
   const { box, remember } = useScrollPosition<HTMLDivElement>(
     // 遊びのファイルは、どちらの表示でも同じ中身
-    cover === undefined || inSettings ? `${mode}:${current}` : current,
+    cover === undefined || cover === FILES.settings
+      ? `${mode}:${current}`
+      : current,
   );
 
   const panel = useRef<HTMLElement>(null);
@@ -364,7 +368,9 @@ export function EditorFrame(props: Props) {
             <div hidden={cover !== undefined}>
               <PrintContext value={print}>
                 <ReloadContext value={startReload}>
-                  <ViewModeContext value={fileMode}>{children}</ViewModeContext>
+                  <ViewModeContext value={viewModeOf(modes, page)}>
+                    {children}
+                  </ViewModeContext>
                 </ReloadContext>
               </PrintContext>
             </div>

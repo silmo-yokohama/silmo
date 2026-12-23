@@ -1,5 +1,5 @@
 /* 仕様: SCR-common, SCR-play, SCR-settings */
-/* エディタの枠。PC とスマホの境目は、Tailwind の md（48rem） */
+/* エディタの枠。PC とスマホの境目は、Tailwind の md */
 @layer components {
   .editor-frame {
     @apply flex h-dvh flex-col bg-editor;
@@ -133,12 +133,14 @@
   }
 
   /* 横向きのスマホでは、下に並ぶ入口だけで埋まってツリーが読めないので、メニューごと送る */
-  @media (width < 48rem) and (height < 25rem) {
-    .sidebar {
-      @apply overflow-y-auto overscroll-contain;
-    }
-    .file-tree {
-      @apply flex-none overflow-visible;
+  @variant max-md {
+    @media (height < 25rem) {
+      .sidebar {
+        @apply overflow-y-auto overscroll-contain;
+      }
+      .file-tree {
+        @apply flex-none overflow-visible;
+      }
     }
   }
 

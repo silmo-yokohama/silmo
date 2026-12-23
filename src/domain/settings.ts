@@ -1,11 +1,28 @@
 // 仕様: SCR-settings
 // 設計: ARC-pages
 
+/** 色は colors.css の `data-theme` にある */
+export const THEME_CHOICES = [
+  { value: "dark", label: "ダーク" },
+  { value: "light", label: "ライト" },
+  { value: "monokai", label: "Monokai" },
+  { value: "dracula", label: "Dracula" },
+] as const;
+
+export const FONT_SIZES = [12, 14, 16, 18] as const;
+
+const INDENT_CHOICES = [
+  { value: "auto", label: "ファイルのまま" },
+  { value: 2, label: "スペース2つ" },
+  { value: 4, label: "スペース4つ" },
+  { value: "tab", label: "タブ" },
+] as const;
+
+/** 値の型は、上の選択肢から作る。片方だけに足して、選べない値ができないようにする */
 export type Settings = {
-  theme: "dark" | "light" | "monokai" | "dracula";
-  fontSize: 12 | 14 | 16 | 18;
-  /** `auto` は、ファイルに書いてあるまま */
-  indent: "auto" | 2 | 4 | "tab";
+  theme: (typeof THEME_CHOICES)[number]["value"];
+  fontSize: (typeof FONT_SIZES)[number];
+  indent: (typeof INDENT_CHOICES)[number]["value"];
   bootAnimation: boolean;
 };
 
@@ -42,13 +59,7 @@ export const SETTING_ITEMS: readonly SettingItem[] = [
     category: "表示",
     title: "配色テーマ",
     description: "画面全体の色を選びます。",
-    // 色は colors.css の `data-theme` にある
-    choices: [
-      { value: "dark", label: "ダーク" },
-      { value: "light", label: "ライト" },
-      { value: "monokai", label: "Monokai" },
-      { value: "dracula", label: "Dracula" },
-    ],
+    choices: THEME_CHOICES,
   },
   {
     id: "fontSize",
@@ -56,7 +67,7 @@ export const SETTING_ITEMS: readonly SettingItem[] = [
     title: "文字の大きさ",
     description:
       "本文の文字の大きさ（px）です。ソースとターミナルも一緒に変わります。",
-    choices: ([12, 14, 16, 18] as const).map((value) => ({
+    choices: FONT_SIZES.map((value) => ({
       value,
       label: String(value),
     })),
@@ -66,12 +77,7 @@ export const SETTING_ITEMS: readonly SettingItem[] = [
     category: "エディタ",
     title: "インデント",
     description: "ソースの字下げをそろえます。Markdownはそのままです。",
-    choices: [
-      { value: "auto", label: "ファイルのまま" },
-      { value: 2, label: "スペース2つ" },
-      { value: 4, label: "スペース4つ" },
-      { value: "tab", label: "タブ" },
-    ],
+    choices: INDENT_CHOICES,
   },
   {
     id: "bootAnimation",
@@ -142,4 +148,10 @@ export function searchSettings(query: string): SettingItem[] {
       return words.every((word) => text.includes(word));
     },
   );
+}
+
+/** 探した結果を伝える文。何も打っていなければ、何も伝えない */
+export function searchStatus(query: string, found: number): string {
+  if (!query.trim()) return "";
+  return found > 0 ? `${found}件の設定` : "当てはまる設定はありません。";
 }
