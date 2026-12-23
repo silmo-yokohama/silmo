@@ -16,7 +16,7 @@ import {
 import { Icon } from "@/components/ui/Icon";
 import { formatDateTime } from "@/domain/date-time";
 import { findByPath, languageOf, toPath } from "@/domain/files";
-import { opensInFrame } from "@/domain/link-press";
+import { howToOpen } from "@/domain/link-press";
 import { addTab, closeTab, openTab, type Change } from "@/domain/tabs";
 import type { TerminalData } from "@/domain/terminal/lines";
 
@@ -117,11 +117,15 @@ export function EditorFrame({ data, links, children }: Props) {
   const openLink = (event: MouseEvent) => {
     const pressed = event.target;
     const link = pressed instanceof Element ? pressed.closest("a") : null;
-    if (!link || !opensInFrame(event, link, window.location.origin)) return;
-    event.preventDefault();
+    if (!link) return;
     const item = findByPath(files, link.pathname);
+    const how = howToOpen(event, link, {
+      origin: window.location.origin,
+      listed: item !== undefined,
+    });
+    if (how === "browser") return;
+    event.preventDefault();
     if (item) openFile(item.file);
-    // 本文のほうが新しく、枠の一覧にまだないファイル。枠ごと新しくするために、画面を開き直す
     else window.location.assign(link.href);
   };
 

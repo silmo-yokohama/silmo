@@ -6,33 +6,33 @@
 
 前提条件が全部終わったタスクは、いつでも始めてよい。同時に始められるものが2つ以上あれば、並べて進める。
 
-| 番号 | 中身                                                 | 前提条件                | issue                                                    |
-| ---- | ---------------------------------------------------- | ----------------------- | -------------------------------------------------------- |
-| OK1  | この計画でよいか（持ち主）                           | なし                    | なし                                                     |
-| T1   | 土台。前のサイトを消し、ひな形の骨組みと検査を入れる | OK1                     | [#46](https://github.com/silmo-yokohama/silmo/issues/46) |
-| T2   | microCMS に足す項目と、移す中身の一覧を作る          | OK1                     | [#47](https://github.com/silmo-yokohama/silmo/issues/47) |
-| T3   | データを読む所と、ソースの文                         | T1                      | [#48](https://github.com/silmo-yokohama/silmo/issues/48) |
-| T4   | エディタの枠                                         | T1                      | [#49](https://github.com/silmo-yokohama/silmo/issues/49) |
-| T14  | AI レビューをつなぐ                                  | T1。1月になっていること | [#59](https://github.com/silmo-yokohama/silmo/issues/59) |
-| T18  | microCMS に項目を足し、中身を移す                    | T2                      | [#63](https://github.com/silmo-yokohama/silmo/issues/63) |
-| T5   | ページの中身                                         | T3、T4、T18             | [#50](https://github.com/silmo-yokohama/silmo/issues/50) |
-| T6   | ターミナル                                           | T3、T4                  | [#51](https://github.com/silmo-yokohama/silmo/issues/51) |
-| T7   | 業務経歴と個人開発のデザイン                         | T5                      | [#52](https://github.com/silmo-yokohama/silmo/issues/52) |
-| T8   | 問い合わせ                                           | T5、T6                  | [#53](https://github.com/silmo-yokohama/silmo/issues/53) |
-| T9   | 遊び                                                 | T8                      | [#54](https://github.com/silmo-yokohama/silmo/issues/54) |
-| T10  | 共有したときの画像と、検索エンジン向けの設定         | T5                      | [#55](https://github.com/silmo-yokohama/silmo/issues/55) |
-| T11  | プライバシーポリシーと利用規約の文                   | T5                      | [#56](https://github.com/silmo-yokohama/silmo/issues/56) |
-| T12  | 設定の画面                                           | T9                      | [#57](https://github.com/silmo-yokohama/silmo/issues/57) |
-| T13  | アクセス解析と監視                                   | T12                     | [#58](https://github.com/silmo-yokohama/silmo/issues/58) |
-| T15  | 全体の確かめ                                         | T7〜T14                 | [#60](https://github.com/silmo-yokohama/silmo/issues/60) |
-| OK2  | 公開してよいか（持ち主）                             | T15                     | なし                                                     |
-| T16  | 公開の切り替え                                       | OK2                     | [#61](https://github.com/silmo-yokohama/silmo/issues/61) |
-| T17  | 公開したあとの片付け                                 | T16                     | [#62](https://github.com/silmo-yokohama/silmo/issues/62) |
+| 番号 | 中身                                                 | 前提条件                | issue                                                       |
+| ---- | ---------------------------------------------------- | ----------------------- | ----------------------------------------------------------- |
+| OK1  | この計画でよいか（持ち主）                           | なし                    | 済                                                          |
+| T1   | 土台。前のサイトを消し、ひな形の骨組みと検査を入れる | OK1                     | [#46](https://github.com/silmo-yokohama/silmo/issues/46) 済 |
+| T2   | microCMS に足す項目と、移す中身の一覧を作る          | OK1                     | [#47](https://github.com/silmo-yokohama/silmo/issues/47) 済 |
+| T3   | データを読む所と、ソースの文                         | T1                      | [#48](https://github.com/silmo-yokohama/silmo/issues/48) 済 |
+| T4   | エディタの枠                                         | T1                      | [#49](https://github.com/silmo-yokohama/silmo/issues/49) 済 |
+| T14  | AI レビューをつなぐ                                  | T1。1月になっていること | [#59](https://github.com/silmo-yokohama/silmo/issues/59)    |
+| T18  | microCMS に項目を足し、中身を移す                    | T2                      | [#63](https://github.com/silmo-yokohama/silmo/issues/63) 済 |
+| T5   | ページの中身                                         | T3、T4、T18             | [#50](https://github.com/silmo-yokohama/silmo/issues/50) 済 |
+| T6   | ターミナル                                           | T3、T4                  | [#51](https://github.com/silmo-yokohama/silmo/issues/51) 済 |
+| T7   | 業務経歴と個人開発のデザイン                         | T5                      | [#52](https://github.com/silmo-yokohama/silmo/issues/52)    |
+| T8   | 問い合わせ                                           | T5、T6                  | [#53](https://github.com/silmo-yokohama/silmo/issues/53)    |
+| T9   | 遊び                                                 | T8                      | [#54](https://github.com/silmo-yokohama/silmo/issues/54)    |
+| T10  | 共有したときの画像と、検索エンジン向けの設定         | T5                      | [#55](https://github.com/silmo-yokohama/silmo/issues/55)    |
+| T11  | プライバシーポリシーと利用規約の文                   | T5                      | [#56](https://github.com/silmo-yokohama/silmo/issues/56)    |
+| T12  | 設定の画面                                           | T9                      | [#57](https://github.com/silmo-yokohama/silmo/issues/57)    |
+| T13  | アクセス解析と監視                                   | T12                     | [#58](https://github.com/silmo-yokohama/silmo/issues/58)    |
+| T15  | 全体の確かめ                                         | T7〜T14                 | [#60](https://github.com/silmo-yokohama/silmo/issues/60)    |
+| OK2  | 公開してよいか（持ち主）                             | T15                     | なし                                                        |
+| T16  | 公開の切り替え                                       | OK2                     | [#61](https://github.com/silmo-yokohama/silmo/issues/61)    |
+| T17  | 公開したあとの片付け                                 | T16                     | [#62](https://github.com/silmo-yokohama/silmo/issues/62)    |
 
 - **持ち主の OK:** OK1 と OK2 の2回だけ。OK1 が出たら、OK2 まで止まらずに進める。間で聞くのは、計画から変えるときと、T14 で直せない指摘が残ったときだけ。何を見せるかは [持ち主の OK](#持ち主の-ok) に書く
 - **完了:** そのタスクの [受け入れ条件](#タスク) が全部そろい、`feat/rebuild` に入れるものは入ったとき。担当の Claude が確かめて決める
 - **同じファイルを触るタスク:** 中身のつながりがなくても、前提条件でつなぐ。T9、T12、T13 がこれに当たる。小さい重なりは前提条件にせず、あとから入れるほうが合わせる。配色テーマの色もこれに当たる。更新履歴は、T15 でまとめて書く
-- **進み具合:** タスクごとの issue で見る。閉じていれば完了。`feat/rebuild` に入れても自動では閉じないので、入れたあとに、PR の番号をコメントに書いて閉じる
+- **進み具合:** タスクごとの issue で見る。途中の様子は issue に書き、この表には、済んだ印だけを付ける。印は、そのタスクの PR の中で付ける。`feat/rebuild` に入れても issue は自動では閉じないので、入れたあとに、PR の番号をコメントに書いて閉じる
 - **日にち:** 終わる日は決めない
 
 ## 確かめること
@@ -92,7 +92,7 @@
 - 同じやり方で2回失敗したら止まり、PR に残してある。バグの直しは、再現するテストを先に足してある
 - コミットは日本語の題と箇条書きで、共同作者の行がない。PR は下書きから始める
 - `feat/rebuild` に入れるのは、検査に通り、文脈を知らない AI の指摘を直してから
-- PR の本文にタスクの issue が書いてあり、`feat/rebuild` に入れたあと、その issue を閉じてある。途中で決めたこと、増えたタスク、変えた順番も、この文書に書いてある
+- [作る順番](#作る順番) の表に済んだ印が付き、PR の本文にタスクの issue が書いてある。`feat/rebuild` に入れたあと、その issue を閉じてある。途中で決めたこと、増えたタスク、変えた順番も、この文書に書いてある
 
 「前のコード」は、`feat/finish` にある同じ機能のコードの見立て。始めるときに中身を見て、違っていたら変える。
 
@@ -452,7 +452,7 @@ T16 で入れる設定:
 | OK2  | 公開の直前         | ポリシー、規約、リリースノートの全文と、業務経歴などの新しく書いた文。元の文から読み取って入れた値（業種、工程など）と、出す社名の一覧。業務経歴の新しい ID。`humans.txt`、HTML のコメント、コンソールのひとこと。AI レビューの警告のうち、受け入れたいもの。プレビューと、全体の確かめの表。消すものの一覧（T17 で文書とレビューの設定から消すものも入れる）と、前の版に戻す手順。サイトが出さない項目を確認の前に入れてよい、という決まりを公開のあとに消すこと（残したければ言ってもらう） | 公開と、公開したあとの片付け                                                                  |
 
 - **OK2 を残す理由:** 持ち主の名前で出す文は、全文の確認が済むまでサイトへ載せない決まりのため。その文は、まだできていない。画面も一緒に見てもらう
-- **OK2 で直しが出たら:** 元のタスクを「作業中」に戻す。直した所の確かめと AI レビューをやり直し、そこだけをもう一度見せる
+- **OK2 で直しが出たら:** 元のタスクの済んだ印を消し、issue を開き直す。直した所の確かめと AI レビューをやり直し、そこだけをもう一度見せる
 - **途中の画面:** T6 と T13 が終わったら、プレビューを知らせる。返事は待たずに進め、違うと言われたら直す
 - **公開リポジトリであること:** 作っている間の文とコードも、GitHub では誰でも読める。サイトに出るのは OK2 のあと。社名の分かる ID と、客先の情報は、途中でも入れない
 - **main に入れる PR:** 3つだけ。共通の決まりの「マージの OK」に当たるのは、T14 の PR が OK1、作り直し全体の PR と T17 の PR が OK2。T17 の PR は、上書きと済んだ計画と一時的な説明を消すもの

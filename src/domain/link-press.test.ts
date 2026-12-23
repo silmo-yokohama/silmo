@@ -2,7 +2,7 @@
 // 設計: ARC-pages
 import { expect, test } from "vitest";
 
-import { opensInFrame } from "./link-press";
+import { howToOpen } from "./link-press";
 
 const SITE = "https://silmo.jp";
 const press = {
@@ -12,10 +12,15 @@ const press = {
   shiftKey: false,
   altKey: false,
 };
+const frame = { origin: SITE, listed: true };
 const link = { target: "", origin: SITE, search: "", hash: "" };
 
 test("サイトの中のリンクをふつうに押したら、枠がタブで開く", () => {
-  expect(opensInFrame(press, link, SITE)).toBe(true);
+  expect(howToOpen(press, link, frame)).toBe("tab");
+});
+
+test("枠の一覧にまだないファイルは、画面を開き直して一覧も新しくする", () => {
+  expect(howToOpen(press, link, { ...frame, listed: false })).toBe("reload");
 });
 
 test.each([
@@ -25,7 +30,7 @@ test.each([
   ["Shift", { shiftKey: true }],
   ["Alt", { altKey: true }],
 ])("%s を使った押し方は、ブラウザに任せる", (_, change) => {
-  expect(opensInFrame({ ...press, ...change }, link, SITE)).toBe(false);
+  expect(howToOpen({ ...press, ...change }, link, frame)).toBe("browser");
 });
 
 test.each([
@@ -34,5 +39,5 @@ test.each([
   ["ページの中の見出し", { hash: "#a" }],
   ["? の付いた住所", { search: "?a=1" }],
 ])("%s へのリンクは、ブラウザに任せる", (_, change) => {
-  expect(opensInFrame(press, { ...link, ...change }, SITE)).toBe(false);
+  expect(howToOpen(press, { ...link, ...change }, frame)).toBe("browser");
 });
