@@ -5,7 +5,7 @@ import { getWorks } from "@/data/works";
 import { readmeContent } from "@/domain/documents";
 import { toYearMonth } from "@/domain/year-month";
 import { ReadmePreview } from "@/features/profile/ReadmePreview";
-import { WorkEntries } from "@/features/works/WorkEntries";
+import { RecentWorks } from "@/features/works/RecentWorks";
 
 import { FilePage } from "./FilePage";
 import { readmeMetadata } from "./page-metadata";
@@ -23,7 +23,7 @@ export default async function ReadmePage() {
         releases={CHANGELOG}
         recentWorks={
           content.recentWorks.length > 0 && (
-            <WorkEntries works={content.recentWorks} />
+            <RecentWorks works={content.recentWorks} />
           )
         }
       />

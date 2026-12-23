@@ -14,7 +14,7 @@ export const metadata = fileMetadata(
 
 export default async function WorksPage() {
   return (
-    <FilePage file={FILE}>
+    <FilePage file={FILE} width="list">
       <WorkList works={await getWorks()} />
     </FilePage>
   );

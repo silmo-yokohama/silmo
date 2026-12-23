@@ -33,7 +33,7 @@ export default async function WorkPage(props: Props) {
   const work = await findWork(props);
   if (!work) return <MissingFile />;
   return (
-    <FilePage file={workFile(work.id)}>
+    <FilePage file={workFile(work.id)} width="entry">
       <WorkPreview work={work} />
     </FilePage>
   );
