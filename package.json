@@ -13,9 +13,11 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "check:docs": "check-docs",
+    "release-note": "node scripts/release-note.mjs",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run check:docs && npm run build"
   },
   "dependencies": {
+    "microcms-js-sdk": "3.6.0",
     "next": "16.5.2",
     "react": "19.2.3",
     "react-dom": "19.2.3"

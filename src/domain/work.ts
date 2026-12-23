@@ -1,0 +1,34 @@
+// 仕様: SCR-works, SCR-work
+// 設計: DAT-careers
+import { type Period, toMonthIndex } from "./year-month";
+
+/** 使った技術の分け方。画面とソースには、この順に出す */
+export const STACK_KINDS = ["frontend", "backend", "infra", "tools"] as const;
+
+/** 業務経歴1件。項目の意味は DAT-careers にある。中身のない項目は `undefined` か空の配列にする */
+export type Work = {
+  id: string;
+  title: string;
+  period: Period;
+  role: string;
+  summary: string;
+  stack: Record<(typeof STACK_KINDS)[number], string[]>;
+  client: string | undefined;
+  industry: string | undefined;
+  contract: string | undefined;
+  phases: string[];
+  teamSize: string | undefined;
+  story: Record<(typeof STORY_PARTS)[number], string | undefined>;
+  aside: string | undefined;
+};
+
+/** 困りごと、したこと、結果 */
+export const STORY_PARTS = ["problem", "action", "result"] as const;
+
+/** 始まりの新しい順。始まりが同じなら、進行中か、終わりの遅いほうを先にする */
+export function sortWorks(works: readonly Work[]): Work[] {
+  const start = ({ period }: Work) => toMonthIndex(period.start);
+  const end = ({ period }: Work) =>
+    period.end ? toMonthIndex(period.end) : Number.MAX_SAFE_INTEGER;
+  return [...works].sort((a, b) => start(b) - start(a) || end(b) - end(a));
+}

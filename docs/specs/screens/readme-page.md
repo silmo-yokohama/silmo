@@ -15,14 +15,50 @@
 - **住所:** `/` と `/readme` は同じ中身。canonical は `/`
 - **最初に開いたとき:** README を出したまま、下のターミナルで起動演出を流す。中身は演出を待たせない
 
-ソース表示は、上の並びのまま Markdown にする。業務経歴が1件もなければ、最近の仕事と経験年数の行を出さない。氏名から更新履歴までの見本（中身は架空で、途中を省いてある）:
+ソース表示は、上の並びのまま Markdown にする。業務経歴が1件もなければ、最近の仕事と経験年数の行を出さない。見本（中身は架空）:
 
 ```markdown
+# silmo
+
+![見本 太郎](/images/avatar.png)
+
 **見本 太郎（handle）** / エンジニア
 
+- GitHub: [https://example.com/github](https://example.com/github)
+- [お問い合わせ](CONTACT.md)
+
+画面を作る仕事をしています。
+
+猫が好きです。
+
 - 開発経験: 1年
-- フリーランス: 13年
+- フリーランス: 6年
 - 拠点: 横浜
+
+## 使っている技術
+
+- frontend: Next.js
+
+段階と経験年数は [skills.yml](skills.yml) にあります。
+
+## 最近の仕事
+
+- [大規模ECサイトのフロント刷新](works/ec-renewal.md) 2024-04 → 2025-03 / フロントエンドリード
+
+[業務経歴を全部見る](works/README.md)
+
+## 趣味
+
+- **野球**: 見るほう
+
+## このサイトの歩き方
+
+- [works/README.md](works/README.md): 業務経歴
+- [projects/README.md](projects/README.md): 個人開発
+- [skills.yml](skills.yml): スキルと経験年数
+- [learning.md](learning.md): 学習の記録
+
+ファイルを開くと、読みやすい「プレビュー」と、生の「ソース」を切り替えられます。下のターミナルでも同じことができます。
 
 ## CHANGELOG
 
@@ -30,4 +66,8 @@
 
 - feat: 画面を足す
 - fix: 直す
+
+### v1.0.0（2026-02-06）
+
+- init: 作り始める
 ```
