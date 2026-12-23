@@ -55,7 +55,7 @@ reviewers:
     - package.json
     - package-lock.json
   performance: [src/, public/, next.config.ts]
-  test: ["src/**/*.ts", "src/**/*.tsx", ".claude/hooks/"]
+  test: ["src/**/*.ts", "src/**/*.tsx", ".claude/hooks/", .githooks/]
   refactoring: ["src/**/*.ts", "src/**/*.tsx"]
 # dev-guideline の標準のルールを、このリポジトリで使わないときだけ書く。足す、変える、消す PR は OK が要る
 overrides:
