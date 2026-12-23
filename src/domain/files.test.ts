@@ -1,0 +1,92 @@
+// 仕様: SCR-common
+import { describe, expect, test } from "vitest";
+
+import { findByPath, languageOf, listFiles, toPath, toTree } from "./files";
+
+const files = listFiles(
+  [
+    { id: "item10", title: "十" },
+    { id: "Item2", title: "二" },
+  ],
+  [{ id: "app", name: "見本のアプリ" }],
+);
+
+describe("ファイルの道筋と住所", () => {
+  test.each([
+    ["README.md", "/"],
+    ["CONTACT.md", "/contact"],
+    ["works/README.md", "/works"],
+    ["works/ec-renewal.md", "/works/ec-renewal"],
+    ["projects/README.md", "/projects"],
+    ["skills.yml", "/skills.yml"],
+    ["learning.md", "/learning"],
+    ["PRIVACY.md", "/privacy"],
+    ["TERMS.md", "/terms"],
+  ])("%s の住所は %s", (file, path) => {
+    expect(toPath(file)).toBe(path);
+  });
+
+  test("ID の大文字と小文字は、住所でも変えない", () => {
+    expect(toPath("works/aB-c.md")).toBe("/works/aB-c");
+  });
+
+  test("住所からファイルが見つかる。/readme は / と同じファイルを開く", () => {
+    expect(findByPath(files, "/works/item10")?.file).toBe("works/item10.md");
+    expect(findByPath(files, "/")?.file).toBe("README.md");
+    expect(findByPath(files, "/readme")?.file).toBe("README.md");
+  });
+
+  test("ない住所では、何も見つからない", () => {
+    expect(findByPath(files, "/works/nothing")).toBeUndefined();
+    expect(findByPath(files, "/works/")).toBeUndefined();
+  });
+
+  test("違うファイルの住所は重ならない", () => {
+    expect(new Set(files.map(({ path }) => path)).size).toBe(files.length);
+  });
+});
+
+describe("ツリー", () => {
+  const names = (tree: ReturnType<typeof toTree>) =>
+    tree.map((node) => (node.type === "folder" ? node.name : node.item.file));
+
+  test("フォルダを先に置き、大文字と小文字を分けずに名前順に並べる。README.md だけは一番上に置く", () => {
+    expect(names(toTree(files))).toEqual([
+      "projects",
+      "works",
+      "README.md",
+      "CONTACT.md",
+      "learning.md",
+      "PRIVACY.md",
+      "skills.yml",
+      "TERMS.md",
+    ]);
+  });
+
+  test("フォルダの中も同じ並びにする", () => {
+    const works = toTree(files).find(
+      (node) => node.type === "folder" && node.name === "works",
+    );
+    expect(works).toMatchObject({
+      children: [
+        { file: "works/README.md" },
+        { file: "works/Item2.md" },
+        { file: "works/item10.md" },
+      ],
+    });
+  });
+
+  test("業務経歴と個人開発が1件もなくても、一覧のファイルは残る", () => {
+    expect(names(toTree(listFiles([], []))).slice(0, 2)).toEqual([
+      "projects",
+      "works",
+    ]);
+  });
+});
+
+test.each([
+  ["works/a.md", "markdown"],
+  ["skills.yml", "yaml"],
+])("%s の種類は %s", (file, language) => {
+  expect(languageOf(file)).toBe(language);
+});

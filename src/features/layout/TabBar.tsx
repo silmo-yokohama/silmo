@@ -1,0 +1,76 @@
+"use client";
+// 仕様: SCR-common
+import Link from "next/link";
+import { useEffect, useRef } from "react";
+
+import { Icon } from "@/components/ui/Icon";
+import { baseName, README, type SiteFile } from "@/domain/files";
+import { isClosable } from "@/domain/tabs";
+
+import { FileBadge } from "./FileBadge";
+
+type Props = {
+  tabs: readonly SiteFile[];
+  current: string;
+  onClose: (file: string) => void;
+};
+
+/** 開いているファイルのタブ。入りきらないときは横に送る */
+export function TabBar({ tabs, current, onClose }: Props) {
+  const active = useRef<HTMLAnchorElement>(null);
+  const closed = useRef(false);
+  const names = tabs.map(({ file }) => file);
+
+  useEffect(() => {
+    if (!active.current) return;
+    // 開いたタブが端に隠れていたら、見える所まで送る
+    active.current.parentElement?.scrollIntoView({
+      block: "nearest",
+      inline: "nearest",
+    });
+    // × は押すと消えるので、キーボードで続けられるように、前に出たタブへフォーカスを移す
+    if (closed.current) active.current.focus();
+    closed.current = false;
+  }, [tabs.length, current]);
+
+  return (
+    <ul aria-label="開いているファイル" className="tab-bar">
+      {tabs.map(({ file, path }) => {
+        const selected = file === current;
+        return (
+          <li key={file} className="tab" data-active={selected}>
+            <Link
+              ref={selected ? active : null}
+              href={path}
+              scroll={false}
+              className="tab-name"
+              aria-current={selected ? "page" : undefined}
+            >
+              <FileBadge file={file} />
+              {baseName(file)}
+              {/* README.md は3つあるので、フォルダも出して見分ける */}
+              {file.endsWith(`/${README}`) && (
+                <span className="text-xs text-muted">
+                  {file.slice(0, -README.length - 1)}
+                </span>
+              )}
+            </Link>
+            {isClosable(names, file) && (
+              <button
+                type="button"
+                className="tab-close"
+                aria-label={`${file} を閉じる`}
+                onClick={() => {
+                  closed.current = true;
+                  onClose(file);
+                }}
+              >
+                <Icon name="close" size={14} />
+              </button>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}

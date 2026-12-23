@@ -31,7 +31,7 @@ flowchart LR
 | 遊び                        | ジョークスクリプトは `src/domain/terminal/scripts.ts`、ブランチ遊びのファイルは `src/domain/branches.ts`、設定ファイルに見せる文は `src/domain/repository-files.ts` に置く。画面のソース表示に出すスクリプトの文は見た目だけで、動かすのは別に書いた TypeScript |
 | ソース表示の文              | `src/domain/documents.ts` で組み立てる。問い合わせは `contact.ts`、更新履歴は `changelog.ts`、プライバシーポリシーと利用規約は `legal.ts` に置く。プレビューと同じデータから作るので、画面とずれない                                                            |
 | Markdown の読み取りと色分け | 使う書き方が少ないので部品を足さず、`src/components/ui/` に自前で持つ                                                                                                                                                                                           |
-| 見た目                      | 色は CSS の変数にして1つのファイルに置く。部品の見た目は、機能ごとのファイルに分ける                                                                                                                                                                            |
+| 見た目                      | 色は CSS の変数にして `src/app/colors.css` だけに置く。部品の見た目は、部品のフォルダに置いた、機能ごとの CSS に分ける。まとめて読み込むのは `src/app/globals.css`                                                                                              |
 
 ## ARC-pages ページの作り方
 

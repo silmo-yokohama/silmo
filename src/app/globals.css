@@ -1,0 +1,45 @@
+/* 仕様: SCR-common */
+@import "tailwindcss" source("../");
+@import "./colors.css";
+@import "../components/ui/code/code.css";
+@import "../features/layout/frame.css";
+@import "../features/layout/preview.css";
+
+@theme {
+  /* 日本語は端末のフォントで出す（ARC-pages の「フォント」） */
+  --font-sans:
+    "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP",
+    "Yu Gothic UI", Meiryo, system-ui, sans-serif;
+  --font-code:
+    var(--font-jetbrains-mono), ui-monospace, "SFMono-Regular", Menlo, Consolas,
+    var(--font-sans);
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    /* 端末の向きを変えても、文字が勝手に大きくならないようにする */
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  body {
+    /* 送るのは本文とツリーの箱だけ。画面全体は動かさない */
+    @apply overflow-hidden bg-panel text-[13px] text-ink;
+  }
+  button {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: -2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
