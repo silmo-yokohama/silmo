@@ -56,6 +56,26 @@ describe("起動演出", () => {
   });
 });
 
+test("ほかの機能が足すコマンドの行は、今いるシェルで打ったように見せる", () => {
+  const command: TerminalAction = {
+    type: "printed",
+    lines: [{ kind: "command", text: "mail" }],
+  };
+  const left: TerminalAction = {
+    type: "ran",
+    command: "exit",
+    result: { lines: [], shell: { place: "host" } },
+    target: "README.md",
+  };
+  const last = ({ lines }: TerminalState) => lines.at(-1)?.line;
+  expect(last(play(booted, command))).toEqual({
+    kind: "input",
+    place: "container",
+    text: "mail",
+  });
+  expect(last(play(booted, left, command))).toMatchObject({ place: "host" });
+});
+
 describe("ツリーとの連動", () => {
   test("コマンドのほかで開くと、code を打った行が出る", () => {
     expect(inputs(play(booted, opened("skills.yml"))).at(-1)).toBe(

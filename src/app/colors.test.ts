@@ -43,6 +43,9 @@ const PAIRS: [texts: string[], backgrounds: string[]][] = [
   [["term-ok", "term-path", "term-error"], ["panel"]],
   // 更新履歴の、変わったことの種類
   [["term-ok"], ["editor"]],
+  // 問い合わせの入力欄と、直してほしい理由
+  [["ink"], ["input"]],
+  [["term-error"], ["editor"]],
   // 塗ったカーソルの上の文字
   [["panel"], ["ink"]],
   // ターミナルの候補のボタン
@@ -77,8 +80,10 @@ test("文字の色と背景のコントラストが、AA（4.5）に届く", () 
 });
 
 test("意味のある図形の色と背景のコントラストが、AA（3）に届く", () => {
-  // スキルの段階の点
-  expect(tooLow([[["link", "level-off"], ["editor"]]], 3)).toEqual([]);
+  // スキルの段階の点と、入力欄の枠
+  expect(
+    tooLow([[["link", "level-off", "input-line"], ["editor"]]], 3),
+  ).toEqual([]);
 });
 
 test("スマホのブラウザの上のバーは、画面の上のバーと同じ色にする", () => {

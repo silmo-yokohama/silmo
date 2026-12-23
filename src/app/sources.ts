@@ -4,6 +4,7 @@ import { CHANGELOG } from "@/data/changelog";
 import { getProfile } from "@/data/profile";
 import { getProjects } from "@/data/projects";
 import { getWorks } from "@/data/works";
+import { contactSource } from "@/domain/contact";
 import {
   learningSource,
   projectSource,
@@ -24,6 +25,7 @@ const SOURCES = new Map<string, () => Promise<string>>([
       return readmeSource(profile, works, CHANGELOG, toYearMonth(new Date()));
     },
   ],
+  ["CONTACT.md", async () => contactSource()],
   ["works/README.md", async () => worksSource(await getWorks())],
   ["projects/README.md", async () => projectsSource(await getProjects())],
   [

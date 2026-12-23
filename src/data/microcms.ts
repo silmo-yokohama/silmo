@@ -1,5 +1,5 @@
 // 仕様: OVW-promises
-// 設計: ARC-services, ARC-pages, DAT-careers, DAT-sandboxes, DAT-profile
+// 設計: ARC-services, ARC-pages, DAT-careers, DAT-sandboxes, DAT-profile, DAT-contacts
 import { createClient, type MicroCMSQueries } from "microcms-js-sdk";
 
 import type { Content } from "./fields";
@@ -62,6 +62,11 @@ export async function readList(
     );
   }
   return contents;
+}
+
+/** 問い合わせの API に1件作る。作れなければ投げる。中身を読む口は作らない */
+export async function createContactContent(content: Content): Promise<void> {
+  await connect().create({ endpoint: "contacts", content });
 }
 
 /** 1つだけのデータの API を読む。読めないときは投げる */

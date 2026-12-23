@@ -1,0 +1,78 @@
+/* 仕様: SCR-contact */
+/* 問い合わせのフォーム。文字の大きさは、本文と同じに rem で書く */
+@layer components {
+  .contact-form {
+    @apply mt-6 space-y-5;
+  }
+  .contact-fields {
+    @apply grid min-w-0 gap-5;
+    .contact-form[aria-busy="true"] & {
+      @apply opacity-60;
+    }
+  }
+  .contact-row {
+    & label {
+      @apply mb-1.5 flex items-center gap-2 text-[0.8125rem] text-bright;
+    }
+    & :is(input, select, textarea) {
+      @apply block w-full rounded border border-input-line bg-input px-3 text-ink;
+      /* iPhone の Safari は、16px より小さい欄を選ぶと画面を拡大する。横向きの幅は PC と重なるので、幅では分けない */
+      font-size: max(16px, 1rem);
+      &[aria-invalid="true"] {
+        @apply border-term-error;
+      }
+    }
+    & :is(input, select) {
+      @apply h-11 md:h-9;
+    }
+    & textarea {
+      @apply resize-y py-2 leading-relaxed;
+    }
+  }
+  .contact-required {
+    @apply text-xs text-muted;
+  }
+  .contact-error {
+    @apply mt-1.5 text-[0.8125rem] text-term-error;
+  }
+  .contact-count {
+    @apply mt-1 text-right font-code text-xs text-muted;
+  }
+  /* 隠し項目。display: none だと自動送信に見分けられるので、見えない大きさに切り取る */
+  .contact-trap {
+    @apply absolute size-px overflow-hidden;
+    clip-path: inset(50%);
+  }
+  .contact-use a {
+    /* 文の中のリンクは、色のほかでも見分けられるようにする */
+    @apply underline;
+  }
+  .contact-result {
+    @apply my-5 border-l-4 bg-panel px-4 py-3;
+    & strong {
+      @apply text-bright;
+    }
+    &[data-tone="ok"] {
+      @apply border-term-ok;
+    }
+    &[data-tone="error"] {
+      @apply border-term-error;
+    }
+  }
+  .contact-note {
+    @apply border-l-4 border-line-active bg-panel px-4 py-2 text-[0.8125rem];
+  }
+  .contact-submit,
+  .contact-restart {
+    @apply h-11 rounded px-6 md:h-9;
+  }
+  .contact-submit {
+    @apply w-full bg-button text-button-ink md:w-auto;
+    &:disabled {
+      @apply cursor-default opacity-60;
+    }
+  }
+  .contact-restart {
+    @apply border border-line-strong text-bright hover:bg-hover;
+  }
+}

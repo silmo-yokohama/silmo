@@ -10,6 +10,7 @@
   --color-selected: #37373d;
   --color-hover: #2a2d2e;
   --color-field: #222222;
+  --color-input: #2b2b2b;
   --color-button: #0078d4;
   --color-shadow: #00000073;
   --color-backdrop: #0000008c;
@@ -19,6 +20,7 @@
   --color-line-strong: #3c3c3c;
   --color-line-active: #0078d4;
   --color-handle: #6e6e6e;
+  --color-input-line: #6e6e6e;
 
   /* 文字 */
   --color-ink: #cccccc;
