@@ -1,18 +1,29 @@
 "use client";
-// 仕様: SCR-common
+// 仕様: SCR-common, SCR-terminal
 // 設計: ARC-pages
 import { usePathname, useRouter } from "next/navigation";
-import { useState, type MouseEvent, type ReactNode } from "react";
+import { useOffline } from "next/offline";
+import {
+  useCallback,
+  useRef,
+  useState,
+  type MouseEvent,
+  type ReactNode,
+} from "react";
 
 import { Icon } from "@/components/ui/Icon";
 import { formatDateTime } from "@/domain/date-time";
-import { findByPath, languageOf, toPath, type SiteFile } from "@/domain/files";
+import { findByPath, languageOf, toPath } from "@/domain/files";
 import { opensInFrame } from "@/domain/link-press";
 import { addTab, closeTab, openTab, type Change } from "@/domain/tabs";
+import type { TerminalData } from "@/domain/terminal/lines";
 
 import { ModeSwitch } from "./ModeSwitch";
 import { Sidebar, type SiteLinks } from "./Sidebar";
 import { TabBar } from "./TabBar";
+import { type Print, PrintContext } from "./terminal/usePrint";
+import { TerminalPanel } from "./terminal/TerminalPanel";
+import { useKeyboardArea } from "./useKeyboardArea";
 import { useMenu } from "./useMenu";
 import { useScrollPosition } from "./useScrollPosition";
 import { ViewModeContext, type ViewMode } from "./view-mode";
@@ -20,18 +31,20 @@ import { ViewModeContext, type ViewMode } from "./view-mode";
 /** ない住所を開いたときに、ファイルの名前の代わりに出すもの。先に作っておく404の画面では、開いた住所が分からない */
 const MISSING = "見つからないファイル";
 
+const TERMINAL_ID = "terminal";
+
 const LANGUAGES = { markdown: "Markdown", yaml: "YAML" };
 
 type Props = {
-  files: readonly SiteFile[];
+  /** 全部のファイルと、コマンドの返事に使う中身 */
+  data: TerminalData;
   links: SiteLinks;
-  /** 組み立てたときの実際の値。`deployedAt` は ISO 8601 の日時 */
-  build: { commit: string; deployedAt: string };
   children: ReactNode;
 };
 
-/** エディタの枠。ファイルを移っても作り直されないので、タブ、大きさ、表示の切り替えが残る */
-export function EditorFrame({ files, links, build, children }: Props) {
+/** エディタの枠。ファイルを移っても作り直されないので、タブ、大きさ、表示の切り替え、ターミナルの行が残る */
+export function EditorFrame({ data, links, children }: Props) {
+  const { files, build } = data;
   const router = useRouter();
   const pathname = usePathname();
   const opened = findByPath(files, pathname);
@@ -45,6 +58,17 @@ export function EditorFrame({ files, links, build, children }: Props) {
   const { menuOpen, setMenuOpen, openButton, closeButton } = useMenu();
   const { box, remember } = useScrollPosition<HTMLDivElement>(
     `${mode}:${current}`,
+  );
+
+  const panel = useRef<HTMLElement>(null);
+  const terminal = useRef<{ print: Print }>(null);
+  const terminalButton = useRef<HTMLButtonElement>(null);
+  const [terminalOpen, setTerminalOpen] = useState(true);
+  const keyboard = useKeyboardArea(panel);
+  const offline = useOffline();
+  const print = useCallback<Print>(
+    (lines) => terminal.current?.print(lines),
+    [],
   );
 
   // 住所が変わったら、リンクでも戻る・進むでも、そのファイルのタブを出す
@@ -64,6 +88,9 @@ export function EditorFrame({ files, links, build, children }: Props) {
     if (move !== "none") router[move](toPath(next.target), { scroll: false });
   };
 
+  const openFile = (file: string) =>
+    change(openTab({ tabs, current, target }, file));
+
   const openLink = (event: MouseEvent) => {
     const pressed = event.target;
     const link = pressed instanceof Element ? pressed.closest("a") : null;
@@ -71,11 +98,16 @@ export function EditorFrame({ files, links, build, children }: Props) {
     const item = findByPath(files, link.pathname);
     if (!item) return;
     event.preventDefault();
-    change(openTab({ tabs, current, target }, item.file));
+    openFile(item.file);
   };
 
   return (
-    <div className="editor-frame" onClickCapture={openLink}>
+    <div
+      className="editor-frame"
+      data-keyboard={keyboard !== null}
+      style={keyboard ?? undefined}
+      onClickCapture={openLink}
+    >
       <header className="title-bar" inert={menuOpen}>
         <button
           ref={openButton}
@@ -159,12 +191,29 @@ export function EditorFrame({ files, links, build, children }: Props) {
             className="editor-pane"
             onScroll={remember}
           >
-            <ViewModeContext value={mode}>{children}</ViewModeContext>
+            <PrintContext value={print}>
+              <ViewModeContext value={mode}>{children}</ViewModeContext>
+            </PrintContext>
           </div>
-          {/* ターミナル（SCR-terminal）の置き場所 */}
-          <section aria-label="ターミナル" tabIndex={0} className="panel">
-            <h2 className="panel-title">ターミナル</h2>
-          </section>
+          <TerminalPanel
+            id={TERMINAL_ID}
+            panel={panel}
+            body={box}
+            open={terminalOpen}
+            onHide={() => {
+              setTerminalOpen(false);
+              // 押したボタンも隠れるので、また出せるボタンへ移す
+              terminalButton.current?.focus();
+            }}
+            terminal={{
+              ref: terminal,
+              data,
+              target,
+              loading: target !== current,
+              offline,
+              onOpen: openFile,
+            }}
+          />
         </main>
       </div>
 
@@ -173,6 +222,16 @@ export function EditorFrame({ files, links, build, children }: Props) {
         <span className="flex-1 max-md:hidden" title="最後にデプロイした日時">
           deployed {formatDateTime(build.deployedAt)}
         </span>
+        <button
+          ref={terminalButton}
+          type="button"
+          className="status-button max-md:ml-auto"
+          aria-expanded={terminalOpen}
+          aria-controls={TERMINAL_ID}
+          onClick={() => setTerminalOpen(!terminalOpen)}
+        >
+          ターミナル
+        </button>
         {opened && (
           <span className="flex gap-4 max-md:hidden">
             <span>{LANGUAGES[languageOf(opened.file)]}</span>

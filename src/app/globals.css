@@ -1,10 +1,12 @@
 /* 仕様: SCR-common */
 @import "tailwindcss" source("../");
 @import "./colors.css";
+@import "../components/ui/chip-button.css";
 @import "../components/ui/code/code.css";
 @import "../components/ui/resize-handle.css";
 @import "../features/layout/frame.css";
 @import "../features/layout/preview.css";
+@import "../features/layout/terminal/terminal.css";
 
 @theme {
   /* 日本語は端末のフォントで出す（ARC-pages の「フォント」） */

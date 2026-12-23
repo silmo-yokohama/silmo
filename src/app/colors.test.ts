@@ -39,6 +39,12 @@ const PAIRS: [texts: string[], backgrounds: string[]][] = [
   [["button-ink"], ["button"]],
   [["folder", "file-md", "file-yml"], ["panel"]],
   [["folder"], ["hover"]],
+  // ターミナルのプロンプトと、返事の行
+  [["term-ok", "term-path", "term-error"], ["panel"]],
+  // 塗ったカーソルの上の文字
+  [["panel"], ["ink"]],
+  // ターミナルの候補のボタン
+  [["ink"], ["field"]],
   // タブの印
   [["file-md", "file-yml"], ["editor"]],
   [

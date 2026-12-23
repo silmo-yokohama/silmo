@@ -143,16 +143,11 @@
     @apply shrink-0 truncate px-4 font-code text-xs leading-[22px] text-muted max-md:hidden;
   }
 
-  /* 下のパネル */
-  .panel {
-    @apply h-[38dvh] overflow-hidden border-t border-line-strong bg-panel max-md:shadow-[0_-8px_24px_var(--color-shadow)] md:h-[300px] md:border-line;
-  }
-  .panel-title {
-    @apply mx-4 inline-flex h-9 items-center border-line-active text-xs tracking-wide text-bright md:h-[33px] md:border-b md:text-[11px];
-  }
-
   /* 下端のステータスバー */
   .status-bar {
     @apply box-content flex h-8 shrink-0 items-center gap-3 border-t border-line bg-panel px-3 text-[11px] whitespace-nowrap text-muted md:h-6 md:gap-4 md:text-xs;
+  }
+  .status-button {
+    @apply h-full px-2 hover:bg-hover hover:text-bright;
   }
 }

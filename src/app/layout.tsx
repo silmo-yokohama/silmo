@@ -1,12 +1,15 @@
-// 仕様: SCR-common
+// 仕様: SCR-common, SCR-terminal
 // 設計: ARC-pages
 import { JetBrains_Mono } from "next/font/google";
 import type { ReactNode } from "react";
 
+import { toTerminalData } from "@/domain/terminal/data";
+import { toYearMonth } from "@/domain/year-month";
 import { EditorFrame } from "@/features/layout/EditorFrame";
 
+import { version } from "../../package.json";
 import "./globals.css";
-import { FILES } from "./placeholder/files";
+import { SITE } from "./placeholder/files";
 
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
@@ -21,6 +24,7 @@ const LINKS = {
 
 /** 組み立てたときの実際の値。Vercel の外では、コミットの代わりに local と出す */
 const BUILD = {
+  version,
   commit: process.env["VERCEL_GIT_COMMIT_SHA"]?.slice(0, 7) ?? "local",
   // next.config.ts が、組み立てのたびに入れる
   deployedAt: process.env["BUILD_TIME"]!,
@@ -28,6 +32,10 @@ const BUILD = {
 
 /** 全部のページの一番外側。エディタの枠を、ページを移っても残る所に置く */
 export default function RootLayout({ children }: { children: ReactNode }) {
+  const data = toTerminalData(
+    { ...SITE, build: BUILD },
+    toYearMonth(new Date()),
+  );
   return (
     <html lang="ja" className={jetbrainsMono.variable}>
       <head>
@@ -35,7 +43,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <meta name="theme-color" content="#181818" />
       </head>
       <body>
-        <EditorFrame files={FILES} links={LINKS} build={BUILD}>
+        <EditorFrame data={data} links={LINKS}>
           {children}
         </EditorFrame>
       </body>
