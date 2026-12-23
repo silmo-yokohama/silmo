@@ -96,6 +96,12 @@ export const row = (
   extra: { note?: string; narrow?: boolean } = {},
 ): OutputLine => ({ kind: "row", label, text: value, command, ...extra });
 
+/** 打ち間違いへの「もしかして」。押すと、直したものを打つ */
+export function suggestion(words: readonly string[]): OutputLine {
+  const command = words.join(" ");
+  return row("もしかして", command, command);
+}
+
 /** 1文字ずつ打って見せ、最後に打った行として残す。間はどれもミリ秒 */
 export function typingSteps(
   command: string,

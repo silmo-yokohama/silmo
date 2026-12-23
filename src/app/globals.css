@@ -25,6 +25,14 @@
   --font-code:
     var(--font-jetbrains-mono), ui-monospace, "SFMono-Regular", Menlo, Consolas,
     var(--font-sans);
+
+  /* スマホで、ターミナルとブランチの一覧を、下からせり上げる */
+  --animate-rise: rise 0.2s ease-out;
+  @keyframes rise {
+    from {
+      translate: 0 100%;
+    }
+  }
 }
 
 /* 塗ったボタンを選んだときの枠。いつもの枠は、塗った色と見分けにくいので、文字の色でボタンの中に引く */
@@ -86,12 +94,5 @@
   ::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
-  }
-}
-
-/* スマホで、ターミナルとブランチの一覧を、下からせり上げる */
-@keyframes rise {
-  from {
-    translate: 0 100%;
   }
 }

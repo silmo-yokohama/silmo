@@ -63,6 +63,7 @@ describe("入力の確かめ", () => {
     expect(countLetters(" 見本 です\n　")).toBe(5);
     expect(countLetters("絵文字😀")).toBe(4);
     expect(countLetters("旗🇯🇵")).toBe(3);
+    expect(countLetters("❤️")).toBe(2);
   });
 });
 

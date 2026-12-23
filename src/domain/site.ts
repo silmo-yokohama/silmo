@@ -3,6 +3,8 @@
 
 /** サイトの名前。題の後ろと、共有したときのカードに出す */
 export const SITE_NAME = "SilMo";
+/** ページの題。`{ページの名前} | SilMo` の形 */
+export const pageTitle = (name: string) => `${name} | ${SITE_NAME}`;
 /** 公開する住所 */
 export const SITE_URL = "https://silmo.jp";
 /** 公開する住所のホスト名。画面の枠、プロンプト、共有したときの画像に出す */

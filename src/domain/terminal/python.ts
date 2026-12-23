@@ -1,7 +1,7 @@
 // 仕様: SCR-play
 import { baseName, SCRIPT_FOLDER } from "../files";
 import type { CommandContext, Result } from "./commands";
-import { error, muted, row } from "./lines";
+import { error, muted, row, suggestion } from "./lines";
 import { scriptCommand, scriptOf, SCRIPTS } from "./scripts";
 
 /** 打った道筋の頭の `./` を外して、ツリーのファイルの道筋にそろえる */
@@ -16,8 +16,7 @@ const LIST_ROW = row("ls", "動かせるものを見る", `ls ${SCRIPT_FOLDER}`)
 function suggest(typed: string) {
   const script = guess(typed);
   if (!script) return LIST_ROW;
-  const command = scriptCommand(script.file);
-  return row("もしかして", command, command);
+  return suggestion([scriptCommand(script.file)]);
 }
 
 /** `python {ファイル}`。ジョークスクリプトを流す */

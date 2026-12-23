@@ -24,6 +24,11 @@ test("文字が小さくなって位置が上へ直されても、付いてい�
   expect(keepsFollowing(true, box(400), box(360, 120))).toBe(true);
 });
 
+test("上に遡ったまま文字の大きさや箱の高さが変わっても、一番下へ戻さない", () => {
+  expect(keepsFollowing(false, box(300), box(200, 100, 390))).toBe(false);
+  expect(keepsFollowing(false, box(300), box(300, 120))).toBe(false);
+});
+
 test("行が増え続けている間に上へ遡ったら、付いていくのをやめる", () => {
   expect(keepsFollowing(true, box(400), box(350, 100, 520))).toBe(false);
 });

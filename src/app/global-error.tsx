@@ -3,7 +3,7 @@
 import { useLayoutEffect } from "react";
 
 import { LOAD_FAILURE, RETRY } from "@/domain/failure";
-import { SITE_NAME } from "@/domain/site";
+import { pageTitle } from "@/domain/site";
 import {
   applyAppearance,
   getSettings,
@@ -21,7 +21,7 @@ export default function GlobalError() {
   return (
     <html lang="ja">
       <body>
-        <title>{`${LOAD_FAILURE.title} | ${SITE_NAME}`}</title>
+        <title>{pageTitle(LOAD_FAILURE.title)}</title>
         <main className="preview">
           <h1>{LOAD_FAILURE.title}</h1>
           <p>{LOAD_FAILURE.reason}</p>

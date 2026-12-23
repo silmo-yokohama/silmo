@@ -26,6 +26,7 @@ import {
   row,
   type Shell,
   type Step,
+  suggestion,
   type TerminalData,
   text,
   UP_COMMAND,
@@ -273,8 +274,7 @@ function notFound(name: string, args: readonly string[]): Result {
     COMMANDS.map((command) => command.name),
   );
   if (!guess) return fail(`sh: ${name}: not found`);
-  const command = [guess, ...args].join(" ");
-  return fail(`sh: ${name}: not found`, row("もしかして", command, command));
+  return fail(`sh: ${name}: not found`, suggestion([guess, ...args]));
 }
 
 export type Run = (context: CommandContext, args: readonly string[]) => Result;

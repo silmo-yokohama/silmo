@@ -36,7 +36,7 @@ export const CONTACT_LABELS: ContactValues = {
 export const NAME_MAX = 100;
 export const MESSAGE_MIN = 10;
 export const MESSAGE_MAX = 5000;
-/** 文字の数。前後の空白は数えない。絵文字を2文字と数えないように、`length` は使わない。確かめるときと、画面に出すときの両方で使う */
+/** 文字の数。前後の空白は数えない。Unicode の符号の数で数える。`length` だと、絵文字が2文字になる。確かめるときと、画面に出すときの両方で使う */
 export const countLetters = (text: string): number => [...text.trim()].length;
 /** メールの決まりで、住所に使える長さの上限 */
 const EMAIL_MAX = 254;

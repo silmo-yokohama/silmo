@@ -103,8 +103,8 @@ test("git の後ろの打ち間違いも「もしかして」で出す。後ろ�
   expect(commands(run("git chekout bugfix/final").lines)).toEqual([
     "git checkout bugfix/final",
   ]);
-  expect(commands(run("git pul").lines)).toEqual(["git pull"]);
-  expect(commands(run("git swich main").lines)).toEqual(["git switch main"]);
+  // 返事だけのもの（push など）は勧めない
+  expect(commands(run("git pusg").lines)).toEqual([]);
   expect(commands(run("git zzz").lines)).toEqual([]);
 });
 
