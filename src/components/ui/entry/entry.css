@@ -1,8 +1,4 @@
 /* 仕様: 全体 */
-/*
- * 絵と文は、PC で本文の幅が35rem（560px）以上なら横に並べ、狭ければ縦に積む。
- * コンテナクエリ（container-type）は使わない。Chrome で、開いた直後の文字が黒いまま描かれることがあったため
- */
 @layer components {
   .entry-image {
     @apply aspect-video h-auto w-full min-w-0 rounded;
@@ -13,10 +9,16 @@
   .entry-cards {
     @apply my-5 grid gap-x-7 gap-y-7 md:gap-y-9;
     @variant md {
-      /* 2列まで。1列が全体の半分より狭くなる3列目は作らない */
+      /* 絵と文を横に並べる幅で、2列にする。3列目は作らない */
       grid-template-columns: repeat(
         auto-fill,
-        minmax(min(100%, max(16.625rem, (100% - 1.75rem) / 2)), 1fr)
+        minmax(
+          min(
+            100%,
+            max((var(--side-by-side) - 1.75rem) / 2, (100% - 1.75rem) / 2)
+          ),
+          1fr
+        )
       );
     }
     & > li {
@@ -31,11 +33,11 @@
     & > :first-child {
       @apply col-span-full items-center gap-x-6.5 gap-y-2.5 md:flex md:flex-wrap;
       & > .entry-image {
-        flex: 3 1 calc((35rem - 100%) * 999);
+        flex: 3 1 var(--stack-if-narrow);
       }
       & > div {
         @apply md:mt-0;
-        flex: 2 1 calc((35rem - 100%) * 999);
+        flex: 2 1 var(--stack-if-narrow);
       }
       & .entry-link {
         @apply text-[1.0625rem] md:text-[1.3125rem];
@@ -55,11 +57,11 @@
   .entry-head {
     @apply mb-5 items-center gap-x-6.5 gap-y-3.5 md:flex md:flex-wrap;
     & > .entry-image {
-      flex: 1.15 1 calc((35rem - 100%) * 999);
+      flex: 1.15 1 var(--stack-if-narrow);
     }
     & > div {
       @apply mt-3.5 min-w-0 space-y-1.5 md:mt-0;
-      flex: 1 1 calc((35rem - 100%) * 999);
+      flex: 1 1 var(--stack-if-narrow);
     }
     & h1 {
       @apply mb-1.5 border-0 pb-0 text-[1.375rem] md:text-2xl;
