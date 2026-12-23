@@ -2,7 +2,7 @@
 import type { Result } from "@/domain/terminal/commands";
 import type { OutputLine, Shell, Step } from "@/domain/terminal/lines";
 
-import type { TerminalLine } from "./usePrint";
+import type { PrintedLine, TerminalLine } from "./usePrint";
 
 /** 画面に残す行の上限。打ち続けても、重くならない数にした */
 const MAX_LINES = 1000;
@@ -48,7 +48,7 @@ export type TerminalAction =
   | { type: "read"; file: string; lines: readonly TerminalLine[] }
   /** ファイルが開いた。戻る・進むで移ったときも入る */
   | { type: "opened"; file: string }
-  | { type: "printed"; lines: readonly TerminalLine[] };
+  | { type: "printed"; lines: readonly PrintedLine[] };
 
 function append(
   state: TerminalState,
@@ -66,13 +66,21 @@ function append(
 }
 
 /** 起動演出の間は、割り込まないように取っておく */
-const print = (
+function print(
   state: TerminalState,
-  lines: readonly TerminalLine[],
-): TerminalState =>
-  state.booting
+  printed: readonly PrintedLine[],
+): TerminalState {
+  const { place } = state.shell;
+  const lines = printed.map(
+    (line): TerminalLine =>
+      line.kind === "command"
+        ? { kind: "input", place, text: line.text }
+        : line,
+  );
+  return state.booting
     ? { ...state, held: [...state.held, ...lines] }
     : append(state, lines);
+}
 
 export function terminalReducer(
   state: TerminalState,
@@ -136,13 +144,7 @@ export function terminalReducer(
       const typing = state.booting ? state.typing : "";
       const next = { ...state, opening: null, typing };
       if (state.opening === action.file) return next;
-      return print(next, [
-        {
-          kind: "input",
-          place: state.shell.place,
-          text: `code ${action.file}`,
-        },
-      ]);
+      return print(next, [{ kind: "command", text: `code ${action.file}` }]);
     }
     case "printed":
       return print(state, action.lines);

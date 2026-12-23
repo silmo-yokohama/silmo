@@ -21,6 +21,7 @@ const get = (file: string) =>
 
 test.each([
   ["README.md", "# silmo\n"],
+  ["CONTACT.md", "---\nform:\n  name: "],
   ["works/README.md", "# works\n"],
   ["works/ec-renewal.md", "---\nid: ec-renewal\n"],
   ["projects/README.md", "# projects\n"],
