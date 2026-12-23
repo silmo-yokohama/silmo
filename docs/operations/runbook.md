@@ -102,10 +102,12 @@
 
 1. microCMS の「○個のAPIキー」で、Claude 用の古いキーを消す。サイトには影響しない
 2. 「追加」を押し、新しいキーを作る。デフォルト権限は全部外し、「個別権限を追加」で careers と sandboxes に `GET`、`POST`、`PUT`、`PATCH`、profile に `GET` と `PATCH` を付ける。`DELETE` と contacts、マネジメント API は付けない
-3. claude.ai のコネクタの一覧で microCMS のコネクタを開き、キーを新しいものに替える。`Bearer` は画面が付けるので、キーだけを貼る
+3. claude.ai の[自分のコネクタ](https://claude.ai/customize/connectors/yours)で、microCMS のコネクタの点3つから「Remove」を選んで消す。キーだけを替えることはできない
+4. 「Add」から「Add custom connector」を選び、住所を入れて「Continue」を押す。住所は `https://mcp.microcms.io/mcp/` のあとにサービスの名前をつなげたもの。サービスの名前は、microCMS の管理画面の住所の頭にある
+5. 名前を `microCMS` にし、サインインの方法は「API key」、送り方は「Authorization: Bearer」を選ぶ。新しいキーだけを貼って「Add」を押す。`Bearer` は画面が付ける
 
 - **できたかの確かめ方:** Claude に業務経歴の件数を聞くと、答えが返る
-- **うまくいかないとき:** キーを替えられないか、替えてもつながらないときは、コネクタを消して作り直す。住所は `https://mcp.microcms.io/mcp/` のあとにサービスの名前をつなげたもの、サインインの方法は「API key」、送り方は「Authorization: Bearer」。サービスの名前は、microCMS の管理画面の住所の頭にある
+- **うまくいかないとき:** 4 の住所と、5 の送り方、2 の権限を見直す。コネクタを直すときも、3 から 5 までをもう一度する
 
 ### microCMS の Webhook のシークレット
 
