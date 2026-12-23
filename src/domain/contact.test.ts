@@ -4,7 +4,7 @@ import { describe, expect, test } from "vitest";
 import {
   checkContact,
   contactSource,
-  messageLength,
+  countLetters,
   readContact,
   type ContactValues,
 } from "./contact";
@@ -48,6 +48,7 @@ describe("入力の確かめ", () => {
 
   test.each([
     ["お名前100文字", { name: "あ".repeat(100) }],
+    ["お名前が絵文字100個", { name: "😀".repeat(100) }],
     ["メッセージ5000文字", { message: "あ".repeat(5000) }],
     ["メールアドレス254文字", { email: emailOf(254) }],
     [
@@ -59,7 +60,10 @@ describe("入力の確かめ", () => {
   });
 
   test("文字数に、前後の空白は数えない", () => {
-    expect(messageLength(" 見本 です\n　")).toBe(5);
+    expect(countLetters(" 見本 です\n　")).toBe(5);
+    expect(countLetters("絵文字😀")).toBe(4);
+    expect(countLetters("旗🇯🇵")).toBe(3);
+    expect(countLetters("❤️")).toBe(2);
   });
 });
 

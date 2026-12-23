@@ -1,9 +1,18 @@
-// 仕様: SCR-play
+// 仕様: SCR-terminal, SCR-play
 import { BUGFIX_BRANCHES, filesOnlyOn } from "../branches";
 import { careerGraph, workBranch } from "../career-graph";
 import { workFile } from "../files";
+import { closest } from "./closest";
 import type { CommandContext, Result } from "./commands";
-import { error, muted, ok, row, type TerminalData, text } from "./lines";
+import {
+  error,
+  muted,
+  ok,
+  row,
+  suggestion,
+  type TerminalData,
+  text,
+} from "./lines";
 
 /** 打てるブランチの名前。先頭は、ビルドしたときの実際のブランチ（公開中は main） */
 export const branchNames = ({ build }: TerminalData) => [
@@ -107,52 +116,74 @@ function commit(data: TerminalData): Result {
   };
 }
 
+function blame({ careerStart }: TerminalData): Result {
+  return {
+    lines: [
+      text(`^a1c9e2f (SilMo ${careerStart}-01) すべての行`),
+      muted("書いたのは全部SilMoです。責任も取ります。"),
+    ],
+  };
+}
+
+function push(_data: TerminalData, args: readonly string[]): Result {
+  if (args.some((arg) => arg === "-f" || arg.startsWith("--force"))) {
+    return {
+      lines: [
+        error("! [rejected] main -> main (force pushは禁止されています)"),
+        muted("力ずくはやめて、話し合いで解決しましょう。"),
+      ],
+    };
+  }
+  return { lines: [text("Everything up-to-date"), muted("経歴は最新です。")] };
+}
+
+/**
+ * `git` の後ろに打てる言葉と、その返事。
+ * - main: 経歴を見せるもの。打ち間違いは、この中から探す
+ * - reply: 返事だけのもの
+ * - unlisted: 返事はするが、使えるものとしては並べないもの
+ */
+const SUBCOMMANDS: ReadonlyMap<
+  string,
+  {
+    kind: "main" | "reply" | "unlisted";
+    run: (data: TerminalData, args: readonly string[]) => Result;
+  }
+> = new Map([
+  ["log", { kind: "main", run: log }],
+  ["branch", { kind: "main", run: listBranches }],
+  ["checkout", { kind: "main", run: checkout }],
+  ["status", { kind: "reply", run: status }],
+  ["blame", { kind: "reply", run: blame }],
+  ["push", { kind: "reply", run: push }],
+  ["commit", { kind: "reply", run: commit }],
+  ["switch", { kind: "unlisted", run: checkout }],
+  [
+    "pull",
+    {
+      kind: "unlisted",
+      run: () => ({ lines: [text("Already up to date.")] }),
+    },
+  ],
+]);
+const namesOf = (...kinds: string[]) =>
+  [...SUBCOMMANDS].flatMap(([name, { kind }]) =>
+    kinds.includes(kind) ? [name] : [],
+  );
+
 /** `git`。経歴のログとブランチ遊びのほかは、返事だけをする */
 export function git(
   { data }: CommandContext,
   [sub = "", ...rest]: readonly string[],
 ): Result {
-  switch (sub) {
-    case "log":
-      return log(data);
-    case "branch":
-      return listBranches(data);
-    case "checkout":
-    case "switch":
-      return checkout(data, rest);
-    case "status":
-      return status(data);
-    case "blame":
-      return {
-        lines: [
-          text(`^a1c9e2f (SilMo ${data.careerStart}-01) すべての行`),
-          muted("書いたのは全部SilMoです。責任も取ります。"),
-        ],
-      };
-    case "push":
-      if (rest.some((arg) => arg === "-f" || arg.startsWith("--force"))) {
-        return {
-          lines: [
-            error("! [rejected] main -> main (force pushは禁止されています)"),
-            muted("力ずくはやめて、話し合いで解決しましょう。"),
-          ],
-        };
-      }
-      return {
-        lines: [text("Everything up-to-date"), muted("経歴は最新です。")],
-      };
-    case "pull":
-      return { lines: [text("Already up to date.")] };
-    case "commit":
-      return commit(data);
-    default:
-      return {
-        lines: [
-          error(`git: '${sub}' is not a git command. See 'git --help'.`),
-          muted(
-            "使えるのは log / branch / checkout / status / blame / push / commit あたりです。",
-          ),
-        ],
-      };
-  }
+  const known = SUBCOMMANDS.get(sub);
+  if (known) return known.run(data, rest);
+  const guess = closest(sub, namesOf("main"));
+  return {
+    lines: [
+      error(`git: '${sub}' is not a git command. See 'git --help'.`),
+      ...(guess ? [suggestion(["git", guess, ...rest])] : []),
+      muted(`使えるのは ${namesOf("main", "reply").join(" / ")} あたりです。`),
+    ],
+  };
 }

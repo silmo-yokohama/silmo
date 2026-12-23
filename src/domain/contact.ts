@@ -36,8 +36,8 @@ export const CONTACT_LABELS: ContactValues = {
 export const NAME_MAX = 100;
 export const MESSAGE_MIN = 10;
 export const MESSAGE_MAX = 5000;
-/** メッセージの文字数。前後の空白は数えない。確かめるときと、画面に出すときの両方で使う */
-export const messageLength = (message: string): number => message.trim().length;
+/** 文字の数。前後の空白は数えない。Unicode の符号の数で数える。`length` だと、絵文字が2文字になる。確かめるときと、画面に出すときの両方で使う */
+export const countLetters = (text: string): number => [...text.trim()].length;
 /** メールの決まりで、住所に使える長さの上限 */
 const EMAIL_MAX = 254;
 
@@ -75,7 +75,7 @@ function errorOf(field: ContactField, raw: string): string | undefined {
   switch (field) {
     case "name":
       if (!value) return "お名前を入力してください";
-      return value.length > NAME_MAX
+      return countLetters(value) > NAME_MAX
         ? `お名前は${NAME_MAX}文字までにしてください`
         : undefined;
     case "email":
@@ -86,7 +86,7 @@ function errorOf(field: ContactField, raw: string): string | undefined {
     case "subject":
       return isSubject(value) ? undefined : "件名を選んでください";
     case "message": {
-      const length = messageLength(raw);
+      const length = countLetters(raw);
       if (length < MESSAGE_MIN)
         return `メッセージは${MESSAGE_MIN}文字以上でお願いします`;
       return length > MESSAGE_MAX

@@ -4,7 +4,6 @@ import { describe, expect, test } from "vitest";
 import { DATA } from "./fixture";
 import {
   candidates,
-  closest,
   complete,
   interrupt,
   isEnter,
@@ -75,8 +74,8 @@ describe("候補", () => {
     );
   });
 
-  test("隠しコマンドと、contact と同じ mail は、候補にも補完にも出さない", () => {
-    for (const draft of ["una", "upt", "cat /e", "mai"]) {
+  test("隠しコマンドと .nda、contact と同じ mail は、候補にも補完にも出さない", () => {
+    for (const draft of ["una", "upt", "cat /e", "mai", "cat .n"]) {
       expect(candidates(draft, DATA, inside)).toEqual([]);
       expect(complete(draft, DATA, inside)).toBe(draft);
     }
@@ -121,23 +120,6 @@ describe("↑↓ の履歴", () => {
     });
     expect(recall(history, undefined, "cat", 1)).toBeUndefined();
     expect(recall([], undefined, "cat", -1)).toBeUndefined();
-  });
-});
-
-describe("もしかして", () => {
-  test("2文字まで直せば同じになる、いちばん近いものを選ぶ", () => {
-    expect(closest("hepl", ["ls", "help"])).toBe("help");
-    expect(closest("helpppp", ["help"])).toBeUndefined();
-  });
-
-  test("同じ近さなら、並びが先のもの", () => {
-    expect(closest("cot", ["cat", "cut"])).toBe("cat");
-    expect(closest("cot", ["cut", "cat"])).toBe("cut");
-  });
-
-  test("全部の文字が違うものは出さない", () => {
-    expect(closest("xy", ["ls"])).toBeUndefined();
-    expect(closest("x", ["ls"])).toBeUndefined();
   });
 });
 

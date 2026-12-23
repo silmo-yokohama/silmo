@@ -13,8 +13,12 @@ updates:
       minor-and-patch:
         update-types: [minor, patch]
     ignore:
-      # 文章の検査の部品は、dev-guideline が決めた版に合わせる。dev-guideline の版（SHA）を上げる PR で一緒に上げる
-      - dependency-name: "textlint*"
+      # 手の PR で一緒に上げる（DEP-01 の例外）。textlint の3つは dev-guideline の peerDependencies の版に合わせる。
+      # 別々に上げると npm が入れるのを断るため
+      - dependency-name: dev-guideline
+      - dependency-name: textlint
+      - dependency-name: textlint-rule-preset-ai-writing
+      - dependency-name: textlint-rule-preset-ja-technical-writing
       # 止めている理由と戻す条件は、進め方の文書の「大きい版上げを止めている部品」にある（FLOW-13）
       - dependency-name: eslint
         versions: [">=10"]

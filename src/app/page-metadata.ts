@@ -1,15 +1,16 @@
 // 仕様: SCR-common, SCR-readme, SCR-notfound
 import type { Metadata } from "next";
 
+import { NOT_FOUND } from "@/domain/failure";
 import { FILES, listPages } from "@/domain/files";
 import type { Profile } from "@/domain/profile";
 import { SHARE_SIZE } from "@/domain/share";
-import { SITE_NAME, SITE_URL } from "@/domain/site";
+import { pageTitle, SITE_NAME, SITE_URL } from "@/domain/site";
 
 /** 全部のページに共通のもの */
 export const SITE_METADATA: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: SITE_NAME, template: `%s | ${SITE_NAME}` },
+  title: { default: SITE_NAME, template: pageTitle("%s") },
   icons: { apple: "/images/apple-touch-icon.png" },
 };
 
@@ -74,4 +75,4 @@ export function readmeMetadata({
 }
 
 /** ない住所。検索に出さない印は、404 を返すと Next.js が付ける */
-export const MISSING_METADATA: Metadata = { title: "ファイルが見つかりません" };
+export const MISSING_METADATA: Metadata = { title: NOT_FOUND };

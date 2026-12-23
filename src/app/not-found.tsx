@@ -1,16 +1,18 @@
 // 仕様: SCR-notfound
 import { TextLink } from "@/components/ui/TextLink";
+import { NOT_FOUND } from "@/domain/failure";
+import { FILES, toPath } from "@/domain/files";
 
 /** 見つからない画面の中身。ツリーとターミナルは、枠に残っている */
 export default function NotFound() {
   return (
     <article className="preview">
-      <h1>ファイルが見つかりません</h1>
+      <h1>{NOT_FOUND}</h1>
       <p>
         名前が変わったか、消えたファイルのようです。ツリーから開き直せます。
       </p>
       <p>
-        <TextLink href="/">README.md を開く</TextLink>
+        <TextLink href={toPath(FILES.readme)}>{FILES.readme} を開く</TextLink>
       </p>
     </article>
   );

@@ -17,7 +17,7 @@ import {
   CONTACT_USE,
   FAILURE_TITLES,
   MESSAGE_MAX,
-  messageLength,
+  countLetters,
   REPLY_WITHIN,
   TRAP_FIELD,
   type ContactErrors,
@@ -36,6 +36,7 @@ import {
   submitContact,
   type ContactState,
 } from "./contact-store";
+import { isElsewhere } from "./is-elsewhere";
 
 const noSubscribe = () => () => {};
 
@@ -116,14 +117,7 @@ export function ContactForm({ onSend }: Props) {
   useEffect(() => {
     if (seen.current === attempts) return;
     seen.current = attempts;
-    const active = document.activeElement;
-    // Safari はボタンを押してもフォーカスが移らず、外側の箱に付く。外側の箱なら、ほかを触っているとはみなさない
-    if (
-      active &&
-      !root.current?.contains(active) &&
-      !active.contains(root.current)
-    )
-      return;
+    if (isElsewhere(document.activeElement, root.current)) return;
     const target =
       root.current?.querySelector<HTMLElement>('[aria-invalid="true"]') ??
       root.current?.querySelector<HTMLElement>(".contact-result") ??
@@ -210,7 +204,7 @@ export function ContactForm({ onSend }: Props) {
           <Row field="message" errors={errors}>
             <textarea {...bind("message", state, COUNT_ID)} rows={8} />
             <p id={COUNT_ID} className="contact-count">
-              {messageLength(state.values.message)} / {MESSAGE_MAX}文字
+              {countLetters(state.values.message)} / {MESSAGE_MAX}文字
             </p>
           </Row>
           <div className="contact-trap" aria-hidden="true">

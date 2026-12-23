@@ -52,6 +52,7 @@ import {
 
 import { BranchMenu } from "./BranchMenu";
 import { ModeSwitch } from "./ModeSwitch";
+import { onHistoryMove } from "./on-history-move";
 import { ReloadContext } from "./reload";
 import {
   applyAppearance,
@@ -205,11 +206,7 @@ export function EditorFrame(props: Props) {
     // 同じ住所の履歴へ動いたときは、中身が届いたことが分からないので、ここで手前のファイルをどける
     if (window.location.pathname === pathname) setCover(undefined);
   });
-  useEffect(() => {
-    const listener = () => onMove();
-    window.addEventListener("popstate", listener);
-    return () => window.removeEventListener("popstate", listener);
-  }, []);
+  useEffect(() => onHistoryMove(() => onMove()), []);
 
   /** ファイルの開け閉めは、どこから押しても、ここを通る */
   const change = (next: Change) => {

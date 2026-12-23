@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { getProfile } from "@/data/profile";
 import { getProjects } from "@/data/projects";
 import { getWorks } from "@/data/works";
-import { CONSOLE_NOTE, HTML_COMMENT } from "@/domain/about-files";
+import { CONSOLE_SCRIPT, HTML_COMMENT } from "@/domain/about-files";
 import { listFiles } from "@/domain/files";
 import { isProduction, REPOSITORY_URL } from "@/domain/site";
 import { toTerminalData } from "@/domain/terminal/data";
@@ -71,11 +71,7 @@ export default async function RootLayout({
         {/* viewport に書くと、ページを移るたびに最初の色へ戻る（ARC-pages） */}
         <meta name="theme-color" content="#181818" />
         <script dangerouslySetInnerHTML={{ __html: APPEARANCE_SCRIPT }} />
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `console.log(${JSON.stringify(CONSOLE_NOTE)})`,
-          }}
-        />
+        <script dangerouslySetInnerHTML={{ __html: CONSOLE_SCRIPT }} />
       </head>
       <body>
         <EditorFrame data={data} links={LINKS}>

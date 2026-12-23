@@ -10,9 +10,8 @@
       @apply hidden;
     }
     @variant max-md {
-      @apply border-line-strong shadow-[0_-8px_24px_var(--color-shadow)];
+      @apply animate-rise border-line-strong shadow-[0_-8px_24px_var(--color-shadow)];
       height: max(var(--terminal-height, 38dvh), var(--terminal-least, 0px));
-      animation: terminal-rise 0.2s ease-out;
     }
   }
   .terminal-head {
@@ -222,11 +221,5 @@
   50% {
     background: transparent;
     color: var(--color-ink);
-  }
-}
-
-@keyframes terminal-rise {
-  from {
-    translate: 0 100%;
   }
 }

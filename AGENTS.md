@@ -35,7 +35,8 @@ gh api "repos/silmo-yokohama/dev-guideline/contents/README.md?ref=v1" -H "Accept
 | PR を出す、指摘に返信する、マージする道具         | [共通: 作業する AI の道具](https://github.com/silmo-yokohama/ai-review/blob/v1/README.md#作業する-ai-の道具) |
 | 何を作っているか                                  | [docs/specs/overview.md](docs/specs/overview.md)                                                             |
 | どう作っているか、全体の構成                      | [docs/design/architecture.md](docs/design/architecture.md)                                                   |
-| 今どのタスクを、どの順番で進めているか            | [docs/roadmap.md](docs/roadmap.md)                                                                           |
+| 今あるタスク。作り始める前に見る                  | GitHub の issue（`タスク` のラベル）                                                                         |
+| ゴールと作る順番                                  | [docs/roadmap.md](docs/roadmap.md)                                                                           |
 | このリポジトリの進め方（入口、OK の当てはめなど） | [docs/development/workflow.md](docs/development/workflow.md)                                                 |
 | このリポジトリの品質の決まり（検査、書き方）      | [docs/development/quality.md](docs/development/quality.md)                                                   |
 | このリポジトリだけのレビューの観点                | [.github/ai-review.md](.github/ai-review.md)                                                                 |
@@ -64,6 +65,6 @@ clone したら、部品を入れて、コミットの前の検査を有効に�
 
 共通の決まりのうち、特に [変更の進め方](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/workflow.md)、[仕様書と設計書の決まり](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/docs.md#doc-04)、[作業する AI の決まり](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/agent.md)、[秘密](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/secrets.md)、[お金](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/cost.md) を守る。このリポジトリだけのものは次のとおり。
 
-- **公開リポジトリ:** コード、コミット、PR、issue は誰でも読める。[守る約束](docs/specs/overview.md) で出さないと決めたものと、客先の情報を、どこにも書かない
+- **公開リポジトリ:** コード、コミット、PR、issue は誰でも読める。[守る約束](docs/specs/overview.md#ovw-promises-守る約束) で出さないと決めたものと、客先の情報を、どこにも書かない
 - **作り直しの間:** ブランチは main からではなく `feat/rebuild` から切る。進め方は [作り直しの間の進め方](docs/development/workflow.md#作り直しの間の進め方) にある
 - **本番のデータ:** Claude が書いてよい範囲は [環境とサービス](docs/operations/environments.md#claude-が本番のデータに書いてよい範囲) にある。問い合わせは読まない

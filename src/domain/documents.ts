@@ -22,13 +22,15 @@ import { STACK_KINDS, STORY_PARTS, type Work } from "./work";
 import { field, scalar } from "./yaml";
 import { formatPeriod, type Period, type YearMonth } from "./year-month";
 
-/** 一覧と学習の記録が1件もないときに出す1行 */
+/** 一覧と学習の記録が1件もないことを伝える文 */
 export const EMPTY_NOTE = "まだ登録がありません。";
 
 /** 一覧と学習の記録の、見出しの下の1行 */
 export const WORKS_INTRO = "業務経歴。新しい順に並べています。";
 export const PROJECTS_INTRO = "個人開発。新しい順に並べています。";
 export const LEARNING_INTRO = "学んだことの記録。新しい順に並べています。";
+/** 1件もないとき。1行だけだと、あとから動くターミナルの行のほうが大きくなり、速さの目標（OVW-quality）に届かない */
+export const LEARNING_EMPTY = `本や勉強会で学んだことを、新しい順に並べるページです。${EMPTY_NOTE}`;
 
 /** 段落や見出しを、空の行で区切ってつなぐ。中身のないものは、区切りごと出さない */
 function join(blocks: readonly (string | readonly string[] | undefined)[]) {
@@ -139,7 +141,7 @@ export function skillsSource(
 export function learningSource(items: readonly LearningItem[]): string {
   return join([
     "# learning",
-    items.length > 0 ? LEARNING_INTRO : EMPTY_NOTE,
+    items.length > 0 ? LEARNING_INTRO : LEARNING_EMPTY,
     ...sortLearning(items).flatMap((item) => [
       `## ${item.date} ${item.topic}`,
       [
@@ -190,6 +192,17 @@ export const README_GUIDE = [
   { file: FILES.learning, note: "学習の記録" },
 ] as const;
 
+/** 自己紹介の見出しとリンクの言葉 */
+export const README_LABELS = {
+  contact: "お問い合わせ",
+  skills: "使っている技術",
+  works: "最近の仕事",
+  allWorks: "業務経歴を全部見る",
+  hobbies: "趣味",
+  guide: "このサイトの歩き方",
+  changelog: "CHANGELOG",
+} as const;
+
 export const README_HINT =
   "ファイルを開くと、読みやすい「プレビュー」と、生の「ソース」を切り替えられます。下のターミナルでも同じことができます。";
 
@@ -210,14 +223,14 @@ export function readmeSource(
     `**${profile.fullName}（${profile.handle}）** / ${profile.title}`,
     [
       ...profile.links.map(({ label, url }) => `- ${label}: [${url}](${url})`),
-      `- [お問い合わせ](${FILES.contact})`,
+      `- [${README_LABELS.contact}](${FILES.contact})`,
     ],
     profile.bio,
     profile.aside,
     facts.map(({ label, value }) => `- ${label}: ${value}`),
     ...(skills.length > 0
       ? [
-          "## 使っている技術",
+          `## ${README_LABELS.skills}`,
           skills.map(
             (group) =>
               `- ${group.category}: ${group.skills.map(({ name }) => name).join(", ")}`,
@@ -227,23 +240,23 @@ export function readmeSource(
       : []),
     ...(recentWorks.length > 0
       ? [
-          "## 最近の仕事",
+          `## ${README_LABELS.works}`,
           recentWorks.map(workRow),
-          `[業務経歴を全部見る](${FILES.works})`,
+          `[${README_LABELS.allWorks}](${FILES.works})`,
         ]
       : []),
     ...(profile.hobbies.length > 0
       ? [
-          "## 趣味",
+          `## ${README_LABELS.hobbies}`,
           profile.hobbies.map(({ name, note }) =>
             bullet(`**${name}**: ${note}`),
           ),
         ]
       : []),
-    "## このサイトの歩き方",
+    `## ${README_LABELS.guide}`,
     README_GUIDE.map(({ file, note }) => `- [${file}](${file}): ${note}`),
     README_HINT,
-    "## CHANGELOG",
+    `## ${README_LABELS.changelog}`,
     ...releases.flatMap((release) => [
       `### v${release.version}（${release.date}）`,
       changeLines(release),

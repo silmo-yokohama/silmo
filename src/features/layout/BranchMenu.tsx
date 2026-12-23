@@ -9,6 +9,7 @@ import { branchNames, careerLog } from "@/domain/terminal/git";
 import type { TerminalData } from "@/domain/terminal/lines";
 
 import { CommitGraph } from "./CommitGraph";
+import { onHistoryMove } from "./on-history-move";
 
 type Props = {
   data: TerminalData;
@@ -22,12 +23,7 @@ export function BranchMenu({ data, onSwitch, onOpen }: Props) {
   const titleId = useId();
   const { branch } = data;
   const close = () => dialog.current?.close();
-  // 戻る・進むで閉じる。住所が変わるのを待つと、同じ住所の履歴へ動いたときに閉じない
-  useEffect(() => {
-    const listener = () => dialog.current?.close();
-    window.addEventListener("popstate", listener);
-    return () => window.removeEventListener("popstate", listener);
-  }, []);
+  useEffect(() => onHistoryMove(() => dialog.current?.close()), []);
   // 外側を押したら閉じる。外側（背景）を押したことは、ダイアログそのものへのクリックとして届く。
   // 取り違えないように、ダイアログ自身には余白を付けない
   const closeOutside = (event: MouseEvent) => {

@@ -3,9 +3,68 @@
     "version": "2.0.0",
     "date": "2026-12-23",
     "changes": [
+      { "kind": "style", "summary": "サイト全体をコードエディタ風に作り直し" },
       {
-        "kind": "style",
-        "summary": "サイト全体をコードエディタ風に作り直し"
+        "kind": "feat",
+        "summary": "下のターミナルにコマンドを打って、ページを開けるように"
+      },
+      {
+        "kind": "feat",
+        "summary": "配色、文字の大きさなどを変えられる設定の画面を追加"
+      },
+      {
+        "kind": "feat",
+        "summary": "スキルと学習の記録のページ、ページごとの共有用の画像を追加"
+      },
+      { "kind": "content", "summary": "業務経歴と個人開発の説明を書き直し" },
+      {
+        "kind": "content",
+        "summary": "プライバシーポリシーと利用規約を、新しいサイトに合わせて改定"
+      },
+      { "kind": "content", "summary": "ブログを終了" },
+      { "kind": "chore", "summary": "アクセス解析をVercel Web Analyticsに変更" }
+    ]
+  },
+  {
+    "version": "1.0.4",
+    "date": "2026-12-22",
+    "changes": [
+      {
+        "kind": "content",
+        "summary": "プライバシーポリシーと利用規約のページを追加"
+      }
+    ]
+  },
+  {
+    "version": "1.0.3",
+    "date": "2026-12-18",
+    "changes": [{ "kind": "chore", "summary": "Next.jsを16.5.2に更新" }]
+  },
+  {
+    "version": "1.0.2",
+    "date": "2026-08-18",
+    "changes": [
+      {
+        "kind": "chore",
+        "summary": "画面の使われ方を見るMicrosoft Clarityを導入"
+      }
+    ]
+  },
+  {
+    "version": "1.0.1",
+    "date": "2026-02-09",
+    "changes": [
+      { "kind": "style", "summary": "ロゴマークを追加" },
+      { "kind": "content", "summary": "プロフィールの自己紹介文を更新" }
+    ]
+  },
+  {
+    "version": "1.0.0",
+    "date": "2026-02-08",
+    "changes": [
+      {
+        "kind": "init",
+        "summary": "レトロゲーム風のポートフォリオサイトを公開"
       }
     ]
   }

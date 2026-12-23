@@ -1,4 +1,4 @@
-// 仕様: SCR-play
+// 仕様: SCR-terminal, SCR-play
 import { describe, expect, test } from "vitest";
 
 import { BUGFIX_BRANCHES, filesOnlyOn } from "../branches";
@@ -10,6 +10,8 @@ const run = (input: string, branch = DATA.branch) =>
   runShell(input, {
     data: { ...DATA, branch, files: [...DATA.files, ...filesOnlyOn(branch)] },
   });
+const commands = (lines: readonly OutputLine[]) =>
+  lines.flatMap((line) => ("command" in line ? [line.command] : []));
 const rows = (lines: readonly OutputLine[]) =>
   lines.filter((line) => line.kind === "row");
 
@@ -94,6 +96,16 @@ describe("ブランチ遊び", () => {
     );
     expect(words(run("git commit").lines)).toContain("nothing to commit");
   });
+});
+
+test("git の後ろの打ち間違いも「もしかして」で出す。後ろの言葉は残す", () => {
+  expect(commands(run("git lgo").lines)).toEqual(["git log"]);
+  expect(commands(run("git chekout bugfix/final").lines)).toEqual([
+    "git checkout bugfix/final",
+  ]);
+  // 返事だけのもの（push など）は勧めない
+  expect(commands(run("git pusg").lines)).toEqual([]);
+  expect(commands(run("git zzz").lines)).toEqual([]);
 });
 
 test.each(["-f", "--force", "--force-with-lease"])(

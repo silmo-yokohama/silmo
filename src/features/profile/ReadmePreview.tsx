@@ -8,6 +8,7 @@ import type { Release } from "@/domain/changelog";
 import {
   README_GUIDE,
   README_HINT,
+  README_LABELS,
   type readmeContent,
 } from "@/domain/documents";
 import { FILES, README, toPath } from "@/domain/files";
@@ -50,7 +51,9 @@ export function ReadmePreview(props: Props) {
                 {label}
               </TextLink>
             ))}
-            <TextLink href={toPath(FILES.contact)}>お問い合わせ</TextLink>
+            <TextLink href={toPath(FILES.contact)}>
+              {README_LABELS.contact}
+            </TextLink>
           </p>
         </div>
       </div>
@@ -67,7 +70,7 @@ export function ReadmePreview(props: Props) {
 
       {content.skills.length > 0 && (
         <>
-          <h2>使っている技術</h2>
+          <h2>{README_LABELS.skills}</h2>
           <ChipTable
             rows={content.skills.map(({ category, skills }) => ({
               label: CATEGORY_LABELS[category],
@@ -86,17 +89,19 @@ export function ReadmePreview(props: Props) {
 
       {recentWorks && (
         <>
-          <h2>最近の仕事</h2>
+          <h2>{README_LABELS.works}</h2>
           {recentWorks}
           <p>
-            <TextLink href={toPath(FILES.works)}>業務経歴を全部見る</TextLink>
+            <TextLink href={toPath(FILES.works)}>
+              {README_LABELS.allWorks}
+            </TextLink>
           </p>
         </>
       )}
 
       {profile.hobbies.length > 0 && (
         <>
-          <h2>趣味</h2>
+          <h2>{README_LABELS.hobbies}</h2>
           <ul className="hobby-list">
             {profile.hobbies.map(({ name, icon, note }) => (
               <li key={name}>
@@ -117,7 +122,7 @@ export function ReadmePreview(props: Props) {
         </>
       )}
 
-      <h2>このサイトの歩き方</h2>
+      <h2>{README_LABELS.guide}</h2>
       <ul className="guide-list">
         {README_GUIDE.map(({ file, note }) => (
           <li key={file}>
@@ -130,7 +135,7 @@ export function ReadmePreview(props: Props) {
       </ul>
       <p>{README_HINT}</p>
 
-      <h2>CHANGELOG</h2>
+      <h2>{README_LABELS.changelog}</h2>
       <dl className="release-list">
         {releases.map(({ version, date, changes }) => (
           <div key={version}>

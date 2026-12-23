@@ -251,14 +251,26 @@ describe("外でも動くもの", () => {
     expect(result.lines).toHaveLength(1);
   });
 
-  test.each(["docker compose ps", "docker compose exec silmo bash"])(
-    "同じ意味の %s も受ける",
-    (command) => {
-      expect(words(run(command, { shell: HOST }).lines)).not.toContain(
-        "not found",
-      );
-    },
-  );
+  test.each([
+    ["docker ps", "docker compose ps"],
+    ["docker ps", "docker ps -a"],
+    ["docker ps", "docker container ls"],
+    ["docker compose exec silmo sh", "docker compose exec silmo bash"],
+    ["docker compose exec silmo sh", "docker compose exec silmo /bin/sh"],
+    ["docker compose exec silmo sh", "docker exec -it silmo sh"],
+    ["docker compose up -d", "docker-compose up -d"],
+    ["docker compose up -d", "docker compose up --detach"],
+    ["docker compose down", "docker-compose down"],
+  ])("%s と同じ意味の %s も受ける", (command, same) => {
+    expect(run(same, { shell: HOST })).toEqual(run(command, { shell: HOST }));
+  });
+
+  test("ほかの docker のコマンドには、コンテナの中にあるとは言わず、使えるものを出す", () => {
+    const result = run("docker images", { shell: HOST });
+    expect(words(result.lines)).not.toContain("コンテナの中にあります");
+    expect(words(result.lines)).toContain("使えるのは docker compose exec");
+    expect(commands(result.lines)).toEqual(["docker compose exec silmo sh"]);
+  });
 });
 
 describe("個人開発の STATUS", () => {

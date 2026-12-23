@@ -4,7 +4,9 @@
 import {
   type KeyboardEvent,
   type MouseEvent,
+  type ReactNode,
   type Ref,
+  type RefObject,
   useCallback,
   useEffect,
   useEffectEvent,
@@ -14,6 +16,7 @@ import {
   useState,
 } from "react";
 
+import { CLARITY_SECRET } from "@/components/ui/clarity-marks";
 import { FILES, languageOf } from "@/domain/files";
 import { playSource } from "@/domain/play-sources";
 import { settingsSource } from "@/domain/settings";
@@ -25,24 +28,30 @@ import {
 } from "@/domain/terminal/boot";
 import { EXIT_CLAUDE } from "@/domain/terminal/claude";
 import { runCommand } from "@/domain/terminal/commands";
-import { candidates, complete, JOKE_BUTTON } from "@/domain/terminal/input";
+import {
+  candidates,
+  complete,
+  isEnter,
+  JOKE_BUTTON,
+  oneLine,
+} from "@/domain/terminal/input";
 import { RANDOM_COMMANDS } from "@/domain/terminal/jokes";
 import {
+  type Place,
   type Shell,
   type Step,
   type TerminalData,
   text,
 } from "@/domain/terminal/lines";
-
 import { isRunning, wayIn } from "@/domain/terminal/way-in";
 
 import { getSettings, useSettings } from "../settings/settings-store";
 import { useReducedMotion } from "../useReducedMotion";
-import { Candidates } from "./Candidates";
+import { BinarySpinner } from "./BinarySpinner";
 import { isComposing } from "./is-composing";
 import { isTouch } from "./is-touch";
 import { OutputRow } from "./OutputRow";
-import { PromptLine } from "./PromptLine";
+import { Prompt } from "./Prompt";
 import { readSource } from "./read-source";
 import { RetryButton } from "./RetryButton";
 import { Spinner } from "./Spinner";
@@ -53,6 +62,172 @@ import { useFocusFallback } from "./useFocusFallback";
 import { useFollowBottom } from "./useFollowBottom";
 import { useInterrupt } from "./useInterrupt";
 import type { Print, TerminalLine } from "./usePrint";
+
+type PromptLineProps = {
+  ref: Ref<HTMLTextAreaElement>;
+  place: Place;
+  /** 入力欄の中身 */
+  draft: string;
+  /** 画面に描く文字と、カーソルの位置。自動で打っている間は、入力欄の中身と違う */
+  shown: string;
+  caret: number;
+  /** 演出の間や、押したコマンドを打って見せている間か */
+  busy: boolean;
+  readOnly: boolean;
+  /** 流れているスクリプトの名前。あれば、プロンプトの代わりにスピナーを出す */
+  running: string | null;
+  onChange: (text: string, caret: number) => void;
+  onCaret: (caret: number) => void;
+  onSubmit: () => void;
+  onKeyDown: (event: KeyboardEvent<HTMLTextAreaElement>) => void;
+};
+
+/** 最後のプロンプトの行。文字の透明な入力欄に、打った文字とカーソルを重ねて描く（ARC-pages）。長い文字を折り返すので textarea にする */
+function PromptLine(props: PromptLineProps) {
+  const { ref, place, draft, shown, caret, busy, readOnly } = props;
+  const { running } = props;
+  const { onChange, onCaret, onSubmit, onKeyDown } = props;
+  /** カーソルが載っている1文字 */
+  const [under = " "] = shown.slice(caret);
+  return (
+    <div className="terminal-prompt" data-place={place} data-busy={busy}>
+      {/* プロンプトの文字や行の空いた所を押しても、入力欄を選べるようにする */}
+      <label className="terminal-line">
+        {running === null ? (
+          <Prompt place={place} />
+        ) : (
+          <BinarySpinner name={running} />
+        )}
+        <span className="terminal-field">
+          <textarea
+            {...CLARITY_SECRET}
+            ref={ref}
+            className="terminal-input"
+            aria-label={
+              place === "claude"
+                ? "Claude Codeに送る文を入力"
+                : "コマンドを入力"
+            }
+            value={draft}
+            readOnly={readOnly}
+            autoComplete="off"
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
+            enterKeyHint="go"
+            onChange={({ target, nativeEvent }) => {
+              if (isEnter(nativeEvent)) return onSubmit();
+              const typed = oneLine(target.value, target.selectionStart);
+              onChange(typed.text, typed.caret);
+            }}
+            onSelect={({ currentTarget }) =>
+              onCaret(currentTarget.selectionStart)
+            }
+            onKeyDown={onKeyDown}
+          />
+          <span aria-hidden="true" className="terminal-typed">
+            {running === null && (
+              <>
+                {shown.slice(0, caret)}
+                {/* 打つたびに描き直して、点滅を、点いた所から始める */}
+                <span key={`${caret}:${shown}`} className="terminal-cursor">
+                  {under}
+                </span>
+                {shown.slice(caret + under.length)}
+              </>
+            )}
+          </span>
+        </span>
+      </label>
+    </div>
+  );
+}
+
+type ChipProps = {
+  children: ReactNode;
+  /** 字だけでは何が起きるか分からないときの、読み上げの名前 */
+  label?: string | undefined;
+  className?: string;
+  disabled?: boolean;
+  onClick: (event: MouseEvent) => void;
+};
+
+function Chip(props: ChipProps) {
+  const { children, label, className, disabled, onClick } = props;
+  return (
+    <button
+      type="button"
+      className={`chip-button ${className ?? ""}`}
+      aria-label={label}
+      // disabled にすると、押した直後にフォーカスが消える
+      aria-disabled={disabled}
+      onClick={onClick}
+    >
+      <span className="truncate">{children}</span>
+    </button>
+  );
+}
+
+type CandidatesProps = {
+  ref: RefObject<HTMLDivElement | null>;
+  commands: readonly string[];
+  booting: boolean;
+  /** スクリプトか、`claude` の返事が流れているか */
+  playing: boolean;
+  busy: boolean;
+  /** 打ちかけの文字。あるときだけ「↵ 実行」を出す */
+  draft: string;
+  onSkip: () => void;
+  onStop: () => void;
+  onSubmit: (event: MouseEvent) => void;
+  onPress: (command: string, event: MouseEvent) => void;
+};
+
+/** プロンプトの下に並べる候補のボタン。起動演出とスクリプトの間は、止めるボタンだけを出す */
+function Candidates(props: CandidatesProps) {
+  const { ref, commands, booting, playing, busy, draft } = props;
+  const { onSkip, onStop, onSubmit, onPress } = props;
+  // 横に送ってあっても、打ったら先頭の「↵ 実行」から見せる
+  useEffect(() => {
+    ref.current?.scrollTo({ left: 0 });
+  }, [ref, draft]);
+  return (
+    <div
+      ref={ref}
+      role="group"
+      aria-label="コマンドの候補"
+      className="terminal-chips"
+    >
+      {booting ? (
+        <Chip key="skip" onClick={onSkip}>
+          起動をスキップ
+        </Chip>
+      ) : playing ? (
+        <Chip key="stop" onClick={onStop}>
+          ^C 止める
+        </Chip>
+      ) : (
+        <>
+          {draft.trim() && (
+            <Chip className="terminal-run" disabled={busy} onClick={onSubmit}>
+              ↵ 実行
+            </Chip>
+          )}
+          {commands.map((command) => (
+            <Chip
+              key={command}
+              label={command === JOKE_BUTTON ? "おまかせで何か打つ" : undefined}
+              disabled={busy}
+              onClick={(event) => onPress(command, event)}
+            >
+              {command}
+            </Chip>
+          ))}
+        </>
+      )}
+    </div>
+  );
+}
 
 /** ターミナルの外から頼めること */
 export type TerminalHandle = {

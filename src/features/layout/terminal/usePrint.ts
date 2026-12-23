@@ -1,6 +1,6 @@
 "use client";
 // 仕様: SCR-terminal
-// 設計: ARC-pages
+// 設計: ARC-layers
 import { createContext, type ReactNode, useContext } from "react";
 
 import type { OutputLine } from "@/domain/terminal/lines";

@@ -2,6 +2,8 @@
 // 仕様: SCR-common
 import { useState } from "react";
 
+import { RETRY } from "@/domain/failure";
+
 /** 失敗したときの「もう一度試す」。また失敗したら新しいボタンが出るので、押せるのは1回だけにする */
 export function RetryButton({ onRetry }: { onRetry: () => void }) {
   const [pressed, setPressed] = useState(false);
@@ -17,7 +19,7 @@ export function RetryButton({ onRetry }: { onRetry: () => void }) {
         onRetry();
       }}
     >
-      もう一度試す
+      {RETRY}
     </button>
   );
 }

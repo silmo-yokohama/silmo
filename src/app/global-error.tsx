@@ -2,6 +2,8 @@
 // 仕様: SCR-common, SCR-settings
 import { useLayoutEffect } from "react";
 
+import { LOAD_FAILURE, RETRY } from "@/domain/failure";
+import { pageTitle } from "@/domain/site";
 import {
   applyAppearance,
   getSettings,
@@ -19,16 +21,16 @@ export default function GlobalError() {
   return (
     <html lang="ja">
       <body>
-        <title>読み込めませんでした | SilMo</title>
+        <title>{pageTitle(LOAD_FAILURE.title)}</title>
         <main className="preview">
-          <h1>読み込めませんでした</h1>
-          <p>通信か、データの置き場所で問題が起きています。</p>
+          <h1>{LOAD_FAILURE.title}</h1>
+          <p>{LOAD_FAILURE.reason}</p>
           <button
             type="button"
             className="chip-button my-1"
             onClick={() => window.location.reload()}
           >
-            もう一度試す
+            {RETRY}
           </button>
         </main>
       </body>

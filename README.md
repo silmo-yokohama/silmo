@@ -2,11 +2,9 @@
 
 フリーランスのフロントエンドエンジニアの経歴を、コードエディタ風の画面で見せるサイト [silmo.jp](https://silmo.jp) のリポジトリ。
 
-今は、`feat/rebuild` ブランチで作り直している途中。公開中のサイトは、main ブランチにある。何がどこまでできているかは [docs/roadmap.md](docs/roadmap.md) にある。
+![エディタの画面。左にファイルの一覧、右に業務経歴のページ、下にターミナルがある。中身は架空の見本](docs/images/editor.png)
 
 ## できること
-
-作り直しが終わると、次のことができる。
 
 - エディタでファイルを開くように、経歴、個人開発、スキル、学習の記録を読む
 - 下のターミナルにコマンドを打って、同じファイルを開く
@@ -29,7 +27,7 @@ Node.js 24 が要る（版は [.nvmrc](.nvmrc)）。
 
 ## 作り方と判断の理由
 
-- 前のサイトのコードを残さず、仕様書と設計書を先に書いてから作り直している（[決定記録 0004](docs/decisions/app/0004-rebuild-from-scratch.md)）
+- 前のサイトのコードを残さず、仕様書と設計書を先に書いてから作った（[決定記録 0004](docs/decisions/app/0004-rebuild-from-scratch.md)）
 - コードの多くは AI が書く。何を守って書くかを [共通の決まり](https://github.com/silmo-yokohama/dev-guideline/blob/v1/README.md) に置き、守れているかを自動の検査で確かめる
 - ほかの判断の理由は、[決定記録](docs/decisions/README.md) に1つずつ残している
 

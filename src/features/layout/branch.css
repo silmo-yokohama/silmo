@@ -4,6 +4,9 @@
   /* PC では左下に、スマホでは下からせり上げて出す */
   .branch-dialog {
     @apply fixed top-auto bottom-0 left-0 m-0 max-h-[75dvh] w-full max-w-none overflow-y-auto overscroll-contain border-t border-line-strong bg-panel whitespace-normal text-ink md:bottom-7 md:left-2 md:w-[460px] md:rounded-md md:border;
+    &[open] {
+      @apply max-md:animate-rise;
+    }
     &::backdrop {
       @apply bg-backdrop md:bg-transparent;
     }
