@@ -4,6 +4,7 @@ import { CHANGELOG } from "@/data/changelog";
 import { getProfile } from "@/data/profile";
 import { getWorks } from "@/data/works";
 import { readmeContent } from "@/domain/documents";
+import { FILES } from "@/domain/files";
 import { personJsonLd } from "@/domain/json-ld";
 import { toYearMonth } from "@/domain/year-month";
 import { ReadmePreview } from "@/features/profile/ReadmePreview";
@@ -23,7 +24,7 @@ export default async function ReadmePage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: personJsonLd(profile) }}
       />
-      <FilePage file="README.md">
+      <FilePage file={FILES.readme}>
         <ReadmePreview
           profile={profile}
           content={content}

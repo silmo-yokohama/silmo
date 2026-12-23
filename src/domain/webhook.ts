@@ -19,3 +19,28 @@ export function isSignedByMicrocms(
   // 比べるのにかかった時間から、正しい署名を1文字ずつ探られないようにする。長さが違うと比べられない
   return actual.length === expected.length && timingSafeEqual(actual, expected);
 }
+
+/** 知らせの本文から、API の名前を取り出す。読めなければ `undefined` */
+function apiOf(body: Buffer): unknown {
+  try {
+    const payload: unknown = JSON.parse(body.toString());
+    return payload !== null && typeof payload === "object" && "api" in payload
+      ? payload.api
+      : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * microCMS の知らせから、中身の変わった API を読む
+ * @param known サイトが知っている API の名前
+ * @returns 本文が読めないか、知らない API なら `undefined`
+ */
+export function changedApi<T extends string>(
+  body: Buffer,
+  known: readonly T[],
+): T | undefined {
+  const api = apiOf(body);
+  return known.find((name) => name === api);
+}

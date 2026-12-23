@@ -2,9 +2,8 @@
 // 設計: ARC-layers, ARC-pages
 import type { ReactNode } from "react";
 
-import { baseName } from "@/domain/files";
+import { baseName, breadcrumb } from "@/domain/files";
 import {
-  breadcrumb,
   SHARE_FRAME,
   SHARE_SIZE,
   type ShareCard,

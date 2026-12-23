@@ -1,5 +1,11 @@
 // 設計: DAT-careers, DAT-sandboxes, DAT-profile, ARC-guards
-import { toDay, toYearMonth, type YearMonth } from "@/domain/year-month";
+import {
+  type Period,
+  toDay,
+  toMonthIndex,
+  toYearMonth,
+  type YearMonth,
+} from "@/domain/year-month";
 
 /**
  * microCMS から届いた1件か、カスタムフィールド1つ。
@@ -92,4 +98,18 @@ export function mustHave(where: string) {
     }
     return value;
   };
+}
+
+/**
+ * `start` と `end` の期間。終わりが始まりより前なら、決まった形でないものとして投げる。
+ * そのまま通すと、年数を数えるときに、その1件だけが黙って抜けるため
+ * @param where どのデータか。`mustHave` と同じ
+ */
+export function period(where: string, content: Content): Period {
+  const start = mustHave(where)("start", yearMonth(content["start"]));
+  const end = yearMonth(content["end"]);
+  if (end && toMonthIndex(end) < toMonthIndex(start)) {
+    throw new Error(`microCMS の ${where} の end が、start より前です`);
+  }
+  return { start, end };
 }

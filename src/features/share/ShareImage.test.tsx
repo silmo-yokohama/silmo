@@ -1,6 +1,6 @@
 // 仕様: SCR-common
 // 設計: ARC-pages
-import { renderToStaticMarkup } from "react-dom/server";
+import { isValidElement, type ReactNode } from "react";
 import { expect, test } from "vitest";
 
 import { cardText, type ShareCard } from "@/domain/share";
@@ -23,13 +23,22 @@ const CARDS: Record<string, ShareCard> = {
   },
 };
 
+/** 描いた部品の木をたどって、出る文字だけを集める */
+function textOf(node: ReactNode): string {
+  if (Array.isArray(node)) return node.map(textOf).join("");
+  if (typeof node === "string" || typeof node === "number") return `${node}`;
+  if (!isValidElement<{ children?: ReactNode }>(node)) return "";
+  const { type, props } = node;
+  return typeof type === "function"
+    ? textOf((type as (props: object) => ReactNode)(props))
+    : textOf(props.children);
+}
+
 test.each(Object.entries(CARDS))(
   "%s に描く文字は、全部フォントに頼む。文字の欠けた画像にしないため",
   (_name, card) => {
-    const drawn = renderToStaticMarkup(<ShareImage card={card} />).replace(
-      /<[^>]+>/g,
-      "",
-    );
+    const drawn = textOf(<ShareImage card={card} />);
+    expect(drawn).toContain(card.heading.text);
     const asked = cardText(card);
     expect([...drawn].filter((letter) => !asked.includes(letter))).toEqual([]);
   },

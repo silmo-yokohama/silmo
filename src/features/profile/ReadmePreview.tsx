@@ -10,7 +10,7 @@ import {
   README_HINT,
   type readmeContent,
 } from "@/domain/documents";
-import { README, toPath } from "@/domain/files";
+import { FILES, README, toPath } from "@/domain/files";
 import { AVATAR, type Profile } from "@/domain/profile";
 
 import { CATEGORY_LABELS } from "./category-labels";
@@ -50,7 +50,7 @@ export function ReadmePreview(props: Props) {
                 {label}
               </TextLink>
             ))}
-            <TextLink href={toPath("CONTACT.md")}>お問い合わせ</TextLink>
+            <TextLink href={toPath(FILES.contact)}>お問い合わせ</TextLink>
           </p>
         </div>
       </div>
@@ -76,8 +76,8 @@ export function ReadmePreview(props: Props) {
           />
           <p>
             段階と経験年数は{" "}
-            <TextLink href={toPath("skills.yml")} className="underline">
-              skills.yml
+            <TextLink href={toPath(FILES.skills)} className="underline">
+              {FILES.skills}
             </TextLink>{" "}
             にあります。
           </p>
@@ -89,9 +89,7 @@ export function ReadmePreview(props: Props) {
           <h2>最近の仕事</h2>
           {recentWorks}
           <p>
-            <TextLink href={toPath("works/README.md")}>
-              業務経歴を全部見る
-            </TextLink>
+            <TextLink href={toPath(FILES.works)}>業務経歴を全部見る</TextLink>
           </p>
         </>
       )}

@@ -2,12 +2,16 @@
 import { describe, expect, test } from "vitest";
 
 import {
+  breadcrumb,
   findByPath,
   languageOf,
   listFiles,
+  projectFile,
+  toEntry,
   toHref,
   toPath,
   toTree,
+  workFile,
 } from "./files";
 
 const files = listFiles(
@@ -51,6 +55,33 @@ describe("ファイルの道筋と住所", () => {
   test("違うファイルの住所は重ならない", () => {
     expect(new Set(files.map(({ path }) => path)).size).toBe(files.length);
   });
+});
+
+describe("1件ずつのファイル", () => {
+  test("道筋から、どの1件かが分かる", () => {
+    expect(toEntry(workFile("aB-c"))).toEqual({ folder: "works", id: "aB-c" });
+    expect(toEntry(projectFile("app"))).toEqual({
+      folder: "projects",
+      id: "app",
+    });
+  });
+
+  test.each([
+    "README.md",
+    "works/README.md",
+    "works/.md",
+    "works/a.yml",
+    "works/a/b.md",
+    "works",
+    "blogs/a.md",
+    "",
+  ])("%j は、1件のファイルではない", (file) => {
+    expect(toEntry(file)).toBeUndefined();
+  });
+});
+
+test("本文の上に出す道筋は、サイトの名前から始める", () => {
+  expect(breadcrumb("works/a.md")).toBe("silmo › works › a.md");
 });
 
 describe("ツリー", () => {

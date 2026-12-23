@@ -4,7 +4,7 @@ import { expect, test, vi } from "vitest";
 
 import type { Content } from "./fields";
 import { readList } from "./microcms";
-import { getWorks } from "./works";
+import { getWork, getWorks } from "./works";
 
 vi.mock(import("./microcms"), async (original) => ({
   ...(await original()),
@@ -92,4 +92,10 @@ test("始まりの新しい順に並べ替える", async () => {
     CAREER,
   );
   expect(works.map(({ id }) => id)).toEqual(["ec-renewal", "old"]);
+});
+
+test("ID で1件だけ読む。ない ID なら、見つからない", async () => {
+  vi.mocked(readList).mockResolvedValue([CAREER]);
+  expect((await getWork("ec-renewal"))?.id).toBe("ec-renewal");
+  expect(await getWork("nothing")).toBeUndefined();
 });

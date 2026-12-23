@@ -4,10 +4,10 @@ import { changeLines, type Release } from "./changelog";
 import {
   countMonths,
   formatYears,
+  groupSkillsWithUsage,
   type SkillUsage,
-  withUsage,
 } from "./experience";
-import { projectFile, workFile } from "./files";
+import { FILES, projectFile, workFile } from "./files";
 import {
   AVATAR,
   groupSkills,
@@ -127,7 +127,7 @@ export function skillsSource(
   return join([
     [
       "# experience と last_used は、works/ の期間から数えています",
-      ...groupSkills(withUsage(skills, works, now)).flatMap((group) => [
+      ...groupSkillsWithUsage(skills, works, now).flatMap((group) => [
         `${group.category}:`,
         ...group.skills.flatMap(skillLines),
       ]),
@@ -183,10 +183,10 @@ export function readmeContent(
 
 /** 自己紹介の「このサイトの歩き方」 */
 export const README_GUIDE = [
-  { file: "works/README.md", note: "業務経歴" },
-  { file: "projects/README.md", note: "個人開発" },
-  { file: "skills.yml", note: "スキルと経験年数" },
-  { file: "learning.md", note: "学習の記録" },
+  { file: FILES.works, note: "業務経歴" },
+  { file: FILES.projects, note: "個人開発" },
+  { file: FILES.skills, note: "スキルと経験年数" },
+  { file: FILES.learning, note: "学習の記録" },
 ] as const;
 
 export const README_HINT =
@@ -209,7 +209,7 @@ export function readmeSource(
     `**${profile.fullName}（${profile.handle}）** / ${profile.title}`,
     [
       ...profile.links.map(({ label, url }) => `- ${label}: [${url}](${url})`),
-      "- [お問い合わせ](CONTACT.md)",
+      `- [お問い合わせ](${FILES.contact})`,
     ],
     profile.bio,
     profile.aside,
@@ -221,14 +221,14 @@ export function readmeSource(
             (group) =>
               `- ${group.category}: ${group.skills.map(({ name }) => name).join(", ")}`,
           ),
-          "段階と経験年数は [skills.yml](skills.yml) にあります。",
+          `段階と経験年数は [${FILES.skills}](${FILES.skills}) にあります。`,
         ]
       : []),
     ...(recentWorks.length > 0
       ? [
           "## 最近の仕事",
           recentWorks.map(workRow),
-          "[業務経歴を全部見る](works/README.md)",
+          `[業務経歴を全部見る](${FILES.works})`,
         ]
       : []),
     ...(profile.hobbies.length > 0

@@ -4,13 +4,14 @@ import { formatDateTime } from "../date-time";
 import { countMonths } from "../experience";
 import {
   baseName,
+  FILES,
   projectFile,
   README,
   type SiteFile,
   toTree,
   workFile,
 } from "../files";
-import { SITE_URL } from "../site";
+import { SITE_HOST, SITE_URL } from "../site";
 import { formatPeriod, toYearMonth } from "../year-month";
 import { welcome } from "./boot";
 import { closest } from "./input";
@@ -176,7 +177,7 @@ function osRelease({ data: { build } }: CommandContext): Result {
     lines: [
       'NAME="silmo"',
       `VERSION="${build.version}"`,
-      `PRETTY_NAME="silmo.jp ${build.version}"`,
+      `PRETTY_NAME="${SITE_HOST} ${build.version}"`,
       `BUILD_ID="${build.commit}"`,
       `DEPLOYED_AT="${formatDateTime(build.deployedAt)}"`,
       `HOME_URL="${SITE_URL}"`,
@@ -200,7 +201,7 @@ function cat(context: CommandContext, arg?: string): Result {
 }
 
 function uname({ data: { build } }: CommandContext, arg?: string): Result {
-  const all = `silmo silmo.jp ${build.version} #${build.commit} ${formatDateTime(build.deployedAt)}`;
+  const all = `silmo ${SITE_HOST} ${build.version} #${build.commit} ${formatDateTime(build.deployedAt)}`;
   return { lines: [text(arg === "-a" ? all : "silmo")] };
 }
 
@@ -264,10 +265,10 @@ const CONTAINER_COMMANDS = new Map<string, Run>([
   ],
   ["works", (context, [key]) => works(context, key)],
   ["projects", (context, [key]) => projects(context, key)],
-  ["skills", open("skills.yml")],
-  ["learning", open("learning.md")],
-  ["contact", open("CONTACT.md")],
-  ["mail", open("CONTACT.md")],
+  ["skills", open(FILES.skills)],
+  ["learning", open(FILES.learning)],
+  ["contact", open(FILES.contact)],
+  ["mail", open(FILES.contact)],
   ["ls", ls],
   ["code", (context, [file]) => code(context, file)],
   ["cat", (context, [file]) => cat(context, file)],

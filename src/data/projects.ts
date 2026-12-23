@@ -9,9 +9,9 @@ import {
   group,
   mustHave,
   oneOf,
+  period,
   text,
   webUrl,
-  yearMonth,
 } from "./fields";
 import { readList } from "./microcms";
 
@@ -29,16 +29,14 @@ const FIELDS = [
 
 function toProject(content: Content): Project {
   const id = mustHave("sandboxes")("id", text(content["id"]));
-  const must = mustHave(`sandboxes/${id}`);
+  const where = `sandboxes/${id}`;
+  const must = mustHave(where);
   const links = group(content["links"]);
   return {
     id,
     name: must("name", text(content["name"])),
     status: must("status", oneOf(PROJECT_STATUSES, choice(content["status"]))),
-    period: {
-      start: must("start", yearMonth(content["start"])),
-      end: yearMonth(content["end"]),
-    },
+    period: period(where, content),
     summary: must("summary", text(content["summary"])),
     stack: must("stack", choices(content["stack"])),
     purpose: must("purpose", choice(content["purpose"])),
@@ -54,3 +52,7 @@ export async function getProjects(): Promise<Project[]> {
   });
   return contents.map(toProject);
 }
+
+/** 個人開発を1件だけ読む。なければ `undefined` */
+export const getProject = async (id: string): Promise<Project | undefined> =>
+  (await getProjects()).find((project) => project.id === id);

@@ -2,23 +2,11 @@
 // 設計: ARC-api
 import { revalidateTag } from "next/cache";
 
-import { CONTENT_APIS } from "@/data/microcms";
-import { isSignedByMicrocms } from "@/domain/webhook";
+import { CONTACT_API, CONTENT_APIS } from "@/data/microcms";
+import { changedApi, isSignedByMicrocms } from "@/domain/webhook";
 
 const reply = (status: number, message: string) =>
   Response.json({ message }, { status });
-
-/** 本文から、中身の変わった API の名前を取り出す。読めなければ `undefined` */
-function changedApi(body: Buffer): unknown {
-  try {
-    const payload: unknown = JSON.parse(body.toString());
-    return payload !== null && typeof payload === "object" && "api" in payload
-      ? payload.api
-      : undefined;
-  } catch {
-    return undefined;
-  }
-}
 
 /** microCMS が、中身の変わったことを知らせてくる口 */
 export async function POST(request: Request): Promise<Response> {
@@ -34,14 +22,13 @@ export async function POST(request: Request): Promise<Response> {
     return reply(401, "署名が合いません");
   }
 
-  const api = changedApi(body);
-  if (api === "contacts") {
+  const api = changedApi(body, [...CONTENT_APIS, CONTACT_API]);
+  if (api === CONTACT_API) {
     return reply(200, "問い合わせはサイトに出さないので、そのままにしました");
   }
-  const tag = CONTENT_APIS.find((name) => name === api);
-  if (!tag) return reply(400, "知らないAPIの名前です");
+  if (!api) return reply(400, "知らないAPIの名前です");
 
   // 控えはすぐに捨てず、「古い」と印を付けるだけにする。捨てると、読み直しに失敗したときに出せるものがなくなるため
-  revalidateTag(tag, "max");
-  return reply(200, `${tag}の表示を新しくしました`);
+  revalidateTag(api, "max");
+  return reply(200, `${api}の表示を新しくしました`);
 }

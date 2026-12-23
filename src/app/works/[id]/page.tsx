@@ -1,7 +1,7 @@
 // 仕様: SCR-work
 import type { Metadata } from "next";
 
-import { getWorks } from "@/data/works";
+import { getWork, getWorks } from "@/data/works";
 import { toPath, workFile } from "@/domain/files";
 import { WorkPreview } from "@/features/works/WorkPreview";
 
@@ -14,10 +14,7 @@ type Props = PageProps<"/works/[id]">;
 export const generateStaticParams = async () =>
   (await getWorks()).map(({ id }) => ({ id }));
 
-async function findWork({ params }: Props) {
-  const { id } = await params;
-  return (await getWorks()).find((work) => work.id === id);
-}
+const findWork = async ({ params }: Props) => getWork((await params).id);
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const work = await findWork(props);

@@ -1,5 +1,5 @@
 // 仕様: SCR-skills, SCR-readme
-import type { Skill } from "./profile";
+import { groupSkills, type Skill, type SkillGroup } from "./profile";
 import type { Work } from "./work";
 import { type Period, toMonthIndex, type YearMonth } from "./year-month";
 
@@ -64,3 +64,11 @@ export function withUsage(
     ...countUsage(skill, works, now),
   }));
 }
+
+/** スキルの一覧。経験を足して、分類ごとにまとめる。画面とソースの両方を、ここから作る */
+export const groupSkillsWithUsage = (
+  skills: readonly Skill[],
+  works: readonly Work[],
+  now: YearMonth,
+): SkillGroup<Skill & SkillUsage>[] =>
+  groupSkills(withUsage(skills, works, now));

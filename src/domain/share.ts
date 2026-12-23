@@ -1,8 +1,8 @@
 // 仕様: SCR-common
-import { projectFile, README, workFile } from "./files";
+import { BADGES, breadcrumb, projectFile, README, workFile } from "./files";
 import type { Profile } from "./profile";
 import { formatProjectPeriod, type Project } from "./project";
-import { SITE_URL } from "./site";
+import { SITE_HOST } from "./site";
 import { LOGO } from "./terminal/lines";
 import { stackNames, type Work } from "./work";
 import { formatPeriod } from "./year-month";
@@ -45,14 +45,10 @@ const toStack = (names: readonly string[]) =>
 
 /** エディタの枠に描く文字 */
 export const SHARE_FRAME = {
-  badge: "MD",
+  badge: BADGES.markdown,
   branch: "main",
-  host: new URL(SITE_URL).host,
+  host: SITE_HOST,
 };
-
-/** 開いているファイルの道筋 */
-export const breadcrumb = (file: string) =>
-  ["silmo", ...file.split("/")].join(" › ");
 
 /** 画像に出る文字を、重なりなしで全部並べたもの。フォントを、この文字だけに絞って取る */
 export function cardText({ file, heading, facts }: ShareCard): string {

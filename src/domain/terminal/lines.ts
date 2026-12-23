@@ -1,6 +1,6 @@
 // 仕様: SCR-terminal
 // 設計: ARC-layers
-import type { Language, SiteFile } from "../files";
+import { FILES, type Language, type SiteFile } from "../files";
 import type { Profile } from "../profile";
 import type { Project } from "../project";
 import type { Work } from "../work";
@@ -103,12 +103,12 @@ export const COMMANDS: readonly {
   {
     name: "code",
     summary: "code {ファイル} で、タブに開く",
-    example: "code README.md",
+    example: `code ${FILES.readme}`,
   },
   {
     name: "cat",
     summary: "cat {ファイル} で、ここに中身を出す",
-    example: "cat skills.yml",
+    example: `cat ${FILES.skills}`,
   },
   { name: "history", summary: "打ったコマンドの一覧" },
   { name: "clear", summary: "画面をきれいにする" },
