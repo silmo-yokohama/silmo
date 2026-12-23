@@ -24,9 +24,10 @@ describe("security.txt", () => {
 describe("humans.txt", () => {
   const text = humansTxt("handle", BUILT_AT);
 
-  test("作った人、サイト、使っている技術、最後に公開した日がある", () => {
+  test("作った人、サイトとリポジトリの住所、使っている技術がある", () => {
     expect(text).toContain("Developer: handle\n");
     expect(text).toContain("URL: https://silmo.jp\n");
+    expect(text).toContain("Source: https://github.com/silmo-yokohama/silmo\n");
     expect(text).toMatch(/^Built with: .*Next\.js/m);
   });
 

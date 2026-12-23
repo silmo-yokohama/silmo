@@ -106,8 +106,9 @@ test("囲んだ数字の絵文字は、数字だけを残す", () => {
   expect(workCard({ ...work, title: "題1️⃣" }).heading.text).toBe("題1");
 });
 
-test("商標などの記号は、絵文字ではないので残す", () => {
-  expect(workCard({ ...work, title: "題™" }).heading.text).toBe("題™");
+test("絵文字にもなる記号の ☎ と ↔ は外し、© ® ™ は残す", () => {
+  const card = workCard({ ...work, title: "題☎↔©®™" });
+  expect(card.heading.text).toBe("題©®™");
 });
 
 test("絵文字を外して中身がなくなった項目は、行ごと出さない", () => {
@@ -123,16 +124,24 @@ describe("題の文字の大きさ", () => {
       length / Math.floor(WIDTH / titleSize("あ".repeat(length), WIDTH)),
     );
 
-  test.each([1, 15, 16, 18, 21])(
-    "%i文字は、1行に入る長さなので1行にする",
-    (length) => {
-      expect(lines(length)).toBe(1);
-    },
-  );
+  test.each([
+    [1, 1],
+    [15, 1],
+    [16, 1],
+    [21, 1],
+    [22, 2],
+    [36, 2],
+    [41, 2],
+    [63, 3],
+  ])("%i文字の題は、%i行に収める", (length, expected) => {
+    expect(lines(length)).toBe(expected);
+  });
 
-  test.each([22, 32, 33, 63])("%i文字は、3行までに収める", (length) => {
-    expect(lines(length)).toBeGreaterThan(1);
-    expect(lines(length)).toBeLessThanOrEqual(3);
+  test("英数字は幅が狭いので、文字の数が多くても、1行に入るなら1行にする", () => {
+    const title = "見本システムのLaravelからGoへの移行";
+    expect(title).toHaveLength(22);
+    // 全角13文字と、幅がだいたい全角の0.6の英字9文字
+    expect(titleSize(title, WIDTH) * (13 + 9 * 0.6)).toBeLessThanOrEqual(WIDTH);
   });
 
   test("短い題も、決めた大きさより大きくしない", () => {

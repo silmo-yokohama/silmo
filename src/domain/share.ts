@@ -68,22 +68,34 @@ export function cardText({ file, heading, facts }: ShareCard): string {
 }
 
 /** 題の文字の大きさ（px）。小さい画面のカードでも読める範囲にする */
-const TITLE_SIZE = { max: 68, twoLines: 58, min: 48 };
-/** `twoLines` の大きさで、2行に入る文字の数 */
-const TWO_LINES_LENGTH = 32;
+const TITLE_SIZE = { max: 68, maxInTwoLines: 58, min: 48 };
+/** 英数字と半角の記号の幅。全角の文字を1とする。題のフォントの大文字に合わせて、少し広く見積もる */
+const HALF_WIDTH = 0.65;
+
+/** 題の幅の見積もり。全角の文字がいくつ分か */
+const countWidth = (text: string) =>
+  [...text].reduce(
+    (sum, letter) =>
+      sum + (/[\u0000-\u00FF\uFF61-\uFF9F]/.test(letter) ? HALF_WIDTH : 1),
+    0,
+  );
 
 /**
- * 題の文字の大きさ。1行に入るなら1行にして、最後の1文字だけが次の行に落ちないようにする。
- * 入らなければ、3行に収まるように小さくする
+ * 題の文字の大きさ。1行に入るなら1行に、入らなければ2行に収まる大きさにする。
+ * 最後の1文字だけが、次の行に落ちないようにするため。どちらにも入らなければ、いちばん小さくする
  * @param width 題を描く幅（px）
  */
 export function titleSize(title: string, width: number): number {
-  // 日本語の1文字の幅は、文字の大きさと同じ
-  const oneLine = Math.floor(width / title.length);
-  if (oneLine >= TITLE_SIZE.min) return Math.min(oneLine, TITLE_SIZE.max);
-  return title.length <= TWO_LINES_LENGTH
-    ? TITLE_SIZE.twoLines
-    : TITLE_SIZE.min;
+  const letters = countWidth(title);
+  const oneLine = width / letters;
+  if (oneLine >= TITLE_SIZE.min) {
+    return Math.floor(Math.min(oneLine, TITLE_SIZE.max));
+  }
+  // 行の頭に置けない記号などで、行の終わりが1文字分空くことがある
+  const twoLines = width / (letters / 2 + 1);
+  return Math.floor(
+    Math.max(Math.min(twoLines, TITLE_SIZE.maxInTwoLines), TITLE_SIZE.min),
+  );
 }
 
 /** 業務経歴と個人開発のほかのページが使う画像 */
