@@ -1,0 +1,13 @@
+/* 仕様: SCR-common */
+/* 本文のプレビュー。どのファイルにも共通の、見出しと段落 */
+@layer components {
+  .preview {
+    /* 1行が長くならないように、幅を絞る */
+    @apply max-w-[720px] px-5 pt-4.5 pb-12 text-sm leading-[1.75] md:mx-12 md:px-0 md:pt-5;
+    /* 長い住所や英単語で、横にはみ出さない */
+    overflow-wrap: anywhere;
+    & h1 {
+      @apply mb-3.5 border-b border-line pb-2 text-[24px] leading-snug font-semibold text-bright md:text-[28px];
+    }
+  }
+}

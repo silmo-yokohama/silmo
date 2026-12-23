@@ -7,7 +7,7 @@
 | 置き場所                     | このリポジトリでの中身                                                                                                                      |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | [specs/](specs/)             | 全体（overview）、画面とターミナル（screens/）、問い合わせと経歴の更新（flows）、microCMS から呼ばれる API（api）                           |
-| [design/](design/)           | つながりとページの作り（architecture）、microCMS と更新履歴のデータ（data）                                                                 |
+| [design/](design/)           | つながりとページの作り（architecture）、microCMS と更新履歴のデータ（data）、見た目を見比べるための画像（images/）                          |
 | [decisions/](decisions/)     | 決定記録。なぜそう決めたか                                                                                                                  |
 | [roadmap.md](roadmap.md)     | 作る順番、確かめること、未決のこと、ゴール、タスクと受け入れ条件、いつまでに何が要るか                                                      |
 | [development/](development/) | このリポジトリの進め方と版の決まり（workflow）、検査とテスト（quality）                                                                     |

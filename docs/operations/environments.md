@@ -24,6 +24,7 @@
 
 - 手元で動かすときは、`.env.local` に、同じ名前で書く。鍵を入れ替えたら、ここも書き直す
 - 鍵なしで動かすときは、`USE_SAMPLE_CONTENT=1` を付けると、架空の見本が出る（`USE_SAMPLE_CONTENT=1 npm run dev`）。Vercel には置かない
+- ステータスバーに出すコミットは、Vercel が自動で入れる環境変数（`VERCEL_GIT_COMMIT_SHA`）から取る。Vercel のプロジェクトの設定で自動の環境変数を切ると、コミットが `local` と出る
 - 問い合わせのボットの判定は、Vercel の OIDC のトークンを使う。Vercel のプロジェクトの設定で OIDC を切ると、問い合わせが全部断られる
 - データを消したいときは、持ち主が microCMS の管理画面で消す
 - microCMS の中身の控えは、月1回、Claude が取る。careers、sandboxes、profile を、非公開リポジトリ career-log に置く。問い合わせは、個人情報の置き場所を増やさないために取らない

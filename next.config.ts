@@ -6,6 +6,8 @@ import { redirects } from "./src/domain/redirects";
 import { securityHeaders } from "./src/domain/security-headers";
 
 const nextConfig: NextConfig = {
+  // ステータスバーに出すデプロイの日時。組み立てた時刻で代える
+  env: { BUILD_TIME: new Date().toISOString() },
   // `next dev` が AGENTS.md を書き足すのを止める。案内は、このリポジトリで書いたものだけにするため
   agentRules: false,
   // 使っている道具の名前を、応答で知らせない
