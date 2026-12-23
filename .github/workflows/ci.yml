@@ -1,0 +1,59 @@
+# 仕様: docs/development/quality.md#自動の検査
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # 文章の検査が、変えた文書を base と比べるため
+          fetch-depth: 0
+          # 取り込んだ部品から読まれないよう、トークンをディスクに残さない（DEP-05）
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      # 部品のインストールスクリプトを動かさない（DEP-03）
+      - run: npm ci --ignore-scripts
+      # 検査の並びは package.json の check が正本。ここに 1 つずつ書き写さない（QA-03）
+      - name: 検査
+        run: npm run check
+      # PR で変えた文書だけを見る（DOC-23）
+      - name: 文章
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: npx --no-install lint-text --base "$BASE_SHA"
+
+  secrets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # gitleaks は PR のコミットの一覧を読むので、PR を読む権限が要る
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: 秘密の混入
+        # GitHub 以外の作者の Action は、付け替えられるタグではなくコミットで固定する（DEP-04）
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

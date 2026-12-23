@@ -5,7 +5,7 @@
 | サービス                | プラン                    | 使いみち                                                                                  |
 | ----------------------- | ------------------------- | ----------------------------------------------------------------------------------------- |
 | Vercel                  | Hobby                     | サイトを載せる。問い合わせのボットの判定（BotID の Basic）。アクセス解析（Web Analytics） |
-| microCMS                | Hobby                     | 経歴データと問い合わせを置く。無料で作れる API は5個                                      |
+| microCMS                | Hobby                     | 経歴データと問い合わせを置く                                                              |
 | GitHub                  | Pro（月4.40ドル、税込み） | 公開リポジトリ silmo（サイト）、非公開リポジトリ career-log（詳しい活動記録）             |
 | microCMS のリモート MCP | なし                      | Claude が経歴データを読み書きする。claude.ai のカスタムコネクタとしてつなぐ               |
 | Google Fonts            | 無料                      | 画面の英数字のフォントと、共有用の画像の文字。どちらもサーバーが取る                      |
@@ -14,14 +14,15 @@
 
 ## 鍵と変数の置き場所
 
-| 名前                                                                      | 置き場所                                        | 何に使うか                                                                                                                        | 入れ替え方                                                     |
-| ------------------------------------------------------------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| サイト用の microCMS の API キー（`MICROCMS_API_KEY`）                     | Vercel の環境変数                               | careers、sandboxes、profile の取得と、contacts の作成だけ                                                                         | microCMS で作り直し、Vercel の値を替えて、もう一度デプロイする |
-| microCMS のサービスの名前（`MICROCMS_SERVICE_DOMAIN`）                    | Vercel の環境変数                               | microCMS の住所。秘密ではない                                                                                                     | サービスを変えたときだけ                                       |
-| Claude 用の microCMS の API キー                                          | claude.ai のカスタムコネクタ                    | careers、sandboxes、profile の取得、作成、更新（削除なし）。問い合わせには付けない。メディアやメンバーなどの管理の API も付けない | microCMS で作り直し、コネクタの値を替える                      |
-| microCMS の Webhook のシークレット（`MICROCMS_WEBHOOK_SECRET`）           | microCMS の Webhook の設定と、Vercel の環境変数 | API-revalidate の署名を確かめる                                                                                                   | microCMS と Vercel の値を同時に替えて、もう一度デプロイする    |
-| Microsoft Clarity のプロジェクトの ID（`NEXT_PUBLIC_CLARITY_PROJECT_ID`） | Vercel の環境変数                               | 画面の使われ方の記録。画面に出るので秘密ではない。消すと Clarity が止まる                                                         | プロジェクトを変えたときだけ                                   |
+| 名前                                                                      | 置き場所                                        | 何に使うか                                                                                                                        | 入れ替え方                                                              |
+| ------------------------------------------------------------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| サイト用の microCMS の API キー（`MICROCMS_API_KEY`）                     | Vercel の環境変数                               | careers、sandboxes、profile の取得と、contacts の作成だけ                                                                         | [サイト用のキー](runbook.md#サイト用の-microcms-の-api-キー)            |
+| microCMS のサービスの名前（`MICROCMS_SERVICE_DOMAIN`）                    | Vercel の環境変数                               | microCMS の住所。秘密ではない                                                                                                     | サービスを変えたときだけ                                                |
+| Claude 用の microCMS の API キー                                          | claude.ai のカスタムコネクタ                    | careers、sandboxes、profile の取得、作成、更新（削除なし）。問い合わせには付けない。メディアやメンバーなどの管理の API も付けない | [Claude 用のキー](runbook.md#claude-用の-microcms-の-api-キー)          |
+| microCMS の Webhook のシークレット（`MICROCMS_WEBHOOK_SECRET`）           | microCMS の Webhook の設定と、Vercel の環境変数 | API-revalidate の署名を確かめる                                                                                                   | [Webhook のシークレット](runbook.md#microcms-の-webhook-のシークレット) |
+| Microsoft Clarity のプロジェクトの ID（`NEXT_PUBLIC_CLARITY_PROJECT_ID`） | Vercel の環境変数                               | 画面の使われ方の記録。画面に出るので秘密ではない。消すと Clarity が止まる                                                         | プロジェクトを変えたときだけ                                            |
 
+- 手元で動かすときは、`.env.local` に、同じ名前で書く。鍵を入れ替えたら、ここも書き直す
 - 問い合わせのボットの判定は、Vercel の OIDC のトークンを使う。Vercel のプロジェクトの設定で OIDC を切ると、問い合わせが全部断られる
 - データを消したいときは、持ち主が microCMS の管理画面で消す
 - microCMS の中身の控えは、月1回、Claude が取る。careers、sandboxes、profile を、非公開リポジトリ career-log に置く。問い合わせは、個人情報の置き場所を増やさないために取らない

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Read(.env)",
+      "Read(.env.*)",
+      "Read(*.pem)",
+      "Read(*.key)",
+      "Read(*.p12)",
+      "Read(*.pfx)",
+      "Read(id_rsa)",
+      "Read(id_ed25519)",
+      "Bash(git push *--no-verify*)",
+      "Bash(vercel)",
+      "Bash(vercel *)",
+      "Bash(vc)",
+      "Bash(vc *)",
+      "Bash(npx vercel*)",
+      "Bash(npx --yes vercel*)",
+      "Bash(npx -y vercel*)",
+      "Bash(curl *api.vercel.com*)",
+      "Bash(curl *.microcms.io/api/*)",
+      "Bash(curl *microcms-management.io*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-production.mjs\" || exit 2"
+          }
+        ]
+      }
+    ]
+  }
+}

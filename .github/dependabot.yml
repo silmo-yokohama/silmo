@@ -1,0 +1,32 @@
+# 仕様: docs/development/workflow.md#部品の更新
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      timezone: Asia/Tokyo
+    # 出たばかりの版は乗っ取りに気づかれていないことがあるので、7 日待ってから PR を出す（DEP-01）
+    cooldown:
+      default-days: 7
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # 文章の検査の部品は、dev-guideline が決めた版に合わせる。dev-guideline の版（SHA）を上げる PR で一緒に上げる
+      - dependency-name: "textlint*"
+      # 止めている理由と戻す条件は、進め方の文書の「大きい版上げを止めている部品」にある（FLOW-13）
+      - dependency-name: eslint
+        versions: [">=10"]
+      - dependency-name: typescript
+        versions: [">=6.1"]
+      - dependency-name: "@types/node"
+        versions: [">=25"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      timezone: Asia/Tokyo
+    cooldown:
+      default-days: 7

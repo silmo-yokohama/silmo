@@ -1,0 +1,165 @@
+// 仕様: docs/development/quality.md#作業する-ai-の権限
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+
+import { describe, expect, test } from "vitest";
+
+import settings from "../settings.json";
+import { refusal } from "./guard-production.mjs";
+
+const blocked = (tool_name: string, tool_input: object = {}) =>
+  refusal({ tool_name, tool_input }) !== null;
+
+describe("microCMS", () => {
+  test.each(["careers", "sandboxes", "profile"])(
+    "%s は、読むことも、足すことも、直すこともできる",
+    (endpoint) => {
+      for (const tool of [
+        "get_list",
+        "get_content",
+        "create_content_draft",
+        "create_content_published",
+        "update_content",
+        "patch_content",
+      ]) {
+        expect(blocked(`mcp__microCMS__microcms_${tool}`, { endpoint })).toBe(
+          false,
+        );
+      }
+    },
+  );
+
+  test.each([
+    "contacts",
+    "Contacts",
+    " contacts",
+    "/contacts",
+    "careers/../contacts",
+    "%63ontacts",
+    "blogs",
+    ["contacts"],
+    undefined,
+  ])("API の名前が %j なら、読むことも止める", (endpoint) => {
+    expect(blocked("mcp__microCMS__microcms_get_list", { endpoint })).toBe(
+      true,
+    );
+  });
+
+  test.each([
+    "delete_content",
+    "delete_media",
+    "patch_content_status",
+    "update_content_reservation",
+    "create_api",
+    "update_api",
+    "update_member_roles",
+    "get_members",
+    "upload_media",
+  ])("%s は、触ってよい API を指していても止める", (tool) => {
+    expect(
+      blocked(`mcp__microCMS__microcms_${tool}`, { endpoint: "careers" }),
+    ).toBe(true);
+  });
+
+  test("知らない名前の道具は、触ってよい API を指していても止める", () => {
+    for (const tool of ["get_list", "delete_content", "microcms_get_all"]) {
+      expect(blocked(`mcp__microCMS__${tool}`, { endpoint: "careers" })).toBe(
+        true,
+      );
+    }
+  });
+
+  test("API の一覧は読める", () => {
+    expect(blocked("mcp__microCMS__microcms_get_api_list")).toBe(false);
+  });
+});
+
+describe("Vercel", () => {
+  // コネクタの名前は、つなぎ方で変わる
+  const servers = ["Vercel", "claude_ai_Vercel", "plugin_vercel_vercel"];
+
+  test.each(servers)("%s で、公開の状態と記録を読める", (server) => {
+    for (const tool of [
+      "list_deployments",
+      "get_deployment",
+      "get_runtime_logs",
+      "get_project",
+      "search_vercel_documentation",
+      "web_fetch_vercel_url",
+    ]) {
+      expect(blocked(`mcp__${server}__${tool}`)).toBe(false);
+    }
+  });
+
+  test.each(servers)("%s で、デプロイと設定の変更はできない", (server) => {
+    for (const tool of [
+      "create_deployment",
+      "deploy_to_vercel",
+      "request_promote",
+      "request_rollback",
+      "update_project",
+      "delete_sandbox",
+      "get_or_create_drive",
+      "import-claude-design-from-url",
+      "revoke_kms_signing_key",
+    ]) {
+      expect(blocked(`mcp__${server}__${tool}`)).toBe(true);
+    }
+  });
+
+  test.each(servers)("%s で、環境変数とトークンの値は読めない", (server) => {
+    for (const tool of [
+      "get_project_env",
+      "get_shared_env_var",
+      "filter_project_envs",
+      "list_global_config_tokens",
+      "list_feature_flag_sdk_keys",
+      "get_access_to_vercel_url",
+    ]) {
+      expect(blocked(`mcp__${server}__${tool}`)).toBe(true);
+    }
+  });
+});
+
+test("ほかのコネクタには関わらない", () => {
+  expect(blocked("mcp__Google_Drive__delete_file")).toBe(false);
+});
+
+describe("設定に書いたコマンド", () => {
+  /** settings.json のコマンドを、Claude Code と同じように動かす。終わりの番号が 2 なら、呼び出しが止まる */
+  const run = (input: string) =>
+    spawnSync(
+      "sh",
+      ["-c", settings.hooks.PreToolUse[0]?.hooks[0]?.command ?? ""],
+      {
+        input,
+        encoding: "utf8",
+        env: {
+          ...process.env,
+          CLAUDE_PROJECT_DIR: fileURLToPath(new URL("../..", import.meta.url)),
+        },
+      },
+    );
+
+  test("止める呼び出しは、理由を出して 2 で終わる", () => {
+    const { status, stderr } = run(
+      '{"tool_name":"mcp__microCMS__microcms_get_list","tool_input":{"endpoint":"contacts"}}',
+    );
+    expect(status).toBe(2);
+    expect(stderr).toContain("問い合わせ");
+  });
+
+  test("通す呼び出しは、0 で終わる", () => {
+    const { status } = run(
+      '{"tool_name":"mcp__microCMS__microcms_get_list","tool_input":{"endpoint":"careers"}}',
+    );
+    expect(status).toBe(0);
+  });
+
+  test.each(["", "null", "{}"])(
+    "渡されたものが %j で確かめられないときは、通さずに止める",
+    (input) => {
+      expect(run(input).status).toBe(2);
+    },
+  );
+});
