@@ -7,6 +7,7 @@ import {
   type SkillUsage,
   withUsage,
 } from "./experience";
+import { projectFile, workFile } from "./files";
 import {
   AVATAR,
   groupSkills,
@@ -22,6 +23,11 @@ import { formatPeriod, type Period, type YearMonth } from "./year-month";
 
 /** 一覧と学習の記録が1件もないときに出す1行 */
 export const EMPTY_NOTE = "まだ登録がありません。";
+
+/** 一覧と学習の記録の、見出しの下の1行 */
+export const WORKS_INTRO = "業務経歴。新しい順に並べています。";
+export const PROJECTS_INTRO = "個人開発。新しい順に並べています。";
+export const LEARNING_INTRO = "学んだことの記録。新しい順に並べています。";
 
 /** 段落や見出しを、空の行で区切ってつなぐ。中身のないものは、区切りごと出さない */
 function join(blocks: readonly (string | readonly string[] | undefined)[]) {
@@ -64,14 +70,12 @@ export function workSource(work: Work): string {
 }
 
 const workRow = ({ id, title, period, role }: Work) =>
-  `- [${title}](works/${id}.md) ${formatPeriod(period)} / ${role}`;
+  `- [${title}](${workFile(id)}) ${formatPeriod(period)} / ${role}`;
 
 export function worksSource(works: readonly Work[]): string {
   return join([
     "# works",
-    works.length > 0
-      ? ["業務経歴。新しい順に並べています。", "", ...works.map(workRow)]
-      : EMPTY_NOTE,
+    works.length > 0 ? [WORKS_INTRO, "", ...works.map(workRow)] : EMPTY_NOTE,
   ]);
 }
 
@@ -95,13 +99,13 @@ export function projectSource(project: Project): string {
 }
 
 const projectRow = ({ id, name, status, stack }: Project) =>
-  `- [${name}](projects/${id}.md) ${status} / ${stack.join(", ")}`;
+  `- [${name}](${projectFile(id)}) ${status} / ${stack.join(", ")}`;
 
 export function projectsSource(projects: readonly Project[]): string {
   return join([
     "# projects",
     projects.length > 0
-      ? ["個人開発。新しい順に並べています。", "", ...projects.map(projectRow)]
+      ? [PROJECTS_INTRO, "", ...projects.map(projectRow)]
       : EMPTY_NOTE,
   ]);
 }
@@ -134,9 +138,7 @@ export function skillsSource(
 export function learningSource(items: readonly LearningItem[]): string {
   return join([
     "# learning",
-    items.length > 0
-      ? "学んだことの記録。新しい順に並べています。"
-      : EMPTY_NOTE,
+    items.length > 0 ? LEARNING_INTRO : EMPTY_NOTE,
     ...sortLearning(items).flatMap((item) => [
       `## ${item.date} ${item.topic}`,
       [

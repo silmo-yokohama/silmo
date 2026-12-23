@@ -5,6 +5,9 @@
 export const SKILL_CATEGORIES = ["frontend", "backend", "ai", "tools"] as const;
 export type SkillCategory = (typeof SKILL_CATEGORIES)[number];
 
+/** いちばん高い段階 */
+export const MAX_LEVEL = 5;
+
 export type Skill = {
   name: string;
   category: SkillCategory;
@@ -50,10 +53,13 @@ export type Profile = {
 /** 似顔絵の住所 */
 export const AVATAR = "/images/avatar.png";
 
+/** 分類1つ分のスキル */
+export type SkillGroup<T> = { category: SkillCategory; skills: T[] };
+
 /** スキルを分類ごとにまとめる。分類の中は、渡した順のまま */
 export function groupSkills<T extends Pick<Skill, "category">>(
   skills: readonly T[],
-): { category: SkillCategory; skills: T[] }[] {
+): SkillGroup<T>[] {
   return SKILL_CATEGORIES.map((category) => ({
     category,
     skills: skills.filter((skill) => skill.category === category),

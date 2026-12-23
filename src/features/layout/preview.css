@@ -1,13 +1,35 @@
 /* 仕様: SCR-common */
-/* 本文のプレビュー。どのファイルにも共通の、見出しと段落 */
+/* 本文のプレビュー。どのファイルにも共通の、見出し、段落、リンク */
 @layer components {
   .preview {
     /* 1行が長くならないように、幅を絞る */
     @apply max-w-[720px] px-5 pt-4.5 pb-12 text-sm leading-[1.75] md:mx-12 md:px-0 md:pt-5;
     /* 長い住所や英単語で、横にはみ出さない */
     overflow-wrap: anywhere;
-    & h1 {
-      @apply mb-3.5 border-b border-line pb-2 text-[24px] leading-snug font-semibold text-bright md:text-[28px];
+    /* 文字の大きさは rem で書く。ブラウザの標準の文字を大きくしている人にも、見出しと本文の差が残る */
+    /* 部品の側で直せるように、:where で強さを上げずに書く */
+    & :where(h1, h2) {
+      @apply border-b border-line font-semibold text-bright;
+    }
+    & :where(h1) {
+      @apply mb-3.5 pb-2 text-[1.5rem] leading-snug md:text-[1.75rem];
+    }
+    & :where(h2) {
+      @apply mt-6 mb-2.5 pb-1.5 text-[1.0625rem] leading-snug md:text-[1.1875rem];
+    }
+    & :where(p) {
+      /* microCMS の文の改行を、そのまま出す */
+      @apply whitespace-pre-line;
+    }
+    & > :where(p),
+    & :where(section > p) {
+      @apply my-3;
+    }
+    & :where(a:not(.chip-button)) {
+      @apply text-link hover:underline;
+    }
+    & :where(blockquote) {
+      @apply my-6 border-l-4 border-line-strong pl-4 text-muted;
     }
   }
 }

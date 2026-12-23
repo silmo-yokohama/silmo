@@ -1,0 +1,9 @@
+/* 仕様: 全体 */
+@layer components {
+  .chips {
+    @apply flex flex-wrap gap-1.5;
+    & > li {
+      @apply rounded border border-line-strong bg-field px-2 font-code text-xs leading-6;
+    }
+  }
+}

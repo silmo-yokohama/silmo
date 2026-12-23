@@ -1,0 +1,35 @@
+/* 仕様: 全体 */
+@layer components {
+  .entry-list {
+    @apply my-4 divide-y divide-line border-y border-line;
+    & > li {
+      /* 横に並べる幅がなければ、題を次の行に送る */
+      @apply relative flex flex-wrap gap-x-4 px-1 py-3 hover:bg-hover;
+      & > :first-child {
+        @apply w-[10.5rem];
+      }
+      & > :last-child {
+        @apply min-w-0 flex-[1_1_20rem];
+      }
+    }
+    & .chips {
+      @apply mt-1.5;
+    }
+  }
+  /* 押せる所を、題だけでなく1件の全体に広げる */
+  .entry-link::after {
+    @apply absolute inset-0 content-[""];
+  }
+  .entry-head {
+    @apply mb-5 space-y-1.5;
+    & h1 {
+      @apply mb-1.5 border-0 pb-0;
+    }
+  }
+  .entry-meta {
+    @apply font-code text-xs leading-6 text-muted;
+  }
+  .entry-sub {
+    @apply text-[0.8125rem] leading-normal text-muted;
+  }
+}

@@ -9,6 +9,11 @@ export type SiteFile = { file: string; path: string; label: string };
 /** トップのファイル。タブを全部閉じたときも、ここへ戻る */
 export const README = "README.md";
 
+/** 業務経歴1件のファイル */
+export const workFile = (id: string) => `works/${id}.md`;
+/** 個人開発1件のファイル */
+export const projectFile = (id: string) => `projects/${id}.md`;
+
 /** ファイルの道筋から住所を作る。`.md` だけ外し、フォルダの README.md はフォルダの住所にする */
 export function toPath(file: string): string {
   if (file === README) return "/";
@@ -51,9 +56,9 @@ export function listFiles(
     page(README, "自己紹介"),
     page("CONTACT.md", "お問い合わせ"),
     page("works/README.md", "業務経歴の一覧"),
-    ...works.map(({ id, title }) => page(`works/${id}.md`, title)),
+    ...works.map(({ id, title }) => page(workFile(id), title)),
     page("projects/README.md", "個人開発の一覧"),
-    ...projects.map(({ id, name }) => page(`projects/${id}.md`, name)),
+    ...projects.map(({ id, name }) => page(projectFile(id), name)),
     page("skills.yml", "スキル"),
     page("learning.md", "学習の記録"),
     page("PRIVACY.md", "プライバシーポリシー"),

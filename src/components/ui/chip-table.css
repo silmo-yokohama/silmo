@@ -1,0 +1,12 @@
+/* 仕様: 全体 */
+@layer components {
+  .chip-table {
+    @apply my-4 divide-y divide-line border-y border-line;
+    & > div {
+      @apply grid grid-cols-[6.5rem_1fr] gap-3 py-2;
+    }
+    & dt {
+      @apply text-[0.8125rem] leading-6 text-muted;
+    }
+  }
+}

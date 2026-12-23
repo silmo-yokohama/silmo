@@ -16,7 +16,7 @@ import {
 import { Icon } from "@/components/ui/Icon";
 import { formatDateTime } from "@/domain/date-time";
 import { findByPath, languageOf, toPath } from "@/domain/files";
-import { opensInFrame } from "@/domain/link-press";
+import { howToOpen } from "@/domain/link-press";
 import { addTab, closeTab, openTab, type Change } from "@/domain/tabs";
 import type { TerminalData } from "@/domain/terminal/lines";
 
@@ -31,7 +31,7 @@ import { useMenu } from "./useMenu";
 import { useScrollPosition } from "./useScrollPosition";
 import { ViewModeContext, type ViewMode } from "./view-mode";
 
-/** ない住所を開いたときに、ファイルの名前の代わりに出すもの。先に作っておく404の画面では、開いた住所が分からない */
+/** ない住所を開いたときに、ファイルの名前の代わりに出すもの。ファイルがないので、住所をファイルの名前のようには見せない */
 const MISSING = "見つからないファイル";
 
 const TERMINAL_ID = "terminal";
@@ -117,11 +117,16 @@ export function EditorFrame({ data, links, children }: Props) {
   const openLink = (event: MouseEvent) => {
     const pressed = event.target;
     const link = pressed instanceof Element ? pressed.closest("a") : null;
-    if (!link || !opensInFrame(event, link, window.location.origin)) return;
+    if (!link) return;
     const item = findByPath(files, link.pathname);
-    if (!item) return;
+    const how = howToOpen(event, link, {
+      origin: window.location.origin,
+      listed: item !== undefined,
+    });
+    if (how === "browser") return;
     event.preventDefault();
-    openFile(item.file);
+    if (item) openFile(item.file);
+    else window.location.assign(link.href);
   };
 
   return (

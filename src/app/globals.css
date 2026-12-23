@@ -2,11 +2,17 @@
 @import "tailwindcss" source("../");
 @import "./colors.css";
 @import "../components/ui/chip-button.css";
+@import "../components/ui/chip-table.css";
+@import "../components/ui/chips.css";
 @import "../components/ui/code/code.css";
+@import "../components/ui/entry/entry.css";
 @import "../components/ui/resize-handle.css";
 @import "../features/layout/frame.css";
 @import "../features/layout/preview.css";
 @import "../features/layout/terminal/terminal.css";
+@import "../features/profile/profile.css";
+@import "../features/projects/projects.css";
+@import "../features/works/works.css";
 
 @theme {
   /* 日本語は端末のフォントで出す（ARC-pages の「フォント」） */

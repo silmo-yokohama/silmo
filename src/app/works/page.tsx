@@ -1,6 +1,21 @@
 // 仕様: SCR-works
-import { PlaceholderPage } from "../placeholder/PlaceholderPage";
+import { getWorks } from "@/data/works";
+import { WorkList } from "@/features/works/WorkList";
 
-export default function WorksPage() {
-  return <PlaceholderPage path="/works" />;
+import { FilePage } from "../FilePage";
+import { fileMetadata } from "../page-metadata";
+
+const FILE = "works/README.md";
+
+export const metadata = fileMetadata(
+  FILE,
+  "これまでの業務経歴を、新しい順に並べています。",
+);
+
+export default async function WorksPage() {
+  return (
+    <FilePage file={FILE}>
+      <WorkList works={await getWorks()} />
+    </FilePage>
+  );
 }

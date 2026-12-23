@@ -32,6 +32,8 @@
   --color-term-ok: #73c991;
   --color-term-path: #c586c0;
   --color-term-error: #f48771;
+  /* スキルの段階のうち、届いていない分の点 */
+  --color-level-off: #6e6e6e;
 
   /* ソースの色分け */
   --color-line-number: #8d8d8d;

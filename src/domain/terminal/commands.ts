@@ -2,7 +2,14 @@
 // 設計: ARC-layers
 import { formatDateTime } from "../date-time";
 import { countMonths } from "../experience";
-import { baseName, README, type SiteFile, toTree } from "../files";
+import {
+  baseName,
+  projectFile,
+  README,
+  type SiteFile,
+  toTree,
+  workFile,
+} from "../files";
 import { formatPeriod, toYearMonth } from "../year-month";
 import { welcome } from "./boot";
 import { closest } from "./input";
@@ -63,7 +70,7 @@ function pick<T extends { id: string }>(
 function works({ data }: CommandContext, key?: string): Result {
   if (key) {
     const work = pick(data.works, key);
-    if (work) return { lines: [], open: `works/${work.id}.md` };
+    if (work) return { lines: [], open: workFile(work.id) };
     return fail(
       `works: ${key}: そんな業務経歴はありません`,
       row("works", "一覧を出す", "works"),
@@ -105,7 +112,7 @@ export function projectStatus(
 function projects({ data, now }: CommandContext, key?: string): Result {
   if (key) {
     const project = pick(data.projects, key);
-    if (project) return { lines: [], open: `projects/${project.id}.md` };
+    if (project) return { lines: [], open: projectFile(project.id) };
     return fail(
       `projects: ${key}: そんな個人開発はありません`,
       row("projects", "一覧を出す", "projects"),
