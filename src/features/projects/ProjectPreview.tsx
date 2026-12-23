@@ -2,6 +2,7 @@
 import { Chips } from "@/components/ui/Chips";
 import { EntryHead } from "@/components/ui/entry/EntryHead";
 import { TextLink } from "@/components/ui/TextLink";
+import { projectEyecatch } from "@/domain/eyecatch";
 import { formatProjectPeriod, type Project } from "@/domain/project";
 
 import { STATUS_LABELS } from "./status-labels";
@@ -11,14 +12,22 @@ export function ProjectPreview({ project }: { project: Project }) {
   const { purpose, name, status, summary, links, why, stack } = project;
   return (
     <>
-      <EntryHead meta={purpose} title={name}>
+      <EntryHead
+        image={projectEyecatch(project.id)}
+        meta={purpose}
+        title={name}
+      >
         <p className="entry-sub">
           {STATUS_LABELS[status]} / {formatProjectPeriod(project)}
         </p>
         <p>{summary}</p>
         {(links.site || links.repo) && (
           <p className="project-links">
-            {links.site && <TextLink href={links.site}>サイト</TextLink>}
+            {links.site && (
+              <TextLink href={links.site} className="project-site">
+                サイト
+              </TextLink>
+            )}
             {links.repo && <TextLink href={links.repo}>リポジトリ</TextLink>}
           </p>
         )}

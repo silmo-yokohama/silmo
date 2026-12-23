@@ -38,7 +38,7 @@ export default async function ProjectPage(props: Props) {
   const project = await findProject(props);
   if (!project) return <MissingFile />;
   return (
-    <FilePage file={projectFile(project.id)}>
+    <FilePage file={projectFile(project.id)} width="entry">
       <ProjectPreview project={project} />
     </FilePage>
   );
