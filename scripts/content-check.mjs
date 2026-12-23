@@ -2,7 +2,7 @@
  * 確かめ用（main には入れない）。
  * ビルドでできたページと、公開中のコンテンツを、ビルドの記録に書き出す。
  * 鍵の値と、問い合わせは扱わない。
- * 見比べの記録: 4回目は、問い合わせの項目も足したあと。
+ * 見比べの記録: 5回目は、プロフィールの中身を入れたあと。
  */
 import { lstatSync, readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -59,8 +59,9 @@ for (const api of ['careers', 'sandboxes']) {
   if (res.ok) emit(`json/${api}.json`, await res.text());
 }
 
-// profile は、読めたかどうかと、入っている項目の数だけを出す
+// profile は、サイト用のキーで読めた中身を、手元の確かめに使う
 const profile = await fetch(`${base}/profile`, { headers });
-const count = profile.ok ? Object.keys(await profile.json()).length : 0;
-console.log(`##profile status=${profile.status} fields=${count}`);
+const body = await profile.text();
+console.log(`##profile status=${profile.status} fields=${profile.ok ? Object.keys(JSON.parse(body)).length : 0}`);
+if (profile.ok) emit('json/profile.json', body);
 console.log('##end');
