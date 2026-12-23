@@ -62,12 +62,60 @@ describe("アクセス解析の節", () => {
     expect(section).toContain(
       "](https://www.microsoft.com/privacy/privacystatement)",
     );
-    expect(section).toMatch(/Clarityの記録を止める方法/);
+    expect(section).toMatch(/Clarityの記録を止めたいときは/);
   });
 
   test("打った文字は送らず、文字の数だけが伝わると書く", () => {
     expect(section).toMatch(/入力した文字は、どちらにも送りません/);
     expect(section).toMatch(/文字の数だけは、Clarityに伝わります/);
+  });
+});
+
+describe("プライバシーポリシーに書くこと", () => {
+  test.each([
+    [
+      "お問い合わせでいただく情報",
+      ["お名前、メールアドレス、件名、メッセージ"],
+      "受け取る項目",
+    ],
+    ["お問い合わせでいただく情報", ["お返事", "microCMS"], "使いみちと保存先"],
+    ["お問い合わせでいただく情報", ["私のメールにも"], "メールでも届くこと"],
+    [
+      "お問い合わせでいただく情報",
+      ["Vercel", "人が送っているかを判定", "IPアドレスごとの送信回数"],
+      "ボットの判定と回数",
+    ],
+    [
+      "ターミナルと設定",
+      ["お使いのブラウザに保存", "サーバーには送りません"],
+      "設定をブラウザの中だけに残すこと",
+    ],
+    [
+      "アクセス解析",
+      ["設定で選んだ配色や文字の大きさ"],
+      "選んだ設定も Clarity に伝わること",
+    ],
+    ["サーバーの記録", ["Vercel", "IPアドレス"], "サーバーに残る記録"],
+    ["第三者への提供", ["日本国外"], "日本の外で扱われること"],
+    [
+      "確認、訂正、削除",
+      ["確認、訂正、削除", "使うのをやめて", "](CONTACT.md)"],
+      "本人からの求め",
+    ],
+  ])("%s: %j（%s）", (title, words) => {
+    const section = sectionOf(PRIVACY_SOURCE, title);
+    for (const word of words) expect(section).toContain(word);
+  });
+});
+
+describe("利用規約に書くこと", () => {
+  test.each([
+    ["サイトの使い方", ["リンクもご自由に", "文章、画像、デザインの無断転載"]],
+    ["内容について", ["まちがい", "予告なく", "公開をやめ"]],
+    ["ターミナルについて", ["本物のコマンドは動かない"]],
+  ])("%s: %j", (title, words) => {
+    const section = sectionOf(TERMS_SOURCE, title);
+    for (const word of words) expect(section).toContain(word);
   });
 });
 

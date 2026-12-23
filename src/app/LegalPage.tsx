@@ -1,18 +1,17 @@
 // 仕様: SCR-legal
+// 設計: ARC-layers
 import { Markdown } from "@/components/ui/markdown/Markdown";
-import { toPath } from "@/domain/files";
+import { toHref } from "@/domain/files";
 
 import { FilePage } from "./FilePage";
-
-/** 文のリンクは、サイトの中ならファイルの名前、外なら住所で書いてある */
-const toHref = (href: string) =>
-  href.startsWith("https://") ? href : toPath(href);
+import { getSource } from "./sources";
 
 /** ソースの Markdown を、そのままプレビューにするページ */
-export function LegalPage({ file, source }: { file: string; source: string }) {
+export async function LegalPage({ file }: { file: string }) {
+  const source = await getSource(file);
   return (
     <FilePage file={file}>
-      <Markdown source={source} toHref={toHref} />
+      {source && <Markdown source={source} toHref={toHref} />}
     </FilePage>
   );
 }

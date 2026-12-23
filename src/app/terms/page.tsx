@@ -1,6 +1,4 @@
 // 仕様: SCR-legal
-import { TERMS_SOURCE } from "@/domain/legal";
-
 import { LegalPage } from "../LegalPage";
 import { fileMetadata } from "../page-metadata";
 
@@ -12,5 +10,5 @@ export const metadata = fileMetadata(
 );
 
 export default function TermsPage() {
-  return <LegalPage file={FILE} source={TERMS_SOURCE} />;
+  return <LegalPage file={FILE} />;
 }
