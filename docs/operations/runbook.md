@@ -137,13 +137,13 @@ main に入ったものは、そのまま silmo.jp に出る。検査が通っ�
 6. 下の決まりのうち、次の4つにチェックを入れる
    - 「Restrict deletions」（はじめから入っている）
    - 「Require a pull request before merging」。「Required approvals」は 0 のままにする。1人で使うので、1 にすると自分の PR をマージできなくなる
-   - 「Require status checks to pass」。「Add checks」を押し、`check`、`secrets`、`review / review` の3つを1つずつ探して足す
+   - 「Require status checks to pass」。「Add checks」を押し、`check`、`secrets`、`review / review` の3つを1つずつ探して足す。どれも、出どころを「GitHub Actions」にする。決めないと、同じ名前の印をほかから付けても通る
    - 「Block force pushes」（はじめから入っている）
 7. 一番下の「Create」を押す
 
-- **できたかの確かめ方:** Claude に頼む。main に付いている決まりを GitHub から読み、上の4つがあるのを見る
+- **できたかの確かめ方:** Claude に頼む。main に付いている決まりを GitHub から読み、上の4つがあり、3つの検査の出どころが GitHub Actions に決まっているのを見る
 - **知っておくこと:** Dependabot が作り直した PR では、AI レビューが動かないのに、合格と同じ扱いになる。マージの前に、最新のコミットへのレビューが付いているかを見る（共通の FLOW-11）
-- **うまくいかないとき:** 3つの検査が探しても出なければ、main 宛の PR で一度動かしてから足す。検査が壊れて急ぎの直しを入れられないときは、「Require status checks to pass」のチェックだけを外して保存し、済んだら戻す。ほかの決まりは外さない
+- **うまくいかないとき:** 3つの検査が探しても出なければ、main 宛の PR で一度動かしてから足す。検査が壊れて急ぎの直しを入れられないときは、「Require status checks to pass」のチェックだけを外して保存し、済んだら戻す。ほかの決まりは外さない。この操作は持ち主がする
 
 ## 開かれすぎたときに止める
 
