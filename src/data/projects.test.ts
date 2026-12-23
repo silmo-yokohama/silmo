@@ -4,7 +4,7 @@ import { expect, test, vi } from "vitest";
 
 import type { Content } from "./fields";
 import { readList } from "./microcms";
-import { getProjects } from "./projects";
+import { getProject, getProjects } from "./projects";
 
 vi.mock(import("./microcms"), async (original) => ({
   ...(await original()),
@@ -78,4 +78,10 @@ test("新しく公開した順に頼み、届いた順のまま返す", async ()
   expect(readList).toHaveBeenLastCalledWith("sandboxes", expect.anything(), {
     orders: "-publishedAt",
   });
+});
+
+test("ID で1件だけ読む。ない ID なら、見つからない", async () => {
+  vi.mocked(readList).mockResolvedValue([SANDBOX]);
+  expect((await getProject("app"))?.id).toBe("app");
+  expect(await getProject("nothing")).toBeUndefined();
 });

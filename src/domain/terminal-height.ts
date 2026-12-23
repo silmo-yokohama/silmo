@@ -14,13 +14,19 @@ type Room = {
 
 export type HeightRange = { min: number; max: number };
 
-/** 本文に残す高さを、標準の文字の何倍にするか。いつもは128px になる。frame.css の .editor-pane と同じ */
-const BODY_FONTS = 8;
+/** PC の最初の高さ（px） */
+export const INITIAL_TERMINAL_HEIGHT = 300;
+
+/** 本文に残す高さ。標準の文字の何倍か（いつもは128px になる）と、エディタの高さのどれだけかの、低いほう */
+export const BODY_HEIGHT = { fonts: 8, share: 0.5 };
 
 /** ターミナルの高さを動かせる範囲。低い画面では、打つ行より本文を残すほうを先にする */
 export function terminalHeightRange(room: Room): HeightRange {
   const { least, editor, shared, rootFont } = room;
-  const body = Math.min(BODY_FONTS * rootFont, editor / 2);
+  const body = Math.min(
+    BODY_HEIGHT.fonts * rootFont,
+    BODY_HEIGHT.share * editor,
+  );
   const max = Math.max(0, Math.round(shared - body));
   return { min: Math.min(max, Math.round(least)), max };
 }

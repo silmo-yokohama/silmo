@@ -125,6 +125,17 @@ test("ほかのコネクタには関わらない", () => {
   expect(blocked("mcp__Google_Drive__delete_file")).toBe(false);
 });
 
+test.each([
+  "mcp__microCMS__microcms_get_list",
+  "mcp__microCMS__microcms_delete_content",
+  "mcp__Vercel__create_deployment",
+  "mcp__claude_ai_Vercel__get_project_env",
+  "mcp__plugin_vercel_vercel__request_promote",
+])("確かめる仕組みが、%s にもかかる", (tool) => {
+  const matcher = settings.hooks.PreToolUse[0]?.matcher ?? "";
+  expect(tool).toMatch(new RegExp(`^(?:${matcher})$`));
+});
+
 describe("設定に書いたコマンド", () => {
   /** settings.json のコマンドを、Claude Code と同じように動かす。終わりの番号が 2 なら、呼び出しが止まる */
   const run = (input: string) =>

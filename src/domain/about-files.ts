@@ -1,5 +1,6 @@
 // 仕様: SCR-common
 // 設計: ARC-guards
+import { FILES, toPath } from "./files";
 import { REPOSITORY_URL, SITE_URL, toSiteUrl } from "./site";
 import { toDay } from "./year-month";
 
@@ -13,7 +14,7 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 export function securityTxt(builtAt: Date): string {
   const expires = new Date(builtAt.getTime() + SECURITY_VALID_DAYS * DAY_MS);
   return toText([
-    `Contact: ${toSiteUrl("/contact")}`,
+    `Contact: ${toSiteUrl(toPath(FILES.contact))}`,
     `Expires: ${expires.toISOString()}`,
     "Preferred-Languages: ja",
     `Canonical: ${toSiteUrl("/.well-known/security.txt")}`,

@@ -1,6 +1,8 @@
 // 仕様: 全体
 import Image from "next/image";
 
+import { WIDE_SCREEN } from "../wide-screen";
+
 export type EntryImageSource = {
   src: string;
   width: number;
@@ -20,7 +22,7 @@ export function EntryImage({ pixelated, eager = false, ...image }: Props) {
     <Image
       {...image}
       alt=""
-      sizes="(min-width: 48rem) 40rem, 100vw"
+      sizes={`(min-width: ${WIDE_SCREEN}) 40rem, 100vw`}
       loading={eager ? "eager" : "lazy"}
       fetchPriority={eager ? "high" : "auto"}
       unoptimized={pixelated}

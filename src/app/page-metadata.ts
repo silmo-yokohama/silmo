@@ -1,7 +1,7 @@
 // 仕様: SCR-common, SCR-readme, SCR-notfound
 import type { Metadata } from "next";
 
-import { listFiles } from "@/domain/files";
+import { FILES, listFiles } from "@/domain/files";
 import type { Profile } from "@/domain/profile";
 import { SHARE_SIZE } from "@/domain/share";
 import { SITE_NAME, SITE_URL } from "@/domain/site";
@@ -66,7 +66,7 @@ export function readmeMetadata({
 }: Pick<Profile, "handle" | "fullName" | "title">): Metadata {
   return {
     ...fileMetadata(
-      "README.md",
+      FILES.readme,
       `${title}、${handle}（${fullName}）のサイトです。業務経歴、個人開発、スキルを、コードエディタ風の画面とターミナルで見られます。`,
     ),
     title: { absolute: `${handle} - ${title}` },

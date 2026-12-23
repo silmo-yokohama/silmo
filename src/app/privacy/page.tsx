@@ -1,14 +1,13 @@
 // 仕様: SCR-legal
+import { FILES } from "@/domain/files";
 import { LegalPage } from "../LegalPage";
 import { fileMetadata } from "../page-metadata";
 
-const FILE = "PRIVACY.md";
-
 export const metadata = fileMetadata(
-  FILE,
+  FILES.privacy,
   "silmo.jpでお預かりする情報と、その使いみちです。",
 );
 
 export default function PrivacyPage() {
-  return <LegalPage file={FILE} />;
+  return <LegalPage file={FILES.privacy} />;
 }

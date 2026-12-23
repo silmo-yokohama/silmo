@@ -4,7 +4,7 @@ import { createHmac } from "node:crypto";
 
 import { expect, test } from "vitest";
 
-import { isSignedByMicrocms } from "./webhook";
+import { changedApi, isSignedByMicrocms } from "./webhook";
 
 const BODY = Buffer.from('{"api":"careers"}');
 const sign = (body: Buffer, secret: string) =>
@@ -22,3 +22,19 @@ test("署名がない、シークレットが違う、本文が書き換えら�
   expect(isSignedByMicrocms(BODY, sign(BODY, "other"), "secret")).toBe(false);
   expect(isSignedByMicrocms(other, sign(BODY, "secret"), "secret")).toBe(false);
 });
+
+const SHOWN = ["careers", "profile"] as const;
+
+test("本文から、中身の変わった API の名前を読む。問い合わせは、サイトに出さなくても見分ける", () => {
+  const read = (api: string) =>
+    changedApi(Buffer.from(JSON.stringify({ api })), SHOWN);
+  expect(read("careers")).toBe("careers");
+  expect(read("contacts")).toBe("contacts");
+});
+
+test.each(["", "{", "null", "[]", "{}", '{"api":"blogs"}', '{"api":1}'])(
+  "本文が %j なら、どの API か分からないものとして扱う",
+  (body) => {
+    expect(changedApi(Buffer.from(body), SHOWN)).toBeUndefined();
+  },
+);

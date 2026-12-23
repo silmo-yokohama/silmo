@@ -1,7 +1,7 @@
 // 仕様: SCR-project
 import type { Metadata } from "next";
 
-import { getProjects } from "@/data/projects";
+import { getProject, getProjects } from "@/data/projects";
 import { projectFile, toPath } from "@/domain/files";
 import { ProjectPreview } from "@/features/projects/ProjectPreview";
 
@@ -14,10 +14,7 @@ type Props = PageProps<"/projects/[id]">;
 export const generateStaticParams = async () =>
   (await getProjects()).map(({ id }) => ({ id }));
 
-async function findProject({ params }: Props) {
-  const { id } = await params;
-  return (await getProjects()).find((project) => project.id === id);
-}
+const findProject = async ({ params }: Props) => getProject((await params).id);
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const project = await findProject(props);

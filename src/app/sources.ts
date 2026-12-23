@@ -2,8 +2,8 @@
 // 設計: ARC-api, ARC-layers
 import { CHANGELOG } from "@/data/changelog";
 import { getProfile } from "@/data/profile";
-import { getProjects } from "@/data/projects";
-import { getWorks } from "@/data/works";
+import { getProject, getProjects } from "@/data/projects";
+import { getWork, getWorks } from "@/data/works";
 import { contactSource } from "@/domain/contact";
 import {
   learningSource,
@@ -14,31 +14,32 @@ import {
   workSource,
   worksSource,
 } from "@/domain/documents";
+import { FILES, toEntry } from "@/domain/files";
 import { PRIVACY_SOURCE, TERMS_SOURCE } from "@/domain/legal";
 import { toYearMonth } from "@/domain/year-month";
 
 /** ID のないファイルのソース */
 const SOURCES = new Map<string, () => Promise<string>>([
   [
-    "README.md",
+    FILES.readme,
     async () => {
       const [profile, works] = await Promise.all([getProfile(), getWorks()]);
       return readmeSource(profile, works, CHANGELOG, toYearMonth(new Date()));
     },
   ],
-  ["CONTACT.md", async () => contactSource()],
-  ["works/README.md", async () => worksSource(await getWorks())],
-  ["projects/README.md", async () => projectsSource(await getProjects())],
+  [FILES.contact, async () => contactSource()],
+  [FILES.works, async () => worksSource(await getWorks())],
+  [FILES.projects, async () => projectsSource(await getProjects())],
   [
-    "skills.yml",
+    FILES.skills,
     async () => {
       const [{ skills }, works] = await Promise.all([getProfile(), getWorks()]);
       return skillsSource(skills, works, toYearMonth(new Date()));
     },
   ],
-  ["learning.md", async () => learningSource((await getProfile()).learning)],
-  ["PRIVACY.md", async () => PRIVACY_SOURCE],
-  ["TERMS.md", async () => TERMS_SOURCE],
+  [FILES.learning, async () => learningSource((await getProfile()).learning)],
+  [FILES.privacy, async () => PRIVACY_SOURCE],
+  [FILES.terms, async () => TERMS_SOURCE],
 ]);
 
 /**
@@ -50,13 +51,13 @@ export async function getSource(file: string): Promise<string | undefined> {
   const source = SOURCES.get(file);
   if (source) return source();
 
-  const [, folder, id] = /^(works|projects)\/([^/]+)\.md$/.exec(file) ?? [];
-  if (folder === "works") {
-    const work = (await getWorks()).find((item) => item.id === id);
+  const entry = toEntry(file);
+  if (entry?.folder === "works") {
+    const work = await getWork(entry.id);
     return work && workSource(work);
   }
-  if (folder === "projects") {
-    const project = (await getProjects()).find((item) => item.id === id);
+  if (entry?.folder === "projects") {
+    const project = await getProject(entry.id);
     return project && projectSource(project);
   }
   return undefined;

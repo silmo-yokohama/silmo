@@ -9,10 +9,47 @@ export type SiteFile = { file: string; path: string; label: string };
 /** トップのファイル。タブを全部閉じたときも、ここへ戻る */
 export const README = "README.md";
 
+/**
+ * いつもあるファイルの道筋。ほかのコードでは文字で書かず、ここから使う。
+ * ポリシーと規約の文の中のリンクと、画面の言葉としての名前は、文のまま書く。リンク先があるかは `legal.test.ts` で確かめる
+ */
+export const FILES = {
+  readme: README,
+  contact: "CONTACT.md",
+  works: `works/${README}`,
+  projects: `projects/${README}`,
+  skills: "skills.yml",
+  learning: "learning.md",
+  privacy: "PRIVACY.md",
+  terms: "TERMS.md",
+} as const;
+
+/** 1件ずつのファイルを入れるフォルダ */
+type EntryFolder = "works" | "projects";
+
+const entryFile = (folder: EntryFolder, id: string) => `${folder}/${id}.md`;
+
 /** 業務経歴1件のファイル */
-export const workFile = (id: string) => `works/${id}.md`;
+export const workFile = (id: string) => entryFile("works", id);
 /** 個人開発1件のファイル */
-export const projectFile = (id: string) => `projects/${id}.md`;
+export const projectFile = (id: string) => entryFile("projects", id);
+
+/** ファイルの道筋から、どの1件かを読む。`workFile` と `projectFile` の逆。1件のファイルでなければ `undefined` */
+export function toEntry(
+  file: string,
+): { folder: EntryFolder; id: string } | undefined {
+  const [folder, name, ...rest] = file.split("/");
+  if (folder !== "works" && folder !== "projects") return undefined;
+  if (
+    !name?.endsWith(".md") ||
+    name === README ||
+    name === ".md" ||
+    rest.length > 0
+  ) {
+    return undefined;
+  }
+  return { folder, id: name.slice(0, -".md".length) };
+}
 
 /** ファイルの道筋から住所を作る。`.md` だけ外し、フォルダの README.md はフォルダの住所にする */
 export function toPath(file: string): string {
@@ -42,8 +79,20 @@ export function languageOf(file: string): Language {
   return file.endsWith(".md") ? "markdown" : "yaml";
 }
 
+/** ファイルの種類の印。文字だけで作り、VS Code のアイコンは使わない */
+export const BADGES: Record<Language, string> = { markdown: "MD", yaml: "YML" };
+
 /** ファイルの名前だけ（フォルダを外す） */
 export const baseName = (file: string) => file.slice(file.lastIndexOf("/") + 1);
+
+const CRUMB = " › ";
+
+/** パンくずの頭。スマホの上のバーでは、このあとにファイルの道筋をそのまま続ける */
+export const BREADCRUMB_ROOT = `silmo${CRUMB}`;
+
+/** 開いているファイルのパンくず。本文の上と、共有したときの画像に出す */
+export const breadcrumb = (file: string) =>
+  BREADCRUMB_ROOT + file.split("/").join(CRUMB);
 
 const page = (file: string, label: string): SiteFile => ({
   file,
@@ -58,15 +107,15 @@ export function listFiles(
 ): SiteFile[] {
   return [
     page(README, "自己紹介"),
-    page("CONTACT.md", "お問い合わせ"),
-    page("works/README.md", "業務経歴の一覧"),
+    page(FILES.contact, "お問い合わせ"),
+    page(FILES.works, "業務経歴の一覧"),
     ...works.map(({ id, title }) => page(workFile(id), title)),
-    page("projects/README.md", "個人開発の一覧"),
+    page(FILES.projects, "個人開発の一覧"),
     ...projects.map(({ id, name }) => page(projectFile(id), name)),
-    page("skills.yml", "スキル"),
-    page("learning.md", "学習の記録"),
-    page("PRIVACY.md", "プライバシーポリシー"),
-    page("TERMS.md", "利用規約"),
+    page(FILES.skills, "スキル"),
+    page(FILES.learning, "学習の記録"),
+    page(FILES.privacy, "プライバシーポリシー"),
+    page(FILES.terms, "利用規約"),
   ];
 }
 

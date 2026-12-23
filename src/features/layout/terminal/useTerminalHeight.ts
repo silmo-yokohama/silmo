@@ -4,12 +4,13 @@ import { type RefObject, useEffect, useState } from "react";
 
 import {
   type HeightRange,
+  INITIAL_TERMINAL_HEIGHT,
   limitTerminalHeight,
   terminalHeightRange,
 } from "@/domain/terminal-height";
 
 /** 測るまでの間、読み上げに伝える高さ。PC の最初の高さと、文字が標準の大きさのときの範囲 */
-const INITIAL = { value: 300, min: 111, max: 640 };
+const INITIAL = { value: INITIAL_TERMINAL_HEIGHT, min: 111, max: 640 };
 
 /** 縮む部品（出力と候補）を、CSS の min-height まで縮めたときの高さ */
 function leastHeight(panel: HTMLElement): number {

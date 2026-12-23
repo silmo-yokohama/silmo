@@ -1,14 +1,13 @@
 // 仕様: SCR-legal
+import { FILES } from "@/domain/files";
 import { LegalPage } from "../LegalPage";
 import { fileMetadata } from "../page-metadata";
 
-const FILE = "TERMS.md";
-
 export const metadata = fileMetadata(
-  FILE,
+  FILES.terms,
   "silmo.jpをお使いいただくときの決まりです。",
 );
 
 export default function TermsPage() {
-  return <LegalPage file={FILE} />;
+  return <LegalPage file={FILES.terms} />;
 }

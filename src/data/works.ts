@@ -8,8 +8,8 @@ import {
   type Content,
   group,
   mustHave,
+  period,
   text,
-  yearMonth,
 } from "./fields";
 import { readList } from "./microcms";
 
@@ -44,10 +44,7 @@ function toWork(content: Content): Work {
   return {
     id,
     title: must("title", text(content["title"])),
-    period: {
-      start: must("start", yearMonth(content["start"])),
-      end: yearMonth(content["end"]),
-    },
+    period: period(`careers/${id}`, content),
     role: must("role", text(content["role"])),
     summary: must("summary", text(content["summary"])),
     stack: technologies,
@@ -69,3 +66,7 @@ function toWork(content: Content): Work {
 export async function getWorks(): Promise<Work[]> {
   return sortWorks((await readList("careers", FIELDS)).map(toWork));
 }
+
+/** 業務経歴を1件だけ読む。なければ `undefined` */
+export const getWork = async (id: string): Promise<Work | undefined> =>
+  (await getWorks()).find((work) => work.id === id);

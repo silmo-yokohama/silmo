@@ -5,7 +5,7 @@ import { useState, type CSSProperties } from "react";
 
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { ResizeHandle } from "@/components/ui/ResizeHandle";
-import type { SiteFile } from "@/domain/files";
+import { FILES, type SiteFile, toPath } from "@/domain/files";
 import { limitTreeWidth, TREE_WIDTH } from "@/domain/tree-width";
 
 import { FileTree } from "./FileTree";
@@ -62,7 +62,11 @@ export function Sidebar({ files, current, links }: Props) {
           href={links.repository}
         />
         <BarLink icon="social" label="X（SNS）" href={links.social} />
-        <BarLink icon="mail" label="お問い合わせ" href="/contact" />
+        <BarLink
+          icon="mail"
+          label="お問い合わせ"
+          href={toPath(FILES.contact)}
+        />
       </nav>
       <nav
         id={TREE_ID}

@@ -15,8 +15,15 @@ import {
 
 import { Icon } from "@/components/ui/Icon";
 import { formatDateTime } from "@/domain/date-time";
-import { findByPath, languageOf, toPath } from "@/domain/files";
+import {
+  BREADCRUMB_ROOT,
+  breadcrumb,
+  findByPath,
+  languageOf,
+  toPath,
+} from "@/domain/files";
 import { howToOpen } from "@/domain/link-press";
+import { SITE_HOST } from "@/domain/site";
 import { addTab, closeTab, openTab, type Change } from "@/domain/tabs";
 import type { TerminalData } from "@/domain/terminal/lines";
 
@@ -154,10 +161,11 @@ export function EditorFrame({ data, links, children }: Props) {
         </p>
         <p className="title-box">
           <Icon name="search" size={12} />
-          silmo — silmo.jp
+          silmo — {SITE_HOST}
         </p>
         <p className="min-w-0 flex-1 truncate font-code text-[13px] text-muted md:hidden">
-          silmo › <span className="text-bright">{current}</span>
+          {BREADCRUMB_ROOT}
+          <span className="text-bright">{current}</span>
         </p>
         <ModeSwitch
           mode={mode}
@@ -205,9 +213,7 @@ export function EditorFrame({ data, links, children }: Props) {
               className="pr-3 pl-2 max-md:hidden"
             />
           </div>
-          <p className="breadcrumb">
-            {["silmo", ...current.split("/")].join(" › ")}
-          </p>
+          <p className="breadcrumb">{breadcrumb(current)}</p>
           <div
             ref={box}
             role="region"

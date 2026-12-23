@@ -9,6 +9,7 @@ import {
   integer,
   mustHave,
   oneOf,
+  period,
   rows,
   text,
   webUrl,
@@ -73,4 +74,18 @@ test("必ず入る項目がなければ、どのデータのどの項目かを�
   expect(must("title", "題")).toBe("題");
   expect(() => must("title", undefined)).toThrow(/careers\/a の title/);
   expect(() => must("stack", [])).toThrow(/careers\/a の stack/);
+});
+
+test("期間は、終わりが始まりより前なら失敗を伝える。同じ月と、終わりのないものは通す", () => {
+  const read = (start: string, end?: string) =>
+    period("careers/a", { start, end });
+  expect(read("2024-04-01", "2024-04-30")).toEqual({
+    start: "2024-04",
+    end: "2024-04",
+  });
+  expect(read("2024-04-01")).toEqual({ start: "2024-04", end: undefined });
+  expect(() => read("2024-04-01", "2024-03-01")).toThrow(
+    "careers/a の end が、start より前",
+  );
+  expect(() => read("", "2024-03-01")).toThrow("careers/a の start がない");
 });
