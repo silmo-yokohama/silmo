@@ -4,14 +4,14 @@
 # このファイルを変える PR は、ここに書かなくても OK が要る（dev-guideline の APV-06）。
 approval:
   - item: APV-01 仕様と画面（画面を描く部品の大きい版上げ）
-    major-bump: [next, react, react-dom, tailwindcss, "@tailwindcss/*"]
+    major-bump: [next, react, react-dom, tailwindcss, "@tailwindcss/*", motion]
   - item: APV-01 仕様と画面（プライバシーポリシーと利用規約の文）
     paths: [src/app/privacy/, src/app/terms/]
   # データベースはない。microCMS の項目の形を、これに当てる
   - item: APV-02 データベースの形（microCMS の項目）
     paths: [src/types/]
-  - item: APV-04 部品と参照先（依存の定義と lock）
-    paths: [package.json, package-lock.json]
+  - item: APV-04 部品と参照先（依存の定義と lock、取り込みの設定）
+    paths: [package.json, package-lock.json, .npmrc]
     # 部品の版上げは、Dependabot の PR なら OK が要らないので当てない。画面を描く部品の大きい版上げは、上の major-bump で当てる
     except-dependabot: true
   - item: APV-04 部品と参照先（AI レビューの呼び出し先）、APV-06 AI の裁量を広げる変更（AI レビューへの案内）
@@ -19,11 +19,20 @@ approval:
   - item: APV-06 AI の裁量を広げる変更（作業する AI の決まりと、PR のひな形の OK の欄）
     paths: [CLAUDE.md, .github/pull_request_template.md]
   - item: APV-05 安全を弱める変更（CI の設定と検査の決まり）
-    paths: [.github/workflows/, eslint.config.mjs, tsconfig.json]
+    # 秘密の検査の設定と、部品の更新を待つ設定は、今の main にはない。足す PR が OK 待ちになるよう、先に書いておく
+    paths:
+      - .github/workflows/
+      - .github/dependabot.yml
+      - .gitleaks.toml
+      - .gitleaksignore
+      - eslint.config.mjs
+      - tsconfig.json
     # Dependabot の Actions の版上げは OK が要らないので当てない。AI レビューの呼び出し先は、上の項目で当てる
     except-dependabot: true
   - item: APV-05 安全を弱める変更（応答のヘッダーとアプリの設定）
-    paths: [next.config.ts]
+    paths: [next.config.ts, vercel.json]
+  - item: APV-05 安全を弱める変更（作業する AI の権限の設定）
+    paths: [.claude/]
 reviewers:
   # 汎用はいつも回すので書かない。書いた担当は、どれかのパターンに当たるファイルが変わったら回す
   security:
