@@ -1,10 +1,10 @@
 "use client";
-// 仕様: SCR-common
+// 仕様: SCR-common, SCR-settings
 import Link from "next/link";
 import { useCallback, useEffect, useRef } from "react";
 
 import { Icon } from "@/components/ui/Icon";
-import { baseName, README, type SiteFile } from "@/domain/files";
+import { baseName, README, type SiteFile, titleOf } from "@/domain/files";
 import { isClosable } from "@/domain/tabs";
 
 import { FileBadge } from "./FileBadge";
@@ -58,7 +58,7 @@ export function TabBar({ tabs, current, onOpen, onClose }: Props) {
           children: (
             <>
               <FileBadge file={file} />
-              {baseName(file)}
+              {baseName(titleOf(file))}
               {/* README.md は3つあるので、フォルダも出して見分ける */}
               {file.endsWith(`/${README}`) && (
                 <span className="text-xs text-muted">
@@ -79,7 +79,8 @@ export function TabBar({ tabs, current, onOpen, onClose }: Props) {
               <button
                 type="button"
                 className="tab-close"
-                aria-label={`${file} を閉じる`}
+                // ファイルの名前のあとだけ、区切りが分かるように空ける
+                aria-label={`${titleOf(file)}${titleOf(file) === file ? " " : ""}を閉じる`}
                 onClick={() => {
                   closed.current = true;
                   onClose(file);

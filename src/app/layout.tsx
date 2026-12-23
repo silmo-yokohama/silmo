@@ -1,4 +1,4 @@
-// 仕様: SCR-common, SCR-terminal
+// 仕様: SCR-common, SCR-terminal, SCR-settings
 // 設計: ARC-pages
 import { JetBrains_Mono } from "next/font/google";
 import type { ReactNode } from "react";
@@ -11,6 +11,7 @@ import { REPOSITORY_URL } from "@/domain/site";
 import { toTerminalData } from "@/domain/terminal/data";
 import { toYearMonth } from "@/domain/year-month";
 import { EditorFrame } from "@/features/layout/EditorFrame";
+import { APPEARANCE_SCRIPT } from "@/features/layout/settings/appearance-script";
 
 import { version } from "../../package.json";
 import "./globals.css";
@@ -60,10 +61,12 @@ export default async function RootLayout({
     toYearMonth(new Date()),
   );
   return (
-    <html lang="ja" className={jetbrainsMono.variable}>
+    // 下のスクリプトが React より先に html の属性を足すので、その食い違いだけは知らせない
+    <html lang="ja" className={jetbrainsMono.variable} suppressHydrationWarning>
       <head>
         {/* viewport に書くと、ページを移るたびに最初の色へ戻る（ARC-pages） */}
         <meta name="theme-color" content="#181818" />
+        <script dangerouslySetInnerHTML={{ __html: APPEARANCE_SCRIPT }} />
       </head>
       <body>
         <EditorFrame data={data} links={LINKS}>

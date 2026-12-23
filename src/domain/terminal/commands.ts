@@ -1,4 +1,4 @@
-// 仕様: SCR-terminal, SCR-play
+// 仕様: SCR-terminal, SCR-play, SCR-settings
 // 設計: ARC-layers
 import { formatDateTime } from "../date-time";
 import { countMonths } from "../experience";
@@ -300,6 +300,7 @@ const CONTAINER_COMMANDS = new Map<string, Run>([
   ["learning", open(FILES.learning)],
   ["contact", open(FILES.contact)],
   ["mail", open(FILES.contact)],
+  ["settings", open(FILES.settings)],
   ["ls", ls],
   ["code", (context, [file]) => code(context, file)],
   ["cat", (context, [file]) => cat(context, file)],

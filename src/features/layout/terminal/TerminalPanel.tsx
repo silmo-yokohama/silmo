@@ -1,5 +1,5 @@
 "use client";
-// 仕様: SCR-common, SCR-terminal
+// 仕様: SCR-common, SCR-terminal, SCR-settings
 import type { ComponentProps, CSSProperties, RefObject } from "react";
 
 import { Icon } from "@/components/ui/Icon";
@@ -31,9 +31,10 @@ export function TerminalPanel(props: Props) {
       // 隠しても消さない。行と、打ちかけの文字を残すため
       hidden={!open}
       style={
-        height === null
-          ? undefined
-          : ({ "--terminal-height": `${height}px` } as CSSProperties)
+        {
+          "--terminal-least": `${shown.min}px`,
+          ...(height !== null && { "--terminal-height": `${height}px` }),
+        } as CSSProperties
       }
     >
       <ResizeHandle

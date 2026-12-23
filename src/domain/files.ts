@@ -1,4 +1,4 @@
-// 仕様: SCR-common, SCR-play
+// 仕様: SCR-common, SCR-play, SCR-settings
 // 設計: ARC-pages
 
 /** ソースの色分けに使う、ファイルの種類 */
@@ -28,8 +28,8 @@ export type PageFile = {
   problems?: undefined;
 };
 
-/** 遊びのファイル。住所がないので、開いても住所を変えず、検索にも出さない */
-type PlayFile = {
+/** 遊びのファイルと、設定。住所がないので、開いても住所を変えず、検索にも出さない */
+type LocalFile = {
   file: string;
   path: null;
   label?: undefined;
@@ -37,8 +37,8 @@ type PlayFile = {
   problems?: readonly Problem[];
 };
 
-/** ツリーに並ぶファイル */
-export type SiteFile = PageFile | PlayFile;
+/** サイトで開けるファイル */
+export type SiteFile = PageFile | LocalFile;
 
 /** トップのファイル。タブを全部閉じたときも、ここへ戻る */
 export const README = "README.md";
@@ -72,6 +72,7 @@ export const FILES = {
   learning: "learning.md",
   privacy: "PRIVACY.md",
   terms: "TERMS.md",
+  settings: "settings.json",
   ...PLAY_FILES,
 } as const;
 
@@ -158,6 +159,13 @@ export const BADGES: Record<Language, string> = {
 /** ファイルの名前だけ（フォルダを外す） */
 export const baseName = (file: string) => file.slice(file.lastIndexOf("/") + 1);
 
+/** 開いたファイルを、整えた画面で見せるか、書いてある文のまま見せるか */
+export type ViewMode = "preview" | "source";
+
+/** タブやパンくずに出す名前。設定だけは、ファイルの名前だと何か分からないので、呼び名で出す。表示を渡すと、ソースのときだけファイルの名前にする */
+export const titleOf = (file: string, mode: ViewMode = "preview") =>
+  file === FILES.settings && mode === "preview" ? "設定" : file;
+
 const CRUMB = " › ";
 
 /** パンくずの頭。スマホの上のバーでは、このあとにファイルの道筋をそのまま続ける */
@@ -194,10 +202,13 @@ export function listPages(...[works, projects]: Entries): PageFile[] {
   ];
 }
 
-/** ツリーに並べる全部のファイル。並びは toTree で決める */
+/** 開ける全部のファイル。並びは toTree で決める */
 export const listFiles = (...entries: Entries): SiteFile[] => [
   ...listPages(...entries),
-  ...Object.values(PLAY_FILES).map((file) => ({ file, path: null })),
+  ...[...Object.values(PLAY_FILES), FILES.settings].map((file) => ({
+    file,
+    path: null,
+  })),
 ];
 
 export type TreeNode =
@@ -216,12 +227,15 @@ function compareNames(a: string, b: string): number {
   return first || collator.compare(a, b);
 }
 
-/** ファイルをフォルダごとにまとめ、フォルダを先にして名前順に並べる。フォルダは1段だけ */
+/**
+ * ファイルをフォルダごとにまとめ、フォルダを先にして名前順に並べる。フォルダは1段だけ。
+ * 設定はサイトの中身ではないので、並べない
+ */
 export function toTree(files: readonly SiteFile[]): TreeNode[] {
   // Object.groupBy と toSorted は、動くように作るブラウザ（OVW-quality）の古いほうにないので使わない
-  const sorted = [...files].sort((a, b) =>
-    compareNames(baseName(a.file), baseName(b.file)),
-  );
+  const sorted = files
+    .filter(({ file }) => file !== FILES.settings)
+    .sort((a, b) => compareNames(baseName(a.file), baseName(b.file)));
   const folderOf = ({ file }: SiteFile) =>
     file.slice(0, Math.max(0, file.indexOf("/")));
   const folders = [...new Set(sorted.map(folderOf))]

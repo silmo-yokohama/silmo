@@ -1,4 +1,4 @@
-// 仕様: SCR-terminal, SCR-play
+// 仕様: SCR-terminal, SCR-play, SCR-settings
 // 設計: ARC-layers
 import type { GraphRow } from "../career-graph";
 import { FILES, type Language, type SiteFile } from "../files";
@@ -154,6 +154,7 @@ export const COMMANDS: readonly {
   { name: "skills", summary: "スキルを開く" },
   { name: "learning", summary: "学習の記録を開く" },
   { name: "contact", summary: "お問い合わせを開く" },
+  { name: "settings", summary: "配色や文字の大きさを変える" },
   { name: "ls", summary: "ファイルの一覧" },
   {
     name: "code",

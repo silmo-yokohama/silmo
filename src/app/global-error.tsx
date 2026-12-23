@@ -1,5 +1,12 @@
 "use client";
-// 仕様: SCR-common
+// 仕様: SCR-common, SCR-settings
+import { useLayoutEffect } from "react";
+
+import {
+  applyAppearance,
+  getSettings,
+} from "@/features/layout/settings/settings-store";
+
 import "./globals.css";
 
 /**
@@ -7,6 +14,8 @@ import "./globals.css";
  * ターミナルもないので、読み直すボタンだけを置く
  */
 export default function GlobalError() {
+  // 枠の html を作り直すので、選んだ配色を付け直す
+  useLayoutEffect(() => applyAppearance(getSettings()), []);
   return (
     <html lang="ja">
       <body>

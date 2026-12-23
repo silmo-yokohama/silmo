@@ -60,6 +60,12 @@ export const bootSteps = (now: Date): Step[] => [
   ...typed(ENTER_COMMAND, TYPE_INTERVAL),
 ];
 
+/** 開いたときに流すこま。起動演出を切ったときと、視差効果を減らす設定のときは、流さずに済んだ所から始める */
+export const openingSteps = (
+  now: Date,
+  { bootAnimation, reduced }: { bootAnimation: boolean; reduced: boolean },
+): Step[] => (bootAnimation && !reduced ? bootSteps(now) : []);
+
 /** 起動演出が済んだあとの画面。スキップしたときも、視差効果を減らす設定のときも、ここから始める */
 export const bootedLines = (
   data: TerminalData,

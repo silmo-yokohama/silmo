@@ -1,6 +1,6 @@
 "use client";
 // 仕様: SCR-common
-import type { ViewMode } from "./view-mode";
+import type { ViewMode } from "@/domain/files";
 
 const LABELS: [ViewMode, string][] = [
   ["preview", "プレビュー"],

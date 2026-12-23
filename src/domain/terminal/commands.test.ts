@@ -1,4 +1,4 @@
-// 仕様: SCR-terminal, SCR-play
+// 仕様: SCR-terminal, SCR-play, SCR-settings
 import { describe, expect, test } from "vitest";
 
 import { formatUptime, projectStatus } from "./commands";
@@ -12,6 +12,8 @@ describe("ファイルを開くコマンド", () => {
     ["skills", "skills.yml"],
     ["learning", "learning.md"],
     ["contact", "CONTACT.md"],
+    ["settings", "settings.json"],
+    ["code settings.json", "settings.json"],
     ['mail -s "案件のご相談" silmo', "CONTACT.md"],
     ["works ec-renewal", "works/ec-renewal.md"],
     ["works 2", "works/old-tool.md"],
@@ -111,6 +113,12 @@ describe("一覧と中身を出すコマンド", () => {
     expect(run("cat .nda").lines[0]).toMatchObject({ tone: "error" });
   });
 
+  test("設定は、サイトの中身ではないので、ls と ls -a のどちらにも出さない", () => {
+    for (const input of ["ls", "ls -a"]) {
+      expect(commands(run(input).lines).join()).not.toContain("settings");
+    }
+  });
+
   test("uname -a と cat /etc/os-release は、実際のビルドの版、コミット、最後のデプロイの日時を出す", () => {
     for (const input of ["uname -a", "cat /etc/os-release"]) {
       const shown = words(run(input).lines);
@@ -139,6 +147,10 @@ describe("一覧と中身を出すコマンド", () => {
       kind: "text",
       text: expect.stringContaining("普段打つコマンドも"),
     });
+  });
+
+  test("help に、settings を並べる", () => {
+    expect(commands(run("help").lines)).toContain("settings");
   });
 
   test("help に、git log と git branch を並べる", () => {

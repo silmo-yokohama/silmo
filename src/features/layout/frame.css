@@ -1,4 +1,4 @@
-/* 仕様: SCR-common, SCR-play */
+/* 仕様: SCR-common, SCR-play, SCR-settings */
 /* エディタの枠。PC とスマホの境目は、Tailwind の md（48rem） */
 @layer components {
   .editor-frame {
@@ -15,6 +15,10 @@
     @apply relative flex-1 overflow-y-auto overscroll-contain;
     /* 横向きのスマホや、大きく拡大した画面でも、本文が読めるように残す */
     min-height: min(8rem, 50%);
+    /* 設定で選んだ文字の大きさ。高さを計算に使う箱は拡大せず、中身だけを拡大する */
+    & > * {
+      zoom: var(--text-zoom);
+    }
   }
 
   /* 上のバー */
@@ -33,11 +37,7 @@
   .mode-button {
     @apply h-8 rounded px-2.5 text-xs text-muted hover:text-bright md:h-6;
     &[aria-pressed="true"] {
-      @apply bg-button text-button-ink;
-      /* 青いボタンの上では、いつもの青い枠が見えにくい */
-      &:focus-visible {
-        outline-color: var(--color-button-ink);
-      }
+      @apply on-button bg-button text-button-ink;
     }
   }
 
@@ -72,6 +72,9 @@
     @apply flex h-11 items-center gap-3 px-4 text-sm text-ink hover:text-bright md:justify-center md:border-l-2 md:border-transparent md:px-0 md:text-muted;
     &[aria-expanded="true"] {
       @apply border-line-active text-bright;
+    }
+    &[aria-current] {
+      @apply text-bright;
     }
   }
   .file-tree {
@@ -127,6 +130,16 @@
   }
   .tree-children .tree-row {
     @apply pl-[54px] md:pl-[50px];
+  }
+
+  /* 横向きのスマホでは、下に並ぶ入口だけで埋まってツリーが読めないので、メニューごと送る */
+  @media (width < 48rem) and (height < 25rem) {
+    .sidebar {
+      @apply overflow-y-auto overscroll-contain;
+    }
+    .file-tree {
+      @apply flex-none overflow-visible;
+    }
   }
 
   /* 幅を変えられるのは PC だけ */
