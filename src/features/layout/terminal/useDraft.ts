@@ -7,7 +7,7 @@ import { recall, type Recalled } from "@/domain/terminal/input";
 
 /** 打ちかけの文字と、カーソルの位置。↑↓ で見ている履歴も持つ */
 export function useDraft(
-  input: RefObject<HTMLInputElement | null>,
+  input: RefObject<HTMLTextAreaElement | null>,
   history: readonly string[],
 ) {
   const [draft, setDraft] = useState("");

@@ -70,7 +70,7 @@ export function Terminal(props: Props) {
   const [pressed, setPressed] = useState<string | null>(null);
   const busy = booting || pressed !== null;
 
-  const input = useRef<HTMLInputElement>(null);
+  const input = useRef<HTMLTextAreaElement>(null);
   const { draft, caret, setCaret, change, moveHistory } = useDraft(
     input,
     history,
@@ -185,7 +185,7 @@ export function Terminal(props: Props) {
     if (detail > 0 && !isTouch()) input.current?.focus({ preventScroll: true });
   };
 
-  const pressKey = (event: KeyboardEvent<HTMLInputElement>) => {
+  const pressKey = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (isComposing(event)) return;
     const { key, shiftKey } = event;
     if (key === "Tab" && !shiftKey && draft.trim() && !busy) {
@@ -253,7 +253,7 @@ export function Terminal(props: Props) {
         commands={candidates(draft, data, shell)}
         booting={booting}
         busy={busy}
-        drafting={draft.trim() !== ""}
+        draft={draft}
         onSkip={finishBoot}
         onSubmit={(event) => {
           submit();

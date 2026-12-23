@@ -75,19 +75,30 @@
   }
   .terminal-field {
     @apply relative min-w-0 flex-1;
+    /* 描いた文字と入力欄を、同じ所で折り返す。行の終わりの空白とカーソルも、次の行へ送る */
+    & > * {
+      white-space: break-spaces;
+      overflow-wrap: anywhere;
+    }
   }
   .terminal-typed {
-    @apply pointer-events-none relative block min-h-[1.6em] whitespace-pre-wrap;
+    @apply pointer-events-none relative block min-h-[1.6em];
   }
   .terminal-input {
     /* 16px より小さい欄に打つと、iPhone の Safari が画面を拡大する。16px のまま、見た目だけを縮めて重ねる */
     --shrink: calc(12 / 16);
-    @apply absolute top-0 left-0 h-[1.6em] origin-top-left text-transparent caret-transparent outline-none;
+    @apply absolute top-0 left-0 origin-top-left resize-none overflow-hidden text-transparent caret-transparent outline-none;
     width: calc(100% / var(--shrink));
+    height: calc(100% / var(--shrink));
     scale: var(--shrink);
     font-size: 16px;
     @variant md {
       --shrink: calc(13 / 16);
+    }
+    /* 選んだ文字に色が付くと、下の文字と二重に見える */
+    &::selection {
+      color: transparent;
+      background: Highlight;
     }
   }
   /* 打てないときは枠だけ、打てる間は塗って点滅させる */
@@ -143,7 +154,7 @@
     & .editor-pane {
       @apply min-h-0 flex-none basis-0;
     }
-    & :is(.title-bar, .tab-row, .breadcrumb, .status-bar) {
+    & :is(.title-bar, .sidebar, .tab-row, .breadcrumb, .status-bar) {
       @apply hidden;
     }
     & .terminal-panel > :is(.terminal-head, .resize-handle) {

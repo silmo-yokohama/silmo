@@ -10,6 +10,20 @@ const KEYBOARD_MIN = 150;
 type VisibleArea = { top: number; height: number };
 
 /**
+ * 画面が縮んだ高さから、キーボードが出ているかを決める。出ていれば見えている範囲を、出ていなければ `null` を返す
+ * @param windowHeight キーボードが出ても縮まない、画面の高さ（px）
+ */
+export function areaAboveKeyboard(
+  windowHeight: number,
+  viewport: Pick<VisualViewport, "offsetTop" | "height" | "scale">,
+): VisibleArea | null {
+  const { offsetTop: top, height, scale } = viewport;
+  // 指で拡大しているときも見える範囲は縮むので、拡大の分を戻して比べる
+  if (windowHeight - height * scale < KEYBOARD_MIN) return null;
+  return { top, height };
+}
+
+/**
  * `target` の中に打っていてキーボードが出ている間、見えている範囲を返す。出ていなければ `null`。
  * iPhone の Safari も Android の Chrome も、キーボードで縮むのは画面ではなく「見えている範囲」だけなので、自分で合わせる
  */
@@ -22,12 +36,11 @@ export function useKeyboardArea(
     if (!viewport) return;
     const update = () => {
       const typing = target.current?.contains(document.activeElement) ?? false;
-      // 指で拡大しているときも見える範囲は縮むので、拡大の分を戻して比べる
-      const hidden = window.innerHeight - viewport.height * viewport.scale;
-      if (!typing || hidden < KEYBOARD_MIN) return setArea(null);
-      const { offsetTop: top, height } = viewport;
+      const next = typing
+        ? areaAboveKeyboard(window.innerHeight, viewport)
+        : null;
       setArea((prev) =>
-        prev?.top === top && prev.height === height ? prev : { top, height },
+        prev?.top === next?.top && prev?.height === next?.height ? prev : next,
       );
     };
     viewport.addEventListener("resize", update);

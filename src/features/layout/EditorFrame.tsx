@@ -7,6 +7,7 @@ import {
   useCallback,
   useRef,
   useState,
+  useTransition,
   type MouseEvent,
   type ReactNode,
 } from "react";
@@ -19,6 +20,7 @@ import { addTab, closeTab, openTab, type Change } from "@/domain/tabs";
 import type { TerminalData } from "@/domain/terminal/lines";
 
 import { ModeSwitch } from "./ModeSwitch";
+import { ReloadContext } from "./reload";
 import { Sidebar, type SiteLinks } from "./Sidebar";
 import { TabBar } from "./TabBar";
 import { type Print, PrintContext } from "./terminal/usePrint";
@@ -66,6 +68,7 @@ export function EditorFrame({ data, links, children }: Props) {
   const [terminalOpen, setTerminalOpen] = useState(true);
   const keyboard = useKeyboardArea(panel);
   const offline = useOffline();
+  const [reloading, startReload] = useTransition();
   const print = useCallback<Print>(
     (lines) => terminal.current?.print(lines),
     [],
@@ -192,7 +195,9 @@ export function EditorFrame({ data, links, children }: Props) {
             onScroll={remember}
           >
             <PrintContext value={print}>
-              <ViewModeContext value={mode}>{children}</ViewModeContext>
+              <ReloadContext value={startReload}>
+                <ViewModeContext value={mode}>{children}</ViewModeContext>
+              </ReloadContext>
             </PrintContext>
           </div>
           <TerminalPanel
@@ -209,7 +214,7 @@ export function EditorFrame({ data, links, children }: Props) {
               ref: terminal,
               data,
               target,
-              loading: target !== current,
+              loading: reloading || target !== current,
               offline,
               onOpen: openFile,
             }}

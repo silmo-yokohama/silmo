@@ -2,17 +2,29 @@
 // 仕様: SCR-common
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useEffectEvent } from "react";
+import { useContext, useEffect, useEffectEvent } from "react";
 
 import { text } from "@/domain/terminal/lines";
+import { ReloadContext } from "@/features/layout/reload";
 import { usePrint } from "@/features/layout/terminal/usePrint";
 
 type Props = { error: unknown; retry: () => void };
+
+/** 今出ている失敗の画面を読み直す。ターミナルに残った前のボタンを押しても、今の画面に効かせる */
+let reloadShown: (() => void) | undefined;
 
 /** ページの中身を読めなかったとき。枠は残るので、ツリーからほかのファイルも開ける */
 export default function ErrorPage({ error, retry }: Props) {
   const pathname = usePathname();
   const print = usePrint();
+  const startReload = useContext(ReloadContext);
+  useEffect(() => {
+    reloadShown = () => startReload(retry);
+    return () => {
+      reloadShown = undefined;
+    };
+  }, [startReload, retry]);
+
   const report = useEffectEvent(() =>
     print([
       text("Error: ファイルを読み込めませんでした", "error"),
@@ -26,7 +38,7 @@ export default function ErrorPage({ error, retry }: Props) {
             prefetch={false}
             className="chip-button my-1"
             onClick={() => {
-              if (window.location.pathname === pathname) retry();
+              if (window.location.pathname === pathname) reloadShown?.();
             }}
           >
             もう一度試す
@@ -48,7 +60,7 @@ export default function ErrorPage({ error, retry }: Props) {
         onClick={({ currentTarget }) => {
           // 読めるとボタンが消えるので、本文の箱へフォーカスを移しておく
           currentTarget.closest<HTMLElement>("[role=region]")?.focus();
-          retry();
+          reloadShown?.();
         }}
       >
         もう一度試す
