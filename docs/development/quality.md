@@ -9,7 +9,7 @@
 | フォーマット   | `npm run format:check`                          | 書式が Prettier の既定の形か。直すのは `npm run format`                                              |
 | Lint           | `npm run lint`                                  | Next.js と React の書き方、`any` を使っていないか、フォルダを読む向き（共通の NEXT-02）              |
 | 型             | `npm run typecheck`                             | 型が合っているか。設定は [tsconfig.json](../../tsconfig.json)                                        |
-| 単体テスト     | `npm run test`                                  | 決まりとデータの読み出しが、仕様書のとおりか                                                         |
+| 単体テスト     | `npm run test`                                  | 決まりとデータの読み出しが、仕様書のとおりか。通っていない行も記録に出す                             |
 | 文書のつながり | `npm run check:docs`                            | リンク、ID、`仕様:` と `設計:` の行                                                                  |
 | 組み立て       | `npm run build`                                 | 公開できる形に組み立てられるか。`npm run check` では、鍵がなくても回せるように架空の見本で組み立てる |
 | 秘密の鍵       | （CI だけ）                                     | 鍵やトークンの混入                                                                                   |
@@ -30,6 +30,7 @@ CI で回さず、手で回すものと、目標の数は、[品質の目標](..
 
 - 1つの対象に決まらない検査（TypeScript と CSS の寸法を合わせるものなど）は `tests/` に置く
 - 置き場所と名前は共通の [QA-12](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/quality.md#qa-12)、期待値の決め方は [QA-13](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/quality.md#qa-13) に従う
+- 通っていない行は、`npm run test` の終わりの表で見る。決まりとデータの読み出し（`src/domain`、`src/data`）に、テストのない決まりが増えていないかを見る。画面の部品はブラウザで動かして見るので、数の目標は置かない
 - テストに、本物の経歴、客先の名前、問い合わせの中身を使わない。架空のものを作る
 - microCMS を呼ばない。返ってくる形をまねたデータを渡す
 
@@ -48,7 +49,7 @@ CI で回さず、手で回すものと、目標の数は、[品質の目標](..
 
 - スクリプトは、呼び出しの形が読めなくて確かめられないときも止める
 - コマンドの形で止めるのは、よくある打ち方だけ。別の打ち方までは防げない。確実に守れるのは、鍵の権限と、GitHub の main の守り（まだない。次の項目）の2つ。Claude 用の API キーには、消す権限と問い合わせの権限を付けない（[鍵と変数の置き場所](../operations/environments.md#鍵と変数の置き場所)）
-- GitHub の main の守りは、まだない。公開のあとの片付け（T17）で入れる。それまで main を守るのは pre-push だけ
+- GitHub の main の守りは、まだない。[main の守りを置く](../operations/runbook.md#main-の守りを置く) のは、公開の切り替え（T16）の、main へ入れる前。それまで main を守るのは pre-push だけ
 - settings.json とスクリプトが効くのは、このリポジトリを開いた Claude Code だけ。pre-push は、[作業の始めに](../../AGENTS.md#作業の始めに) の手順を済ませた所でだけ効く
 
 ## 止めている検査の決まり

@@ -18,6 +18,7 @@ import {
   sortLearning,
 } from "./profile";
 import type { Project } from "./project";
+import { WORKSPACE } from "./site";
 import { STACK_KINDS, STORY_PARTS, type Work } from "./work";
 import { field, scalar } from "./yaml";
 import { formatPeriod, type Period, type YearMonth } from "./year-month";
@@ -218,7 +219,7 @@ export function readmeSource(
 ): string {
   const { facts, skills, recentWorks } = readmeContent(profile, works, now);
   return join([
-    "# silmo",
+    `# ${WORKSPACE}`,
     `![${profile.fullName}](${AVATAR})`,
     `**${profile.fullName}（${profile.handle}）** / ${profile.title}`,
     [

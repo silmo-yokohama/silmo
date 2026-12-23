@@ -11,6 +11,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
   vi.useRealTimers();
 });
 
@@ -70,6 +71,29 @@ test("ないファイルと、フォルダを抜けようとする名前は、40
     expect((await get(file)).status, file).toBe(404);
   }
 });
+
+test.each([
+  "README.md",
+  "works/README.md",
+  "works/ec-renewal.md",
+  "projects/README.md",
+  "projects/app.md",
+  "skills.yml",
+  "learning.md",
+])(
+  "microCMS から読めないときは、%s を404にせずに投げる。前の中身を出し続けるため",
+  async (file) => {
+    vi.stubEnv("USE_SAMPLE_CONTENT", "");
+    vi.stubEnv("MICROCMS_SERVICE_DOMAIN", "example");
+    vi.stubEnv("MICROCMS_API_KEY", "dummy");
+    const fetchMock = vi.fn<typeof fetch>(async () =>
+      Response.json({ message: "見本の失敗" }, { status: 400 }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(get(file)).rejects.toThrow("見本の失敗");
+    expect(fetchMock).toHaveBeenCalled();
+  },
+);
 
 test("返したソースを控える。項目の欠けた中身が microCMS から届いても、前の中身を出し続けるため", () => {
   expect(dynamic).toBe("force-static");

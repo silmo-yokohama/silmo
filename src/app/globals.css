@@ -17,6 +17,9 @@
 @import "../features/projects/projects.css";
 @import "../features/works/works.css";
 
+/* 高さの低い画面（SCR-common の「高さの低い画面」）。横向きのスマホや、大きく拡大した画面 */
+@custom-variant short (@media (height < 25rem));
+
 @theme {
   /* 日本語は端末のフォントで出す（ARC-pages の「フォント」） */
   --font-sans:

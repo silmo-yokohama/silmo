@@ -131,6 +131,17 @@ test("ツリーの幅の上限は、動かせる範囲の計算と同じにす�
   );
 });
 
+test("高さの低い画面の境目は、1か所だけに書く", () => {
+  // SCR-common の「高さの低い画面」は400px 未満。ブラウザの標準の文字は16px
+  expect(globals).toContain(
+    `@custom-variant short (@media (height < ${400 / 16}rem));`,
+  );
+  for (const css of [frame, terminal]) {
+    expect(css).toContain("@variant short {");
+    expect(css).not.toContain("(height <");
+  }
+});
+
 test("PC とスマホの境目は、Tailwind の md と同じにする", () => {
   const theme = read("../node_modules/tailwindcss/theme.css");
   expect(/breakpoint-md: (\S+);/.exec(theme)?.[1]).toBe(WIDE_SCREEN);

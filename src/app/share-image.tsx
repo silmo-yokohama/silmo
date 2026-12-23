@@ -3,7 +3,12 @@
 import { ImageResponse } from "next/og";
 
 import { loadGoogleFont } from "@/data/google-fonts";
-import { cardText, SHARE_SIZE, type ShareCard } from "@/domain/share";
+import {
+  cardText,
+  SHARE_FONTS,
+  SHARE_SIZE,
+  type ShareCard,
+} from "@/domain/share";
 import { ShareImage } from "@/features/share/ShareImage";
 
 /** 共有したときの画像を描く */
@@ -16,8 +21,8 @@ export async function shareImage(card: ShareCard): Promise<ImageResponse> {
   return new ImageResponse(<ShareImage card={card} />, {
     ...SHARE_SIZE,
     fonts: [
-      { name: "code", data: code, weight: 500 },
-      { name: "text", data: japanese, weight: 700 },
+      { name: SHARE_FONTS.code, data: code, weight: 500 },
+      { name: SHARE_FONTS.text, data: japanese, weight: 700 },
     ],
   });
 }

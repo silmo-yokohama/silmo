@@ -1,6 +1,6 @@
 // 仕様: SCR-readme, SCR-skills, SCR-learning, SCR-terminal
 // 設計: DAT-profile, ARC-guards
-import { expect, test, vi } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 
 import type { Content } from "./fields";
 import { readObject } from "./microcms";
@@ -10,6 +10,10 @@ vi.mock(import("./microcms"), async (original) => ({
   ...(await original()),
   readObject: vi.fn<typeof readObject>(),
 }));
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 const PROFILE: Content = {
   handle: "handle",
@@ -84,6 +88,15 @@ test.each([
   "skills",
 ])("必ず入る %s がなければ、失敗を伝える", async (name) => {
   await expect(read({ [name]: null })).rejects.toThrow(`profile の ${name}`);
+});
+
+test("フリーランスになった年が今年より先なら、失敗を伝える。年数が負になるため", async () => {
+  vi.useFakeTimers({ now: new Date("2026-12-31T15:00:00.000Z") });
+  // 日本では、もう2027年
+  expect((await read({ freelance_since: 2027 })).freelanceSince).toBe(2027);
+  await expect(read({ freelance_since: 2028 })).rejects.toThrow(
+    "profile の freelance_since",
+  );
 });
 
 test("プロフィールのリンクが http と https でなければ、失敗を伝える", async () => {

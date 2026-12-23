@@ -31,7 +31,7 @@ import {
 import { howToOpen } from "@/domain/link-press";
 import { playSource } from "@/domain/play-sources";
 import { settingsSource } from "@/domain/settings";
-import { SITE_HOST } from "@/domain/site";
+import { SITE_HOST, WORKSPACE } from "@/domain/site";
 import {
   addTab,
   type Change,
@@ -286,11 +286,11 @@ export function EditorFrame(props: Props) {
         </button>
         <p className="flex items-center gap-2 font-code font-semibold text-bright max-md:hidden">
           <Icon name="brand" className="text-link" />
-          silmo
+          {WORKSPACE}
         </p>
         <p className="title-box">
           <Icon name="search" size={12} />
-          silmo — {SITE_HOST}
+          {WORKSPACE} — {SITE_HOST}
         </p>
         <p className="min-w-0 flex-1 truncate font-code text-[13px] text-muted md:hidden">
           {BREADCRUMB_ROOT}
@@ -312,7 +312,7 @@ export function EditorFrame(props: Props) {
         <aside id="sidebar" className="sidebar" data-open={menuOpen}>
           <div className="menu-head">
             <span className="flex-1 font-code font-semibold text-bright">
-              silmo
+              {WORKSPACE}
             </span>
             <button
               ref={closeButton}

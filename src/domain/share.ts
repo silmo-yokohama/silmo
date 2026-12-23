@@ -10,6 +10,9 @@ import { formatPeriod } from "./year-month";
 /** 共有したときの画像の大きさ（px） */
 export const SHARE_SIZE = { width: 1200, height: 630 };
 
+/** 共有したときの画像で使うフォントの名前。読み込む側と使う側で違うと、エラーにならずに、ほかの形の文字になる */
+export const SHARE_FONTS = { code: "code", text: "text" } as const;
+
 /** 共有したときの画像に描く中身。エディタで `file` を開いた画面に見せる */
 export type ShareCard = {
   file: string;

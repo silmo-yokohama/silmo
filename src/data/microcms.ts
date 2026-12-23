@@ -2,6 +2,8 @@
 // 設計: ARC-services, ARC-pages, DAT-careers, DAT-sandboxes, DAT-profile, DAT-contacts
 import { createClient, type MicroCMSQueries } from "microcms-js-sdk";
 
+import { CACHE_SECONDS } from "@/domain/cache";
+
 import type { Content } from "./fields";
 import { SAMPLES } from "./samples";
 
@@ -11,9 +13,6 @@ export type ContentApi = (typeof CONTENT_APIS)[number];
 
 /** 問い合わせを残す API。サイトに出さないので、変わっても表示を新しくしない */
 export const CONTACT_API = "contacts";
-
-/** 更新の知らせが届かなくても、読み直すまでの秒数 */
-const REVALIDATE_SECONDS = 60 * 60;
 
 /** 一度に読める件数の上限。microCMS の決まりで、これより増やせない */
 const LIST_LIMIT = 100;
@@ -39,9 +38,9 @@ function connect() {
   return createClient({ serviceDomain, apiKey });
 }
 
-/** 読んだ中身をサーバーに控えておく。microCMS が落ちている間は、この控えを出し続ける */
+/** 読んだ中身をサーバーに控えておく。更新の知らせが届かなくても、この秒数で読み直す。microCMS が落ちている間は、この控えを出し続ける */
 const cached = (api: ContentApi) => ({
-  next: { tags: [api], revalidate: REVALIDATE_SECONDS },
+  next: { tags: [api], revalidate: CACHE_SECONDS },
 });
 
 /**

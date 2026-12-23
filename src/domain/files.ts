@@ -1,5 +1,6 @@
 // 仕様: SCR-common, SCR-play, SCR-settings
 // 設計: ARC-pages
+import { WORKSPACE } from "./site";
 
 /** ソースの色分けに使う、ファイルの種類 */
 export type Language =
@@ -169,7 +170,7 @@ export const titleOf = (file: string, mode: ViewMode = "preview") =>
 const CRUMB = " › ";
 
 /** パンくずの頭。スマホの上のバーでは、このあとにファイルの道筋をそのまま続ける */
-export const BREADCRUMB_ROOT = `silmo${CRUMB}`;
+export const BREADCRUMB_ROOT = `${WORKSPACE}${CRUMB}`;
 
 /** 開いているファイルのパンくず。本文の上と、共有したときの画像に出す */
 export const breadcrumb = (file: string) =>

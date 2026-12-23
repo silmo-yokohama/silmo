@@ -134,7 +134,7 @@
 
   /* 横向きのスマホでは、下に並ぶ入口だけで埋まってツリーが読めないので、メニューごと送る */
   @variant max-md {
-    @media (height < 25rem) {
+    @variant short {
       .sidebar {
         @apply overflow-y-auto overscroll-contain;
       }
