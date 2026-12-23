@@ -78,6 +78,7 @@ export function Sidebar({ files, current, links }: Props) {
         <ResizeHandle
           label="ツリーの幅"
           controls={TREE_ID}
+          orientation="vertical"
           value={width}
           min={TREE_WIDTH.min}
           max={TREE_WIDTH.max}

@@ -18,6 +18,7 @@
   --color-line: #2b2b2b;
   --color-line-strong: #3c3c3c;
   --color-line-active: #0078d4;
+  --color-handle: #6e6e6e;
 
   /* 文字 */
   --color-ink: #cccccc;
@@ -28,6 +29,9 @@
   --color-folder: #dcb67a;
   --color-file-md: #519aba;
   --color-file-yml: #cbcb41;
+  --color-term-ok: #73c991;
+  --color-term-path: #c586c0;
+  --color-term-error: #f48771;
 
   /* ソースの色分け */
   --color-line-number: #8d8d8d;

@@ -1,0 +1,60 @@
+"use client";
+// 仕様: SCR-common, SCR-terminal
+import type { ComponentProps, CSSProperties, RefObject } from "react";
+
+import { Icon } from "@/components/ui/Icon";
+import { ResizeHandle } from "@/components/ui/ResizeHandle";
+
+import { Terminal } from "./Terminal";
+import { useTerminalHeight } from "./useTerminalHeight";
+
+type Props = {
+  id: string;
+  panel: RefObject<HTMLElement | null>;
+  /** 高さを分け合う、本文の箱 */
+  body: RefObject<HTMLElement | null>;
+  open: boolean;
+  onHide: () => void;
+  terminal: ComponentProps<typeof Terminal>;
+};
+
+/** 下のパネル。高さを変えられ、隠せる */
+export function TerminalPanel(props: Props) {
+  const { id, panel, body, open, onHide, terminal } = props;
+  const { height, shown, resize } = useTerminalHeight(panel, body);
+  return (
+    <section
+      ref={panel}
+      id={id}
+      aria-label="ターミナル"
+      className="terminal-panel"
+      // 隠しても消さない。行と、打ちかけの文字を残すため
+      hidden={!open}
+      style={
+        height === null
+          ? undefined
+          : ({ "--terminal-height": `${height}px` } as CSSProperties)
+      }
+    >
+      <ResizeHandle
+        label="ターミナルの高さ"
+        controls={id}
+        orientation="horizontal"
+        {...shown}
+        onChange={resize}
+      />
+      <div className="terminal-head">
+        <h2 className="terminal-title">ターミナル</h2>
+        <button
+          type="button"
+          className="icon-button md:size-7"
+          aria-label="ターミナルを隠す"
+          onClick={onHide}
+        >
+          <Icon name="down" size={18} />
+        </button>
+      </div>
+      <Terminal {...terminal} />
+    </section>
+  );
+}

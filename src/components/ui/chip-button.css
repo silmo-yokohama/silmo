@@ -1,0 +1,10 @@
+/* 仕様: 全体 */
+/* 線で囲んだ小さいボタン */
+@layer components {
+  .chip-button {
+    @apply inline-flex h-9 max-w-64 shrink-0 items-center rounded-md border border-line-strong bg-field px-3 font-code text-xs text-ink hover:bg-hover hover:text-bright md:h-[26px] md:rounded md:px-2.5;
+    &[data-used="true"] {
+      @apply text-muted;
+    }
+  }
+}

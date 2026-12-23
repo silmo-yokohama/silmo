@@ -1,0 +1,348 @@
+// 仕様: SCR-terminal
+// 設計: ARC-layers
+import { formatDateTime } from "../date-time";
+import { countMonths } from "../experience";
+import { baseName, README, type SiteFile, toTree } from "../files";
+import { formatPeriod, toYearMonth } from "../year-month";
+import { welcome } from "./boot";
+import { closest } from "./input";
+import {
+  COMMANDS,
+  DOWN_COMMAND,
+  ENTER_COMMAND,
+  type OutputLine,
+  row,
+  type Shell,
+  type TerminalData,
+  text,
+  UP_COMMAND,
+  upLines,
+} from "./lines";
+
+/** コマンドの返事。画面を動かすところ（開く、消すなど）は、受けた側がする */
+export type Result = {
+  lines: OutputLine[];
+  /** タブで開くファイル */
+  open?: string;
+  /** 中身をターミナルに出すファイル */
+  cat?: string;
+  clear?: true;
+  shell?: Partial<Shell>;
+};
+
+export type CommandContext = {
+  data: TerminalData;
+  shell: Shell;
+  history: readonly string[];
+  now: Date;
+  /** ひとこと。打つたびに1つ選ばれている */
+  motd: string;
+};
+
+/** 間違いを1行で伝え、次に打つとよいものがあれば、押せる行で添える */
+const fail = (message: string, ...next: OutputLine[]): Result => ({
+  lines: [text(message, "error"), ...next],
+});
+
+/** 打った道筋を、一覧と同じ書き方にそろえる */
+const normalize = (file: string) =>
+  file.replace(/^(\.\/|~\/|\/)+/, "").replace(/\/+$/, "");
+
+const isFolder = ({ files }: TerminalData, name: string) =>
+  files.some(({ file }) => file.startsWith(`${name}/`));
+
+/** 番号（1から）か ID で1件を選ぶ。数字だけの ID があれば、番号より ID を先に見る */
+function pick<T extends { id: string }>(
+  items: readonly T[],
+  key: string,
+): T | undefined {
+  const numbered = /^\d+$/.test(key) ? items[Number(key) - 1] : undefined;
+  return items.find(({ id }) => id === key) ?? numbered;
+}
+
+function works({ data }: CommandContext, key?: string): Result {
+  if (key) {
+    const work = pick(data.works, key);
+    if (work) return { lines: [], open: `works/${work.id}.md` };
+    return fail(
+      `works: ${key}: そんな業務経歴はありません`,
+      row("works", "一覧を出す", "works"),
+    );
+  }
+  return {
+    lines: [
+      text(`業務経歴${data.works.length}件。押すと開きます`, "muted"),
+      ...data.works.map(({ id, title, role, period }, i) =>
+        row(String(i + 1), title, `works ${id}`, {
+          note: `${formatPeriod(period)} / ${role}`,
+          narrow: true,
+        }),
+      ),
+    ],
+  };
+}
+
+/** `docker ps` の書き方で、動いている長さを出す */
+function formatUp(months: number): string {
+  const [count, unit] =
+    months < 12 ? [months, "month"] : [Math.floor(months / 12), "year"];
+  return `Up ${count} ${unit}${count === 1 ? "" : "s"}`;
+}
+
+/** `docker ps` の STATUS の書き方で、個人開発の状態を出す */
+export function projectStatus(
+  {
+    status,
+    period,
+  }: Pick<TerminalData["projects"][number], "status" | "period">,
+  now: Date,
+): string {
+  if (status === "archived") return "Exited (0)";
+  const up = formatUp(countMonths([period], toYearMonth(now)));
+  return status === "paused" ? `${up} (Paused)` : up;
+}
+
+function projects({ data, now }: CommandContext, key?: string): Result {
+  if (key) {
+    const project = pick(data.projects, key);
+    if (project) return { lines: [], open: `projects/${project.id}.md` };
+    return fail(
+      `projects: ${key}: そんな個人開発はありません`,
+      row("projects", "一覧を出す", "projects"),
+    );
+  }
+  return {
+    lines: [
+      { kind: "header", label: "STATUS", text: "NAME", note: "STACK" },
+      ...data.projects.map((project) =>
+        row(
+          projectStatus(project, now),
+          project.name,
+          `projects ${project.id}`,
+          { note: project.stack.join(", ") },
+        ),
+      ),
+    ],
+  };
+}
+
+const fileRow = ({ file, label }: SiteFile) =>
+  row("file", baseName(file), `code ${file}`, { note: label });
+
+const LIST_ROW = row("ls", "一覧を出す", "ls");
+
+function ls({ data }: CommandContext, args: readonly string[]): Result {
+  const target = args.find((arg) => !arg.startsWith("-")) ?? "";
+  const name = normalize(target).replace(/^[.~]$/, "");
+  const tree = toTree(data.files);
+  if (name === "") {
+    return {
+      lines: tree.map((node) =>
+        node.type === "folder"
+          ? row("dir", `${node.name}/`, `ls ${node.name}`, { note: "中を見る" })
+          : fileRow(node.item),
+      ),
+    };
+  }
+  const folder = tree.find(
+    (node) => node.type === "folder" && node.name === name,
+  );
+  if (folder?.type === "folder") return { lines: folder.children.map(fileRow) };
+  const file = data.files.find((item) => item.file === name);
+  return file
+    ? { lines: [fileRow(file)] }
+    : fail(`ls: ${target}: No such file or directory`);
+}
+
+function code({ data }: CommandContext, arg?: string): Result {
+  if (!arg) return fail("code: ファイルの名前を付けてください", LIST_ROW);
+  const name = normalize(arg);
+  const file = isFolder(data, name) ? `${name}/${README}` : name;
+  return data.files.some((item) => item.file === file)
+    ? { lines: [], open: file }
+    : fail(`code: ${arg}: No such file or directory`, LIST_ROW);
+}
+
+function osRelease({ data: { build } }: CommandContext): Result {
+  return {
+    lines: [
+      'NAME="silmo"',
+      `VERSION="${build.version}"`,
+      `PRETTY_NAME="silmo.jp ${build.version}"`,
+      `BUILD_ID="${build.commit}"`,
+      `DEPLOYED_AT="${formatDateTime(build.deployedAt)}"`,
+      'HOME_URL="https://silmo.jp"',
+    ].map((line) => text(line)),
+  };
+}
+
+function cat(context: CommandContext, arg?: string): Result {
+  if (!arg) return fail("cat: ファイルの名前を付けてください", LIST_ROW);
+  if (arg === "/etc/os-release") return osRelease(context);
+  const name = normalize(arg);
+  if (isFolder(context.data, name)) {
+    return fail(
+      `cat: ${arg}: Is a directory`,
+      row("ls", `${name}/ の中を見る`, `ls ${name}`),
+    );
+  }
+  return context.data.files.some(({ file }) => file === name)
+    ? { lines: [], cat: name }
+    : fail(`cat: ${arg}: No such file or directory`, LIST_ROW);
+}
+
+function uname({ data: { build } }: CommandContext, arg?: string): Result {
+  const all = `silmo silmo.jp ${build.version} #${build.commit} ${formatDateTime(build.deployedAt)}`;
+  return { lines: [text(arg === "-a" ? all : "silmo")] };
+}
+
+/** 最後のデプロイからの時間。本物の `uptime` と同じ `up 2 days, 1:05` の形 */
+export function formatUptime(deployedAt: string, now: Date): string {
+  const passed = now.getTime() - new Date(deployedAt).getTime();
+  // 見る人の時計が遅れていると、マイナスになる
+  const minutes = Math.max(0, Math.floor(passed / 60_000));
+  const days = Math.floor(minutes / (24 * 60));
+  const clock = `${Math.floor(minutes / 60) % 24}:${String(minutes % 60).padStart(2, "0")}`;
+  return days === 0
+    ? `up ${clock}`
+    : `up ${days} day${days === 1 ? "" : "s"}, ${clock}`;
+}
+
+function showHistory({ history }: CommandContext): Result {
+  if (history.length === 0) {
+    return { lines: [text("まだ何も打っていません。", "muted")] };
+  }
+  return {
+    lines: history.map((command, i) =>
+      row(String(i + 1), command, command, { narrow: true }),
+    ),
+  };
+}
+
+const help = (): Result => ({
+  lines: [
+    text("コマンドの一覧。打っても、押しても動きます", "muted"),
+    ...COMMANDS.map(({ name, summary, example }) =>
+      row(name, summary, example ?? name),
+    ),
+  ],
+});
+
+function notFound(name: string, args: readonly string[]): Result {
+  const guess = closest(
+    name,
+    COMMANDS.map((command) => command.name),
+  );
+  if (!guess) return fail(`sh: ${name}: not found`);
+  const command = [guess, ...args].join(" ");
+  return fail(`sh: ${name}: not found`, row("もしかして", command, command));
+}
+
+type Run = (context: CommandContext, args: readonly string[]) => Result;
+
+const open =
+  (file: string): Run =>
+  () => ({ lines: [], open: file });
+
+/** コンテナの中で動くコマンド */
+const CONTAINER_COMMANDS = new Map<string, Run>([
+  ["help", help],
+  [
+    "whoami",
+    ({ data: { profile } }) => ({
+      lines: [text(`${profile.handle}: ${profile.title}`)],
+      open: README,
+    }),
+  ],
+  ["works", (context, [key]) => works(context, key)],
+  ["projects", (context, [key]) => projects(context, key)],
+  ["skills", open("skills.yml")],
+  ["learning", open("learning.md")],
+  ["contact", open("CONTACT.md")],
+  ["mail", open("CONTACT.md")],
+  ["ls", ls],
+  ["code", (context, [file]) => code(context, file)],
+  ["cat", (context, [file]) => cat(context, file)],
+  ["uname", (context, [option]) => uname(context, option)],
+  [
+    "uptime",
+    ({ data, now }) => ({
+      lines: [
+        text(formatUptime(data.build.deployedAt, now)),
+        text("最後のデプロイからの時間です。", "muted"),
+      ],
+    }),
+  ],
+  [
+    "exit",
+    () => ({
+      lines: [
+        text("コンテナから出ました。コンテナは動いたままです。", "muted"),
+      ],
+      shell: { place: "host" },
+    }),
+  ],
+]);
+
+function runOnHost(context: CommandContext, command: string): Result {
+  const { shell, data, motd } = context;
+  const enter = row("中に入る", ENTER_COMMAND, ENTER_COMMAND);
+  const next = shell.up ? enter : row("先に", UP_COMMAND, UP_COMMAND);
+
+  if (/^docker compose exec( silmo( (sh|bash))?)?$/.test(command)) {
+    return shell.up
+      ? { lines: welcome(data, motd), shell: { place: "container" } }
+      : fail('service "silmo" is not running', next);
+  }
+  if (/^docker compose up( -d)?$/.test(command)) {
+    return {
+      lines: shell.up
+        ? [text(" ✔ Container silmo         Running", "ok")]
+        : upLines(),
+      shell: { up: true },
+    };
+  }
+  if (command === DOWN_COMMAND) {
+    if (!shell.up) return { lines: [text("もう止まっています。", "muted")] };
+    return {
+      lines: [
+        text("[+] Running 2/2", "muted"),
+        text(" ✔ Container silmo         Removed", "ok"),
+        text(" ✔ Network silmo_default   Removed", "ok"),
+        text("経歴のボリュームは残してあります。消えません。", "muted"),
+      ],
+      shell: { up: false },
+    };
+  }
+  if (/^docker (compose )?ps$/.test(command)) {
+    const silmo = `silmo   silmo:${data.build.version}    ${formatUp(data.careerMonths)}`;
+    return {
+      lines: [
+        text("NAME    IMAGE          STATUS"),
+        ...(shell.up ? [text(silmo)] : []),
+      ],
+    };
+  }
+  const [name = ""] = command.split(" ");
+  if (name === "exit") {
+    return { lines: [text("これより外はありません。", "muted"), next] };
+  }
+  const inside = CONTAINER_COMMANDS.has(name)
+    ? [text(`${name} はコンテナの中にあります。`, "muted")]
+    : [];
+  return fail(`zsh: command not found: ${name}`, ...inside, next);
+}
+
+/** コマンド1つの返事を決める */
+export function runCommand(input: string, context: CommandContext): Result {
+  const words = input.trim().split(/\s+/);
+  const [name = "", ...args] = words;
+  if (name === "") return { lines: [] };
+  if (name === "clear") return { lines: [], clear: true };
+  if (name === "history") return showHistory(context);
+  if (context.shell.place === "host") {
+    return runOnHost(context, words.join(" "));
+  }
+  const run = CONTAINER_COMMANDS.get(name);
+  return run ? run(context, args) : notFound(name, args);
+}

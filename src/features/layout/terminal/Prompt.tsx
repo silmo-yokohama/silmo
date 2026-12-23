@@ -1,0 +1,18 @@
+// 仕様: SCR-terminal
+import type { Place } from "@/domain/terminal/lines";
+
+/** 打つ所の前に出す印。スマホでは、打つ所を広く取るために短くする */
+export function Prompt({ place }: { place: Place }) {
+  return (
+    <span className="shrink-0 whitespace-pre">
+      {place === "container" ? (
+        <span className="text-term-ok">silmo</span>
+      ) : (
+        <span className="text-link">
+          guest<span className="max-md:hidden">@silmo.jp</span>
+        </span>
+      )}
+      :<span className="text-term-path">~</span>${" "}
+    </span>
+  );
+}

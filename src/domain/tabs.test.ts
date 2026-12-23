@@ -2,13 +2,30 @@
 // 設計: ARC-pages
 import { describe, expect, test } from "vitest";
 
-import { closeTab, isClosable, openTab } from "./tabs";
+import { addTab, closeTab, isClosable, openTab } from "./tabs";
 
 /** 移り終わっていて、`current` が前に出ている */
 const still = (tabs: string[], current: string) => ({
   tabs,
   current,
   target: current,
+  addressLeft: false,
+});
+
+/** リンクを押して、`target` へ移っている途中 */
+const moving = (tabs: string[], current: string, target: string) => ({
+  tabs,
+  current,
+  target,
+  addressLeft: false,
+});
+
+/** 戻る・進むで、`target` へ移っている途中。行き先のタブは、押したときに足してある */
+const goingBack = (tabs: string[], current: string, target: string) => ({
+  tabs: addTab(tabs, target),
+  current,
+  target,
+  addressLeft: true,
 });
 
 describe("ファイルを開く", () => {
@@ -37,10 +54,17 @@ describe("ファイルを開く", () => {
   });
 
   test("ほかのファイルへ移っている途中に、前に出ているファイルを開くと、移るのをやめる", () => {
-    const moving = { tabs: ["a.md", "b.md"], current: "a.md", target: "b.md" };
-    expect(openTab(moving, "a.md")).toMatchObject({
+    const state = moving(["a.md", "b.md"], "a.md", "b.md");
+    expect(openTab(state, "a.md")).toMatchObject({
       target: "a.md",
       move: "replace",
+    });
+  });
+
+  test("戻る・進むの途中でやめるときは、行き先の履歴を消さずに、今のファイルへ戻る", () => {
+    expect(openTab(goingBack(["a.md"], "a.md", "b.md"), "a.md")).toMatchObject({
+      target: "a.md",
+      move: "push",
     });
   });
 });
@@ -83,11 +107,18 @@ describe("タブを閉じる", () => {
   });
 
   test("移っている途中に、移り先のタブを閉じると、その左隣を開く", () => {
-    const moving = { tabs, current: "a.md", target: "b.md" };
-    expect(closeTab(moving, "b.md")).toEqual({
+    expect(closeTab(moving(tabs, "a.md", "b.md"), "b.md")).toEqual({
       tabs: ["a.md", "c.md"],
       target: "a.md",
       move: "replace",
+    });
+  });
+
+  test("戻る・進むの途中で、1つだけ開いていたタブを閉じても、行き先へ移り続ける", () => {
+    expect(closeTab(goingBack(["a.md"], "a.md", "b.md"), "a.md")).toEqual({
+      tabs: ["b.md"],
+      target: "b.md",
+      move: "none",
     });
   });
 

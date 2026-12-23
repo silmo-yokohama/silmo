@@ -1,4 +1,4 @@
-// 仕様: OVW-quality
+// 仕様: OVW-quality, SCR-common
 // 設計: ARC-pages, ARC-guards
 import type { NextConfig } from "next";
 
@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
   env: { BUILD_TIME: new Date().toISOString() },
   // `next dev` が AGENTS.md を書き足すのを止める。案内は、このリポジトリで書いたものだけにするため
   agentRules: false,
+  // 通信が切れている間は、枠を残したまま待ち、つながったら続きを読む
+  experimental: { useOffline: true },
   // 使っている道具の名前を、応答で知らせない
   poweredByHeader: false,
   redirects: async () => redirects(),
