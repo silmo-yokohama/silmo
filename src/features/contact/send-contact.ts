@@ -132,8 +132,9 @@ export async function sendContact(
       ...(response.status === 400 && { errors: readErrors(body) }),
     };
   } catch {
-    // 読み込みに失敗したスクリプトが残っていると、BotID は読み込めたと思って待ち続ける
-    document.querySelector(BOT_SCRIPT)?.remove();
+    // 読み込みに失敗したスクリプトが残っていると、BotID は読み込めたと思って待ち続ける。
+    // 使い終わったものが先に並んでいることもあるので、全部外す
+    for (const script of document.querySelectorAll(BOT_SCRIPT)) script.remove();
     if (!started.has(signal)) return { type: "failed", message: NOT_SENT };
     return {
       type: "unknown",
