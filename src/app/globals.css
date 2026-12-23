@@ -25,6 +25,15 @@
 }
 
 @layer base {
+  :root {
+    /*
+     * 横に並べるものの flex の元の幅にすると、並べる箱が35rem（560px）以上なら0になって横に並び、
+     * 狭ければ大きい数になって1つずつ縦に積まれる。100% は、使う側の箱の幅になる。
+     * コンテナクエリ（container-type）は使わない。Chrome で、開いた直後の文字が黒いまま描かれることがあったため
+     */
+    --side-by-side: 35rem;
+    --stack-if-narrow: calc((var(--side-by-side) - 100%) * 999);
+  }
   html {
     color-scheme: dark;
     /* 端末の向きを変えても、文字が勝手に大きくならないようにする */

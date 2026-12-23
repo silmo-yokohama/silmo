@@ -17,7 +17,7 @@
 | T18  | microCMS に項目を足し、中身を移す                    | T2          | [#63](https://github.com/silmo-yokohama/silmo/issues/63) 済 |
 | T5   | ページの中身                                         | T3、T4、T18 | [#50](https://github.com/silmo-yokohama/silmo/issues/50) 済 |
 | T6   | ターミナル                                           | T3、T4      | [#51](https://github.com/silmo-yokohama/silmo/issues/51) 済 |
-| T7   | 業務経歴と個人開発のデザイン                         | T5          | [#52](https://github.com/silmo-yokohama/silmo/issues/52)    |
+| T7   | 業務経歴と個人開発のデザイン                         | T5          | [#52](https://github.com/silmo-yokohama/silmo/issues/52) 済 |
 | T8   | 問い合わせ                                           | T5、T6      | [#53](https://github.com/silmo-yokohama/silmo/issues/53)    |
 | T9   | 遊び                                                 | T8          | [#54](https://github.com/silmo-yokohama/silmo/issues/54)    |
 | T10  | 共有したときの画像と、検索エンジン向けの設定         | T5          | [#55](https://github.com/silmo-yokohama/silmo/issues/55) 済 |
@@ -241,8 +241,14 @@
   - 客先の画面、ロゴ、商品が絵に入っていない
   - 業務経歴の新しい ID の案ができていて、前の ID との対応表と、絵の名前がその ID になっている。ID を変える前でも、対応表を通して絵が出る
 - **やらないこと:** ほかのページのデザイン。microCMS の ID を変えること（T16）
-- **触る場所:** `src/features/works/`、`src/features/projects/`、`public/images/`、転送の対応表
+- **触る場所:** `src/features/works/`、`src/features/projects/`、`public/images/`、転送の対応表、`scripts/`（絵を描く道具）
 - **前のコード:** 絵は使い回す。10枚を持ち主が見て選んでいるため。画面は新しく書く
+- **見比べた画面:** 持ち主が選んだドット絵の案の、PC とスマホの画像。絵の並び、大きさ、列の数は案のとおりで、違うのは次の所だけ
+  - **絵の描き直し:** 描くプログラムを、このリポジトリの道具だけで動くように書き直した。10枚とも同じ絵で、違うのは丸や斜めの線の端の、多くても37点（9216点のうち）
+  - **足した絵:** 業務経歴と個人開発の、共通の絵を1枚ずつ。個人開発の画面の枠も、ほかの絵と同じ点の大きさに直した
+  - **文の違い:** 期間は「2024年9月〜現在」ではなく、ほかのページとソースにそろえて「2024-09 → 現在」と出す。詳細には、案になかった社名、状態、作ったわけも、仕様書のとおりに出す。個人開発のボタンの字は「サイトを開く」ではなく「サイト」
+  - **出さないもの:** 「見本」の印
+- **業務経歴の ID:** 今の ID の案は `src/domain/career-ids.ts` にある。T16 で microCMS の ID を変えるまで、`/career/{前の ID}` からの転送先は「見つからない」になる
 
 ### T8 問い合わせ
 
@@ -387,7 +393,7 @@
 
 1. 更新履歴、ポリシー、規約の日付を公開する日にして、検査と AI レビューを通す
 2. Vercel と microCMS の設定を入れる
-3. 業務経歴の ID を変える
+3. 業務経歴の ID を、対応表（`src/domain/career-ids.ts`）のとおりに変える。OK2 で ID の案が変わったら、先に対応表と、DAT-eyecatch（[data.md](design/data.md)）の「名前」にあるものを直す
 4. すぐに main へ入れて公開する。3 からここまでの間は、前の詳しいページの住所が開けないので、続けて行う
 5. 受け入れ条件を上から確かめる
 6. タグとリリースノートを公開する
@@ -406,6 +412,7 @@
   - 検査が通らない PR と、AI レビューが動き終わっていない PR は、GitHub の設定で main にマージできない
   - 部品の更新の PR が、自動で出ている
   - 古い項目を消す前に、microCMS の控えの1回目を取ってある。月1回の控えが、Claude の定期の作業に入っている
+  - 前の業務経歴の ID で絵を探す道（`src/domain/eyecatch.ts` とそのテスト、DAT-eyecatch の説明）が消えている。対応表は、前の住所の転送のために残す
   - どの文書にも、公開の切り替えとこの片付けが済むまでの間だけの説明がない。全部のファイルを下の言葉で検索し、残すものは理由を PR に書く
     - 検索する言葉: 「作り直し」「切り替え」「片付け」「前のサイト」「公開中のサイト」「公開のとき」「まだ」「main に入るまで」「タスク」「`feat/rebuild`」
     - `docs/development/`: ためる間の進め方、古い項目にも経歴を入れること、版を上げない期間、main の守りと Dependabot がまだ動いていないこと

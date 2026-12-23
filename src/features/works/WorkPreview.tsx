@@ -1,6 +1,7 @@
 // 仕様: SCR-work
 import { ChipTable } from "@/components/ui/ChipTable";
 import { EntryHead } from "@/components/ui/entry/EntryHead";
+import { workEyecatch } from "@/domain/eyecatch";
 import { STACK_KINDS, STORY_PARTS, type Work } from "@/domain/work";
 import { formatPeriod } from "@/domain/year-month";
 
@@ -21,20 +22,26 @@ export function WorkPreview({ work }: { work: Work }) {
   const story = STORY_PARTS.filter((part) => work.story[part]);
   return (
     <>
-      <EntryHead meta={formatPeriod(work.period)} title={work.title}>
+      <EntryHead
+        image={workEyecatch(work.id)}
+        meta={formatPeriod(work.period)}
+        title={work.title}
+      >
         {work.client && <p className="entry-sub">{work.client}</p>}
         <p className="entry-sub">{work.role}</p>
         <p>{work.summary}</p>
       </EntryHead>
       {facts.length > 0 && (
-        <dl className="work-facts">
-          {facts.map(({ label, value }) => (
-            <div key={label}>
-              <dt>{label}</dt>
-              <dd>{value}</dd>
-            </div>
-          ))}
-        </dl>
+        <div className="work-facts">
+          <dl>
+            {facts.map(({ label, value }) => (
+              <div key={label}>
+                <dt>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
       )}
       {story.length > 0 && (
         <div className="work-story">
