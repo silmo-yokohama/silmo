@@ -1,7 +1,14 @@
 // 仕様: SCR-common
 import { describe, expect, test } from "vitest";
 
-import { findByPath, languageOf, listFiles, toPath, toTree } from "./files";
+import {
+  findByPath,
+  languageOf,
+  listFiles,
+  toHref,
+  toPath,
+  toTree,
+} from "./files";
 
 const files = listFiles(
   [
@@ -82,6 +89,11 @@ describe("ツリー", () => {
       "works",
     ]);
   });
+});
+
+test("文のリンクは、サイトの中なら画面の住所にし、外の住所はそのまま使う", () => {
+  expect(toHref("CONTACT.md")).toBe("/contact");
+  expect(toHref("https://example.com/a.md")).toBe("https://example.com/a.md");
 });
 
 test.each([
