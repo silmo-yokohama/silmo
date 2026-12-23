@@ -33,7 +33,7 @@ approval:
   - item: APV-05 安全を弱める変更（部品の更新を待つ設定）
     paths: [.github/dependabot.yml]
   - item: APV-05 安全を弱める変更（応答のヘッダーとアプリの設定）
-    paths: [next.config.ts, src/domain/security-headers.ts]
+    paths: [next.config.ts, vercel.json, src/domain/security-headers.ts]
   - item: APV-05 安全を弱める変更（守りが書いてある仕様書、設計書、運用の文書）
     paths:
       - docs/specs/overview.md
