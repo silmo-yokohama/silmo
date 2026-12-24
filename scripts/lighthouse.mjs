@@ -1,26 +1,35 @@
 // 仕様: OVW-quality
 // 組み立てたサイトを手元で動かし、sitemap.xml に載っている全部のページを Lighthouse のスマホ計測で測って、表にして出す。
-// 点が低くても失敗にしない。サイトを動かせないときだけ失敗にする
+// 点が低くても失敗にしない。サイトを動かせないときと、最初のページを測れないときだけ失敗にする
 import { spawn, spawnSync } from "node:child_process";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 
 import {
   CATEGORY_IDS,
+  measurePages,
   pathsFromSitemap,
-  pickMiddle,
   readMeasurement,
   toMarkdown,
 } from "./lighthouse/report.mjs";
 
 const PORT = 3100;
 const ORIGIN = `http://localhost:${PORT}`;
-/** 目標に届かないか測れなかったページを、あと何回測るか。機械の混み具合で1回だけ下がったものを、低い点として出さないため */
-const RETRIES = 2;
 
 /** @param {string} name */
 const bin = (name) =>
   fileURLToPath(new URL(`../node_modules/.bin/${name}`, import.meta.url));
+
+// 先に動いているものがあると、そちらを測ってしまう
+const occupied = await fetch(ORIGIN).then(
+  () => true,
+  () => false,
+);
+if (occupied) throw new Error(`${PORT} 番のポートで、別のものが動いている`);
+
+const server = spawn(bin("next"), ["start", "--port", `${PORT}`], {
+  stdio: ["ignore", process.stderr, process.stderr],
+});
 
 /** 動き出すのを30秒まで待ち、sitemap.xml を返す */
 async function waitForSitemap() {
@@ -56,22 +65,9 @@ function measure(path) {
   return measurement;
 }
 
-/** @param {string} path */
-function measurePage(path) {
-  const measurements = [measure(path)];
-  if (measurements[0]?.misses.length !== 0)
-    for (let count = 0; count < RETRIES; count += 1)
-      measurements.push(measure(path));
-  return { path, measurement: pickMiddle(measurements) };
-}
-
-const server = spawn(bin("next"), ["start", "--port", `${PORT}`], {
-  stdio: ["ignore", process.stderr, process.stderr],
-});
 try {
-  // 試し: ないページを1つ混ぜて、測れなくする
-  const paths = [...pathsFromSitemap(await waitForSitemap()), "/nothing/here"];
-  process.stdout.write(toMarkdown(paths.map(measurePage)));
+  const paths = pathsFromSitemap(await waitForSitemap());
+  process.stdout.write(toMarkdown(measurePages(paths, measure)));
 } finally {
   server.kill();
 }

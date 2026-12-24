@@ -1,5 +1,5 @@
 // 仕様: OVW-quality
-// Lighthouse の結果から、PR に出す表を作る
+// 測るページと回数を決め、Lighthouse の結果から PR に出す表を作る
 
 /**
  * Lighthouse の結果（JSON）のうち、読む所
@@ -16,7 +16,7 @@
  * @property {string[]} misses 目標に届いていない所
  */
 
-/** Lighthouse の分け方と、品質の目標での呼び名 */
+/** 点数の種類。Lighthouse での名前と、品質の目標での呼び名 */
 const CATEGORIES = /** @type {const} */ ([
   ["performance", "性能"],
   ["accessibility", "アクセシビリティ"],
@@ -24,8 +24,11 @@ const CATEGORIES = /** @type {const} */ ([
   ["seo", "SEO"],
 ]);
 
-/** 測る分け方。Lighthouse に渡す名前 */
+/** 測る点数の種類。Lighthouse に渡す名前 */
 export const CATEGORY_IDS = CATEGORIES.map(([id]) => id);
+
+/** 目標に届かないか測れなかったページを、あと何回測るか。機械の混み具合で1回だけ下がったものを、低い点として出さないため */
+const RETRIES = 2;
 
 // 品質の目標（OVW-quality）の「速さ」の数
 const TARGET_SCORE = 90;
@@ -33,7 +36,7 @@ const TARGET_LCP_MS = 2500;
 const TARGET_CLS = 0.1;
 
 /**
- * sitemap.xml に載っているページの道筋。ページを足せば、ここにも出る
+ * sitemap.xml に載っているページの住所のうち、ホスト名のあと。ページを足せば、ここにも出る
  * @param {string} sitemap
  */
 export const pathsFromSitemap = (sitemap) =>
@@ -68,11 +71,11 @@ export function readMeasurement({ runtimeError, categories, audits }) {
   const lcp = audits["largest-contentful-paint"]?.numericValue ?? 0;
   if (lcp > TARGET_LCP_MS)
     misses.push(
-      `いちばん大きい中身が出るまで ${(lcp / 1000).toFixed(1)}秒（目標は2.5秒以内）`,
+      `いちばん大きい中身が出るまで ${(lcp / 1000).toFixed(2)}秒（目標は2.5秒以内）`,
     );
   const cls = audits["cumulative-layout-shift"]?.numericValue ?? 0;
   if (cls > TARGET_CLS)
-    misses.push(`画面のずれ ${cls.toFixed(2)}（目標は0.1以下）`);
+    misses.push(`画面のずれ ${cls.toFixed(3)}（目標は0.1以下）`);
   return { scores, misses };
 }
 
@@ -85,6 +88,25 @@ export function pickMiddle(measurements) {
     .filter((item) => item !== undefined)
     .sort((a, b) => (a.scores[0] ?? 0) - (b.scores[0] ?? 0));
   return sorted[Math.floor((sorted.length - 1) / 2)];
+}
+
+/**
+ * ページを順に測る。全部のページで続けて失敗して時間を使い切らないように、最初のページを測れなければ、そこでやめる
+ * @param {string[]} paths
+ * @param {(path: string) => Measurement | undefined} measure 1ページを1回測る
+ */
+export function measurePages(paths, measure) {
+  if (paths.length === 0) throw new Error("測るページがない");
+  return paths.map((path, index) => {
+    const measurements = [measure(path)];
+    if (measurements[0]?.misses.length !== 0)
+      for (let count = 0; count < RETRIES; count += 1)
+        measurements.push(measure(path));
+    const measurement = pickMiddle(measurements);
+    if (index === 0 && !measurement)
+      throw new Error("最初のページを測れなかった");
+    return { path, measurement };
+  });
 }
 
 /**
@@ -106,8 +128,8 @@ export function toMarkdown(pages) {
   });
   return [
     notes.length === 0
-      ? "全部のページが、速さの目標に届いている。"
-      : "速さの目標に届いていないか、測れなかった所がある。点が低くても、マージは止まらない。",
+      ? "全部のページが、品質の目標に届いている。"
+      : "品質の目標に届いていないか、測れなかった所がある。点が低くても、マージは止まらない。",
     "",
     ...(notes.length === 0 ? [] : [...notes, ""]),
     `| ページ | ${CATEGORIES.map(([, name]) => name).join(" | ")} |`,

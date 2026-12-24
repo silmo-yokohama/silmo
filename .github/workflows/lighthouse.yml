@@ -41,14 +41,14 @@ jobs:
       - name: 組み立て
         continue-on-error: true
         timeout-minutes: 10
-        run: npm ci --ignore-scripts && USE_SAMPLE_CONTENT=1 npm run build
+        run: exit 1 # 試し: 組み立ての失敗
       # ブラウザは、標準の機械に入っている Chrome を使う
       - name: 計測
         id: measure
         continue-on-error: true
-        timeout-minutes: 20
+        timeout-minutes: 1 # 試し: 時間切れ
         run: |
-          report="$(npm run --silent lighthouse)"
+          sleep 600
           end="end-$(openssl rand -hex 16)"
           printf 'report<<%s\n%s\n%s\n' "${end}" "${report}" "${end}" >> "${GITHUB_OUTPUT}"
 
@@ -77,8 +77,10 @@ jobs:
           body="$(printf '%s\n## Lighthouse の点数\n\n%s\n\n対象: %s（[測ったときの記録](%s)）' \
             "${mark}" "${REPORT:-測れなかった。マージは止まらない。}" "${HEAD_SHA}" "${RUN_URL}")"
           printf '%s\n' "${body}" >> "${GITHUB_STEP_SUMMARY}"
-          id="$(gh api --paginate "${COMMENTS}?per_page=100" \
-            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"${mark}\"))) | .id" | head -n 1)"
+          # 一覧を読めなければ、ここで止まる。2つ目のコメントを作らないため
+          ids="$(gh api --paginate "${COMMENTS}?per_page=100" \
+            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"${mark}\"))) | .id")"
+          id="${ids%%$'\n'*}"
           if [ -n "${id}" ]; then
             gh api --silent -X PATCH "repos/${GITHUB_REPOSITORY}/issues/comments/${id}" -f body="${body}"
           else
