@@ -182,9 +182,8 @@ export type TerminalHandle = {
   print: Print;
   /**
    * コマンドを打って動かす。何か流れていたら止め、コンテナの外や `claude` にいたら中のシェルに戻ってから打つ
-   * @param opening 同じ操作で開くファイル。ほかのファイルを開いたときと違って、打つのを取りやめない
    */
-  run: (command: string, opening?: string) => void;
+  run: (command: string) => void;
 };
 
 type Props = {
@@ -215,10 +214,7 @@ export function Terminal(props: Props) {
   const isPlaying = playing !== null;
   const inClaude = shell.place === "claude";
   /** 押されて、打ったように見せている途中のコマンド */
-  const [pressed, setPressed] = useState<{
-    command: string;
-    opening?: string | undefined;
-  } | null>(null);
+  const [pressed, setPressed] = useState<string | null>(null);
   const busy = booting || isPlaying || pressed !== null;
 
   const input = useRef<HTMLTextAreaElement>(null);
@@ -252,7 +248,7 @@ export function Terminal(props: Props) {
   const [seenTarget, setSeenTarget] = useState(target);
   if (seenTarget !== target) {
     setSeenTarget(target);
-    if (pressed && pressed.opening !== target) {
+    if (pressed !== null) {
       setPressed(null);
       dispatch({ type: "dropped" });
     }
@@ -354,9 +350,8 @@ export function Terminal(props: Props) {
   });
   useEffect(() => {
     if (pressed === null) return;
-    const { command } = pressed;
-    return playSteps(reduced ? [] : pressSteps(command), step, () =>
-      runPressed(command),
+    return playSteps(reduced ? [] : pressSteps(pressed), step, () =>
+      runPressed(pressed),
     );
   }, [pressed, reduced]);
 
@@ -365,7 +360,7 @@ export function Terminal(props: Props) {
     (command: string) => {
       if (busy) return;
       follow();
-      setPressed({ command });
+      setPressed(command);
     },
     [busy, follow],
   );
@@ -396,7 +391,7 @@ export function Terminal(props: Props) {
 
   useImperativeHandle(ref, () => ({
     print: (added) => dispatch({ type: "printed", lines: added }),
-    run: (command, opening) => {
+    run: (command) => {
       // 続けて押しても、走っているものは打ち直さない
       if (isRunning(command, playing?.name)) return;
       if (booting) finishBoot();
@@ -404,7 +399,7 @@ export function Terminal(props: Props) {
       let from = shell;
       for (const step of wayIn(shell)) from = { ...from, ...run(step, from) };
       follow();
-      setPressed({ command, opening });
+      setPressed(command);
     },
   }));
 

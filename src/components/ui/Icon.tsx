@@ -60,6 +60,7 @@ const ICONS = {
     box: 16,
     paths: ["M6.5 3H3v10h10V9.5M9.5 2.5h4v4M13.2 2.8L7.5 8.5"],
   },
+  play: { box: 16, paths: ["M4.5 2.8v10.4l8.2-5.2z"] },
   filter: { box: 16, paths: ["M2 3.5h12L9.5 9v4l-3-1.5V9z"] },
   menu: { box: 24, paths: ["M4 7h16M4 12h16M4 17h16"] },
 } as const;

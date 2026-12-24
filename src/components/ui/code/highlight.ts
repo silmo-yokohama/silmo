@@ -15,7 +15,6 @@ export type CodeLanguage =
   | "markdown"
   | "yaml"
   | "json"
-  | "python"
   | "docker"
   | "typescript"
   | "text";
@@ -112,15 +111,10 @@ const codePattern = (comment: string, quoted: string, words: string) =>
     "g",
   );
 
-const PYTHON = codePattern(
-  "#",
-  String.raw`f?"(?:[^"\\]|\\.)*"`,
-  "import|from|as|def|return|for|in|if|else|elif|while|with|try|except|raise|break|not|and|or|is|None|True|False",
-);
 const TYPESCRIPT = codePattern(
   "//",
-  "'[^']*'|`[^`]*`",
-  "type|const|let|var|function|return|new|export|default|import|from|string|number|any|undefined",
+  "'[^']*'|\"[^\"]*\"|`[^`]*`",
+  "type|const|let|var|async|await|function|return|for|of|while|true|new|export|default|import|from|as|string|number|any|undefined",
 );
 
 function codeLine(line: string, pattern: RegExp): Token[] {
@@ -158,7 +152,6 @@ const LINES: Record<
 > = {
   yaml: yamlLine,
   json: jsonLine,
-  python: (line) => codeLine(line, PYTHON),
   typescript: (line) => codeLine(line, TYPESCRIPT),
   docker: dockerLine,
   text: textLine,

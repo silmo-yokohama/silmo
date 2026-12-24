@@ -79,6 +79,7 @@ describe("一覧と中身を出すコマンド", () => {
       "ls _script",
       "ls docs",
       "code README.md",
+      "code AGENTS.md",
       "code compose.yaml",
       "code Dockerfile",
       "code package.json",
@@ -107,10 +108,11 @@ describe("一覧と中身を出すコマンド", () => {
   });
 
   test("点で始まるファイルは、ls -a でだけ出す。.nda はここだけに出て、読めない", () => {
-    expect(commands(run("ls -a").lines).slice(0, 5)).toEqual([
+    expect(commands(run("ls -a").lines).slice(0, 6)).toEqual([
       "ls _script",
       "ls docs",
       "code README.md",
+      "code AGENTS.md",
       "code .gitignore",
       "cat .nda",
     ]);

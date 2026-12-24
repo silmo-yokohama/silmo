@@ -39,50 +39,49 @@ const neko = (): Step[] => [
   say(900, "どかすと怒るので、このまま出します。", "muted"),
 ];
 
-const toPythonList = (items: readonly string[]) =>
+const toArray = (items: readonly string[]) =>
   `[${items.map((item) => `"${item}"`).join(", ")}]`;
 
 export const SCRIPTS: readonly Script[] = [
   {
     file: FILES.soreppoi,
     run: soreppoi,
-    source: `#!/usr/bin/env python3
-# 取り扱い注意
-import time
+    source: `#!/usr/bin/env node
+// 取り扱い注意
+import { setTimeout as sleep } from "node:timers/promises";
+import { vpn } from "underground";
 
-from underground import vpn
+const TARGET = "${TARGET}"; // ${TARGET_NAME}
+const STEPS = ${toArray(STAGES)};
 
-TARGET = "${TARGET}"  # ${TARGET_NAME}
-STEPS = ${toPythonList(STAGES)}
+async function hack(target: string): Promise<string> {
+  for (const [i, step] of STEPS.entries()) {
+    console.log(\`==== [\${i + 1}/\${STEPS.length}] \${step} ====\`);
+    await sleep(2400);
+  }
+  return "MISSION COMPLETE";
+}
 
-
-def hack(target):
-    for i, step in enumerate(STEPS, 1):
-        print(f"==== [{i}/{len(STEPS)}] {step} ====")
-        time.sleep(2.4)
-    return "MISSION COMPLETE"
-
-
-if __name__ == "__main__":
-    vpn.connect(${toPythonList(ROUTE)})
-    print(hack(TARGET))
+await vpn.connect(${toArray(ROUTE)});
+console.log(await hack(TARGET));
 `,
   },
   {
     file: FILES.neko,
     run: neko,
-    source: `#!/usr/bin/env python3
-# 猫よけ。効いたことはない
-from keyboard import block
+    source: `#!/usr/bin/env node
+// 猫よけ。効いたことはない
+import { block } from "keyboard";
 
-while True:
-    block("きなこ")
+while (true) {
+  block("きなこ");
+}
 `,
   },
 ];
 
-/** 打つコマンド。ツリーで押したときも、これを打ったことにする */
-export const scriptCommand = (file: string) => `python ${file}`;
+/** 打つコマンド。▷を押したときも、これを打ったことにする */
+export const scriptCommand = (file: string) => `node ${file}`;
 
 /** ツリーのファイルがスクリプトなら、その中身 */
 export const scriptOf = (file: string) =>

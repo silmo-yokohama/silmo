@@ -1,6 +1,6 @@
 // 仕様: 全体
 import { TextLink } from "../TextLink";
-import { parseMarkdown } from "./parse";
+import { type Inline, parseMarkdown } from "./parse";
 
 type Props = {
   source: string;
@@ -10,22 +10,29 @@ type Props = {
 
 /** Markdown を画面に描く。文字は React が無害にするので、HTML は差し込めない */
 export function Markdown({ source, toHref }: Props) {
-  return parseMarkdown(source).map(({ tag: Tag, content }, index) => (
-    <Tag key={index}>
-      {content.map((part, partIndex) =>
-        typeof part === "string" ? (
-          part
-        ) : (
-          // 文の途中のリンクは、色だけだと見分けにくいので、下線も引く
-          <TextLink
-            key={partIndex}
-            href={toHref(part.href)}
-            className="underline"
-          >
-            {part.text}
-          </TextLink>
-        ),
-      )}
-    </Tag>
-  ));
+  const draw = (content: readonly Inline[]) =>
+    content.map((part, index) =>
+      typeof part === "string" ? (
+        part
+      ) : (
+        // 文の途中のリンクは、色だけだと見分けにくいので、下線も引く
+        <TextLink key={index} href={toHref(part.href)} className="underline">
+          {part.text}
+        </TextLink>
+      ),
+    );
+  return parseMarkdown(source).map((block, index) => {
+    if ("content" in block) {
+      const { tag: Tag, content } = block;
+      return <Tag key={index}>{draw(content)}</Tag>;
+    }
+    const { tag: Tag, items } = block;
+    return (
+      <Tag key={index}>
+        {items.map((item, itemIndex) => (
+          <li key={itemIndex}>{draw(item)}</li>
+        ))}
+      </Tag>
+    );
+  });
 }

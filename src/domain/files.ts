@@ -1,4 +1,4 @@
-// 仕様: SCR-common, SCR-extensions, SCR-play, SCR-settings
+// 仕様: SCR-common, SCR-extensions, SCR-agents, SCR-play, SCR-settings
 // 設計: ARC-pages
 import { WORKSPACE } from "./site";
 
@@ -7,7 +7,6 @@ export type Language =
   | "markdown"
   | "yaml"
   | "json"
-  | "python"
   | "docker"
   | "typescript"
   | "text";
@@ -56,8 +55,8 @@ const PLAY_FILES = {
   dockerfile: "Dockerfile",
   package: "package.json",
   gitignore: ".gitignore",
-  soreppoi: `${SCRIPT_FOLDER}/soreppoi.py`,
-  neko: `${SCRIPT_FOLDER}/neko.py`,
+  soreppoi: `${SCRIPT_FOLDER}/soreppoi.ts`,
+  neko: `${SCRIPT_FOLDER}/neko.ts`,
 } as const;
 
 /** いつもある遊びのファイル。中身を持つ側をこの型にして、ツリーに並ばないファイルを持てなくする */
@@ -76,6 +75,7 @@ export const FILES = {
   learning: `${DOCS_FOLDER}/learning.md`,
   privacy: `${DOCS_FOLDER}/PRIVACY.md`,
   terms: `${DOCS_FOLDER}/TERMS.md`,
+  agents: "AGENTS.md",
   settings: "settings.json",
   ...PLAY_FILES,
 } as const;
@@ -151,7 +151,6 @@ const EXTENSIONS = new Map<string, Language>([
   ["yml", "yaml"],
   ["yaml", "yaml"],
   ["json", "json"],
-  ["py", "python"],
   ["ts", "typescript"],
 ]);
 
@@ -166,7 +165,6 @@ export const BADGES: Record<Language, string> = {
   markdown: "MD",
   yaml: "YML",
   json: "{ }",
-  python: "PY",
   docker: "DOC",
   typescript: "TS",
   // 今あるのは .gitignore だけ
@@ -232,6 +230,7 @@ export function listPages(...[works, projects]: Entries): PageFile[] {
     page(FILES.learning, "学習の記録"),
     page(FILES.privacy, "プライバシーポリシー"),
     page(FILES.terms, "利用規約"),
+    page(FILES.agents, "エージェント向けの指示書"),
   ];
 }
 
@@ -255,7 +254,7 @@ const collator = new Intl.Collator("en", {
 });
 
 /** 名前順より先に置くファイル。最初に読んでほしいものを、この順に並べる */
-const FIRST_FILES = [README];
+const FIRST_FILES: readonly string[] = [README, FILES.agents];
 
 function compareNames(a: string, b: string): number {
   // 一覧にないものは、一覧にあるものより後ろにする

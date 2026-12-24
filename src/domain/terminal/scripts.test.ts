@@ -7,12 +7,12 @@ import { scriptCommand, SCRIPTS } from "./scripts";
 
 const files = SCRIPTS.map(({ file }) => file);
 
-test("スクリプトは、soreppoi.py と neko.py だけ", () => {
-  expect([...files].sort()).toEqual(["_script/neko.py", "_script/soreppoi.py"]);
+test("スクリプトは、soreppoi.ts と neko.ts だけ", () => {
+  expect([...files].sort()).toEqual(["_script/neko.ts", "_script/soreppoi.ts"]);
 });
 
 test.each(files)("%s は、打つとターミナルで流れる", (file) => {
-  for (const input of [scriptCommand(file), `python3 ${file}`, `./${file}`]) {
+  for (const input of [`node ${file}`, `node ./${file}`, `./${file}`]) {
     const { play, open } = run(input);
     expect(play?.name).toBe(baseName(file));
     expect(play?.steps.length).toBeGreaterThan(5);
@@ -25,11 +25,11 @@ test("ls に出て、押すと動く。cat では中身を出す", () => {
   expect(commands(run("ls _script").lines)).toEqual(
     files.map(scriptCommand).sort(),
   );
-  expect(run("cat _script/neko.py").cat).toBe("_script/neko.py");
+  expect(run("cat _script/neko.ts").cat).toBe("_script/neko.ts");
 });
 
-test("neko.py は、猫がプロンプトに打った文字を、そのままコミットする", () => {
-  const steps = run("python _script/neko.py").play?.steps ?? [];
+test("neko.ts は、猫がプロンプトに打った文字を、そのままコミットする", () => {
+  const steps = run("node _script/neko.ts").play?.steps ?? [];
   const lines = steps.flatMap((step) => ("line" in step ? [step.line] : []));
   const typed = lines.flatMap((line) =>
     line.kind === "input" ? [line.text] : [],

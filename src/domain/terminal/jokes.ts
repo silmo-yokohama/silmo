@@ -18,7 +18,7 @@ import {
   text,
   WORKING_FOLDER,
 } from "./lines";
-import { python } from "./python";
+import { node, otherRuntime } from "./node";
 import { scriptCommand, SCRIPTS } from "./scripts";
 
 /** `???` のボタンが打つコマンド */
@@ -158,8 +158,8 @@ const packageManager = (name: string): [string, Run] => [
 export const JOKES: readonly (readonly [string, Run])[] = [
   ["git", git],
   ["claude", claude],
-  ["python", python],
-  ["python3", python],
+  ["node", node],
+  ...["python", "python3"].map((name) => [name, otherRuntime(name)] as const),
   ...["npm", "pnpm", "yarn"].map(packageManager),
   ...["vim", "vi", "nano", "emacs"].map((name) => [name, editor] as const),
   ...EDITOR_EXITS.map((name) => [name, quitEditor] as const),

@@ -28,8 +28,24 @@ test("リンクの前と後の文字を残す", () => {
   ]);
 });
 
+test("続けて並べた項目は、番号の付いたものと付かないものを分けて、箇条書きにする", () => {
+  expect(parseMarkdown("1. [名前](a.md): 説明\n2. 二\n\n- 甲\n- 乙")).toEqual([
+    {
+      tag: "ol",
+      items: [[{ text: "名前", href: "a.md" }, ": 説明"], ["二"]],
+    },
+    { tag: "ul", items: [["甲"], ["乙"]] },
+  ]);
+});
+
+test("箇条書きでない行が混じった段落は、ただの文字として残す", () => {
+  for (const text of ["前置き\n- 甲", "- 甲\n1. 乙", "-甲"]) {
+    expect(parseMarkdown(text)).toEqual([{ tag: "p", content: [text] }]);
+  }
+});
+
 test("HTML と、使わない書き方は、ただの文字として残す", () => {
-  for (const text of ["<script>alert(1)</script>", "### 題", "#題", "- 1"]) {
+  for (const text of ["<script>alert(1)</script>", "### 題", "#題"]) {
     expect(parseMarkdown(text)).toEqual([{ tag: "p", content: [text] }]);
   }
 });

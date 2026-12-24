@@ -143,8 +143,8 @@ describe("スクリプトと claude の返事", () => {
   ];
   const script: TerminalAction = {
     type: "ran",
-    command: "python a.py",
-    result: { lines: [], play: { name: "a.py", steps: flow } },
+    command: "node a.ts",
+    result: { lines: [], play: { name: "a.ts", steps: flow } },
   };
   const step = (index: number): TerminalAction => ({
     type: "step",
@@ -175,17 +175,13 @@ describe("スクリプトと claude の返事", () => {
   test("途中まで流れてから残りを一度に出しても、同じ行は二度出ない", () => {
     const state = play(booted, script, step(0), step(1), { type: "played" });
     expect(words(state).slice(-2)).toEqual(["1行目", "2行目"]);
-    expect(state).toMatchObject({ playing: null, played: "a.py", typing: "" });
+    expect(state).toMatchObject({ playing: null, played: "a.ts", typing: "" });
   });
 
   test("止めると、残りの行は出さない", () => {
     const stop: TerminalAction = { type: "played", stopped: true };
     const state = play(booted, script, step(0), step(1), stop);
-    expect(words(state).slice(-3)).toEqual([
-      "1行目",
-      "^C",
-      "KeyboardInterrupt",
-    ]);
+    expect(words(state).slice(-2)).toEqual(["1行目", "^C"]);
     expect(state).toMatchObject({ playing: null, typing: "" });
     // 二度止めても、何も足さない
     expect(terminalReducer(state, stop)).toEqual(state);
@@ -198,7 +194,7 @@ describe("スクリプトと claude の返事", () => {
 
   test("流れている間に足された行は、終わってから出す", () => {
     const during = play(booted, script, step(0), mail);
-    expect(inputs(during).at(-1)).toBe("python a.py");
+    expect(inputs(during).at(-1)).toBe("node a.ts");
     const after = terminalReducer(during, { type: "played" });
     expect(inputs(after).at(-1)).toBe("mail");
   });

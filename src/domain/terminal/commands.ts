@@ -36,7 +36,7 @@ import {
   UP_COMMAND,
   upLines,
 } from "./lines";
-import { runDirectly } from "./python";
+import { runDirectly } from "./node";
 import { scriptCommand, scriptOf } from "./scripts";
 
 /** コマンドの返事。画面を動かすところ（開く、消すなど）は、受けた側がする */

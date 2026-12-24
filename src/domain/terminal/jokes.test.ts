@@ -8,7 +8,7 @@ import { RANDOM_COMMANDS } from "./jokes";
 const LISTED = [
   ["git status", "git commit", "git push", "git pull", "git blame"],
   ["git switch bugfix/final", "npm run dev", "pnpm i", "yarn add", "docker ps"],
-  ["make", "python", "python3", "./_script/neko.py"],
+  ["make", "node", "python", "python3", "./_script/neko.ts"],
   ["vim", "vi", "nano", "emacs", ":q", ":q!", ":wq"],
   ["ping", "curl", "wget", "sudo ls", "rm -rf /", "kill 1", "killall silmo"],
   ["cd ..", "pwd", "echo a", "date", "man silmo", "top", "cat .nda", "cat"],
@@ -18,8 +18,8 @@ const LISTED = [
 test("??? は、どちらのスクリプトも混ぜる", () => {
   expect(RANDOM_COMMANDS).toEqual(
     expect.arrayContaining([
-      "python _script/soreppoi.py",
-      "python _script/neko.py",
+      "node _script/soreppoi.ts",
+      "node _script/neko.ts",
     ]),
   );
 });
@@ -30,9 +30,10 @@ describe("普段打つコマンドへの返し", () => {
     (input) => {
       const { lines, play, open } = run(input);
       expect(lines.length + (play?.steps.length ?? 0)).toBeGreaterThan(0);
-      // 知らないコマンドのときは、1行目で見つからないと言う。docker だけは、中にないことを返事にしている
+      // 知らないコマンドのときは、1行目で見つからないと言う。docker と python は、中にないことを返事にしている
       const [first = ""] = words(lines).split("\n");
-      if (!input.startsWith("docker")) expect(first).not.toMatch(/not found$/);
+      if (!/^(docker|python)/.test(input))
+        expect(first).not.toMatch(/not found$/);
       expect(open).toBeUndefined();
     },
   );

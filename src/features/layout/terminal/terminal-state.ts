@@ -1,7 +1,6 @@
 // 仕様: SCR-terminal, SCR-play
 import type { Result } from "@/domain/terminal/commands";
 import {
-  error,
   muted,
   type OutputLine,
   type Shell,
@@ -120,7 +119,7 @@ export function terminalReducer(
       if (!playing) return state;
       const inClaude = shell.place === "claude";
       const last = action.stopped
-        ? [muted("^C"), ...(inClaude ? [] : [error("KeyboardInterrupt")])]
+        ? [muted("^C")]
         : playing.rest.flatMap((step) => ("line" in step ? [step.line] : []));
       return append(
         {

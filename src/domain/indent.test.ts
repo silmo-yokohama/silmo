@@ -47,7 +47,7 @@ volumes:
 
   test("`- ` の幅に合わせるのは、YAMLだけ", () => {
     const source = "a = [\n  - 1,\n    2,\n]\n";
-    expect(reindentFile({ source, language: "python" }, 4)).toBe(
+    expect(reindentFile({ source, language: "typescript" }, 4)).toBe(
       "a = [\n    - 1,\n        2,\n]\n",
     );
   });
@@ -59,9 +59,9 @@ volumes:
   });
 
   test("スペース4つのファイルを、2つに縮める", () => {
-    const source = "def f():\n    if a:\n        b()\n    c()\n";
-    expect(reindentFile({ source, language: "python" }, 2)).toBe(
-      "def f():\n  if a:\n    b()\n  c()\n",
+    const source = "for (;;) {\n    if (a)\n        b();\n    c();\n}\n";
+    expect(reindentFile({ source, language: "typescript" }, 2)).toBe(
+      "for (;;) {\n  if (a)\n    b();\n  c();\n}\n",
     );
   });
 
