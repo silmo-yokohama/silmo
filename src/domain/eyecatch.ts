@@ -38,6 +38,8 @@ const PROJECTS: ReadonlyMap<string, Eyecatch> = new Map([
       pixelated: false,
     },
   ],
+  ["catch-up", dots("/images/projects/catch-up.png")],
+  ["recipe-book", dots("/images/projects/recipe-book.png")],
 ]);
 
 /** 絵のある ID。置いてある PNG と同じかを、テストで比べる */
@@ -63,7 +65,7 @@ const CENTER = {
   size: DOTS.height,
 };
 
-/** 何の仕事かが分かる物が写っている所。絵の名前（前の ID ではなく、今の ID）で引く */
+/** 何の仕事や個人開発かが分かる物が写っている所。絵の名前（前の ID ではなく、今の ID）で引く */
 const ICONS: ReadonlyMap<string, typeof CENTER> = new Map([
   ["agent-support-tool", { x: 82, y: 1, size: 46 }],
   ["ec-operation", { x: 58, y: 14, size: 56 }],
@@ -75,6 +77,8 @@ const ICONS: ReadonlyMap<string, typeof CENTER> = new Map([
   ["engineer-dispatch", { x: 27, y: 5, size: 60 }],
   ["excel-tool", { x: 30, y: 10, size: 52 }],
   ["finance-system", { x: 11, y: 0, size: 72 }],
+  ["catch-up", { x: 34, y: 1, size: 68 }],
+  ["recipe-book", { x: 61, y: 1, size: 64 }],
 ]);
 
 /** 見せる所を決めた絵の名前。絵があるかを、テストで比べる */
@@ -106,7 +110,7 @@ export function projectIcon(id: string): EyecatchIcon {
   const { src, pixelated } = projectEyecatch(id);
   return {
     src: pixelated ? src : `/images/icons/${id}.png`,
-    ...CENTER,
+    ...(ICONS.get(id) ?? CENTER),
     picture: DOTS,
   };
 }

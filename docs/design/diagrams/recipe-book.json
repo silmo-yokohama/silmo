@@ -1,0 +1,132 @@
+{
+  "pitch": [152, 172],
+  "legend": {
+    "main": "見る人に届く流れ",
+    "sub": "登録と記録",
+    "dev": "ビルド"
+  },
+  "nodes": {
+    "user": {
+      "at": [1.15, 0],
+      "icon": "lucide:smartphone",
+      "name": "使う人",
+      "role": ["スマホかPCで開く"]
+    },
+    "repo": {
+      "at": [2.3, 0],
+      "icon": "logo:GitHub",
+      "name": "recipe-book",
+      "role": ["公開リポジトリ"]
+    },
+    "owner": {
+      "at": [3.7, 0],
+      "icon": "lucide:user",
+      "name": "持ち主",
+      "role": ["作る料理を決める"]
+    },
+    "image": {
+      "at": [0, 1],
+      "icon": "lucide:image-down",
+      "name": "画像の変換",
+      "role": ["写真を縮めて出す"]
+    },
+    "page": {
+      "at": [1.15, 1],
+      "icon": "logo:Next.js",
+      "name": "ページ",
+      "role": ["Next.js 16", "先に作っておく"]
+    },
+    "build": {
+      "at": [2.3, 1],
+      "icon": "lucide:hammer",
+      "name": "ビルド",
+      "role": ["mainが本番"]
+    },
+    "claude": {
+      "at": [3.7, 1],
+      "icon": "logo:Claude AI",
+      "name": "Claude",
+      "role": ["レシピの相談と登録"]
+    },
+    "storage": {
+      "at": [0, 2.1],
+      "icon": "lucide:image",
+      "name": "Storage",
+      "role": ["料理の写真"]
+    },
+    "photo": {
+      "at": [1.15, 2.1],
+      "icon": "lucide:wand-sparkles",
+      "name": "recipe-photo",
+      "role": ["写真を作る", "Edge Function"]
+    },
+    "db": {
+      "at": [2.3, 2.1],
+      "icon": "logo:PostgreSQL",
+      "name": "Postgres",
+      "role": ["レシピと閲覧数"]
+    },
+    "video": {
+      "at": [3.45, 2.1],
+      "icon": "lucide:video",
+      "name": "recipe-video",
+      "role": ["動画を読む", "Edge Function"]
+    },
+    "gemini": {
+      "at": [1.15, 3.3],
+      "icon": "logo:Gemini",
+      "name": "Gemini API",
+      "role": ["写真はAI Proのクレジット", "聞き取りは無料枠"]
+    },
+    "youtube": {
+      "at": [3.45, 3.3],
+      "icon": "logo:YouTube",
+      "name": "YouTube Data API",
+      "role": ["概要欄とコメント", "無料枠"]
+    }
+  },
+  "groups": {
+    "vercel": {
+      "name": "Vercel（Hobby）",
+      "icon": "logo:Vercel",
+      "color": "orange",
+      "has": ["image", "page", "build"]
+    },
+    "supabase": {
+      "name": "Supabase（Free）",
+      "icon": "logo:Supabase",
+      "color": "blue",
+      "has": ["storage", "photo", "db", "video"]
+    },
+    "google": {
+      "name": "Google",
+      "icon": "logo:Google",
+      "color": "gray",
+      "has": ["gemini", "youtube"]
+    }
+  },
+  "edges": [
+    { "from": "user:b", "to": "page:t", "kind": "main", "label": "開く" },
+    {
+      "from": "storage:l",
+      "to": "image:l",
+      "kind": "main",
+      "label": "写真",
+      "via": [-0.62]
+    },
+    { "from": "image:r", "to": "page:l", "kind": "main" },
+    { "from": "repo:b", "to": "build:t", "kind": "dev", "label": "push" },
+    { "from": "build:l", "to": "page:r", "kind": "dev", "label": "書き出す" },
+    { "from": "claude:l", "to": "build:r", "kind": "dev", "label": "作り直す" },
+    { "from": "build:b", "to": "db:t", "kind": "dev", "label": "読む" },
+    { "from": "page:b", "to": "db:t", "kind": "sub", "label": "閲覧数" },
+    { "from": "claude:b", "to": "db:t", "kind": "sub", "label": "登録" },
+    { "from": "owner:b", "to": "claude:t", "kind": "sub", "label": "相談" },
+    { "from": "db:l", "to": "photo:r", "kind": "sub", "label": "頼む" },
+    { "from": "db:r", "to": "video:l", "kind": "sub", "label": "頼む" },
+    { "from": "photo:l", "to": "storage:r", "kind": "sub", "label": "保存" },
+    { "from": "photo:b", "to": "gemini:t", "kind": "sub" },
+    { "from": "video:b", "to": "gemini:r", "kind": "sub", "via": [2.86, 2.3] },
+    { "from": "video:b", "to": "youtube:t", "kind": "sub" }
+  ]
+}

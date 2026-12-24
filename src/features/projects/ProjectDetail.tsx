@@ -1,4 +1,6 @@
 // 仕様: SCR-project, SCR-extensions
+import Image from "next/image";
+
 import { Chips } from "@/components/ui/Chips";
 import { EntryFacts, EntrySection } from "@/components/ui/entry/EntryFacts";
 import { EntryHead } from "@/components/ui/entry/EntryHead";
@@ -6,12 +8,14 @@ import { EntryIcon } from "@/components/ui/entry/EntryIcon";
 import { EntryImage } from "@/components/ui/entry/EntryImage";
 import { Icon } from "@/components/ui/Icon";
 import { TextLink } from "@/components/ui/TextLink";
+import { projectDiagram } from "@/domain/diagram";
 import { projectEyecatch, projectIcon } from "@/domain/eyecatch";
 import {
   formatProjectPeriod,
   type Project,
   STATUS_LABELS,
 } from "@/domain/project";
+import { projectScreens } from "@/domain/screens";
 
 const REPOSITORY = "リポジトリ";
 
@@ -63,6 +67,8 @@ type BodyProps = {
 
 /** 個人開発1件の本文 */
 export function ProjectBody({ project, eager }: BodyProps) {
+  const screens = projectScreens(project.id);
+  const diagram = projectDiagram(project.id);
   return (
     <>
       <EntryImage {...projectEyecatch(project.id)} eager={eager} />
@@ -70,6 +76,40 @@ export function ProjectBody({ project, eager }: BodyProps) {
         <section>
           <h2>作ったわけ</h2>
           <p>{project.why}</p>
+        </section>
+      )}
+      {screens.length > 0 && (
+        <section>
+          <h2>画面</h2>
+          {/* 狭いときは横に送って見る。キーボードでも送れるように、位置を置けるようにする */}
+          <div
+            className="project-screens"
+            role="group"
+            aria-label="画面の画像"
+            tabIndex={0}
+          >
+            {screens.map(({ label, ...image }) => (
+              <figure key={image.src}>
+                <Image {...image} alt="" sizes="16rem" />
+                <figcaption>{label}</figcaption>
+              </figure>
+            ))}
+          </div>
+        </section>
+      )}
+      {diagram && (
+        <section>
+          <h2>構成図</h2>
+          {/* 狭いときは、字が読める大きさのまま横に送る。押すと、画像だけを開く */}
+          <div className="project-diagram">
+            <a href={diagram.src} target="_blank" rel="noopener">
+              <Image
+                {...diagram}
+                alt={`${project.name}の構成図。新しいタブで大きく開く`}
+                unoptimized
+              />
+            </a>
+          </div>
         </section>
       )}
     </>
