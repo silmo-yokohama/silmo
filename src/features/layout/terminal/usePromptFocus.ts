@@ -21,9 +21,12 @@ export function usePromptFocus(input: RefObject<HTMLElement | null>) {
     window.addEventListener("mouseup", release);
     // 選んだ文字をドラッグすると、離しても `mouseup` は来ない
     window.addEventListener("dragend", release);
+    // 右クリックのメニューを出したときも、`mouseup` が来ないことがある
+    window.addEventListener("contextmenu", release);
     return () => {
       window.removeEventListener("mouseup", release);
       window.removeEventListener("dragend", release);
+      window.removeEventListener("contextmenu", release);
     };
   }, [input]);
 

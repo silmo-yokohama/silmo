@@ -82,7 +82,7 @@ type PromptLineProps = {
   listId: string | undefined;
   pickedId: string | undefined;
   onChange: (text: string, caret: number) => void;
-  onCaret: (caret: number) => void;
+  onCaret: (text: string, caret: number) => void;
   onFocus: (event: FocusEvent) => void;
   onBlur: () => void;
   onSubmit: () => void;
@@ -133,7 +133,7 @@ function PromptLine(props: PromptLineProps) {
               onChange(typed.text, typed.caret);
             }}
             onSelect={({ currentTarget }) =>
-              onCaret(currentTarget.selectionStart)
+              onCaret(currentTarget.value, currentTarget.selectionStart)
             }
             onFocus={onFocus}
             onBlur={onBlur}
@@ -421,7 +421,10 @@ export function Terminal(props: Props) {
   const pressKey = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (isComposing(event.nativeEvent)) return;
     const { key, shiftKey } = event;
-    if (key === "Tab") {
+    if (key === "Tab" && pressed) {
+      // 打って見せている間は候補が消える。続けて選ぶつもりの Tab で、ほかの部品へ飛ばさない
+      event.preventDefault();
+    } else if (key === "Tab") {
       // 候補が出ていないときと、選ぶ前の Shift+Tab では、ほかの部品へ抜けられるようにする
       if (!completion || (shiftKey && picked === undefined)) return;
       event.preventDefault();

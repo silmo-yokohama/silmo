@@ -7,8 +7,10 @@ export type Draft = {
   caret: number;
   /** ↑↓ で見ている履歴 */
   recalled?: Recalled | undefined;
-  /** Tab と矢印で選んでいる候補の番号と、選ぶ前に打っていた文字 */
-  picked?: { index: number; typed: string } | undefined;
+  /** Tab と矢印で選んでいる候補の番号と、選ぶ前に打っていた文字と、見ていた履歴 */
+  picked?:
+    | { index: number; typed: string; recalled: Recalled | undefined }
+    | undefined;
   /** Esc で候補を閉じたか */
   closed?: boolean;
 };
@@ -18,6 +20,13 @@ export const typeDraft = (text: string, caret = text.length): Draft => ({
   text,
   caret,
 });
+
+/**
+ * カーソルを動かす。`text` は、動かしたときに欄に入っていた文字。
+ * ブラウザの知らせは、候補や履歴で文字を入れ替えたあとに届くことがある。前の文字での位置なら使わない
+ */
+export const moveCaret = (draft: Draft, text: string, caret: number): Draft =>
+  draft.text === text ? { ...draft, caret } : draft;
 
 /** 候補を探すもとの文字。選んでいる間は一覧が変わらないように、選ぶ前の文字のままにする */
 export const typedOf = ({ text, picked }: Draft): string =>
@@ -40,11 +49,17 @@ export const pickDraft = (
   line: string,
 ): Draft => ({
   ...typeDraft(line),
-  picked: { index, typed: typedOf(draft) },
+  picked: {
+    index,
+    typed: typedOf(draft),
+    recalled: draft.picked ? draft.picked.recalled : draft.recalled,
+  },
 });
 
-/** 候補を閉じる。選んでいる途中なら、選ぶ前の文字に戻す */
-export const closeDraft = (draft: Draft): Draft => ({
-  ...(draft.picked ? typeDraft(draft.picked.typed) : draft),
-  closed: true,
-});
+/** 候補を閉じる。選んでいる途中なら、選ぶ前の文字と履歴に戻す */
+export function closeDraft(draft: Draft): Draft {
+  const { picked } = draft;
+  if (!picked) return { ...draft, closed: true };
+  const { typed, recalled } = picked;
+  return { ...typeDraft(typed), recalled, closed: true };
+}

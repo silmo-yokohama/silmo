@@ -5,6 +5,7 @@ import { type RefObject, useLayoutEffect, useState } from "react";
 
 import {
   closeDraft,
+  moveCaret,
   pickDraft,
   recallDraft,
   typeDraft,
@@ -36,7 +37,9 @@ export function useDraft(
     picked: picked?.index,
     /** Esc で候補を閉じたか */
     closed,
-    setCaret: (at: number) => setDraft((now) => ({ ...now, caret: at })),
+    /** 欄の中でカーソルが動いた */
+    setCaret: (value: string, at: number) =>
+      setDraft((now) => moveCaret(now, value, at)),
     change: (next: string, at?: number) => setDraft(typeDraft(next, at)),
     moveHistory: (step: 1 | -1) =>
       setDraft((now) => recallDraft(now, history, step)),

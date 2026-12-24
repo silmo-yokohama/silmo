@@ -21,7 +21,8 @@
     @apply mr-auto flex h-[31px] items-center border-line-active text-xs tracking-wide text-bright md:border-b md:text-[11px];
   }
   .terminal {
-    @apply flex min-h-0 flex-1 flex-col;
+    /* 低い画面で、打つ行と候補が入らないときは、縦に送る */
+    @apply flex min-h-0 flex-1 flex-col overflow-y-auto;
     /* 打つ行の高さ */
     --prompt-row: 2rem;
     /* 一番低くしても見せる行の高さ。打つ行、候補の見出し、候補の1件と、一覧の下の余白 */
@@ -218,13 +219,12 @@
     }
   }
 
-  /* 低い画面では、見出しとつまみを隠し、打つ行と候補に場所を使う。それでも入らなければ、縦に送る */
+  /* 低い画面では、見出しとつまみを隠し、打つ行と候補に場所を使う */
   @variant short {
     .terminal-panel > :is(.terminal-head, .resize-handle) {
       @apply hidden;
     }
     .terminal {
-      @apply overflow-y-auto;
       --box-space: 0rem;
     }
     .terminal-scroll {

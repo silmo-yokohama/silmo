@@ -8,10 +8,6 @@ import type { Completion, CompletionItem } from "@/domain/terminal/completion";
 /** 選んでいる候補の `id`。フォーカスは打つ欄に残すので、どれを選んだかを `id` で読み上げに伝える */
 export const optionId = (listId: string, index: number) => `${listId}-${index}`;
 
-/** 等幅の文字で何文字分の幅か。日本語は、1文字を2文字分に数える */
-const columns = (text: string) =>
-  Array.from(text).reduce((sum, letter) => sum + (letter > "ÿ" ? 2 : 1), 0);
-
 type Props = {
   id: string;
   completion: Completion;
@@ -24,16 +20,23 @@ type Props = {
 export function CompletionList({ id, completion, picked, onChoose }: Props) {
   const { title, word, items, rest } = completion;
   const titleId = useId();
-  const width = Math.max(...items.map(({ name }) => columns(name)));
+  const width = Math.max(...items.map(({ name }) => name.length));
 
+  const list = useRef<HTMLDivElement>(null);
   const option = useRef<HTMLButtonElement>(null);
+  // 選んだ行を見える所へ送る。長い名前を選んで打つ行が折り返すと、一覧が縮むので、そのときも送り直す
   useEffect(() => {
-    if (picked !== undefined)
-      option.current?.scrollIntoView({ block: "nearest" });
+    if (picked === undefined || !list.current) return;
+    const observer = new ResizeObserver(() =>
+      option.current?.scrollIntoView({ block: "nearest" }),
+    );
+    observer.observe(list.current);
+    return () => observer.disconnect();
   }, [picked]);
 
   return (
     <div
+      ref={list}
       className="completion"
       style={{ "--name-width": `${width}ch` } as CSSProperties}
       // 打つ欄のフォーカスを外さない。外れると一覧が消えて押せず、スマホではキーボードも閉じる

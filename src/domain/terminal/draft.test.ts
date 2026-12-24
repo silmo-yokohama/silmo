@@ -3,6 +3,7 @@ import { describe, expect, test } from "vitest";
 
 import {
   closeDraft,
+  moveCaret,
   pickDraft,
   recallDraft,
   typeDraft,
@@ -32,6 +33,19 @@ describe("候補を選ぶ", () => {
       caret: 1,
       closed: true,
     });
+  });
+
+  test("履歴を見ている途中で選んで閉じても、↓ で打ちかけの文字に戻れる", () => {
+    const back = recallDraft(typeDraft("dr"), ["work"], -1);
+    const picked = pickDraft(pickDraft(back, 0, "works"), 1, "help");
+    const closed = closeDraft(picked);
+    expect(closed.text).toBe("work");
+    expect(recallDraft(closed, ["work"], 1).text).toBe("dr");
+  });
+
+  test("入れ替わる前の文字でのカーソルの知らせは、使わない", () => {
+    expect(moveCaret(first, "co", 0)).toBe(first);
+    expect(moveCaret(first, "contact", 3).caret).toBe(3);
   });
 
   test("閉じたあとに、打つか履歴を動くと、また出る", () => {
