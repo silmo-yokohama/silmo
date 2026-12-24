@@ -134,6 +134,7 @@ flowchart LR
 | いつもあるファイルの道筋、開いているファイルの道筋の出し方                              | `src/domain/files.ts`          |
 | 公開する住所とホスト名                                                                  | `src/domain/site.ts`           |
 | 業務経歴の、前の ID と今の ID の対応                                                    | `src/domain/career-ids.ts`     |
+| 個人開発の仕組みの説明                                                                  | `src/domain/mechanism.ts`      |
 | 経験年数、最後に使った時期                                                              | 業務経歴の期間から数える       |
 | ステータスバーと `uname`、`os-release` のビルドの版、ブランチ、コミット、デプロイの日時 | ビルドのときの実際の値         |
 

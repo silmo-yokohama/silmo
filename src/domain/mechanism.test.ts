@@ -6,8 +6,14 @@ import { projectMechanism } from "./mechanism";
 
 test("仕組みの説明のある個人開発は、動く順に返す", () => {
   const titles = projectMechanism("dev-automation").map(({ title }) => title);
-  expect(titles.at(0)).toBe("書く前に、共通のガイドラインを読む");
-  expect(titles.at(-1)).toBe("共通の所を直すと、全部のアプリに届く");
+  expect(titles).toEqual([
+    "書く前に、共通のガイドラインを読む",
+    "PRを出すと、レビューと検査が動く",
+    "担当を分けてレビューし、指摘を疑う",
+    "機械で分かることは、機械で確かめる",
+    "直して、マージして、公開する",
+    "共通の所を直すと、全部のアプリに届く",
+  ]);
 });
 
 test("仕組みの説明のない個人開発には、何も返さない", () => {
