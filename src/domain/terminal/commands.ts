@@ -4,7 +4,6 @@ import { formatDateTime } from "../date-time";
 import { countMonths } from "../experience";
 import {
   baseName,
-  FILES,
   filesIn,
   projectFile,
   README,
@@ -24,6 +23,7 @@ import {
   CONTAINER_NAME,
   DOWN_COMMAND,
   ENTER_COMMAND,
+  FILE_COMMANDS,
   HOST_COMMANDS,
   isHiddenCommand,
   type OutputLine,
@@ -306,11 +306,10 @@ const CONTAINER_COMMANDS = new Map<string, Run>([
   ],
   ["works", (context, [key]) => works(context, key)],
   ["projects", (context, [key]) => projects(context, key)],
-  ["skills", open(FILES.skills)],
-  ["learning", open(FILES.learning)],
-  ["contact", open(FILES.contact)],
-  ["mail", open(FILES.contact)],
-  ["settings", open(FILES.settings)],
+  ...Array.from(FILE_COMMANDS, ([name, file]): [string, Run] => [
+    name,
+    open(file),
+  ]),
   ["ls", ls],
   ["code", (context, [file]) => code(context, file)],
   ["cat", (context, [file]) => cat(context, file)],

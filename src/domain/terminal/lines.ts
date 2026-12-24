@@ -165,8 +165,6 @@ export const COMMANDS: readonly {
   note?: string;
   /** `help` で押したときに打つもの。なければ名前だけを打つ */
   example?: string;
-  /** 開くファイル。中身がないと消えるファイルにだけ書く */
-  file?: string;
 }[] = [
   { name: "help", summary: "コマンドの一覧" },
   { name: "whoami", summary: "自己紹介を開く" },
@@ -181,7 +179,7 @@ export const COMMANDS: readonly {
     note: "個人開発の一覧",
   },
   { name: "skills", summary: "スキルを開く" },
-  { name: "learning", summary: "学習の記録を開く", file: FILES.learning },
+  { name: "learning", summary: "学習の記録を開く" },
   { name: "contact", summary: "お問い合わせを開く" },
   { name: "settings", summary: "配色や文字の大きさを変える" },
   { name: "ls", summary: "ファイルの一覧" },
@@ -208,12 +206,21 @@ export const COMMANDS: readonly {
   { name: "exit", summary: "コンテナの外に出る" },
 ];
 
+/** 打つと、決まったファイルを開くだけのコマンドと、その開き先 */
+export const FILE_COMMANDS: ReadonlyMap<string, string> = new Map([
+  ["skills", FILES.skills],
+  ["learning", FILES.learning],
+  ["contact", FILES.contact],
+  ["mail", FILES.contact],
+  ["settings", FILES.settings],
+]);
+
 /** 開くファイルが今のサイトにないコマンドか。`help` にも候補にも出さず、打っても、ないコマンドとして返す */
 export const isHiddenCommand = (
   name: string,
   { files }: Pick<TerminalData, "files">,
 ): boolean => {
-  const opens = COMMANDS.find((command) => command.name === name)?.file;
+  const opens = FILE_COMMANDS.get(name);
   return opens !== undefined && !files.some(({ file }) => file === opens);
 };
 

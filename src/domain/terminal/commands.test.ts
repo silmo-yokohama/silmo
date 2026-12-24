@@ -77,7 +77,11 @@ describe("学習の記録が1件もないとき", () => {
   });
 
   test("ls、code、cat でも、ないファイルとして扱う", () => {
-    expect(commands(without("ls docs").lines).join()).not.toContain("learning");
+    expect(commands(without("ls docs").lines)).toEqual(
+      commands(run("ls docs").lines).filter(
+        (command) => command !== "code docs/learning.md",
+      ),
+    );
     for (const input of ["code docs/learning.md", "cat docs/learning.md"]) {
       const result = without(input);
       expect(result.open).toBeUndefined();
