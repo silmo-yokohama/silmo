@@ -76,6 +76,10 @@ export function groupSkills<T extends Pick<Skill, "category">>(
   })).filter((group) => group.skills.length > 0);
 }
 
+/** 学習の記録が1件でもあるか。なければ、ページごと出さない */
+export const hasLearning = ({ learning }: Pick<Profile, "learning">) =>
+  learning.length > 0;
+
 /** 日付の新しい順。同じ日付なら、渡した順のまま */
 export function sortLearning(items: readonly LearningItem[]): LearningItem[] {
   return [...items].sort((a, b) => b.date.localeCompare(a.date));

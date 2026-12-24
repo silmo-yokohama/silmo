@@ -1,8 +1,9 @@
-// 仕様: SCR-terminal, SCR-common, SCR-legal
+// 仕様: SCR-terminal, SCR-common, SCR-learning, SCR-agents, SCR-legal
 // 設計: ARC-api, ARC-services
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import { CHANGELOG } from "@/data/changelog";
+import { emptyLearning } from "@/data/fixture";
 
 import { dynamic, GET } from "./route";
 
@@ -12,6 +13,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
+  vi.restoreAllMocks();
   vi.useRealTimers();
 });
 
@@ -73,6 +75,16 @@ test("ないファイルと、フォルダを抜けようとする名前は、40
   }
 });
 
+test("学習の記録が1件もなければ、404で断り、ほかのソースからも案内しない", async () => {
+  emptyLearning();
+  expect((await get("docs/learning.md")).status).toBe(404);
+  for (const file of ["README.md", "AGENTS.md"]) {
+    const response = await get(file);
+    expect(response.status, file).toBe(200);
+    expect(await response.text(), file).not.toContain("learning");
+  }
+});
+
 test.each([
   "README.md",
   "works/README.md",
@@ -81,6 +93,7 @@ test.each([
   "projects/app.md",
   "docs/skills.yml",
   "docs/learning.md",
+  "AGENTS.md",
 ])(
   "microCMS から読めないときは、%s を404にせずに投げる。前の中身を出し続けるため",
   async (file) => {

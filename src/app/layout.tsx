@@ -1,4 +1,4 @@
-// 仕様: SCR-common, SCR-extensions, SCR-terminal, SCR-settings
+// 仕様: SCR-common, SCR-extensions, SCR-learning, SCR-terminal, SCR-settings
 // 設計: ARC-pages, ARC-guards
 import { JetBrains_Mono } from "next/font/google";
 import type { ReactNode } from "react";
@@ -8,6 +8,7 @@ import { getProjects } from "@/data/projects";
 import { getWorks } from "@/data/works";
 import { CONSOLE_SCRIPT, HTML_COMMENT } from "@/domain/about-files";
 import { listFiles } from "@/domain/files";
+import { hasLearning } from "@/domain/profile";
 import { isProduction, REPOSITORY_URL } from "@/domain/site";
 import { toTerminalData } from "@/domain/terminal/data";
 import { toYearMonth } from "@/domain/year-month";
@@ -56,7 +57,7 @@ export default async function RootLayout({
   ]);
   const data = toTerminalData(
     {
-      files: listFiles(works, projects),
+      files: listFiles(works, projects, hasLearning(profile)),
       works,
       projects,
       profile,

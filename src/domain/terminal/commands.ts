@@ -1,10 +1,9 @@
-// 仕様: SCR-terminal, SCR-play, SCR-settings
+// 仕様: SCR-terminal, SCR-learning, SCR-play, SCR-settings
 // 設計: ARC-layers
 import { formatDateTime } from "../date-time";
 import { countMonths } from "../experience";
 import {
   baseName,
-  FILES,
   filesIn,
   projectFile,
   README,
@@ -24,7 +23,9 @@ import {
   CONTAINER_NAME,
   DOWN_COMMAND,
   ENTER_COMMAND,
+  FILE_COMMANDS,
   HOST_COMMANDS,
+  isHiddenCommand,
   type OutputLine,
   resourceLine,
   row,
@@ -256,10 +257,14 @@ function showHistory({ history }: CommandContext): Result {
   };
 }
 
-const help = (): Result => ({
+/** `help` と「もしかして」に出すコマンド */
+const shownCommands = (data: TerminalData) =>
+  COMMANDS.filter(({ name }) => !isHiddenCommand(name, data));
+
+const help = ({ data }: CommandContext): Result => ({
   lines: [
     text("コマンドの一覧。打っても、押しても動きます", "muted"),
-    ...COMMANDS.map(({ name, summary, example }) =>
+    ...shownCommands(data).map(({ name, summary, example }) =>
       row(name, summary, example ?? name),
     ),
     text(
@@ -269,10 +274,14 @@ const help = (): Result => ({
   ],
 });
 
-function notFound(name: string, args: readonly string[]): Result {
+function notFound(
+  { data }: CommandContext,
+  name: string,
+  args: readonly string[],
+): Result {
   const guess = closest(
     name,
-    COMMANDS.map((command) => command.name),
+    shownCommands(data).map((command) => command.name),
   );
   if (!guess) return fail(`sh: ${name}: not found`);
   return fail(`sh: ${name}: not found`, suggestion([guess, ...args]));
@@ -297,11 +306,10 @@ const CONTAINER_COMMANDS = new Map<string, Run>([
   ],
   ["works", (context, [key]) => works(context, key)],
   ["projects", (context, [key]) => projects(context, key)],
-  ["skills", open(FILES.skills)],
-  ["learning", open(FILES.learning)],
-  ["contact", open(FILES.contact)],
-  ["mail", open(FILES.contact)],
-  ["settings", open(FILES.settings)],
+  ...Array.from(FILE_COMMANDS, ([name, file]): [string, Run] => [
+    name,
+    open(file),
+  ]),
   ["ls", ls],
   ["code", (context, [file]) => code(context, file)],
   ["cat", (context, [file]) => cat(context, file)],
@@ -325,6 +333,10 @@ const CONTAINER_COMMANDS = new Map<string, Run>([
     }),
   ],
 ]);
+
+/** 名前からコマンドを探す。開くファイルが今のサイトになければ、ないものとして扱う */
+const findCommand = (name: string, data: TerminalData): Run | undefined =>
+  isHiddenCommand(name, data) ? undefined : CONTAINER_COMMANDS.get(name);
 
 /** 中に入るコマンドの、同じ意味の書き方 */
 const ENTER_FORMS = new RegExp(
@@ -385,7 +397,7 @@ function runOnHost(context: CommandContext, typed: string): Result {
     name === "silmo"
       ? "silmoはコンテナの中にいます。"
       : `${name} はコンテナの中にあります。`;
-  const inside = CONTAINER_COMMANDS.has(name) ? [text(where, "muted")] : [];
+  const inside = findCommand(name, data) ? [text(where, "muted")] : [];
   return fail(`zsh: command not found: ${name}`, ...inside, next);
 }
 
@@ -400,9 +412,11 @@ export function runCommand(input: string, context: CommandContext): Result {
   if (context.shell.place === "host") {
     return runOnHost(context, words.join(" "));
   }
-  const run = CONTAINER_COMMANDS.get(name);
+  const run = findCommand(name, context.data);
   if (run) return run(context, args);
   return (
-    runDirectly(context, name) ?? python(name, args) ?? notFound(name, args)
+    runDirectly(context, name) ??
+    python(name, args) ??
+    notFound(context, name, args)
   );
 }

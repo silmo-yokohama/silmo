@@ -1,4 +1,4 @@
-// 仕様: SCR-common, SCR-extensions, SCR-agents, SCR-play, SCR-settings
+// 仕様: SCR-common, SCR-extensions, SCR-learning, SCR-agents, SCR-play, SCR-settings
 import { describe, expect, test } from "vitest";
 
 import {
@@ -26,6 +26,7 @@ const entries: Parameters<typeof listFiles> = [
     { id: "Item2", title: "二" },
   ],
   [{ id: "app", name: "見本のアプリ" }],
+  true,
 ];
 const files = listFiles(...entries);
 
@@ -183,6 +184,16 @@ describe("ツリー", () => {
     });
   });
 
+  test("学習の記録が1件もなければ、そのファイルだけがなくなる", () => {
+    const [works, projects] = entries;
+    const without = listFiles(works, projects, false);
+    expect(without).toEqual(
+      files.filter(({ file }) => file !== "docs/learning.md"),
+    );
+    expect(without).toHaveLength(files.length - 1);
+    expect(findByPath(without, "/learning")).toBeUndefined();
+  });
+
   test("ツリーに並べない業務経歴も、フォルダを選べば同じ並びで出せる", () => {
     expect(filesIn(files, "works").map(({ file }) => file)).toEqual([
       "works/README.md",
@@ -192,7 +203,7 @@ describe("ツリー", () => {
   });
 
   test("業務経歴と個人開発が1件もなくても、一覧のファイルは残る", () => {
-    const empty = listFiles([], []);
+    const empty = listFiles([], [], true);
     for (const folder of ["works", "projects"])
       expect(filesIn(empty, folder)).toMatchObject([
         { file: `${folder}/README.md`, path: `/${folder}` },

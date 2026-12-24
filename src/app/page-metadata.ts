@@ -49,10 +49,10 @@ export const pageMetadata = ({
   twitter: { card: "summary_large_image" },
 });
 
-/** 業務経歴と個人開発のほかの、いつもあるファイル */
-const FIXED_FILES = listPages([], []);
+/** 業務経歴と個人開発のほかの、名前の決まっているファイル。学習の記録も、出すときのために入れる */
+const FIXED_FILES = listPages([], [], true);
 
-/** いつもあるファイルのページ。題と住所は、ファイルの一覧から取る */
+/** 名前の決まっているファイルのページ。題と住所は、ファイルの一覧から取る */
 export function fileMetadata(file: string, description: string): Metadata {
   const page = FIXED_FILES.find((item) => item.file === file);
   if (!page) throw new Error(`${file} がファイルの一覧にありません`);
