@@ -14,6 +14,7 @@
     "test": "vitest run --coverage",
     "check:docs": "check-docs",
     "release-note": "node scripts/release-note.mjs",
+    "lighthouse": "USE_SAMPLE_CONTENT=1 node scripts/lighthouse.mjs",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run check:docs && USE_SAMPLE_CONTENT=1 npm run build"
   },
   "dependencies": {
@@ -34,6 +35,7 @@
     "dev-guideline": "github:silmo-yokohama/dev-guideline#9081a4064f8db83a2d18350e64fa8e5cc762c65f",
     "eslint": "9.39.2",
     "eslint-config-next": "16.5.2",
+    "lighthouse": "13.9.0",
     "prettier": "3.8.1",
     "tailwindcss": "4.3.5",
     "textlint": "16.1.4",

@@ -1,0 +1,86 @@
+# 仕様: docs/development/quality.md#lighthouse-の計測
+# PR ごとに Lighthouse で測り、点数を PR のコメントに出す。
+# 点が低くても、測るのに失敗しても、マージを止めない。そのため、失敗しうるステップの全部に continue-on-error を付ける。
+# ジョブに付けると、失敗の印が PR に残り、「検査が全部合格」のマージの条件に当たらなくなる
+name: Lighthouse
+
+on:
+  pull_request:
+
+permissions: {}
+
+# 新しい push で、前の実行を止める
+concurrency:
+  group: lighthouse-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # PR のコードを動かすので、書き込みの権限を渡さない。コメントは次のジョブで出す
+  lighthouse:
+    runs-on: ubuntu-latest
+    # ステップごとの上限を足したものより長くする。ジョブの上限に当たると、失敗の印が付くため
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    outputs:
+      report: ${{ steps.measure.outputs.report }}
+    steps:
+      - uses: actions/checkout@v7
+        continue-on-error: true
+        timeout-minutes: 5
+        with:
+          # 取り込んだ部品から読まれないよう、トークンをディスクに残さない（DEP-05）
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        continue-on-error: true
+        timeout-minutes: 5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      # 部品のインストールスクリプトを動かさない（DEP-03）
+      - name: 組み立て
+        continue-on-error: true
+        timeout-minutes: 10
+        run: npm ci --ignore-scripts && USE_SAMPLE_CONTENT=1 npm run build
+      # ブラウザは、標準の機械に入っている Chrome を使う
+      - name: 計測
+        id: measure
+        continue-on-error: true
+        timeout-minutes: 20
+        run: |
+          report="$(npm run --silent lighthouse)"
+          end="end-$(openssl rand -hex 16)"
+          printf 'report<<%s\n%s\n%s\n' "${end}" "${report}" "${end}" >> "${GITHUB_OUTPUT}"
+
+  # PR のコードを取り出さず、前のジョブの文を出すだけにする
+  lighthouse-comment:
+    needs: lighthouse
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pull-requests: write
+    steps:
+      # PR ごとに1つのコメントを、書き直して使う。
+      # フォークからの PR では書き込めないので、実行の画面のまとめにも同じ文を出す
+      - name: 点数を PR に出す
+        continue-on-error: true
+        timeout-minutes: 5
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMENTS: repos/${{ github.repository }}/issues/${{ github.event.pull_request.number }}/comments
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          REPORT: ${{ needs.lighthouse.outputs.report }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          mark='<!-- lighthouse -->'
+          body="$(printf '%s\n## Lighthouse の点数\n\n%s\n\n対象: %s（[測ったときの記録](%s)）' \
+            "${mark}" "${REPORT:-測れなかった。マージは止まらない。}" "${HEAD_SHA}" "${RUN_URL}")"
+          printf '%s\n' "${body}" >> "${GITHUB_STEP_SUMMARY}"
+          id="$(gh api --paginate "${COMMENTS}?per_page=100" \
+            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"${mark}\"))) | .id" | head -n 1)"
+          if [ -n "${id}" ]; then
+            gh api --silent -X PATCH "repos/${GITHUB_REPOSITORY}/issues/comments/${id}" -f body="${body}"
+          else
+            gh api --silent "${COMMENTS}" -f body="${body}"
+          fi
