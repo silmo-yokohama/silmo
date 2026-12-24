@@ -131,6 +131,22 @@ test("ターミナルのいちばん低い高さは、見出し、打つ行、�
   expect(rule(terminal, "terminal")).toMatch(
     /@variant md \{\s+--prompt-least: var\(--line\);\s+--completion-row: var\(--line\);/,
   );
+  // 下で足すものと、CSS の計算の形を合わせる。--prompt-row は、`claude` の入力欄でなければ --prompt-least
+  for (const [name, sum] of [
+    ["terminal", "--line: calc(var(--leading) * 1em);"],
+    ["terminal", "--prompt-row: var(--prompt-least);"],
+    [
+      "terminal",
+      "--least-rows: calc( var(--prompt-row) + var(--line) + var(--completion-row) + var(--completion-space) );",
+    ],
+    ["terminal", "--box-space: calc(var(--box-top) + var(--box-bottom));"],
+    [
+      "terminal-scroll",
+      "min-height: calc( var(--least-rows) * var(--text-zoom) + var(--box-space) * var(--text-grow) );",
+    ],
+  ] as const) {
+    expect(rule(terminal, name).replace(/\s+/g, " ")).toContain(sum);
+  }
   const topLine = /border-t /.test(rule(terminal, "terminal-panel")) ? 1 : 0;
   const least =
     topLine + head + 3 * line * font + (under + top + bottom) * ROOT_FONT;
@@ -153,6 +169,14 @@ test("スマホの候補の行は28px にする。打つ行と候補の寸法は
   ] as const) {
     expect(rule(terminal, name)).toContain(declaration);
   }
+});
+
+test("低い画面でも、出力の箱と claude の入力欄の余白は、高さの計算と同じ変数で決める", () => {
+  const short = terminal.split("\n  @variant short {")[1] ?? "";
+  expect(short).toMatch(
+    /\.terminal \{\s+--box-top: 0rem;\s+--box-bottom: 0rem;\s+--claude-space: 0rem;\s+\}/,
+  );
+  expect(short).not.toContain("py-0");
 });
 
 test("左の列の幅の上限は、動かせる範囲の計算と同じにする", () => {

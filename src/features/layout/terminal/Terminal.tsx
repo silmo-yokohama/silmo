@@ -11,6 +11,7 @@ import {
   useEffectEvent,
   useId,
   useImperativeHandle,
+  useLayoutEffect,
   useReducer,
   useRef,
   useState,
@@ -235,13 +236,17 @@ export function Terminal(props: Props) {
     closeList,
     reopenList,
   } = useDraft(input, history);
-  const { box, content, follow, followIfSeen, onScroll } = useFollowBottom();
+  const { box, content, follow, followIfSeen, settleNow, onScroll } =
+    useFollowBottom();
   const focusFallback = useFocusFallback(input);
 
   const { focused, onFocus, onBlur, onPress } = usePromptFocus(input);
   const listId = useId();
   const completion =
     focused && !busy && !closed ? completionOf(typed, data, shell) : null;
+  const listed = completion && `${completion.title}:${completion.word}`;
+  // 一覧が消えてすぐ出ると、間で箱の中身が縮んで位置が上へ直され、遡ったと取り違える。位置の知らせが届く前に合わせ直す
+  useLayoutEffect(settleNow, [settleNow, listed]);
 
   // 打って見せている間にほかのファイルを開いたら、打つのを取りやめて、あとから開いたほうを残す
   const [seenTarget, setSeenTarget] = useState(target);

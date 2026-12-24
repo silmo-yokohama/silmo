@@ -244,13 +244,12 @@
       @apply hidden;
     }
     .terminal {
-      --box-space: 0rem;
-    }
-    .terminal-scroll {
-      @apply py-0;
+      --box-top: 0rem;
+      --box-bottom: 0rem;
+      --claude-space: 0rem;
     }
     .terminal-prompt[data-place="claude"] {
-      @apply mt-0 py-0;
+      @apply mt-0;
     }
     .terminal-stop {
       @apply pb-1 md:pb-1;
