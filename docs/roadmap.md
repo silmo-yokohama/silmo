@@ -641,7 +641,7 @@ T26 が終わり、聞き直した OK2 が出てから始める。
 2. [main の守り](operations/runbook.md#main-の守りを置く) を置き、Vercel と microCMS の設定を入れる。解析は、[公開の前の手順](operations/runbook.md#公開の前に解析の設定をする) のとおりに設定する
 3. 業務経歴の ID を、対応表（`src/domain/career-ids.ts`）のとおりに変える。OK2 で ID の案が変わったら、先に対応表と、DAT-eyecatch（[data.md](design/data.md)）の「名前」にあるものを直す
 4. すぐに main へ入れて公開する。3 からここまでの間は、前の詳しいページの住所が開けないので、続けて行う
-5. 個人開発の2件（T27）を、[経歴を足す手順](operations/runbook.md#経歴を足す直す) で microCMS に入れる。値は、持ち主が OK したものを使う。公開までは表に出さない文なので、ここと issue には書かず、担当する Claude に渡す。新しく公開した順に並ぶので、`catch-up`、`recipe-book` の順に公開する
+5. 個人開発の2件（T27）を、[経歴を足す手順](operations/runbook.md#経歴を足す直す) で microCMS に入れる。値は、持ち主が OK したものを使う。公開までは表に出さない文なので、ここと issue には書かず、担当する Claude に渡す。前のサイトの項目（`title`、`technologies`、`description`）にも、名前、使った技術、作ったわけを入れる。T17 までは前の版に戻すことがあり、前のサイトはこの3つを読むため。新しく公開した順に並ぶので、`catch-up`、`recipe-book` の順に公開する
 6. 受け入れ条件を上から確かめる。[解析の確かめ](operations/runbook.md#公開のあとに解析を確かめる) と [死活監視の登録](operations/runbook.md#公開のあとに死活監視を登録する) も、ここで行う
 7. タグとリリースノートを公開する
 

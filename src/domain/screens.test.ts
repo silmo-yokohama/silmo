@@ -22,6 +22,14 @@ test("書いてある大きさは、置いてある画像と同じ", () => {
   }
 });
 
+test("ID で引くと、書いた順に返す", () => {
+  expect(projectScreens("catch-up").map(({ label }) => label)).toEqual([
+    "トップ",
+    "カテゴリの一覧",
+    "記事の要約",
+  ]);
+});
+
 test("画面の画像のない個人開発には、1枚も返さない", () => {
   expect(projectScreens("no-picture")).toEqual([]);
   // JavaScript のオブジェクトに初めからある名前を、ID と取り違えない
