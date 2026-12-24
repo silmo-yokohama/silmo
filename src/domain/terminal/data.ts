@@ -13,9 +13,7 @@ import type { TerminalData } from "./lines";
 export function toTerminalData(
   site: Pick<TerminalData, "files" | "works" | "projects" | "build"> & {
     profile: TerminalData["profile"] &
-      Pick<Profile, "freelanceSince"> & {
-        skills: readonly Pick<Profile["skills"][number], "name" | "level">[];
-      };
+      Pick<Profile, "freelanceSince" | "location">;
   },
   now: YearMonth,
 ): TerminalData {
@@ -48,8 +46,8 @@ export function toTerminalData(
     ...career,
     freelanceYears: countFreelanceYears(profile, now),
     sources: repositorySources({
-      skills: profile.skills,
-      ...career,
+      owner: profile,
+      careerMonths: career.careerMonths,
       version: build.version,
     }),
     build,

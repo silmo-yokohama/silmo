@@ -1,143 +1,98 @@
 // 仕様: SCR-play
 // 設計: ARC-layers
 import { toYears } from "./experience";
-import { FILES, type PlayFileName, toPath } from "./files";
-import type { Skill } from "./profile";
+import { baseName, FILES, type PlayFileName, toPath } from "./files";
+import type { Profile } from "./profile";
 import { SITE_URL, toSiteUrl } from "./site";
-import { CONTAINER_NAME, WORKING_FOLDER } from "./terminal/lines";
-import type { YearMonth } from "./year-month";
+import { CONTAINER_NAME, UP_COMMAND, WORKING_FOLDER } from "./terminal/lines";
 
-/** package.json に並べるスキル */
-type PackageSkill = Pick<Skill, "name" | "level">;
+/** package.json の説明に使う、持ち主の拠点と肩書き */
+type Owner = Pick<Profile, "location" | "title">;
 
 /**
- * スキルの名前を、パッケージの名前の書き方にする。例: `Git / GitHub` は `git-github`。
- * 日本語は残す。英数字だけにすると、`AIコードレビュー` が `ai` という別の部品の名前に化けるため
+ * 持ち主の好きなもの。`latest` は新しいものが出るたびに遊ぶシリーズ、`1.0.0` は初代に固定、
+ * `>=` は好きになった年からずっと、きなこの版は誕生日
  */
-const toPackageName = (skill: string) =>
-  skill
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}.+#]+/gu, "-")
-    .replace(/^-|-$/g, "");
+const FAVORITES = {
+  "@baseball/dena-baystars": ">=1998.0.0",
+  "@basketball/yokohama-excellence": ">=2024.0.0",
+  "@games/7-days-to-die": "latest",
+  "@games/dragon-quest": "latest",
+  "@games/kirby": "latest",
+  "@games/monster-hunter": "latest",
+  "@games/pokemon": "1.0.0",
+  "@games/ryu-ga-gotoku": "latest",
+  "@games/xenoblade": "latest",
+  "@games/zelda": "latest",
+  "@my-cat/kinako": "2019.9.3",
+  cooking: "beta",
+};
 
-/** この段階までのスキルは、まだ正式版と言えないので beta にする */
-const BETA_LEVEL = 2;
-
-/** 持ち主をパッケージに見立てた package.json。版は経験年数、dependencies の版はスキルの段階 */
+/** 持ち主をパッケージに見立てた package.json。版は経験年数、dependencies は好きなもの */
 export function packageSource(
-  skills: readonly PackageSkill[],
+  { location, title }: Owner,
   years: number,
 ): string {
   const manifest = {
     name: "silmo",
     version: `${years}.0.0`,
-    description: `Webのフロントを${years}年メンテされ続けているエンジニア`,
+    description: `${location}の${title}`,
+    author: "Yohei Shimizu",
     homepage: SITE_URL,
-    license: "要相談",
+    license: `SEE LICENSE IN ${baseName(FILES.contact)}`,
     scripts: {
-      start: "docker compose up -d",
-      deploy: "test $(date +%u) -ne 5",
-      hire: `open ${toSiteUrl(toPath(FILES.contact))}`,
+      start: UP_COMMAND,
+      contact: `open ${toSiteUrl(toPath(FILES.contact))}`,
     },
-    dependencies: Object.fromEntries(
-      skills.map(({ name, level }) => [
-        toPackageName(name),
-        level <= BETA_LEVEL ? `${level}.0.0-beta` : `^${level}.0.0`,
-      ]),
-    ),
-    peerDependencies: { 野球: "*", バスケ: "*", 料理: "*", 猫: "1.x" },
-    engines: { 睡眠: ">=7" },
+    dependencies: FAVORITES,
   };
   return `${JSON.stringify(manifest, null, 2)}\n`;
 }
 
 /** 起動演出（`upLines`）に出る名前と、同じサービス、ボリューム、ネットワークになる */
-export const composeSource = (
-  version: string,
-) => `# 下のターミナルで docker compose up -d すると立ち上がります
-name: ${CONTAINER_NAME}
+export const composeSource = (version: string) => `name: ${CONTAINER_NAME}
 
 services:
   ${CONTAINER_NAME}:
     build: .
     image: ${CONTAINER_NAME}:${version}
     container_name: ${CONTAINER_NAME}
-    # 休みの日は止まります
+    tty: true
     restart: unless-stopped
-    environment:
-      TZ: Asia/Tokyo
-      # 横浜です。東京ではありません
-      CITY: Yokohama
     volumes:
       - career:${WORKING_FOLDER}
-    healthcheck:
-      test: [CMD, curl, -f, http://localhost/genki]
-      interval: 3h
 
 volumes:
-  # down しても消えません。経歴なので
   career:
 `;
 
-/** `year` は、会社員として働き始めた年 */
-const dockerfileSource = (
-  year: string,
-) => `# 会社員の層。もう見えないけど、この上に全部載っています
-FROM kaisha:${year} AS base
-RUN learn c++
-
-# フリーランスの層
-FROM base
-ENV BOSS=""
-RUN learn html css javascript && \\
-    learn vue nuxt react next && \\
-    learn --again css
-
+const DOCKERFILE = `FROM node:24-alpine
+RUN adduser -D silmo
 WORKDIR ${WORKING_FOLDER}
-COPY README.md docs/ works/ projects/ ./
-# COPY .nda ./  守秘義務があるので入れません
-
+COPY . .
 USER silmo
-EXPOSE 443
-# 寝不足だとunhealthyになります
-HEALTHCHECK --interval=3h CMD curl -f http://localhost/genki || exit 1
 CMD ["sh"]
 `;
 
-/** `year` は、会社員として働き始めた年 */
-const gitignoreSource = (year: string) => `# 見せられないもの
-.nda
-.env
-client-names/
+const GITIGNORE = `# 見せちゃいけないもの
+.privacy.env
 
-# 見せたくないもの
-src/${year}/
-*.xls
-*_最終*
-
-# 記憶にないもの
-test2のコピー/
-
-# 入れても動かないもの
-deploy/friday/
-
-# 重いもの
-node_modules/
-*.psd
+# 見られたくないもの
+src/my-first-code/
+school-days/poem.txt
+nomikai/error.log
 `;
 
 /** サイトの中身を入れて作るものの、道筋と中身 */
 export function repositorySources(site: {
-  skills: readonly PackageSkill[];
+  owner: Owner;
   careerMonths: number;
-  careerStart: YearMonth;
   version: string;
 }): Record<string, string> {
-  const firstYear = site.careerStart.slice(0, 4);
   return {
-    [FILES.package]: packageSource(site.skills, toYears(site.careerMonths)),
+    [FILES.package]: packageSource(site.owner, toYears(site.careerMonths)),
     [FILES.compose]: composeSource(site.version),
-    [FILES.dockerfile]: dockerfileSource(firstYear),
-    [FILES.gitignore]: gitignoreSource(firstYear),
+    [FILES.dockerfile]: DOCKERFILE,
+    [FILES.gitignore]: GITIGNORE,
   } satisfies Partial<Record<PlayFileName, string>>;
 }

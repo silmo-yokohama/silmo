@@ -51,7 +51,7 @@ export const SCRIPT_FOLDER = "_script";
 
 /** 遊びのファイルの道筋。ここに足すと、ツリーと `ls` に並ぶ */
 const PLAY_FILES = {
-  compose: "compose.yaml",
+  compose: "docker-compose.yaml",
   dockerfile: "Dockerfile",
   package: "package.json",
   gitignore: ".gitignore",

@@ -70,7 +70,7 @@ describe("ファイルの道筋と住所", () => {
     const others = files.filter(({ file }) => !names.includes(file));
     expect(others).toEqual(
       [
-        "compose.yaml",
+        "docker-compose.yaml",
         "Dockerfile",
         "package.json",
         ".gitignore",
@@ -162,7 +162,7 @@ describe("ツリー", () => {
       "README.md",
       "AGENTS.md",
       ".gitignore",
-      "compose.yaml",
+      "docker-compose.yaml",
       "Dockerfile",
       "package.json",
     ]);
@@ -209,7 +209,7 @@ test("文のリンクは、サイトの中なら画面の住所にし、外の�
 test.each([
   ["works/a.md", "markdown"],
   ["skills.yml", "yaml"],
-  ["compose.yaml", "yaml"],
+  ["docker-compose.yaml", "yaml"],
   ["package.json", "json"],
   ["_script/neko.ts", "typescript"],
   ["Dockerfile", "docker"],

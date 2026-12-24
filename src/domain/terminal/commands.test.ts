@@ -80,7 +80,7 @@ describe("一覧と中身を出すコマンド", () => {
       "ls docs",
       "code README.md",
       "code AGENTS.md",
-      "code compose.yaml",
+      "code docker-compose.yaml",
       "code Dockerfile",
       "code package.json",
     ]);
