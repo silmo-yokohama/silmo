@@ -48,8 +48,8 @@ function BarLink(props: { icon: ReactNode; label: string; href: string }) {
       rel="noopener noreferrer"
     >
       {icon}
-      {/* PC ではアイコンだけにし、名前は読み上げと、マウスを載せたときに出す */}
-      <span className="md:sr-only">{label}</span>
+      {/* アイコンだけを見せ、名前は読み上げと、マウスを載せたときに出す */}
+      <span className="sr-only">{label}</span>
     </Link>
   );
 }
@@ -63,7 +63,7 @@ type Props = {
   onOpen: (file: string) => void;
 };
 
-/** アイコン列と左の列。PC では左に並べ、スマホでは同じものをメニューの中に縦に並べる */
+/** アイコン列と左の列。PC では左に並べ、スマホでは同じものをメニューの中で上下に並べる */
 export function Sidebar(props: Props) {
   const { files, extensions, current, links, onOpen } = props;
   const [open, setOpen] = useState(true);
@@ -111,20 +111,12 @@ export function Sidebar(props: Props) {
           </button>
         ))}
         <BarLink
-          icon={
-            <Icon
-              name="repository"
-              size={22}
-              className="shrink-0 max-md:size-5"
-            />
-          }
+          icon={<Icon name="repository" size={22} />}
           label="GitHubのリポジトリ"
           href={links.repository}
         />
         <BarLink
-          icon={
-            <XLogo size={19} className="shrink-0 text-bright max-md:size-5" />
-          }
+          icon={<XLogo size={19} className="text-bright" />}
           label="X（SNS）"
           href={links.social}
         />
@@ -135,8 +127,8 @@ export function Sidebar(props: Props) {
           aria-current={current === FILES.settings ? "page" : undefined}
           onClick={() => onOpen(FILES.settings)}
         >
-          <Icon name="settings" size={22} className="shrink-0 max-md:size-5" />
-          <span className="md:sr-only">設定</span>
+          <Icon name="settings" size={22} />
+          <span className="sr-only">設定</span>
         </button>
       </nav>
       <div

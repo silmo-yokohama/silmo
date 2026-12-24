@@ -2,7 +2,7 @@
 // 仕様: SCR-common
 import { useEffect, useRef, useState } from "react";
 
-import { WIDE_SCREEN } from "@/components/ui/wide-screen";
+import { WIDE_QUERY } from "@/components/ui/wide-screen";
 
 /** スマホのメニューの開け閉め。開いたら中の × へ、閉じたら開いたボタンへ、フォーカスを移す */
 export function useMenu() {
@@ -19,7 +19,7 @@ export function useMenu() {
       if (event.key === "Escape") close();
     };
     // 開いたまま PC の幅に広げたら閉じる。メニューの後ろは触れなくしてあり、そのままだと何も押せないため
-    const wide = window.matchMedia(`(width >= ${WIDE_SCREEN})`);
+    const wide = window.matchMedia(WIDE_QUERY);
     window.addEventListener("keydown", closeOnEscape);
     wide.addEventListener("change", close);
     return () => {

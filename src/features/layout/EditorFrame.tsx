@@ -68,12 +68,14 @@ import { SettingsView } from "./settings/SettingsView";
 import { Sidebar, type SiteLinks } from "./Sidebar";
 import { SourceView } from "./SourceView";
 import { TabBar } from "./TabBar";
+import { StatusSpinner } from "./terminal/Spinner";
 import type { TerminalHandle } from "./terminal/Terminal";
 import { type Print, PrintContext } from "./terminal/usePrint";
 import { TerminalPanel } from "./terminal/TerminalPanel";
 import { useKeyboardArea } from "./useKeyboardArea";
 import { useMenu } from "./useMenu";
 import { useScrollPosition } from "./useScrollPosition";
+import { useTerminalOpen } from "./useTerminalOpen";
 import { SetViewModeContext, ViewModeContext } from "./view-mode";
 
 /** ない住所を開いたときに、ファイルの名前の代わりに出すもの。ファイルがないので、住所をファイルの名前のようには見せない */
@@ -183,10 +185,16 @@ export function EditorFrame(props: Props) {
   const panel = useRef<HTMLElement>(null);
   const terminal = useRef<TerminalHandle>(null);
   const terminalButton = useRef<HTMLButtonElement>(null);
-  const [terminalOpen, setTerminalOpen] = useState(true);
+  const {
+    open: terminalOpen,
+    setOpen: setTerminalOpen,
+    startedHidden,
+  } = useTerminalOpen();
   const keyboard = useKeyboardArea(panel);
   const offline = useOffline();
   const [reloading, startReload] = useTransition();
+  /** ファイルを開くのを待っているか */
+  const loading = reloading || target !== current;
   const print = useCallback<Print>(
     (lines) => terminal.current?.print(lines),
     [],
@@ -245,6 +253,12 @@ export function EditorFrame(props: Props) {
   const runScript = () => {
     setTerminalOpen(true);
     terminal.current?.run(scriptCommand(current));
+  };
+
+  /** ブランチの一覧で選んだとき。隠して始めたら、返事が見えるようにターミナルを出す */
+  const checkout = (name: string) => {
+    if (startedHidden) setTerminalOpen(true);
+    terminal.current?.run(checkoutCommand(name));
   };
 
   /** 前に出ているファイルにできること。PC ではタブの右に、スマホでは上のバーに置く */
@@ -399,7 +413,7 @@ export function EditorFrame(props: Props) {
               ref: terminal,
               data,
               target,
-              loading: reloading || target !== current,
+              loading,
               offline,
               onOpen: openFile,
               onSwitchBranch: switchBranch,
@@ -409,26 +423,35 @@ export function EditorFrame(props: Props) {
       </div>
 
       <footer className="status-bar" inert={menuOpen}>
-        <BranchMenu
-          data={data}
-          onSwitch={(name) => terminal.current?.run(checkoutCommand(name))}
-          onOpen={openFile}
-        />
+        <BranchMenu data={data} onSwitch={checkout} onOpen={openFile} />
         <ProblemCount {...countProblems(broken)} />
-        <span title="最後にビルドしたコミット">✓ {build.commit}</span>
+        <span className="status-commit" title="最後にビルドしたコミット">
+          ✓ {build.commit}
+        </span>
         <span className="flex-1 max-md:hidden" title="最後にデプロイした日時">
           deployed {formatDateTime(build.deployedAt)}
         </span>
-        <button
-          ref={terminalButton}
-          type="button"
-          className="status-button max-md:ml-auto"
-          aria-expanded={terminalOpen}
-          aria-controls={TERMINAL_ID}
-          onClick={() => setTerminalOpen(!terminalOpen)}
-        >
-          ターミナル
-        </button>
+        <div className="flex h-full items-center max-md:ml-auto">
+          {startedHidden && !terminalOpen && (
+            <StatusSpinner loading={loading} offline={offline} />
+          )}
+          <button
+            ref={terminalButton}
+            type="button"
+            className="status-button flex items-center gap-1"
+            aria-expanded={terminalOpen}
+            aria-controls={TERMINAL_ID}
+            onClick={() => setTerminalOpen(!terminalOpen)}
+          >
+            {/* 押すと動く向き。PC では、ターミナルが隣にあるので付けない */}
+            <Icon
+              name="down"
+              size={12}
+              className={`md:hidden ${terminalOpen ? "" : "rotate-180"}`}
+            />
+            ターミナル
+          </button>
+        </div>
         {current !== MISSING && (
           <span className="flex gap-4 max-md:hidden">
             <span>{LANGUAGES[languageOf(current)]}</span>

@@ -28,8 +28,9 @@ function measureLeast(panel: HTMLElement): number {
 
 /** 画面の今の高さと、動かせる範囲。隠している間は測れない */
 function measure(panel: HTMLElement | null, body: HTMLElement | null) {
-  if (!panel?.parentElement || !body || panel.hidden) return undefined;
+  if (!panel?.parentElement || !body) return undefined;
   const value = panel.offsetHeight;
+  if (value === 0) return undefined;
   const range = terminalHeightRange({
     least: measureLeast(panel),
     editor: panel.parentElement.clientHeight,

@@ -42,6 +42,24 @@ type Props = {
   offline: boolean;
 };
 
+type StatusProps = { loading: boolean; offline: boolean };
+
+/** ターミナルを隠して始めたとき、隠している間に出す、待っている印。ステータスバーに置く */
+export function StatusSpinner({ loading, offline }: StatusProps) {
+  const reduced = useReducedMotion();
+  const shown = useSteady(loading ? "" : null);
+  return (
+    <span role="status" className="status-waiting">
+      {shown !== null && (
+        <>
+          {!reduced && <Frames />}
+          {offline ? "オフライン" : "読み込み中"}
+        </>
+      )}
+    </span>
+  );
+}
+
 /** データを待っている間の1行 */
 export function Spinner({ waiting, offline }: Props) {
   const reduced = useReducedMotion();

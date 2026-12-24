@@ -82,15 +82,16 @@
     }
   }
   .activity-bar {
-    @apply order-2 flex shrink-0 flex-col border-line py-2 max-md:border-t md:order-none md:w-12 md:gap-1 md:border-r md:py-1.5;
+    @apply order-2 flex shrink-0 border-line max-md:border-t md:order-none md:w-12 md:flex-col md:gap-1 md:border-r md:py-1.5;
   }
   .bar-item {
-    @apply flex h-11 items-center gap-3 px-4 text-sm text-ink hover:text-bright md:justify-center md:border-l-2 md:border-transparent md:px-0 md:text-muted;
+    @apply flex h-11 items-center justify-center border-transparent text-ink hover:text-bright max-md:flex-1 max-md:border-b-2 md:border-l-2 md:text-muted;
     &[aria-expanded="true"] {
       @apply border-line-active text-bright;
     }
+    /* スマホの印は、メニューの上の切り替え（.side-switch）と同じ線にする */
     &[aria-current] {
-      @apply text-bright;
+      @apply text-bright max-md:border-line-active;
     }
   }
   .side-panel {
@@ -159,7 +160,7 @@
     @apply pl-[54px] md:pl-[50px];
   }
 
-  /* 横向きのスマホでは、下に並ぶ入口だけで埋まって左の列が読めないので、メニューごと送る */
+  /* 横向きのスマホでは、メニューの上と下の段に場所を取られて左の列が狭いので、メニューごと送る */
   @variant max-md {
     @variant short {
       .sidebar {
@@ -204,7 +205,15 @@
   .status-bar {
     @apply box-content flex h-8 shrink-0 items-center gap-3 border-t border-line bg-panel px-3 text-[11px] whitespace-nowrap text-muted md:h-6 md:gap-4 md:text-xs;
   }
+  /* スマホでは幅が足りないので、待っている印が出ている間は、コミットの場所に出す */
+  .status-bar:has(.status-waiting:not(:empty)) .status-commit {
+    @apply max-md:hidden;
+  }
   .status-button {
     @apply h-full px-2 hover:bg-hover hover:text-bright;
+    /* スマホで隠して始めるターミナルの入口。ほかの文字より目立たせて、押せると分かるようにする */
+    &[aria-expanded="false"] {
+      @apply max-md:text-bright;
+    }
   }
 }
