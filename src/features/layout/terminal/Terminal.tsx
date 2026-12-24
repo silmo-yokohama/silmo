@@ -434,7 +434,10 @@ export function Terminal(props: Props) {
       const step = key === "ArrowUp" ? -1 : 1;
       if (picked !== undefined) movePick(step);
       // `claude` に、シェルの履歴は出さない
-      else if (!busy && !inClaude) moveHistory(step);
+      else if (!busy && !inClaude) {
+        moveHistory(step);
+        follow();
+      }
     } else if (key === "Escape" && !busy) {
       closeList();
     }

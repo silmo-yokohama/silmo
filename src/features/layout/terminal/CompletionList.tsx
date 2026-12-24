@@ -26,7 +26,12 @@ export function CompletionList({ id, completion, picked, onChoose }: Props) {
   const option = useRef<HTMLButtonElement>(null);
   // 選んだ行を見える所へ送る。長い名前を選んで打つ行が折り返すと、一覧が縮むので、そのときも送り直す
   useEffect(() => {
-    if (picked === undefined || !list.current) return;
+    if (!list.current) return;
+    if (picked === undefined) {
+      // 選び終えて次の一覧に替わったら、先頭から見せる
+      list.current.scrollTop = 0;
+      return;
+    }
     const observer = new ResizeObserver(() =>
       option.current?.scrollIntoView({ block: "nearest" }),
     );

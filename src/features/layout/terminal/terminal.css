@@ -21,8 +21,8 @@
     @apply mr-auto flex h-[31px] items-center border-line-active text-xs tracking-wide text-bright md:border-b md:text-[11px];
   }
   .terminal {
-    /* 低い画面で、打つ行と候補が入らないときは、縦に送る */
-    @apply flex min-h-0 flex-1 flex-col overflow-y-auto;
+    /* 低い画面で、打つ行と候補が入らないときは、縦に送る。中の出力を端まで送ったら、続けてこの箱が動く。ページまでは動かさない */
+    @apply flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain;
     /* 打つ行の高さ */
     --prompt-row: 2rem;
     /* 一番低くしても見せる行の高さ。打つ行、候補の見出し、候補の1件と、一覧の下の余白 */
@@ -47,7 +47,7 @@
   }
   /* 出力と、打つ行と、候補。文字を大きくすると `claude` の入力欄の線と余白も大きくなるので、同じ倍率にして場所を残す */
   .terminal-scroll {
-    @apply flex-1 overflow-y-auto overscroll-contain px-4 pt-1 pb-2 font-code text-xs leading-[1.6] md:px-5 md:text-[13px];
+    @apply flex-1 overflow-y-auto px-4 pt-1 pb-2 font-code text-xs leading-[1.6] md:px-5 md:text-[13px];
     overflow-wrap: anywhere;
     /* 下に付いていくのは useFollowBottom がする。ブラウザが位置をずらすと、上に遡ったと取り違える */
     overflow-anchor: none;
