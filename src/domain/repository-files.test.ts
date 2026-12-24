@@ -18,6 +18,18 @@ test("package.json は、持ち主の拠点と肩書きを説明にし、版に�
   });
 });
 
+test("package.json の好きなものは、料理のほかは `@分類/名前` で、版は本物の書き方にする", () => {
+  const source = packageSource({ location: "横浜", title: "エンジニア" }, 16);
+  const { cooking, ...others }: Record<string, string> =
+    JSON.parse(source).dependencies;
+  expect(cooking).toBe("beta");
+  expect(others["@baseball/dena-baystars"]).toBe(">=1998.0.0");
+  for (const [name, version] of Object.entries(others)) {
+    expect(name).toMatch(/^@[a-z-]+\/[a-z0-9-]+$/);
+    expect(version).toMatch(/^(latest|(>=)?\d+\.\d+\.\d+)$/);
+  }
+});
+
 test("docker-compose.yaml の名前は、起動演出に出る名前と合う", () => {
   const source = composeSource("1.0.0");
   const [project] = /(?<=^name: ).+/m.exec(source) ?? [];
