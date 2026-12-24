@@ -4,7 +4,7 @@ import type { Content } from "./fields";
 /**
  * 架空の見本。microCMS から届く形のまま置き、本物と同じ道を通して画面まで出す。
  * 実在の人、仕事、会社ではない。項目が全部あるものと、任意の項目が1つもないものを混ぜる
- * 業務経歴と個人開発の `summary` は、本物と同じく30字より長くする（samples.test.ts で確かめる）。短いと、一覧であとから出るターミナルの行がいちばん大きい中身になり、速さの計測が本物とずれる
+ * 業務経歴と個人開発の `summary` は、本物と同じく、samples.test.ts の `SUMMARY_LENGTH` より長くする。短いと、一覧であとから出るターミナルの行がいちばん大きい中身になり、速さの計測が本物とずれる
  */
 export const SAMPLES: {
   careers: readonly Content[];
