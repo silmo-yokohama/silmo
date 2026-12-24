@@ -53,6 +53,8 @@ test.each<[Period, string]>([
   [{ start: "2025-01", end: "2025-12" }, "1年"],
   [{ start: "2021-02", end: "2023-05" }, "2年4か月"],
   [{ start: "2025-10", end: ongoing }, "1年3か月"],
+  [{ start: "2026-12", end: ongoing }, "1か月"],
+  [{ start: "2027-01", end: ongoing }, ""],
 ])("%j の長さは、端数の月まで出して %s", (period, length) => {
   expect(formatLength(period, NOW)).toBe(length);
 });

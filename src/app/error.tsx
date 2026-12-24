@@ -38,7 +38,7 @@ function RetryLink({ path }: { path: string }) {
   );
 }
 
-/** ページの中身を読めなかったとき。枠は残るので、ツリーからほかのファイルも開ける */
+/** ページの中身を読めなかったとき。枠は残るので、左の列からほかのファイルも開ける */
 export default function ErrorPage({ error, reset }: Props) {
   const pathname = usePathname();
   const router = useRouter();

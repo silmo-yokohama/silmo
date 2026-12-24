@@ -19,7 +19,7 @@
 | `whoami`                                 | README を開き、ターミナルにも一言出す                                                |
 | `works`、`works {id}`                    | 業務経歴の一覧をターミナルに出す。`{id}` か番号を付けると、その業務経歴を開く        |
 | `projects`、`projects {id}`              | 個人開発の一覧を `docker ps` 風に STATUS の列つきで出す。`{id}` か番号を付けると開く |
-| `skills`、`learning`                     | skills.yml、learning.md を開く                                                       |
+| `skills`、`learning`                     | `docs/` の skills.yml、learning.md を開く                                            |
 | `code {ファイル}`                        | そのファイルをタブで開く                                                             |
 | `cat {ファイル}`                         | 中身をソースのままターミナルに出す                                                   |
 | `contact`、`mail`                        | お問い合わせを開く                                                                   |

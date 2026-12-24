@@ -41,7 +41,7 @@ export function formatYears(months: number): string {
 }
 
 /**
- * 期間の長さ。`2年4か月` の形。端数の月も出す
+ * 期間の長さ。`2年4か月` の形。端数の月も出す。まだ始まっていなければ空の文字
  * @param now 今月
  */
 export function formatLength(period: Period, now: YearMonth): string {

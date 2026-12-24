@@ -1,7 +1,13 @@
 "use client";
 // 仕様: SCR-common, SCR-extensions, SCR-settings
 import Link from "next/link";
-import { type CSSProperties, type ReactNode, useState } from "react";
+import {
+  type CSSProperties,
+  type ReactNode,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { ResizeHandle } from "@/components/ui/ResizeHandle";
@@ -69,6 +75,15 @@ export function Sidebar(props: Props) {
     setView(viewOf(current));
   }
 
+  const panel = useRef<HTMLDivElement>(null);
+  // 戻る・進むで左の列が切り替わり、選んでいた行が隠れたら、開いているファイルの行へフォーカスを移す
+  useLayoutEffect(() => {
+    if (!document.activeElement?.closest(".side-view[hidden]")) return;
+    panel.current
+      ?.querySelector<HTMLElement>(".side-view:not([hidden]) [aria-current]")
+      ?.focus();
+  }, [view]);
+
   /** 本文に出ている1件。一覧の住所では、PC の本文に1件目を出している */
   const shown = toEntry(current)
     ? current
@@ -125,6 +140,7 @@ export function Sidebar(props: Props) {
         </button>
       </nav>
       <div
+        ref={panel}
         id={PANEL_ID}
         className="side-panel"
         data-open={open}
@@ -159,6 +175,7 @@ export function Sidebar(props: Props) {
                 extensions={extensions}
                 current={current}
                 shown={shown}
+                visible={open && view === name}
               />
             )}
           </nav>

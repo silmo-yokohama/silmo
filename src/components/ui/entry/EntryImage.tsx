@@ -22,7 +22,7 @@ export function EntryImage({ pixelated, eager, ...image }: Props) {
     <Image
       {...image}
       alt=""
-      sizes={`(min-width: ${WIDE_SCREEN}) 40rem, 100vw`}
+      sizes={`(min-width: ${WIDE_SCREEN}) 49rem, 100vw`}
       loading={eager ? "eager" : "lazy"}
       fetchPriority={eager ? "high" : "auto"}
       unoptimized={pixelated}

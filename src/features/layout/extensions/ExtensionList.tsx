@@ -42,7 +42,7 @@ function ExtensionRow({ extension, current, shown }: RowProps) {
           <span>
             <span className="extension-title">{title}</span>
             <span className="extension-length">
-              {group === "works" && <Icon name="clock" size={12} />}
+              {group === "works" && length && <Icon name="clock" size={12} />}
               {length}
             </span>
           </span>
@@ -63,26 +63,28 @@ type Props = {
   current?: string;
   /** 本文に出ている1件のファイル */
   shown?: string | undefined;
+  /** 左の列が開いていて、この一覧が見えているか */
+  visible?: boolean;
   /** 最初は閉じておくまとまり */
   folded?: readonly EntryFolder[];
 };
 
 /** 業務経歴と個人開発の一覧。左の列と、スマホの `/works` と `/projects` に出す */
 export function ExtensionList(props: Props) {
-  const { extensions, current, shown, folded = [] } = props;
+  const { extensions, current, shown, visible, folded = [] } = props;
   const [query, setQuery] = useState("");
   const [closed, setClosed] = useState(folded);
   const box = useRef<HTMLDivElement>(null);
 
-  // 開いた1件が、見えている所から外れていたら、見える所まで送る。スマホでは、メニューを閉じている
+  // 開いた1件が、見えている所から外れていたら、見える所まで送る。隠れている間は送れないので、出したときにも送る。
+  // スマホでは、開くとメニューが閉じる
   useEffect(() => {
-    if (!shown || !window.matchMedia(`(width >= ${WIDE_SCREEN})`).matches) {
-      return;
-    }
+    if (!shown || !visible) return;
+    if (!window.matchMedia(`(width >= ${WIDE_SCREEN})`).matches) return;
     box.current
       ?.querySelector('[aria-current], [data-shown="true"]')
       ?.scrollIntoView({ block: "nearest" });
-  }, [shown]);
+  }, [shown, visible]);
 
   const found = filterExtensions(extensions, query);
   return (

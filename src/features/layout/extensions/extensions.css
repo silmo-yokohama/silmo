@@ -72,9 +72,14 @@
     @apply shrink-0 font-code text-[0.6875rem] text-muted;
   }
   /* 選んだ行とマウスを載せた行は背景が明るいので、薄い文字も読める色にする */
-  .extension-row:is(:hover, [aria-current], [data-shown="true"])
+  .extension-row
     :is(.extension-publisher, .extension-length, .extension-years) {
-    @apply text-ink;
+    .extension-row:is(:hover, [aria-current]) & {
+      @apply text-ink;
+    }
+    .extension-row[data-shown="true"] & {
+      @apply md:text-ink;
+    }
   }
 
   /* 左の列では、業務経歴と個人開発を上下に半分ずつ見せ、それぞれの中で送る */

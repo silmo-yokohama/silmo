@@ -96,6 +96,7 @@ test("文字を小さくしても、打つ欄は16px より小さくしない。
   );
   for (const css of [
     "features/layout/settings/settings.css",
+    "features/layout/extensions/extensions.css",
     "features/contact/contact.css",
   ]) {
     expect(read(css)).toContain("font-size: var(--input-size);");

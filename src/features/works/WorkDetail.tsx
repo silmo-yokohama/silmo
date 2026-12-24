@@ -19,16 +19,19 @@ const STORY_LABELS = {
 
 /** 業務経歴1件の、題のまとまり。`now` は今月 */
 export function WorkHead({ work, now }: { work: Work; now: YearMonth }) {
+  const length = formatLength(work.period, now);
   return (
     <EntryHead
       icon={<EntryIcon {...workIcon(work.id)} picture={DOTS} />}
       title={work.title}
       marks={[
         workPublisher(work),
-        <>
-          <Icon name="clock" size={14} />
-          {formatLength(work.period, now)}
-        </>,
+        length && (
+          <>
+            <Icon name="clock" size={14} />
+            {length}
+          </>
+        ),
         work.teamSize && (
           <>
             <Icon name="people" size={15} />
