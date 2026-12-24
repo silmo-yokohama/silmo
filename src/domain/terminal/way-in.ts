@@ -12,7 +12,7 @@ export function wayIn({ place, up }: Shell): string[] {
 }
 
 /**
- * そのコマンドで動かすスクリプトが、もう走っているか。`./` で打っても、同じものとみなす
+ * ▷が打つコマンド（`node _script/{名前}.ts`）で動かすスクリプトが、もう走っているか
  * @param playing 流しているものの名前
  */
 export const isRunning = (command: string, playing: string | undefined) =>
