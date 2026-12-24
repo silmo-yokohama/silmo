@@ -1,4 +1,5 @@
 // 仕様: OVW-quality
+// 仕様: docs/development/quality.md#lighthouse-の計測
 import { expect, test } from "vitest";
 
 import {

@@ -1,4 +1,5 @@
 // 仕様: OVW-quality
+// 仕様: docs/development/quality.md#lighthouse-の計測
 // 測るページと回数を決め、Lighthouse の結果から PR に出す表を作る
 
 /**
@@ -71,11 +72,13 @@ export function readMeasurement({ runtimeError, categories, audits }) {
   const lcp = audits["largest-contentful-paint"]?.numericValue ?? 0;
   if (lcp > TARGET_LCP_MS)
     misses.push(
-      `いちばん大きい中身が出るまで ${Math.ceil(lcp) / 1000}秒（目標は2.5秒以内）`,
+      `いちばん大きい中身が出るまで ${Math.ceil(lcp) / 1000}秒（目標は${TARGET_LCP_MS / 1000}秒以内）`,
     );
   const cls = audits["cumulative-layout-shift"]?.numericValue ?? 0;
   if (cls > TARGET_CLS)
-    misses.push(`画面のずれ ${Number(cls.toFixed(4))}（目標は0.1以下）`);
+    misses.push(
+      `画面のずれ ${Number(cls.toFixed(4))}（目標は${TARGET_CLS}以下）`,
+    );
   return { scores, misses };
 }
 

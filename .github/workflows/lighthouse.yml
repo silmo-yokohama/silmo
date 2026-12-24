@@ -41,7 +41,7 @@ jobs:
       - name: 組み立て
         continue-on-error: true
         timeout-minutes: 10
-        run: npm ci --ignore-scripts && USE_SAMPLE_CONTENT=1 npm run build
+        run: npm ci --ignore-scripts && npm run build:sample
       # ブラウザは、標準の機械に入っている Chrome を使う
       - name: 計測
         id: measure

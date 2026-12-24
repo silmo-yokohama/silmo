@@ -1,4 +1,5 @@
 // 仕様: OVW-quality
+// 仕様: docs/development/quality.md#lighthouse-の計測
 // 組み立てたサイトを手元で動かし、sitemap.xml に載っている全部のページを Lighthouse のスマホ計測で測って、表にして出す。
 // 点が低くても失敗にしない。サイトを動かせないときと、最初のページを測れないときだけ失敗にする
 import { spawn, spawnSync } from "node:child_process";
