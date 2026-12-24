@@ -1183,6 +1183,103 @@ function recipeBook() {
     .add(pot);
 }
 
+/** コンベヤーで流れてくるコードを、虫めがねで調べるロボット。左に決まりの本、右に合格の印 */
+function devAutomation() {
+  const belt = new Layer()
+    .rect(2, 57, 124, 7, "gray")
+    .rect(2, 57, 124, 1, "grayLight")
+    .rect(2, 62, 124, 2, "grayDark")
+    .rect(10, 64, 5, 5, "grayDark")
+    .rect(113, 64, 5, 5, "grayDark");
+  for (let x = 6; x < 124; x += 9) belt.ellipse(x, 58, 4, 4, "grayDark");
+
+  // 立てかけた、決まりの本
+  const book = new Layer()
+    .rect(5, 26, 22, 31, "purpleDark")
+    .rect(7, 25, 21, 30, "purple")
+    .rect(7, 25, 3, 30, "purpleDark")
+    .rect(9, 55, 18, 1, "white")
+    .rect(13, 30, 11, 8, "white")
+    .rect(15, 32, 7, 1, "purpleDark")
+    .rect(15, 35, 5, 1, "purpleDark")
+    .rect(22, 25, 3, 13, "amber");
+
+  // 流れてくる、コードの書かれた紙
+  const papers = new Layer();
+  for (const [x, ok] of /** @type {const} */ ([
+    [34, false],
+    [102, true],
+  ])) {
+    papers.rect(x, 33, 20, 24, "white").rect(x, 56, 20, 1, "whiteDark");
+    for (const [index, [indent, width, color]] of /** @type {const} */ ([
+      [0, 9, "purple"],
+      [2, 11, "teal"],
+      [2, 7, ok ? "blue" : "red"],
+      [4, 9, "amber"],
+      [0, 5, "purple"],
+    ]).entries())
+      papers.rect(x + 3 + indent, 36 + index * 3, width, 1, color);
+  }
+  const mark = new Layer().ellipse(111, 42, 15, 15, "green").line(
+    [
+      [115, 49],
+      [118, 52],
+      [122, 46],
+    ],
+    "white",
+    2,
+  );
+
+  const robot = new Layer()
+    .rect(77, 5, 2, 6, "grayLight")
+    .ellipse(75, 2, 6, 6, "red")
+    .rect(62, 11, 32, 22, "whiteDark")
+    .rect(62, 11, 32, 2, "white")
+    .rect(62, 31, 32, 2, "grayLight")
+    .rect(59, 18, 3, 8, "gray")
+    .rect(94, 18, 3, 8, "gray")
+    .rect(65, 15, 26, 13, "blueDark")
+    .rect(70, 18, 4, 6, "tealLight")
+    .rect(82, 18, 4, 6, "tealLight")
+    .rect(76, 25, 4, 1, "tealLight")
+    .rect(74, 33, 8, 3, "gray")
+    .rect(65, 36, 26, 21, "teal")
+    .rect(65, 36, 26, 1, "tealLight")
+    .rect(88, 37, 3, 20, "tealDark")
+    .rect(72, 41, 12, 9, "tealDark")
+    .rect(74, 43, 2, 2, "red")
+    .rect(77, 43, 2, 2, "amber")
+    .rect(80, 43, 2, 2, "green")
+    .rect(74, 47, 8, 1, "tealLight")
+    .rect(91, 39, 5, 4, "gray")
+    .rect(93, 43, 4, 9, "gray");
+
+  // 紙に当てた虫めがねと、それを持つ腕
+  const lens = new Layer()
+    .rect(58, 39, 8, 4, "gray")
+    .line(
+      [
+        [58, 44],
+        [53, 49],
+      ],
+      "brown",
+      3,
+    )
+    .ellipse(38, 35, 17, 17, "amber")
+    .ellipse(40, 37, 13, 13, "blueLight")
+    .rect(42, 42, 9, 2, "red")
+    .rect(43, 46, 6, 1, "amberDark")
+    .rect(43, 39, 3, 1, "white");
+
+  return night({ floor: 66, seed: 29 })
+    .add(belt)
+    .add(book)
+    .add(papers)
+    .add(mark)
+    .add(robot)
+    .add(lens);
+}
+
 /** 描ける絵の一覧 @type {Readonly<Record<string, () => Layer>>} */
 export const PICTURES = {
   works: anyWork,
@@ -1199,5 +1296,6 @@ export const PICTURES = {
   "works/finance-system": financeSystem,
   "projects/catch-up": catchUp,
   "projects/recipe-book": recipeBook,
+  "projects/dev-automation": devAutomation,
   "icons/mpoop3dpq": cocktail,
 };

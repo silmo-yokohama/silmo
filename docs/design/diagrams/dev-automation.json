@@ -1,0 +1,164 @@
+{
+  "pitch": [152, 176],
+  "legend": {
+    "main": "PRを出してから公開まで",
+    "sub": "ルール、手順、結果",
+    "dev": "自動の更新"
+  },
+  "nodes": {
+    "owner": {
+      "at": [0, -0.53],
+      "icon": "lucide:user",
+      "name": "持ち主",
+      "role": ["仕様や画面を決める"]
+    },
+    "claude": {
+      "at": [0, 0.5653409090909091],
+      "icon": "logo:Claude AI",
+      "name": "Claude",
+      "role": ["コードと文書を書く"]
+    },
+    "bot": {
+      "at": [1.45, -0.53],
+      "icon": "logo:Dependabot",
+      "name": "Dependabot",
+      "role": ["部品の更新を毎週見る"]
+    },
+    "vercel": {
+      "at": [2.6, -0.53],
+      "icon": "logo:Vercel",
+      "name": "Vercel",
+      "role": ["mainを公開する"]
+    },
+    "app": {
+      "at": [1.45, 0.5653409090909091],
+      "icon": "logo:GitHub",
+      "name": "アプリ",
+      "role": ["1つずつ別のリポジトリ"]
+    },
+    "newapp": {
+      "at": [2.6, 0.5653409090909091],
+      "icon": "logo:GitHub",
+      "name": "新しいアプリ",
+      "role": ["ひな形から始める"]
+    },
+    "secret": {
+      "at": [4.05, 0],
+      "icon": "lucide:key-round",
+      "name": "鍵の混入",
+      "role": ["gitleaksで探す"]
+    },
+    "score": {
+      "at": [5.25, 0],
+      "icon": "logo:Lighthouse",
+      "name": "Lighthouse",
+      "role": ["4つの点数を付ける", "要るアプリだけ"]
+    },
+    "ci": {
+      "at": [4.05, 1.0511363636363635],
+      "icon": "lucide:list-checks",
+      "name": "自動の検査",
+      "role": ["書式、型、テスト", "文書、ビルド"]
+    },
+    "review": {
+      "at": [5.25, 1.0511363636363635],
+      "icon": "logo:Claude AI",
+      "name": "レビュー",
+      "role": ["AIの担当5人が見る", "指摘を疑う反証役"]
+    },
+    "guide": {
+      "at": [4.05, 2.4],
+      "icon": "logo:GitHub",
+      "name": "dev-guideline",
+      "role": ["共通のガイドライン", "文書を確かめる道具"]
+    },
+    "air": {
+      "at": [5.25, 2.4],
+      "icon": "logo:GitHub",
+      "name": "ai-review",
+      "role": ["レビューの手順", "直すと全部に届く"]
+    }
+  },
+  "groups": {
+    "apps": {
+      "name": "アプリのリポジトリ",
+      "color": "orange",
+      "has": ["app", "newapp"]
+    },
+    "actions": {
+      "name": "GitHub Actions",
+      "icon": "lucide:workflow",
+      "color": "blue",
+      "has": ["secret", "score", "ci", "review"]
+    },
+    "common": {
+      "name": "共通",
+      "color": "gray",
+      "has": ["guide", "air"],
+      "icon": "lucide:library",
+      "pad": 0
+    }
+  },
+  "edges": [
+    {
+      "from": "owner:b",
+      "to": "claude:t",
+      "kind": "sub",
+      "label": "OKを出す"
+    },
+    {
+      "from": "claude:r",
+      "to": "apps:l",
+      "kind": "main",
+      "label": "PR"
+    },
+    {
+      "from": "apps:r",
+      "to": "actions:l",
+      "kind": "main",
+      "label": "動かす"
+    },
+    {
+      "from": "actions:l",
+      "to": "apps:r",
+      "kind": "sub",
+      "label": "結果"
+    },
+    {
+      "from": "bot:b",
+      "to": "apps:t",
+      "kind": "dev",
+      "label": "更新のPR"
+    },
+    {
+      "from": "apps:t",
+      "to": "vercel:b",
+      "kind": "main",
+      "label": "マージ"
+    },
+    {
+      "from": "guide:l",
+      "to": "claude:b",
+      "kind": "sub",
+      "label": "書く前に読む"
+    },
+    {
+      "from": "guide:t",
+      "to": "ci:b",
+      "kind": "sub",
+      "label": "道具"
+    },
+    {
+      "from": "guide:r",
+      "to": "air:l",
+      "kind": "sub",
+      "label": "ルール"
+    },
+    {
+      "from": "air:t",
+      "to": "review:b",
+      "kind": "sub",
+      "label": "手順"
+    }
+  ]
+}

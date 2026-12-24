@@ -27,6 +27,21 @@
       @apply mt-1.5 text-center text-xs;
     }
   }
+  .project-steps {
+    @apply flex flex-col gap-4;
+    counter-reset: step;
+    & > li {
+      @apply relative pl-9;
+      counter-increment: step;
+      &::before {
+        @apply absolute top-0.5 left-0 grid size-6 place-items-center rounded-full bg-selected font-code text-xs text-bright;
+        content: counter(step);
+      }
+    }
+    & h3 {
+      @apply font-bold text-bright;
+    }
+  }
   .project-diagram {
     @apply overflow-x-auto pb-2;
     & > a {

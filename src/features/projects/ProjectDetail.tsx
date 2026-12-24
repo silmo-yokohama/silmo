@@ -10,6 +10,7 @@ import { Icon } from "@/components/ui/Icon";
 import { TextLink } from "@/components/ui/TextLink";
 import { projectDiagram } from "@/domain/diagram";
 import { projectEyecatch, projectIcon } from "@/domain/eyecatch";
+import { projectMechanism } from "@/domain/mechanism";
 import {
   formatProjectPeriod,
   type Project,
@@ -68,6 +69,7 @@ type BodyProps = {
 /** 個人開発1件の本文 */
 export function ProjectBody({ project, eager }: BodyProps) {
   const screens = projectScreens(project.id);
+  const steps = projectMechanism(project.id);
   const diagram = projectDiagram(project.id);
   return (
     <>
@@ -95,6 +97,19 @@ export function ProjectBody({ project, eager }: BodyProps) {
               </figure>
             ))}
           </div>
+        </section>
+      )}
+      {steps.length > 0 && (
+        <section>
+          <h2>仕組み</h2>
+          <ol className="project-steps">
+            {steps.map(({ title, text }) => (
+              <li key={title}>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </li>
+            ))}
+          </ol>
         </section>
       )}
       {diagram && (
