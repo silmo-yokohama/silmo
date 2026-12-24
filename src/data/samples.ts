@@ -4,6 +4,7 @@ import type { Content } from "./fields";
 /**
  * 架空の見本。microCMS から届く形のまま置き、本物と同じ道を通して画面まで出す。
  * 実在の人、仕事、会社ではない。項目が全部あるものと、任意の項目が1つもないものを混ぜる
+ * 業務経歴と個人開発の `summary` は、本物と同じく、samples.test.ts の `SUMMARY_LENGTH` より長くする。短いと、一覧であとから出るターミナルの行がいちばん大きい中身になり、速さの計測が本物とずれる
  */
 export const SAMPLES: {
   careers: readonly Content[];
@@ -29,7 +30,8 @@ export const SAMPLES: {
         infra: ["AWS"],
         tools: [],
       },
-      summary: "古い画面を作り直して、表示を速くした",
+      summary:
+        "古くなった買い物の画面を作り直して、表示を速くし、途中で離れる人を減らした",
       story: {
         fieldId: "story",
         problem: "表示が遅く、途中で離れる人が多かった",
@@ -49,7 +51,8 @@ export const SAMPLES: {
       role: "バックエンド",
       phases: [],
       stack: { fieldId: "stack", backend: ["Go"] },
-      summary: "予約の受け付けを、混む時間でも止まらない作りにした",
+      summary:
+        "人気の枠が開いて混み合う時間でも、予約の受け付けが止まらない作りに変えた",
       story: {
         fieldId: "story",
         problem: "人気の枠が開くと、受け付けが止まっていた",
@@ -63,7 +66,8 @@ export const SAMPLES: {
       title: "社内の道具の相談係",
       role: "相談係",
       stack: { fieldId: "stack", tools: ["Google Apps Script"] },
-      summary: "手で写していた表を、自動でそろうようにした",
+      summary:
+        "部署ごとに手で写していた表を、毎朝自動でそろうようにして、写し間違いをなくした",
       story: null,
     },
   ],
@@ -73,7 +77,8 @@ export const SAMPLES: {
       name: "アプリ",
       status: ["active"],
       start: "2026-01-01T00:00:00.000Z",
-      summary: "買い物の一覧を、家族で分け合う",
+      summary:
+        "買い物の一覧を家族で分け合うWebアプリ。買ったものは、その場で全員の一覧から消える",
       stack: ["Next.js", "Go"],
       links: {
         fieldId: "links",
@@ -88,7 +93,8 @@ export const SAMPLES: {
       name: "タイマー",
       status: ["paused"],
       start: "2025-06-01T00:00:00.000Z",
-      summary: "作業の区切りを音で知らせる",
+      summary:
+        "作業と休憩の区切りを音で知らせるタイマー。長さは自分で決められ、記録も残る",
       stack: ["TypeScript"],
       links: null,
       purpose: ["技術検証"],

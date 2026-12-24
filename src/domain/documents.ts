@@ -27,10 +27,12 @@ import { formatPeriod, type Period, type YearMonth } from "./year-month";
 /** 業務経歴か個人開発の一覧が1件もないことを伝える文 */
 export const EMPTY_NOTE = "まだ登録がありません。";
 
-/** 一覧と学習の記録の、見出しの下の1行 */
+/** 一覧の、見出しの下の1行 */
 const WORKS_INTRO = "業務経歴。新しい順に並べています。";
 const PROJECTS_INTRO = "個人開発。新しい順に並べています。";
-export const LEARNING_INTRO = "学んだことの記録。新しい順に並べています。";
+/** 学習の記録の、見出しの下の文。短くすると、メモの短い記録しかないときに、あとから出るターミナルの行がいちばん大きい中身になり、表示が遅く測られる */
+export const LEARNING_INTRO =
+  "本や勉強会などで学んだことの記録です。新しい順に並べています。";
 
 /** 段落や見出しを、空の行で区切ってつなぐ。中身のないものは、区切りごと出さない */
 function join(blocks: readonly (string | readonly string[] | undefined)[]) {

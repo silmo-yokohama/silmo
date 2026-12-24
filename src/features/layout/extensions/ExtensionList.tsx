@@ -45,7 +45,7 @@ function ExtensionRow({ extension, current, shown }: RowProps) {
             <span className="extension-title">{title}</span>
             <span className="extension-length">
               {clock && <Icon name="clock" size={12} />}
-              {length}
+              <span>{length}</span>
             </span>
           </span>
           <span className="extension-summary">{summary}</span>

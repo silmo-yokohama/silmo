@@ -38,9 +38,11 @@
     @apply px-5 py-2 text-xs text-muted;
   }
   .extension-row {
-    @apply flex h-20 items-center gap-3 pr-3 pl-4 text-ink hover:bg-hover md:h-18;
+    --row-gap: --spacing(3);
+    @apply flex h-20 items-center gap-(--row-gap) pr-3 pl-4 text-ink hover:bg-hover md:h-18;
+    /* 文字の場所（下の min-width。すき間を除いた幅まで）が足りなければ、アイコンから縮める */
     & > .entry-icon {
-      @apply size-12 md:size-10.5;
+      @apply aspect-square w-12 shrink md:w-10.5;
     }
     &[aria-current] {
       @apply bg-selected text-bright;
@@ -51,7 +53,8 @@
     }
   }
   .extension-text {
-    @apply grid min-w-0 flex-1 text-[0.8125rem] leading-5;
+    /* 4.75rem は、題か出し手の2文字分と、長さか年が読める幅 */
+    @apply grid min-w-[min(4.75rem,100%-var(--row-gap))] flex-1 text-[0.8125rem] leading-5;
     & > :not(.extension-summary) {
       @apply flex min-w-0 items-center gap-2;
     }
@@ -59,17 +62,25 @@
       @apply truncate;
     }
   }
+  /* 幅が足りないときは、長さと年も縮める。題と出し手は、2文字分より狭くしない */
   .extension-title {
-    @apply min-w-0 flex-1 truncate font-semibold text-bright;
+    @apply min-w-[2em] flex-1 truncate font-semibold text-bright;
   }
   .extension-publisher {
-    @apply min-w-0 flex-1 truncate text-[0.6875rem] font-semibold text-muted;
+    @apply min-w-[2em] flex-1 truncate text-[0.6875rem] font-semibold text-muted;
   }
   .extension-length {
-    @apply flex shrink-0 items-center gap-1 text-[0.6875rem] text-muted;
+    @apply flex min-w-0 items-center gap-1 text-[0.6875rem] text-muted;
+    /* 時計の印は、文字を縮めきってから縮める */
+    & > svg {
+      @apply min-w-0;
+    }
+    & > span {
+      @apply shrink-99999 truncate;
+    }
   }
   .extension-years {
-    @apply shrink-0 font-code text-[0.6875rem] text-muted;
+    @apply min-w-0 truncate font-code text-[0.6875rem] text-muted;
   }
   /* 選んだ行とマウスを載せた行は背景が明るいので、薄い文字も読める色にする */
   .extension-row

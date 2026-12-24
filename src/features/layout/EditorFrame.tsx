@@ -307,9 +307,10 @@ export function EditorFrame(props: Props) {
           <Icon name="search" size={12} />
           {WORKSPACE} — {SITE_HOST}
         </p>
-        <p className="min-w-0 flex-1 truncate font-code text-[13px] text-muted md:hidden">
-          {BREADCRUMB_ROOT}
-          <span className="text-bright">{group ?? title}</span>
+        {/* 名前が入りきらないときは、頭の「silmo ›」を上の行へ送って隠す */}
+        <p className="flex h-[1lh] min-w-0 flex-1 flex-wrap content-end overflow-hidden font-code text-[13px] text-muted md:hidden">
+          <span className="whitespace-pre">{BREADCRUMB_ROOT}</span>
+          <span className="min-w-0 truncate text-bright">{group ?? title}</span>
         </p>
         {/* 1件の詳細では、本文の中のタブで切り替える */}
         {!toEntry(current) && fileAction("md:hidden")}

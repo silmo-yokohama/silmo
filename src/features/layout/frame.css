@@ -24,6 +24,16 @@
   /* 上のバー */
   .title-bar {
     @apply relative flex h-12 shrink-0 items-center gap-1 border-b border-line bg-panel px-1 md:h-[35px] md:px-3.5;
+    /* 幅320px、ブラウザの標準の文字32pxのスマホでも、ファイルの名前に場所が残るように、ボタンの幅に上限を置く。
+       標準の文字が16pxのときは、もとの大きさのまま */
+    @variant max-md {
+      & .icon-button {
+        @apply max-w-[48px];
+      }
+      & .mode-button {
+        @apply px-[min(var(--mode-pad),10px)] text-[min(var(--mode-text),16px)];
+      }
+    }
   }
   .title-box {
     @apply absolute inset-0 m-auto flex h-6 w-[420px] max-w-[50%] items-center justify-center gap-1.5 rounded-md border border-line-strong bg-field text-xs text-muted max-md:hidden;
@@ -35,7 +45,9 @@
     @apply flex shrink-0 items-center gap-0.5 pr-1.5 md:pr-3 md:pl-2;
   }
   .mode-button {
-    @apply h-8 rounded px-2.5 text-xs text-muted hover:text-bright md:h-6;
+    --mode-pad: --spacing(2.5);
+    --mode-text: var(--text-xs);
+    @apply h-8 rounded px-(--mode-pad) text-(length:--mode-text) leading-(--text-xs--line-height) text-muted hover:text-bright md:h-6;
     &[aria-pressed="true"] {
       @apply on-button bg-button text-button-ink;
     }
