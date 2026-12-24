@@ -104,7 +104,15 @@ const PROFILE: Profile = {
     { name: "Go", category: "backend", level: 2, comment: undefined },
     { name: "Next.js", category: "frontend", level: 5, comment: "好き" },
   ],
-  learning: [],
+  learning: [
+    {
+      date: "2026-02-01",
+      topic: "新しい本",
+      kind: "本",
+      note: undefined,
+      link: undefined,
+    },
+  ],
 };
 
 const RELEASES: Release[] = [
@@ -257,12 +265,6 @@ describe("学習の記録", () => {
       /## 2026-02-01 新しい本\n[\s\S]+\n\n## 2026-01-01 古い本\n\n- 種類: 本\n$/,
     );
   });
-
-  test("1件もなければ、何を並べるページかと、まだ登録がないことを出す", () => {
-    expect(learningSource([])).toBe(
-      "# learning\n\n本や勉強会で学んだことを、新しい順に並べるページです。まだ登録がありません。\n",
-    );
-  });
 });
 
 describe("自己紹介", () => {
@@ -270,6 +272,19 @@ describe("自己紹介", () => {
     expect(readmeSource(PROFILE, [WORK], RELEASES, NOW)).toBe(
       sampleIn("readme-page.md"),
     );
+  });
+
+  test("学習の記録が1件もなければ、歩き方からその行だけを外す", () => {
+    const source = readmeSource(
+      { ...PROFILE, learning: [] },
+      [WORK],
+      RELEASES,
+      NOW,
+    );
+    expect(source).toBe(
+      sampleIn("readme-page.md").replace(/^.*learning.*\n/m, ""),
+    );
+    expect(source).not.toMatch(/learning|学習/);
   });
 
   test("業務経歴が1件もなければ、最近の仕事と経験年数の行を出さない", () => {

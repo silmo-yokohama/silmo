@@ -1,4 +1,4 @@
-// 仕様: SCR-common, SCR-extensions, SCR-agents, SCR-play, SCR-settings
+// 仕様: SCR-common, SCR-extensions, SCR-learning, SCR-agents, SCR-play, SCR-settings
 // 設計: ARC-pages
 import { WORKSPACE } from "./site";
 
@@ -215,10 +215,14 @@ const page = (file: string, label: string): PageFile => ({
 type Entries = [
   works: readonly { id: string; title: string }[],
   projects: readonly { id: string; name: string }[],
+  /** 学習の記録が1件でもあるか。なければ、ファイルごと出さない（SCR-learning） */
+  hasLearning: boolean,
 ];
 
 /** 住所のある全部のファイル */
-export function listPages(...[works, projects]: Entries): PageFile[] {
+export function listPages(
+  ...[works, projects, hasLearning]: Entries
+): PageFile[] {
   return [
     page(README, "自己紹介"),
     page(FILES.contact, "お問い合わせ"),
@@ -227,7 +231,7 @@ export function listPages(...[works, projects]: Entries): PageFile[] {
     page(FILES.projects, "個人開発の一覧"),
     ...projects.map(({ id, name }) => page(projectFile(id), name)),
     page(FILES.skills, "スキル"),
-    page(FILES.learning, "学習の記録"),
+    ...(hasLearning ? [page(FILES.learning, "学習の記録")] : []),
     page(FILES.privacy, "プライバシーポリシー"),
     page(FILES.terms, "利用規約"),
     page(FILES.agents, "エージェント向けの指示書"),

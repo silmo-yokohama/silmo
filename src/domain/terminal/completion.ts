@@ -1,4 +1,4 @@
-// 仕様: SCR-terminal, SCR-play
+// 仕様: SCR-terminal, SCR-learning, SCR-play
 import { CLAUDE_EXAMPLES } from "./claude";
 import { branchNames, CHECKOUT } from "./git";
 import { wordsOf } from "./input";
@@ -7,6 +7,7 @@ import {
   DOWN_COMMAND,
   ENTER_COMMAND,
   HOST_COMMANDS,
+  isHiddenCommand,
   PS_COMMAND,
   type Shell,
   type TerminalData,
@@ -156,7 +157,12 @@ function sourceOf(
   const command = wordsOf(typed.slice(0, space)).join(" ");
   const word = typed.slice(space);
   const next = ARGUMENTS.get(command);
-  if (!next) return { title, items: commandItems, word: typed };
+  if (!next) {
+    const items = commandItems.filter(
+      ({ name }) => !isHiddenCommand(name, data),
+    );
+    return { title, items, word: typed };
+  }
   const items = next.choices(data).map(([name, note]) => ({
     name,
     note,

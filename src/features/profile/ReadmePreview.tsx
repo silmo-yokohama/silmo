@@ -6,7 +6,6 @@ import { ChipTable } from "@/components/ui/ChipTable";
 import { TextLink } from "@/components/ui/TextLink";
 import type { Release } from "@/domain/changelog";
 import {
-  README_GUIDE,
   README_HINT,
   README_LABELS,
   type readmeContent,
@@ -125,7 +124,7 @@ export function ReadmePreview(props: Props) {
 
       <h2>{README_LABELS.guide}</h2>
       <ul className="guide-list">
-        {README_GUIDE.map(({ file, note }) => (
+        {content.guide.map(({ file, note }) => (
           <li key={file}>
             <TextLink href={toPath(file)}>
               {file.replace(`/${README}`, "")}

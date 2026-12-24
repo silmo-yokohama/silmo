@@ -1,10 +1,10 @@
-// 仕様: SCR-common, SCR-terminal, SCR-agents, SCR-legal
+// 仕様: SCR-common, SCR-terminal, SCR-learning, SCR-agents, SCR-legal
 // 設計: ARC-api, ARC-layers
 import { CHANGELOG } from "@/data/changelog";
 import { getProfile } from "@/data/profile";
 import { getProject, getProjects } from "@/data/projects";
 import { getWork, getWorks } from "@/data/works";
-import { AGENTS_SOURCE } from "@/domain/agents";
+import { agentsSource } from "@/domain/agents";
 import { contactSource } from "@/domain/contact";
 import {
   learningSource,
@@ -17,10 +17,11 @@ import {
 } from "@/domain/documents";
 import { FILES, toEntry } from "@/domain/files";
 import { PRIVACY_SOURCE, TERMS_SOURCE } from "@/domain/legal";
+import { hasLearning } from "@/domain/profile";
 import { toYearMonth } from "@/domain/year-month";
 
-/** ID のないファイルのソース */
-const SOURCES = new Map<string, () => Promise<string>>([
+/** ID のないファイルのソース。中身がなくて出さないファイルなら `undefined` */
+const SOURCES = new Map<string, () => Promise<string | undefined>>([
   [
     FILES.readme,
     async () => {
@@ -38,10 +39,18 @@ const SOURCES = new Map<string, () => Promise<string>>([
       return skillsSource(skills, works, toYearMonth(new Date()));
     },
   ],
-  [FILES.learning, async () => learningSource((await getProfile()).learning)],
+  [
+    FILES.learning,
+    async () => {
+      const profile = await getProfile();
+      return hasLearning(profile)
+        ? learningSource(profile.learning)
+        : undefined;
+    },
+  ],
   [FILES.privacy, async () => PRIVACY_SOURCE],
   [FILES.terms, async () => TERMS_SOURCE],
-  [FILES.agents, async () => AGENTS_SOURCE],
+  [FILES.agents, async () => agentsSource(hasLearning(await getProfile()))],
 ]);
 
 /**

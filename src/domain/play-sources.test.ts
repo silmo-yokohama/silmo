@@ -8,7 +8,7 @@ import { playSource } from "./play-sources";
 import { DATA } from "./terminal/fixture";
 
 const playFiles = [
-  ...listFiles([], []),
+  ...listFiles([], [], true),
   ...BUGFIX_BRANCHES.flatMap(({ name }) => filesOnlyOn(name)),
 ].filter(
   // 設定の中身は、見る人ごとに違うので、ここには持っていない

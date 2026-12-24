@@ -87,7 +87,7 @@ microCMS での作り（全部の API に共通）:
 | `freelance_since`        | 数値                                                | 必ず       | フリーランスになった年。今年より先の年は、打ち間違いとして読まない。README とターミナルの `git status` の年数に使う |
 | `motd`                   | 繰り返し（`text`）                                  | 必ず       | ターミナルのひとこと                                                                                                |
 | `skills`                 | 繰り返し（`name`、`category`、`level`、`comment`）  | 必ず       | `level` は1〜5。`comment` は任意。経験年数と最後に使った時期は持たず、`careers` から数える                          |
-| `learning`               | 繰り返し（`date`、`topic`、`kind`、`note`、`link`） | 任意       | 学習の記録                                                                                                          |
+| `learning`               | 繰り返し（`date`、`topic`、`kind`、`note`、`link`） | 任意       | 学習の記録。1件もなければ、ページごと出さない（SCR-learning）                                                       |
 
 - `skills` の `name` と `learning` の `kind` はテキストで入れる。`name` をセレクトにすると、技術が1つ増えるたびに、持ち主は同じ選択肢を2か所で足すことになる
 - `skills` の `category` は `frontend`、`backend`、`ai`、`tools` のどれか。業務経歴の `stack` の `infra` に入れる技術は、スキルでは `tools` に置く。分類が違っても、名前が同じなら同じ技術として年数を数える

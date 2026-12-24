@@ -1,4 +1,4 @@
-// 仕様: SCR-terminal, SCR-play, SCR-settings
+// 仕様: SCR-terminal, SCR-learning, SCR-play, SCR-settings
 // 設計: ARC-layers
 import type { GraphRow } from "../career-graph";
 import { FILES, type Language, type SiteFile } from "../files";
@@ -205,6 +205,24 @@ export const COMMANDS: readonly {
   { name: "clear", summary: "画面をきれいにする" },
   { name: "exit", summary: "コンテナの外に出る" },
 ];
+
+/** 打つと、決まったファイルを開くだけのコマンドと、その開き先 */
+export const FILE_COMMANDS: ReadonlyMap<string, string> = new Map([
+  ["skills", FILES.skills],
+  ["learning", FILES.learning],
+  ["contact", FILES.contact],
+  ["mail", FILES.contact],
+  ["settings", FILES.settings],
+]);
+
+/** 開くファイルが今のサイトにないコマンドか。`help` にも候補にも出さず、打っても、ないコマンドとして返す */
+export const isHiddenCommand = (
+  name: string,
+  { files }: Pick<TerminalData, "files">,
+): boolean => {
+  const opens = FILE_COMMANDS.get(name);
+  return opens !== undefined && !files.some(({ file }) => file === opens);
+};
 
 /** `docker compose` が動かすもの。docker-compose.yaml の名前と合う */
 const RESOURCES = {
