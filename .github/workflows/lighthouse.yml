@@ -77,8 +77,10 @@ jobs:
           body="$(printf '%s\n## Lighthouse の点数\n\n%s\n\n対象: %s（[測ったときの記録](%s)）' \
             "${mark}" "${REPORT:-測れなかった。マージは止まらない。}" "${HEAD_SHA}" "${RUN_URL}")"
           printf '%s\n' "${body}" >> "${GITHUB_STEP_SUMMARY}"
-          id="$(gh api --paginate "${COMMENTS}?per_page=100" \
-            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"${mark}\"))) | .id" | head -n 1)"
+          # 一覧を読めなければ、ここで止まる。2つ目のコメントを作らないため
+          ids="$(gh api --paginate "${COMMENTS}?per_page=100" \
+            --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"${mark}\"))) | .id")"
+          id="${ids%%$'\n'*}"
           if [ -n "${id}" ]; then
             gh api --silent -X PATCH "repos/${GITHUB_REPOSITORY}/issues/comments/${id}" -f body="${body}"
           else

@@ -59,7 +59,6 @@
   - **セキュリティ:** CSP、HSTS、X-Content-Type-Options、Referrer-Policy、Permissions-Policy。`/.well-known/security.txt`
   - **運用:** 死活監視、アクセス解析を無料の枠で。microCMS の中身の定期的な控え
   - **同業向け:** コンソールのひとこと、HTML のコメント、`/humans.txt`、README の「作り方と判断の理由」
-- Lighthouse は PR ごとに CI で測る。点を出すだけで、低くてもマージは止めない。架空の見本を手元と同じ形で動かして測るので、公開したサイトの点とは違う
 - axe は毎回の CI では回さず、手で回す
 
 ## 言葉

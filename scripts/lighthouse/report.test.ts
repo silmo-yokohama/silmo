@@ -2,6 +2,7 @@
 import { expect, test } from "vitest";
 
 import {
+  measurePages,
   pathsFromSitemap,
   pickMiddle,
   readMeasurement,
@@ -10,7 +11,7 @@ import {
 
 type Raw = Parameters<typeof readMeasurement>[0];
 
-/** 目標にちょうど届いている結果。分け方ごとの点と、時間とずれを変えて使う */
+/** 目標にちょうど届いている結果。種類ごとの点と、時間とずれを変えて使う */
 function raw({
   scores = {},
   lcp = 2500,
@@ -54,7 +55,7 @@ const measured = (performance: number, misses: string[] = []) => ({
   misses,
 });
 
-test("sitemap に載っている全部のページの道筋を、載っている順に読む", () => {
+test("sitemap に載っている全部のページの住所を、載っている順に読む", () => {
   expect(
     pathsFromSitemap(
       "<urlset><url><loc>https://silmo.jp/</loc></url>\n<url><loc>https://silmo.jp/works/shop</loc></url></urlset>",
@@ -69,7 +70,7 @@ test("90点、2.5秒、0.1 ちょうどは、目標に届いている", () => {
   });
 });
 
-test("90点より低い分け方は、点を下げた項目と一緒に知らせる", () => {
+test("90点より低いときは、点を下げた項目と一緒に知らせる", () => {
   expect(readMeasurement(raw({ scores: { seo: 0.89 } }))).toEqual({
     scores: [90, 90, 90, 89],
     misses: ["SEO 89点（seoの悪い所）"],
@@ -77,9 +78,9 @@ test("90点より低い分け方は、点を下げた項目と一緒に知らせ
 });
 
 test("中身が出るまでが2.5秒を超えるか、画面のずれが0.1を超えたら知らせる", () => {
-  expect(readMeasurement(raw({ lcp: 2700, cls: 0.25 }))?.misses).toEqual([
-    "いちばん大きい中身が出るまで 2.7秒（目標は2.5秒以内）",
-    "画面のずれ 0.25（目標は0.1以下）",
+  expect(readMeasurement(raw({ lcp: 2510, cls: 0.101 }))?.misses).toEqual([
+    "いちばん大きい中身が出るまで 2.51秒（目標は2.5秒以内）",
+    "画面のずれ 0.101（目標は0.1以下）",
   ]);
 });
 
@@ -90,6 +91,50 @@ test("ページを開けなかったときと、点が付かなかったとき�
   expect(
     readMeasurement(raw({ scores: { performance: null } })),
   ).toBeUndefined();
+});
+
+/** 渡した結果を順に返す、計測の代わり。何回呼ばれたかも数える */
+function fakeMeasure(results: ReturnType<typeof readMeasurement>[]) {
+  const calls: string[] = [];
+  const measure = (path: string) => results[calls.push(path) - 1];
+  return { calls, measure };
+}
+
+test("目標に届いているページは、1回だけ測る", () => {
+  const { calls, measure } = fakeMeasure([measured(99), measured(98)]);
+  expect(measurePages(["/", "/works"], measure)).toEqual([
+    { path: "/", measurement: measured(99) },
+    { path: "/works", measurement: measured(98) },
+  ]);
+  expect(calls).toEqual(["/", "/works"]);
+});
+
+test("目標に届かないページは、あと2回測り、まん中の回を出す", () => {
+  const low = measured(80, ["性能 80点"]);
+  const { calls, measure } = fakeMeasure([low, measured(99), measured(95)]);
+  expect(measurePages(["/"], measure)).toEqual([
+    { path: "/", measurement: measured(95) },
+  ]);
+  expect(calls).toEqual(["/", "/", "/"]);
+});
+
+test("測れなかったページも、あと2回測る", () => {
+  const { calls, measure } = fakeMeasure([measured(99)]);
+  expect(measurePages(["/", "/works"], measure)[1]).toEqual({
+    path: "/works",
+    measurement: undefined,
+  });
+  expect(calls).toEqual(["/", "/works", "/works", "/works"]);
+});
+
+test("最初のページを3回とも測れなければ、続きを測らずにやめる", () => {
+  const { calls, measure } = fakeMeasure([]);
+  expect(() => measurePages(["/", "/works"], measure)).toThrow();
+  expect(calls).toEqual(["/", "/", "/"]);
+});
+
+test("測るページが1つもなければ、届いていることにせずにやめる", () => {
+  expect(() => measurePages([], () => measured(99))).toThrow();
 });
 
 test("測り直したら、性能の点がまん中の回を使う", () => {
@@ -107,7 +152,7 @@ test("測れなかった回は除き、2回なら低いほうを使う", () => {
 
 test("全部届いているときは、表の前にそう書く", () => {
   const text = toMarkdown([{ path: "/", measurement: measured(99) }]);
-  expect(text).toMatch(/^全部のページが、速さの目標に届いている。\n/);
+  expect(text).toMatch(/^全部のページが、品質の目標に届いている。\n/);
   expect(text).toContain(
     "| ページ | 性能 | アクセシビリティ | ベストプラクティス | SEO |",
   );
@@ -119,7 +164,7 @@ test("届いていない所と測れなかったページは、表の前に並�
     { path: "/", measurement: measured(80, ["性能 80点（重い画像）"]) },
     { path: "/works", measurement: undefined },
   ]);
-  expect(text).toMatch(/^速さの目標に届いていないか、測れなかった所がある。/);
+  expect(text).toMatch(/^品質の目標に届いていないか、測れなかった所がある。/);
   expect(text).toContain(
     "- `/`: 性能 80点（重い画像）\n- `/works`: 測れなかった\n",
   );
@@ -128,7 +173,7 @@ test("届いていない所と測れなかったページは、表の前に並�
 });
 
 test("見本で測ったことを、いつも書く", () => {
-  expect(toMarkdown([])).toContain(
+  expect(toMarkdown([{ path: "/", measurement: measured(99) }])).toContain(
     "中身は架空の見本なので、公開したサイトの点とは違う",
   );
 });
