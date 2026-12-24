@@ -30,5 +30,4 @@ test("打った文字が欄の外に出るので、一番外の箱から Clarity
   expect(markup).toMatch(/^<section[^>]* data-clarity-mask="true"/);
   // 打った文字が出る、行と候補の箱。印の中にある
   expect(markup).toContain('class="terminal-scroll"');
-  expect(markup).toContain('class="terminal-chips"');
 });

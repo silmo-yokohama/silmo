@@ -12,7 +12,7 @@ import {
 
 import { useSettings } from "../settings/settings-store";
 
-/** 縮む部品（出力と候補）を、CSS の min-height まで縮めたときの高さ */
+/** 縮む部品（出力と、演出を止めるボタン）を、CSS の min-height まで縮めたときの高さ */
 function measureLeast(panel: HTMLElement): number {
   const [terminal] = panel.getElementsByClassName("terminal");
   if (!(terminal instanceof HTMLElement)) return panel.offsetHeight;

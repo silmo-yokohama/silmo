@@ -55,6 +55,13 @@ export function useFollowBottom() {
     settle();
   }, [settle]);
 
+  /** 中の部品が見えていれば、一番下に付いていく。見えない所まで遡っていたら、読んでいる所を動かさない */
+  const followIfSeen = (part: Element) => {
+    if (!box.current) return;
+    const { bottom } = box.current.getBoundingClientRect();
+    if (part.getBoundingClientRect().top < bottom) follow();
+  };
+
   const onScroll = () => {
     if (!box.current) return;
     following.current = keepsFollowing(
@@ -68,11 +75,16 @@ export function useFollowBottom() {
   // 行、スピナー、パネルの高さの、どれが変わっても合わせ直す
   useEffect(() => {
     if (!box.current || !content.current) return;
-    const observer = new ResizeObserver(settle);
-    observer.observe(box.current);
+    const { current: scroller } = box;
+    const observer = new ResizeObserver(() => {
+      // 候補の一覧を、打つ行が隠れない高さで止めるのに使う（terminal.css）
+      scroller.style.setProperty("--box-height", `${scroller.clientHeight}px`);
+      settle();
+    });
+    observer.observe(scroller);
     observer.observe(content.current);
     return () => observer.disconnect();
   }, [settle]);
 
-  return { box, content, follow, onScroll };
+  return { box, content, follow, followIfSeen, onScroll };
 }

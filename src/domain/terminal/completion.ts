@@ -1,0 +1,182 @@
+// 仕様: SCR-terminal, SCR-play
+import { CLAUDE_EXAMPLES } from "./claude";
+import { branchNames, CHECKOUT } from "./git";
+import {
+  COMMANDS,
+  DOWN_COMMAND,
+  ENTER_COMMAND,
+  HOST_COMMANDS,
+  PS_COMMAND,
+  type Shell,
+  type TerminalData,
+  UP_COMMAND,
+} from "./lines";
+
+/** 一度に並べる候補の数 */
+const MAX_ITEMS = 8;
+
+/** 選ぶたびに、ジョークのコマンドのどれかを打つ候補 */
+export const JOKE_ITEM = "???";
+
+export type CompletionItem = {
+  /** 一覧に出す名前。打っている言葉と見比べるのもこれ */
+  name: string;
+  /** 名前に添える説明。なければ空 */
+  note: string;
+  /** 選んだときに、打つ行に入れる文字 */
+  line: string;
+  /** 後ろに続きが要るもの（`code` など）。選んでも動かさない */
+  unfinished?: true;
+};
+
+/** 打つ行の下に出す一覧 */
+export type Completion = {
+  title: string;
+  /** 打っている言葉。一覧の名前の、頭の同じ所を太くする */
+  word: string;
+  items: readonly CompletionItem[];
+  /** 並べきれなかった数 */
+  rest: number;
+};
+
+/** 見出しと、その下に並べうるもの */
+type Source = { title: string; items: readonly CompletionItem[] };
+
+/** そのまま動かせる候補 */
+const ready = (name: string, note = ""): CompletionItem => ({
+  name,
+  note,
+  line: name,
+});
+/** 後ろに続きを打つ候補。続きを打てるように、空白まで入れる */
+const unfinished = (name: string, note: string): CompletionItem => ({
+  name,
+  note,
+  line: `${name} `,
+  unfinished: true,
+});
+
+/** `help` に出すコマンドのうち、後ろに続きが要るもの */
+const NEEDS_FILE = ["code", "cat"];
+
+const commandItems: readonly CompletionItem[] = [
+  ...COMMANDS.map(({ name, summary, note = summary }) =>
+    (NEEDS_FILE.includes(name) ? unfinished : ready)(name, note),
+  ),
+  unfinished(CHECKOUT, "ブランチを切り替える"),
+];
+
+const pickCommands = (names: readonly string[]) =>
+  names.flatMap(
+    (name) => commandItems.find((item) => item.name === name) ?? [],
+  );
+
+/** 何も打っていないときに並べるもの */
+const idleItems = ({ place, up }: Shell): readonly CompletionItem[] => {
+  if (place === "container") {
+    return [
+      ...pickCommands([
+        "help",
+        "whoami",
+        "works",
+        "projects",
+        "skills",
+        "contact",
+      ]),
+      ready(JOKE_ITEM, "おまかせで何か打つ"),
+    ];
+  }
+  return (
+    up ? [ENTER_COMMAND, PS_COMMAND, DOWN_COMMAND] : [UP_COMMAND, PS_COMMAND]
+  ).map((command) => ready(command));
+};
+
+/** 続きを打つコマンドの、続きに並べるもの。`choices` は、名前と説明の組 */
+function argumentsOf(
+  command: string,
+  { works, projects, files, ...data }: TerminalData,
+): { title: string; choices: [name: string, note: string][] } | undefined {
+  switch (command) {
+    case "works":
+      return {
+        title: "業務経歴",
+        choices: works.map(({ id, title }) => [id, title]),
+      };
+    case "projects":
+      return {
+        title: "個人開発",
+        choices: projects.map(({ id, name }) => [id, name]),
+      };
+    case "code":
+    case "cat":
+      return {
+        title: "ファイル",
+        choices: files.map(({ file, label = "" }) => [file, label]),
+      };
+    case CHECKOUT:
+      return {
+        title: "ブランチ",
+        choices: branchNames(data).map((name) => [name, ""]),
+      };
+    default:
+      return undefined;
+  }
+}
+
+/** 今打っている言葉と、そこに並べうるもの */
+function sourceOf(
+  typed: string,
+  data: TerminalData,
+  shell: Shell,
+): Source & { word: string } {
+  if (shell.place === "claude") {
+    const items = CLAUDE_EXAMPLES.map((message) => ready(message));
+    return { title: "入力の例", items, word: typed };
+  }
+  const title = "コマンド";
+  if (!typed) return { title, items: idleItems(shell), word: "" };
+  if (shell.place === "host") {
+    const items = [
+      ...HOST_COMMANDS.map((command) => ready(command)),
+      ...pickCommands(["history", "clear"]),
+    ];
+    return { title, items, word: typed };
+  }
+  // 最後の空白で、打ち終わったコマンドと、打っている言葉に分ける
+  const [, command = "", word = ""] = /^(.+?) +(\S*)$/.exec(typed) ?? [];
+  const next = argumentsOf(command, data);
+  if (!next) return { title, items: commandItems, word: typed };
+  const items = next.choices.map(([name, note]) => ({
+    name,
+    note,
+    line: `${command} ${name}`,
+  }));
+  return { title: next.title, items, word };
+}
+
+/** 打つ行の下に並べる候補。zsh と同じで、今打っている言葉だけを補う。1つもなければ `null` */
+export function completionOf(
+  draft: string,
+  data: TerminalData,
+  shell: Shell,
+): Completion | null {
+  const { title, items, word } = sourceOf(draft.trimStart(), data, shell);
+  const typed = word.toLowerCase();
+  const found = items.filter(
+    ({ name }) => name !== word && name.toLowerCase().startsWith(typed),
+  );
+  if (found.length === 0) return null;
+  return {
+    title,
+    word,
+    items: found.slice(0, MAX_ITEMS),
+    rest: Math.max(0, found.length - MAX_ITEMS),
+  };
+}
+
+/** Tab と矢印で動いた先の番号。選び始めは先頭で、端まで行ったら反対の端へ回る */
+export const nextIndex = (
+  length: number,
+  index: number | undefined,
+  step: 1 | -1,
+): number => (index === undefined ? 0 : (index + step + length) % length);

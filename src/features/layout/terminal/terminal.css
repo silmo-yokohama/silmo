@@ -4,7 +4,7 @@
   .terminal-panel {
     /* 本文の高さを残すために、低い画面では縮む（.editor-pane の min-height） */
     @apply flex min-h-0 flex-col border-t border-line bg-panel;
-    /* --terminal-least は、打つ行と候補の1段が見える高さ（useTerminalHeight） */
+    /* --terminal-least は、打つ行と候補の1件が見える高さ（useTerminalHeight） */
     height: max(var(--terminal-height, 300px), var(--terminal-least, 0px));
     &[hidden] {
       @apply hidden;
@@ -22,18 +22,29 @@
   }
   .terminal {
     @apply flex min-h-0 flex-1 flex-col;
+    /* 一番低くしても見せる行の高さ。打つ行、候補の見出し、候補の1件と、一覧の下の余白 */
+    --least-rows: calc(2rem + 1.6em + 1.75rem + 0.25rem);
+    @variant md {
+      --least-rows: calc(3 * 1.6em + 0.25rem);
+    }
+    /* 演出の間は候補を出さないので、打つ行だけを残し、止めるボタンに場所を使う */
+    &[data-stoppable="true"] {
+      --least-rows: 2rem;
+      @variant md {
+        --least-rows: 1.6em;
+      }
+    }
   }
 
-  /* 出力と、打つ行。min-height は、一番低くしても打つ行が見える高さ。0.75rem は、箱の上下の余白。文字を大きくすると `claude` の入力欄の線と余白も大きくなるので、同じ倍率にして場所を残す */
+  /* 出力と、打つ行と、候補。0.75rem は、箱の上下の余白。文字を大きくすると `claude` の入力欄の線と余白も大きくなるので、同じ倍率にして場所を残す */
   .terminal-scroll {
     @apply flex-1 overflow-y-auto overscroll-contain px-4 pt-1 pb-2 font-code text-xs leading-[1.6] md:px-5 md:text-[13px];
     overflow-wrap: anywhere;
     /* 下に付いていくのは useFollowBottom がする。ブラウザが位置をずらすと、上に遡ったと取り違える */
     overflow-anchor: none;
-    min-height: calc(2rem * var(--text-zoom) + 0.75rem * var(--text-grow));
-    @variant md {
-      min-height: calc(1.6em * var(--text-zoom) + 0.75rem * var(--text-grow));
-    }
+    min-height: calc(
+      var(--least-rows) * var(--text-zoom) + 0.75rem * var(--text-grow)
+    );
     /* 高さを測る箱は拡大せず、中身だけを拡大する */
     & > * {
       zoom: var(--text-zoom);
@@ -148,10 +159,58 @@
     }
   }
 
-  /* 候補のボタン。PC では折り返し、スマホでは横に送る。min-height は、1段が見える高さ */
-  .terminal-chips {
-    @apply flex gap-1.5 overflow-x-auto px-4 pt-1 pb-2.5 md:flex-wrap md:px-5 md:pb-3;
-    scrollbar-width: none;
+  /* 打つ行の下の候補。zsh で Tab を押したときの一覧に合わせる */
+  .completion {
+    @apply overflow-y-auto pb-1;
+    /* 打つ行が隠れない高さで止める。--box-height は、出力の箱の今の高さ（useFollowBottom） */
+    --prompt: 2rem;
+    max-height: calc(
+      (var(--box-height) - 0.75rem) / var(--text-zoom) - var(--prompt)
+    );
+    @variant md {
+      --prompt: 1.6em;
+    }
+    /* `claude` の入力欄は、上下の線と余白の分だけ高い */
+    .terminal-prompt[data-place="claude"] + & {
+      --prompt: calc(2rem + 1rem);
+      @variant md {
+        --prompt: calc(1.6em + 1rem);
+      }
+    }
+  }
+  .completion-title {
+    @apply text-term-warning;
+  }
+  .completion-row {
+    @apply flex w-full gap-[1ch] overflow-hidden text-left whitespace-pre hover:bg-hover max-md:min-h-7 max-md:items-center;
+    /* 先頭へ戻ったら、見出しまで見せる */
+    &:first-child {
+      scroll-margin-top: 1.6em;
+    }
+    /* 選んだ行は、端末と同じに、文字と背景の色を入れ替える */
+    &[aria-selected="true"] {
+      @apply bg-ink text-panel;
+      & > *,
+      & b {
+        @apply text-panel;
+      }
+    }
+  }
+  .completion-name {
+    /* 説明の始まりを、いちばん長い名前にそろえる */
+    @apply shrink-0;
+    min-width: var(--name-width);
+    & b {
+      @apply font-bold text-bright;
+    }
+  }
+  .completion-note {
+    @apply min-w-0 flex-1 truncate text-muted;
+  }
+
+  /* 演出を止めるボタン。min-height は、ボタンが見える高さ */
+  .terminal-stop {
+    @apply px-4 pt-1 pb-2.5 md:px-5 md:pb-3;
     min-height: calc(2.25rem * var(--text-grow) + 0.875rem);
     @variant md {
       min-height: calc(26px * var(--text-grow) + 1rem);
@@ -159,9 +218,6 @@
     & > * {
       zoom: var(--text-grow);
     }
-  }
-  .terminal-run {
-    @apply on-button border-button bg-button text-button-ink hover:bg-button hover:text-button-ink;
   }
 
   /* 低い画面では、見出しとつまみを隠し、打つ行と候補に場所を使う。それでも入らなければ、縦に送る */
@@ -174,15 +230,15 @@
     }
     .terminal-scroll {
       @apply py-0;
-      min-height: calc(2.25rem * var(--text-zoom));
+      min-height: calc((var(--least-rows) + 0.25rem) * var(--text-zoom));
       @variant md {
-        min-height: calc(1.6em * var(--text-zoom));
+        min-height: calc(var(--least-rows) * var(--text-zoom));
       }
     }
     .terminal-prompt[data-place="claude"] {
       @apply mt-0 py-0;
     }
-    .terminal-chips {
+    .terminal-stop {
       @apply pb-1 md:pb-1;
       min-height: calc(2.25rem * var(--text-grow) + 0.375rem);
       @variant md {

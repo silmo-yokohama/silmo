@@ -1,0 +1,74 @@
+"use client";
+// 仕様: SCR-terminal
+// 設計: ARC-pages
+import { type CSSProperties, useEffect, useId, useRef } from "react";
+
+import type { Completion, CompletionItem } from "@/domain/terminal/completion";
+
+/** 選んでいる候補の `id`。フォーカスは打つ欄に残すので、どれを選んだかを `id` で読み上げに伝える */
+export const optionId = (listId: string, index: number) => `${listId}-${index}`;
+
+/** 等幅の文字で何文字分の幅か。日本語は、1文字を2文字分に数える */
+const columns = (text: string) =>
+  Array.from(text).reduce((sum, letter) => sum + (letter > "ÿ" ? 2 : 1), 0);
+
+type Props = {
+  id: string;
+  completion: Completion;
+  /** Tab と矢印で選んでいる候補の番号 */
+  picked: number | undefined;
+  onChoose: (item: CompletionItem) => void;
+};
+
+/** 打つ行のすぐ下に出す候補。見た目は、zsh で Tab を押したときの一覧に合わせる */
+export function CompletionList({ id, completion, picked, onChoose }: Props) {
+  const { title, word, items, rest } = completion;
+  const titleId = useId();
+  const width = Math.max(...items.map(({ name }) => columns(name)));
+
+  const option = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (picked !== undefined)
+      option.current?.scrollIntoView({ block: "nearest" });
+  }, [picked]);
+
+  return (
+    <div
+      className="completion"
+      style={{ "--name-width": `${width}ch` } as CSSProperties}
+      // 打つ欄のフォーカスを外さない。外れると一覧が消えて押せず、スマホではキーボードも閉じる
+      onMouseDown={(event) => event.preventDefault()}
+    >
+      <p id={titleId} className="completion-title">
+        -- {title} --
+      </p>
+      <div id={id} role="listbox" aria-labelledby={titleId}>
+        {items.map((item, index) => {
+          const { name, note } = item;
+          const selected = index === picked;
+          return (
+            <button
+              key={name}
+              ref={selected ? option : null}
+              id={optionId(id, index)}
+              type="button"
+              role="option"
+              aria-selected={selected}
+              // Tab と矢印は、打つ欄で受ける
+              tabIndex={-1}
+              className="completion-row"
+              onClick={() => onChoose(item)}
+            >
+              <span className="completion-name">
+                <b>{name.slice(0, word.length)}</b>
+                {name.slice(word.length)}
+              </span>
+              {note && <span className="completion-note">-- {note}</span>}
+            </button>
+          );
+        })}
+      </div>
+      {rest > 0 && <p className="text-muted">…あと{rest}件</p>}
+    </div>
+  );
+}

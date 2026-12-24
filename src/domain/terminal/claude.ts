@@ -76,7 +76,7 @@ export const EXIT_CLAUDE = "/exit";
 const EXITS = [EXIT_CLAUDE, "/quit", "exit", "quit", ...EDITOR_EXITS];
 
 /** 入力欄の下に並べる候補 */
-export const CLAUDE_BUTTONS: readonly string[] = [
+export const CLAUDE_EXAMPLES: readonly string[] = [
   "バグを直して",
   "divを真ん中に置いて",
   EXIT_CLAUDE,

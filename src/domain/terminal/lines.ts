@@ -149,7 +149,7 @@ export const ENTER_COMMAND = `docker compose exec ${CONTAINER_NAME} sh`;
 export const UP_COMMAND = "docker compose up -d";
 export const DOWN_COMMAND = "docker compose down";
 export const PS_COMMAND = "docker ps";
-/** 外のシェルで使える `docker` のコマンド。候補、補完、受けないコマンドへの返事を、ここから作る */
+/** 外のシェルで使える `docker` のコマンド。候補と、受けないコマンドへの返事を、ここから作る */
 export const HOST_COMMANDS = [
   ENTER_COMMAND,
   UP_COMMAND,
@@ -161,13 +161,23 @@ export const HOST_COMMANDS = [
 export const COMMANDS: readonly {
   name: string;
   summary: string;
+  /** 打つ行の下の候補に添える、短い説明。なければ `summary` */
+  note?: string;
   /** `help` で押したときに打つもの。なければ名前だけを打つ */
   example?: string;
 }[] = [
   { name: "help", summary: "コマンドの一覧" },
   { name: "whoami", summary: "自己紹介を開く" },
-  { name: "works", summary: "業務経歴の一覧。works {id} で1件を開く" },
-  { name: "projects", summary: "個人開発の一覧。projects {id} で1件を開く" },
+  {
+    name: "works",
+    summary: "業務経歴の一覧。works {id} で1件を開く",
+    note: "業務経歴の一覧",
+  },
+  {
+    name: "projects",
+    summary: "個人開発の一覧。projects {id} で1件を開く",
+    note: "個人開発の一覧",
+  },
   { name: "skills", summary: "スキルを開く" },
   { name: "learning", summary: "学習の記録を開く" },
   { name: "contact", summary: "お問い合わせを開く" },
@@ -176,17 +186,20 @@ export const COMMANDS: readonly {
   {
     name: "code",
     summary: "code {ファイル} で、タブに開く",
+    note: "ファイルをタブで開く",
     example: `code ${FILES.readme}`,
   },
   {
     name: "cat",
     summary: "cat {ファイル} で、ここに中身を出す",
+    note: "ファイルの中身をここに出す",
     example: `cat ${FILES.skills}`,
   },
   { name: "git log", summary: "業務経歴を、コミットログのように出す" },
   {
     name: "git branch",
     summary: "ブランチの一覧。git checkout {ブランチ} で切り替える",
+    note: "ブランチの一覧",
   },
   { name: "history", summary: "打ったコマンドの一覧" },
   { name: "clear", summary: "画面をきれいにする" },
