@@ -1002,6 +1002,187 @@ function cocktail() {
   return picture;
 }
 
+/** スマホに届いた記事の通知。まわりに新聞とコーヒー、空に朝の太陽と夜の月を置く */
+function catchUp() {
+  const sky = new Layer()
+    .ellipse(9, 6, 13, 13, "amberLight")
+    .ellipse(5, 4, 12, 12, "clear")
+    .ellipse(102, 5, 13, 13, "amber")
+    .rect(105, 7, 4, 1, "amberLight")
+    .rect(104, 8, 2, 2, "amberLight");
+  for (const [x, y, width, height] of /** @type {const} */ ([
+    [108, 1, 1, 2],
+    [108, 20, 1, 2],
+    [98, 11, 2, 1],
+    [117, 11, 2, 1],
+  ]))
+    sky.rect(x, y, width, height, "amberLight");
+
+  const desk = new Layer()
+    .rect(4, 60, 120, 4, "brown")
+    .rect(4, 60, 120, 1, "amberDark")
+    .rect(4, 63, 120, 1, "brownDark");
+
+  const paper = new Layer()
+    .rect(8, 28, 36, 32, "white")
+    .rect(8, 57, 36, 1, "whiteDark")
+    .rect(8, 59, 36, 1, "whiteDark")
+    .rect(11, 31, 30, 4, "grayDark")
+    .rect(11, 37, 14, 10, "blueLight")
+    .polygon(
+      [
+        [12, 46],
+        [17, 40],
+        [23, 46],
+      ],
+      "blueDark",
+    );
+  for (const y of [37, 40, 43, 46]) paper.rect(28, y, 13, 1, "grayLight");
+  for (const y of [49, 52, 55])
+    paper.rect(11, y, 14, 1, "grayLight").rect(28, y, 13, 1, "grayLight");
+
+  const phone = new Layer()
+    .rect(48, 5, 36, 62, "gray")
+    .rect(49, 5, 34, 1, "grayLight")
+    .rect(48, 66, 36, 1, "grayDark")
+    .rect(51, 9, 30, 52, "blueDark")
+    .rect(61, 7, 10, 1, "grayDark")
+    .rect(64, 63, 4, 2, "grayLight");
+  for (const [index, color] of /** @type {const} */ ([
+    "teal",
+    "amber",
+    "purple",
+    "blue",
+    "green",
+  ]).entries()) {
+    const y = 11 + index * 10;
+    phone
+      .rect(53, y, 26, 8, "white")
+      .rect(53, y + 7, 26, 1, "whiteDark")
+      .rect(54, y + 1, 5, 5, color)
+      .rect(61, y + 2, 16, 1, "grayDark")
+      .rect(61, y + 4, 11, 1, "grayLight");
+  }
+
+  // 届いた数の印
+  const badge = new Layer()
+    .ellipse(76, 1, 13, 13, "red")
+    .rect(80, 4, 4, 1, "white")
+    .rect(80, 5, 1, 1, "white")
+    .rect(80, 6, 3, 1, "white")
+    .rect(83, 7, 1, 2, "white")
+    .rect(80, 9, 3, 1, "white");
+
+  const mug = new Layer()
+    .rect(111, 45, 8, 10, "tealDark")
+    .rect(113, 47, 4, 6, "clear")
+    .rect(94, 41, 18, 19, "teal")
+    .rect(109, 41, 3, 19, "tealDark")
+    .rect(94, 41, 18, 2, "brownDark")
+    .rect(96, 45, 2, 11, "tealLight");
+  const steam = new Layer();
+  for (const x of [98, 105])
+    steam
+      .rect(x, 35, 2, 3, "grayLight")
+      .rect(x + 1, 32, 2, 3, "grayLight")
+      .rect(x, 29, 2, 3, "gray");
+
+  return night({ floor: 64, seed: 27 })
+    .add(sky, { outline: false })
+    .add(desk)
+    .add(paper)
+    .add(mug)
+    .add(steam, { outline: false })
+    .add(phone)
+    .add(badge);
+}
+
+/** 開いたレシピのノートと、湯気の立つ鍋 */
+function recipeBook() {
+  const desk = new Layer()
+    .rect(3, 59, 122, 4, "brown")
+    .rect(3, 59, 122, 1, "amberDark")
+    .rect(3, 62, 122, 1, "brownDark");
+
+  const book = new Layer()
+    .rect(6, 20, 54, 39, "amberDark")
+    .rect(8, 18, 25, 38, "white")
+    .rect(34, 18, 25, 38, "white")
+    .rect(31, 18, 2, 38, "whiteDark")
+    .rect(34, 18, 2, 38, "whiteDark")
+    .rect(33, 18, 1, 38, "grayLight")
+    // 左のページ。皿に盛った料理
+    .rect(11, 22, 18, 3, "red")
+    .rect(11, 28, 18, 16, "tealLight")
+    .ellipse(12, 30, 16, 12, "whiteDark")
+    .ellipse(14, 32, 12, 8, "amber")
+    .ellipse(17, 33, 6, 5, "white")
+    .rect(19, 35, 2, 2, "amberLight")
+    .dotsAt(
+      [
+        [15, 36],
+        [16, 34],
+        [23, 34],
+        [24, 37],
+      ],
+      "greenDark",
+    )
+    .rect(11, 47, 18, 1, "grayLight")
+    .rect(11, 50, 14, 1, "grayLight");
+  // 右のページ。材料の並び
+  for (const [index, [color, width]] of /** @type {const} */ ([
+    ["green", 12],
+    ["amber", 9],
+    ["red", 13],
+    ["purple", 8],
+    ["teal", 11],
+  ]).entries()) {
+    const y = 23 + index * 6;
+    book.rect(38, y, 3, 3, color).rect(43, y + 1, width, 1, "gray");
+  }
+
+  const pot = new Layer()
+    .rect(66, 39, 6, 4, "grayDark")
+    .rect(114, 39, 6, 4, "grayDark")
+    .rect(71, 35, 44, 24, "red")
+    .rect(71, 57, 2, 2, "clear")
+    .rect(113, 57, 2, 2, "clear")
+    .rect(109, 35, 6, 22, "redDark")
+    .rect(73, 55, 40, 4, "redDark")
+    .rect(74, 39, 2, 13, "#f58a76")
+    .rect(69, 32, 48, 4, "grayLight")
+    .rect(69, 35, 48, 1, "gray")
+    .polygon(
+      [
+        [73, 31],
+        [80, 26],
+        [106, 26],
+        [113, 31],
+      ],
+      "whiteDark",
+    )
+    .rect(81, 27, 14, 1, "white")
+    .rect(90, 21, 6, 5, "grayDark")
+    .rect(90, 21, 6, 1, "gray");
+
+  const steam = new Layer();
+  for (const [x, y] of /** @type {const} */ ([
+    [78, 6],
+    [91, 3],
+    [104, 6],
+  ]))
+    steam
+      .rect(x, y + 9, 3, 5, "grayLight")
+      .rect(x + 2, y + 5, 3, 5, "grayLight")
+      .rect(x, y + 1, 3, 5, "gray");
+
+  return night({ floor: 63, seed: 28 })
+    .add(desk)
+    .add(book)
+    .add(steam, { outline: false })
+    .add(pot);
+}
+
 /** 描ける絵の一覧 @type {Readonly<Record<string, () => Layer>>} */
 export const PICTURES = {
   works: anyWork,
@@ -1016,5 +1197,7 @@ export const PICTURES = {
   "works/engineer-dispatch": engineerDispatch,
   "works/excel-tool": excelTool,
   "works/finance-system": financeSystem,
+  "projects/catch-up": catchUp,
+  "projects/recipe-book": recipeBook,
   "icons/mpoop3dpq": cocktail,
 };
