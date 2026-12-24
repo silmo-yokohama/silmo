@@ -84,10 +84,7 @@ const PAIRS: [texts: string[], backgrounds: string[]][] = [
   [["ink", "bright"], ["selected"]],
   [["muted"], ["field"]],
   [["button-ink"], ["button"]],
-  [
-    ["folder", "file-md", "file-yml", "file-py", "file-ts", "file-docker"],
-    ["panel"],
-  ],
+  [["folder", "file-md", "file-yml", "file-ts", "file-docker"], ["panel"]],
   [["folder"], ["hover"]],
   // ターミナルのプロンプトと、返事の行
   [
@@ -106,7 +103,7 @@ const PAIRS: [texts: string[], backgrounds: string[]][] = [
   // ターミナルの演出を止めるボタン
   [["ink"], ["field"]],
   // タブの印
-  [["file-md", "file-yml", "file-py", "file-ts", "file-docker"], ["editor"]],
+  [["file-md", "file-yml", "file-ts", "file-docker"], ["editor"]],
   [
     [
       "tok-key",

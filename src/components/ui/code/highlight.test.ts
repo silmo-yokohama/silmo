@@ -30,7 +30,6 @@ test.each<[string, CodeLanguage, string]>([
   ["終わりのない頭の印", "markdown", "---\na: b\n"],
   ["空の文", "markdown", "\n"],
   ["JSON", "json", '{\n  "a": ["b\\"c", -1.5, true]\n}\n'],
-  ["Python", "python", 'def f(x):\n    return f"{x}" # "1"\n'],
   ["TypeScript", "typescript", "const a: number = 'b // c'; // d\n"],
   ["Dockerfile", "docker", "# メモ\nRUN a && \\\n    b\n"],
   ["ただの文", "text", "# メモ\nnode_modules/\n"],
@@ -87,21 +86,24 @@ test("Markdown は、見出し、項目の名前、リンク、コード、強�
   expect(colored(MARKDOWN, "markdown", 12)).toEqual([["comment", "> 引用"]]);
 });
 
-test("JSON、Python、TypeScript、Dockerfile は、語とコメントと文字を見分ける", () => {
+test("JSON、TypeScript、Dockerfile は、語とコメントと文字を見分ける", () => {
   expect(colored('  "a": "b", 1', "json", 0)).toEqual([
     ["key", '"a"'],
     ["string", '"b"'],
     ["number", "1"],
   ]);
-  expect(colored('return "a" # 1', "python", 0)).toEqual([
-    ["key", "return"],
-    ["string", '"a"'],
-    ["comment", "# 1"],
+  expect(colored('await sleep("a // b"); // 1', "typescript", 0)).toEqual([
+    ["key", "await"],
+    ["string", '"a // b"'],
+    ["comment", "// 1"],
   ]);
   expect(colored("const a = 'b // c'; // d", "typescript", 0)).toEqual([
     ["key", "const"],
     ["string", "'b // c'"],
     ["comment", "// d"],
+  ]);
+  expect(colored("#!/usr/bin/env node", "typescript", 0)).toEqual([
+    ["comment", "#!/usr/bin/env node"],
   ]);
   expect(colored("RUN a", "docker", 0)).toEqual([["key", "RUN"]]);
   expect(colored("    learn css", "docker", 0)).toEqual([]);

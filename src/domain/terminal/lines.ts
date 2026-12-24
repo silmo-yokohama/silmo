@@ -142,7 +142,7 @@ export const LOGO = [
 /** コンテナの中でいる場所 */
 export const WORKING_FOLDER = "/home/silmo/yokohama";
 
-/** 経歴の入ったコンテナの名前。プロンプト、`uname`、`docker ps`、compose.yaml に出す */
+/** 経歴の入ったコンテナの名前。プロンプト、`uname`、`docker ps`、docker-compose.yaml に出す */
 export const CONTAINER_NAME = "silmo";
 
 export const ENTER_COMMAND = `docker compose exec ${CONTAINER_NAME} sh`;
@@ -206,7 +206,7 @@ export const COMMANDS: readonly {
   { name: "exit", summary: "コンテナの外に出る" },
 ];
 
-/** `docker compose` が動かすもの。compose.yaml の名前と合う */
+/** `docker compose` が動かすもの。docker-compose.yaml の名前と合う */
 const RESOURCES = {
   network: `Network ${CONTAINER_NAME}_default`,
   volume: `Volume  ${CONTAINER_NAME}_career`,

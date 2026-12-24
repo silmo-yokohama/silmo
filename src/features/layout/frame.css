@@ -32,13 +32,17 @@
     @apply grid size-11 shrink-0 place-items-center rounded text-ink hover:bg-hover hover:text-bright;
   }
   .mode-switch {
-    @apply flex shrink-0 items-center gap-0.5;
+    @apply flex shrink-0 items-center gap-0.5 pr-1.5 md:pr-3 md:pl-2;
   }
   .mode-button {
     @apply h-8 rounded px-2.5 text-xs text-muted hover:text-bright md:h-6;
     &[aria-pressed="true"] {
       @apply on-button bg-button text-button-ink;
     }
+  }
+
+  .run-button {
+    @apply grid size-11 shrink-0 place-items-center text-term-ok hover:bg-hover hover:text-bright md:h-full;
   }
 
   /* アイコン列と左の列。スマホでは同じものを、上下を入れ替えてメニューにする */
@@ -108,9 +112,6 @@
     }
     &:is([data-language="yaml"], [data-language="json"]) {
       @apply text-file-yml;
-    }
-    &[data-language="python"] {
-      @apply text-file-py;
     }
     &[data-language="typescript"] {
       @apply text-file-ts;

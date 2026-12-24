@@ -40,7 +40,7 @@ export const DATA = toTerminalData(
       title: "エンジニア",
       motd: ["ひとこと"],
       freelanceSince: 2021,
-      skills: [{ name: "Next.js", level: 5 }],
+      location: "横浜",
     },
     build: {
       version: "2.0.0",

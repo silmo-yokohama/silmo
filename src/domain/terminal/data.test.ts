@@ -14,17 +14,15 @@ test("フリーランスの年数は、フリーランスになった年から�
   expect(DATA.freelanceYears).toBe(5);
 });
 
-test("遊びのファイルの中身に、サイトの版と、経験年数と、スキルを入れる", () => {
-  expect(DATA.sources["compose.yaml"]).toContain("image: silmo:2.0.0");
+test("遊びのファイルの中身に、サイトの版と、経験年数と、拠点と肩書きを入れる", () => {
+  expect(DATA.sources["docker-compose.yaml"]).toContain("image: silmo:2.0.0");
   expect(JSON.parse(DATA.sources["package.json"]!)).toMatchObject({
     version: "3.0.0",
-    dependencies: { "next.js": "^5.0.0" },
+    description: "横浜のエンジニア",
   });
 });
 
-test("会社員として働き始めた年は、業務経歴のいちばん古い月から出す", () => {
-  expect(DATA.sources["Dockerfile"]).toContain("FROM kaisha:2020 AS");
-  expect(DATA.sources[".gitignore"]).toContain("src/2020/");
+test("git blame に出す、働き始めた年は、業務経歴のいちばん古い月から出す", () => {
   expect(words(run("git blame").lines)).toContain("SilMo 2020-01-01)");
 });
 
@@ -42,7 +40,7 @@ test("コマンドの返事に使わない項目は、ブラウザに送らな�
     {
       ...DATA,
       works: [work],
-      profile: { ...DATA.profile, freelanceSince: 2021, skills: [] },
+      profile: { ...DATA.profile, freelanceSince: 2021, location: "横浜" },
     },
     "2026-12",
   );

@@ -31,7 +31,6 @@
   --color-folder: #dcb67a;
   --color-file-md: #519aba;
   --color-file-yml: #cbcb41;
-  --color-file-py: #7fb0dc;
   --color-file-ts: #5a9bdc;
   --color-file-docker: #4fb3d9;
   --color-term-ok: #73c991;
@@ -83,7 +82,6 @@
     --color-folder: #895503;
     --color-file-md: #0451a5;
     --color-file-yml: #795e26;
-    --color-file-py: #24778f; /* ★ */
     --color-file-ts: #0451a5;
     --color-file-docker: #24778f; /* ★ */
     --color-term-ok: #008000;
@@ -124,7 +122,6 @@
     --color-folder: #e6db74;
     --color-file-md: #66d9ef;
     --color-file-yml: #e6db74;
-    --color-file-py: #a6e22e;
     --color-file-ts: #66d9ef;
     --color-file-docker: #ae81ff;
     --color-term-ok: #a6e22e;
@@ -165,7 +162,6 @@
     --color-folder: #ffb86c;
     --color-file-md: #8be9fd;
     --color-file-yml: #f1fa8c;
-    --color-file-py: #50fa7b;
     --color-file-ts: #8be9fd;
     --color-file-docker: #bd93f9;
     --color-term-ok: #50fa7b;

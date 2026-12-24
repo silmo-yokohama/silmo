@@ -4,7 +4,7 @@ import { describe, expect, test } from "vitest";
 import { DATA, words } from "./fixture";
 import { soreppoi } from "./soreppoi";
 
-describe("soreppoi.py", () => {
+describe("soreppoi.ts", () => {
   /** 長さが業務経歴の数で変わるので、今のサイトに近い数にする */
   const works = Array.from({ length: 11 }, (_, i) => ({
     ...DATA.works[0]!,

@@ -58,6 +58,7 @@ import { BranchMenu } from "./BranchMenu";
 import { ModeSwitch } from "./ModeSwitch";
 import { onHistoryMove } from "./on-history-move";
 import { ReloadContext } from "./reload";
+import { RunButton } from "./RunButton";
 import {
   applyAppearance,
   getSettings,
@@ -85,7 +86,6 @@ const LANGUAGES: Record<Language, string> = {
   markdown: "Markdown",
   yaml: "YAML",
   json: "JSON",
-  python: "Python",
   docker: "Dockerfile",
   typescript: "TypeScript",
   text: "Plain Text",
@@ -241,13 +241,19 @@ export function EditorFrame(props: Props) {
   const openFile = (file: string) =>
     change(openTab(tabState(), file, hasAddress));
 
-  /** ツリーで押したとき。スクリプトは、開くのに加えて、ターミナルで動かす */
-  const openFromTree = (file: string) => {
-    openFile(file);
-    if (!scriptOf(file)) return;
+  /** スクリプトの▷を押したとき。隠していても、流れるのが見えるようにターミナルを出す */
+  const runScript = () => {
     setTerminalOpen(true);
-    terminal.current?.run(scriptCommand(file), file);
+    terminal.current?.run(scriptCommand(current));
   };
+
+  /** 前に出ているファイルにできること。PC ではタブの右に、スマホでは上のバーに置く */
+  const fileAction = (className: "md:hidden" | "max-md:hidden") =>
+    scriptOf(current) ? (
+      <RunButton onRun={runScript} className={className} />
+    ) : (
+      <ModeSwitch mode={mode} onChange={setMode} className={className} />
+    );
 
   const closeFile = (file: string) =>
     change(closeTab(tabState(), file, hasAddress));
@@ -306,13 +312,7 @@ export function EditorFrame(props: Props) {
           <span className="text-bright">{group ?? title}</span>
         </p>
         {/* 1件の詳細では、本文の中のタブで切り替える */}
-        {!toEntry(current) && (
-          <ModeSwitch
-            mode={mode}
-            onChange={setMode}
-            className="pr-1.5 md:hidden"
-          />
-        )}
+        {!toEntry(current) && fileAction("md:hidden")}
       </header>
 
       <div className="editor-body">
@@ -341,7 +341,7 @@ export function EditorFrame(props: Props) {
             current={current}
             links={links}
             extensions={extensions}
-            onOpen={openFromTree}
+            onOpen={openFile}
           />
         </aside>
 
@@ -356,13 +356,7 @@ export function EditorFrame(props: Props) {
               onClose={closeFile}
             />
             {/* PC では、一覧の住所でも本文に1件の詳細を出す */}
-            {!group && (
-              <ModeSwitch
-                mode={mode}
-                onChange={setMode}
-                className="pr-3 pl-2 max-md:hidden"
-              />
-            )}
+            {!group && fileAction("max-md:hidden")}
           </div>
           {!group && <p className="breadcrumb">{breadcrumb(title)}</p>}
           <div

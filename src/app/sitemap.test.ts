@@ -12,6 +12,7 @@ test("住所のある全部のファイルだけを、silmo.jp の住所で1つ�
   expect(urls.toSorted()).toEqual(
     [
       "https://silmo.jp/",
+      "https://silmo.jp/agents",
       "https://silmo.jp/contact",
       "https://silmo.jp/learning",
       "https://silmo.jp/privacy",

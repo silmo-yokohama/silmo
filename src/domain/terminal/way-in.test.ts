@@ -19,16 +19,16 @@ test.each<Shell>([
 });
 
 test.each([
-  "python _script/soreppoi.py",
-  "python3 _script/soreppoi.py",
-  "./_script/soreppoi.py",
+  "node _script/soreppoi.ts",
+  "node ./_script/soreppoi.ts",
+  "./_script/soreppoi.ts",
 ])("%s で走っているものを押しても、もう走っているとみなす", (typed) => {
   const playing = run(typed, { data: DATA }).play?.name;
-  expect(isRunning("python _script/soreppoi.py", playing)).toBe(true);
-  expect(isRunning("python _script/neko.py", playing)).toBe(false);
+  expect(isRunning("node _script/soreppoi.ts", playing)).toBe(true);
+  expect(isRunning("node _script/neko.ts", playing)).toBe(false);
   expect(isRunning("git checkout main", playing)).toBe(false);
 });
 
 test("何も流れていなければ、走っていない", () => {
-  expect(isRunning("python _script/neko.py", undefined)).toBe(false);
+  expect(isRunning("node _script/neko.ts", undefined)).toBe(false);
 });

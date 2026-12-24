@@ -1,5 +1,5 @@
 /* 仕様: SCR-common */
-/* 本文のプレビュー。どのファイルにも共通の、見出し、段落、リンク */
+/* 本文のプレビュー。どのファイルにも共通の、見出し、段落、箇条書き、リンク */
 @layer components {
   .preview {
     /* 1行が長くならないように、幅を絞る */
@@ -24,6 +24,13 @@
     & > :where(p),
     & :where(section > p) {
       @apply my-3;
+    }
+    /* Markdown の箇条書き。部品のリストは、自分のクラスで見た目を決めるので当てない */
+    & > :where(ol:not([class]), ul:not([class])) {
+      @apply my-3 list-disc pl-6;
+    }
+    & > :where(ol:not([class])) {
+      @apply list-decimal;
     }
     & :where(a:not(.chip-button)) {
       @apply text-link hover:underline;

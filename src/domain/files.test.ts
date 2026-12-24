@@ -1,4 +1,4 @@
-// 仕様: SCR-common, SCR-extensions, SCR-play, SCR-settings
+// 仕様: SCR-common, SCR-extensions, SCR-agents, SCR-play, SCR-settings
 import { describe, expect, test } from "vitest";
 
 import {
@@ -40,6 +40,7 @@ describe("ファイルの道筋と住所", () => {
     ["docs/learning.md", "/learning"],
     ["docs/PRIVACY.md", "/privacy"],
     ["docs/TERMS.md", "/terms"],
+    ["AGENTS.md", "/agents"],
   ])("%s の住所は %s", (file, path) => {
     expect(toPath(file)).toBe(path);
   });
@@ -69,12 +70,12 @@ describe("ファイルの道筋と住所", () => {
     const others = files.filter(({ file }) => !names.includes(file));
     expect(others).toEqual(
       [
-        "compose.yaml",
+        "docker-compose.yaml",
         "Dockerfile",
         "package.json",
         ".gitignore",
-        "_script/soreppoi.py",
-        "_script/neko.py",
+        "_script/soreppoi.ts",
+        "_script/neko.ts",
         "settings.json",
       ].map((file) => ({ file, path: null })),
     );
@@ -154,13 +155,14 @@ describe("ツリー", () => {
   const names = (tree: ReturnType<typeof toTree>) =>
     tree.map((node) => (node.type === "folder" ? node.name : node.item.file));
 
-  test("フォルダを先に置き、大文字と小文字を分けずに名前順に並べる。README.md だけは一番上に置く。設定、業務経歴、個人開発は並べない", () => {
+  test("フォルダを先に置き、大文字と小文字を分けずに名前順に並べる。README.md と AGENTS.md だけは、この順でファイルの一番上に置く。設定、業務経歴、個人開発は並べない", () => {
     expect(names(toTree(files))).toEqual([
       "_script",
       "docs",
       "README.md",
+      "AGENTS.md",
       ".gitignore",
-      "compose.yaml",
+      "docker-compose.yaml",
       "Dockerfile",
       "package.json",
     ]);
@@ -207,9 +209,9 @@ test("文のリンクは、サイトの中なら画面の住所にし、外の�
 test.each([
   ["works/a.md", "markdown"],
   ["skills.yml", "yaml"],
-  ["compose.yaml", "yaml"],
+  ["docker-compose.yaml", "yaml"],
   ["package.json", "json"],
-  ["_script/neko.py", "python"],
+  ["_script/neko.ts", "typescript"],
   ["Dockerfile", "docker"],
   ["undefined.ts", "typescript"],
   [".gitignore", "text"],
