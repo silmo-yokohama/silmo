@@ -1,5 +1,5 @@
 "use client";
-// 仕様: SCR-common, SCR-terminal, SCR-play, SCR-settings
+// 仕様: SCR-common, SCR-extensions, SCR-terminal, SCR-play, SCR-settings
 // 設計: ARC-pages
 import { usePathname, useRouter } from "next/navigation";
 import { useOffline } from "next/offline";
@@ -18,14 +18,18 @@ import {
 import { Icon } from "@/components/ui/Icon";
 import { countProblems, filesOnlyOn } from "@/domain/branches";
 import { formatDateTime } from "@/domain/date-time";
+import type { Extension } from "@/domain/extensions";
 import {
   BREADCRUMB_ROOT,
   breadcrumb,
+  ENTRY_GROUPS,
+  entryFolderOf,
   FILES,
   findByPath,
   type Language,
   languageOf,
   titleOf,
+  toEntry,
   type ViewMode,
 } from "@/domain/files";
 import { howToOpen } from "@/domain/link-press";
@@ -69,7 +73,7 @@ import { TerminalPanel } from "./terminal/TerminalPanel";
 import { useKeyboardArea } from "./useKeyboardArea";
 import { useMenu } from "./useMenu";
 import { useScrollPosition } from "./useScrollPosition";
-import { ViewModeContext } from "./view-mode";
+import { SetViewModeContext, ViewModeContext } from "./view-mode";
 
 /** ない住所を開いたときに、ファイルの名前の代わりに出すもの。ファイルがないので、住所をファイルの名前のようには見せない */
 const MISSING = "見つからないファイル";
@@ -132,12 +136,14 @@ type Props = {
   /** 全部のファイルと、コマンドの返事に使う中身 */
   data: TerminalData;
   links: SiteLinks;
+  /** 拡張機能の一覧に出すもの */
+  extensions: readonly Extension[];
   children: ReactNode;
 };
 
 /** エディタの枠。ファイルを移っても作り直されないので、タブ、大きさ、表示の切り替え、ターミナルの行が残る */
 export function EditorFrame(props: Props) {
-  const { links, children } = props;
+  const { links, extensions, children } = props;
   const { build } = props.data;
   /** ブランチ遊び。住所にも控えにも残さないので、読み直すと元に戻る */
   const [branch, setBranch] = useState(props.data.branch);
@@ -160,6 +166,9 @@ export function EditorFrame(props: Props) {
     setModes(changeViewMode(modes, current, next));
   /** 画面に出す、前に出ているファイルの名前 */
   const title = titleOf(current, mode);
+  const folder = entryFolderOf(current);
+  /** 業務経歴か個人開発が前に出ているときの、まとまりの名前。道筋の代わりに出す */
+  const group = folder && ENTRY_GROUPS[folder];
   const [tabs, setTabs] = useState(opened ? [opened.file] : []);
   /** 最後に開くと決めたファイル。移り終わるまでは、前に出ているファイルと違う */
   const [target, setTarget] = useState(current);
@@ -294,13 +303,16 @@ export function EditorFrame(props: Props) {
         </p>
         <p className="min-w-0 flex-1 truncate font-code text-[13px] text-muted md:hidden">
           {BREADCRUMB_ROOT}
-          <span className="text-bright">{title}</span>
+          <span className="text-bright">{group ?? title}</span>
         </p>
-        <ModeSwitch
-          mode={mode}
-          onChange={setMode}
-          className="pr-1.5 md:hidden"
-        />
+        {/* 1件の詳細では、本文の中のタブで切り替える */}
+        {!toEntry(current) && (
+          <ModeSwitch
+            mode={mode}
+            onChange={setMode}
+            className="pr-1.5 md:hidden"
+          />
+        )}
       </header>
 
       <div className="editor-body">
@@ -328,6 +340,7 @@ export function EditorFrame(props: Props) {
             files={files}
             current={current}
             links={links}
+            extensions={extensions}
             onOpen={openFromTree}
           />
         </aside>
@@ -342,17 +355,20 @@ export function EditorFrame(props: Props) {
               onOpen={openFile}
               onClose={closeFile}
             />
-            <ModeSwitch
-              mode={mode}
-              onChange={setMode}
-              className="pr-3 pl-2 max-md:hidden"
-            />
+            {/* PC では、一覧の住所でも本文に1件の詳細を出す */}
+            {!group && (
+              <ModeSwitch
+                mode={mode}
+                onChange={setMode}
+                className="pr-3 pl-2 max-md:hidden"
+              />
+            )}
           </div>
-          <p className="breadcrumb">{breadcrumb(title)}</p>
+          {!group && <p className="breadcrumb">{breadcrumb(title)}</p>}
           <div
             ref={box}
             role="region"
-            aria-label={title}
+            aria-label={group ?? title}
             // 中身が長いとき、キーボードだけでも送れるようにする
             tabIndex={0}
             className="editor-pane"
@@ -365,9 +381,11 @@ export function EditorFrame(props: Props) {
             <div hidden={cover !== undefined}>
               <PrintContext value={print}>
                 <ReloadContext value={startReload}>
-                  <ViewModeContext value={viewModeOf(modes, page)}>
-                    {children}
-                  </ViewModeContext>
+                  <SetViewModeContext value={setMode}>
+                    <ViewModeContext value={viewModeOf(modes, page)}>
+                      {children}
+                    </ViewModeContext>
+                  </SetViewModeContext>
                 </ReloadContext>
               </PrintContext>
             </div>

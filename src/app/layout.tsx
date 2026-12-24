@@ -1,4 +1,4 @@
-// 仕様: SCR-common, SCR-terminal, SCR-settings
+// 仕様: SCR-common, SCR-extensions, SCR-terminal, SCR-settings
 // 設計: ARC-pages, ARC-guards
 import { JetBrains_Mono } from "next/font/google";
 import type { ReactNode } from "react";
@@ -16,6 +16,7 @@ import { EditorFrame } from "@/features/layout/EditorFrame";
 import { APPEARANCE_SCRIPT } from "@/features/layout/settings/appearance-script";
 
 import { version } from "../../package.json";
+import { getExtensions } from "./extensions";
 import "./globals.css";
 import { SITE_METADATA } from "./page-metadata";
 
@@ -47,10 +48,11 @@ export default async function RootLayout({
 }: {
   children: ReactNode;
 }) {
-  const [works, projects, profile] = await Promise.all([
+  const [works, projects, profile, extensions] = await Promise.all([
     getWorks(),
     getProjects(),
     getProfile(),
+    getExtensions(),
   ]);
   const data = toTerminalData(
     {
@@ -74,7 +76,7 @@ export default async function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: CONSOLE_SCRIPT }} />
       </head>
       <body>
-        <EditorFrame data={data} links={LINKS}>
+        <EditorFrame data={data} links={LINKS} extensions={extensions}>
           {children}
         </EditorFrame>
         {isProduction(process.env["VERCEL_ENV"]) && (

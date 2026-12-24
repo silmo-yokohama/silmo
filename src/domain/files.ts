@@ -1,4 +1,4 @@
-// 仕様: SCR-common, SCR-play, SCR-settings
+// 仕様: SCR-common, SCR-extensions, SCR-play, SCR-settings
 // 設計: ARC-pages
 import { WORKSPACE } from "./site";
 
@@ -44,6 +44,9 @@ export type SiteFile = PageFile | LocalFile;
 /** トップのファイル。タブを全部閉じたときも、ここへ戻る */
 export const README = "README.md";
 
+/** 読んでほしいファイルをまとめるフォルダ。ツリーで遊びのファイルと分けるためのもので、住所には入れない */
+const DOCS_FOLDER = "docs";
+
 /** ジョークスクリプトを置くフォルダ */
 export const SCRIPT_FOLDER = "_script";
 
@@ -66,20 +69,26 @@ export type PlayFileName = (typeof PLAY_FILES)[keyof typeof PLAY_FILES];
  */
 export const FILES = {
   readme: README,
-  contact: "CONTACT.md",
+  contact: `${DOCS_FOLDER}/CONTACT.md`,
   works: `works/${README}`,
   projects: `projects/${README}`,
-  skills: "skills.yml",
-  learning: "learning.md",
-  privacy: "PRIVACY.md",
-  terms: "TERMS.md",
+  skills: `${DOCS_FOLDER}/skills.yml`,
+  learning: `${DOCS_FOLDER}/learning.md`,
+  privacy: `${DOCS_FOLDER}/PRIVACY.md`,
+  terms: `${DOCS_FOLDER}/TERMS.md`,
   settings: "settings.json",
   ...PLAY_FILES,
 } as const;
 
-/** 1件ずつのファイルを入れるフォルダ */
-const ENTRY_FOLDERS = ["works", "projects"] as const;
-type EntryFolder = (typeof ENTRY_FOLDERS)[number];
+/** 1件ずつのファイルを入れるフォルダと、画面に出すまとまりの名前。ツリーではなく、拡張機能の一覧に並べる */
+export const ENTRY_GROUPS = {
+  works: "業務経歴",
+  projects: "個人開発",
+} as const;
+export type EntryFolder = keyof typeof ENTRY_GROUPS;
+
+const isEntryFolder = (name: string): name is EntryFolder =>
+  Object.hasOwn(ENTRY_GROUPS, name);
 
 const entryFile = (folder: EntryFolder, id: string) => `${folder}/${id}.md`;
 
@@ -93,9 +102,9 @@ export function toEntry(
   file: string,
 ): { folder: EntryFolder; id: string } | undefined {
   const [parent, name, ...rest] = file.split("/");
-  const folder = ENTRY_FOLDERS.find((entry) => entry === parent);
   if (
-    !folder ||
+    parent === undefined ||
+    !isEntryFolder(parent) ||
     !name?.endsWith(".md") ||
     name === README ||
     name === ".md" ||
@@ -103,21 +112,28 @@ export function toEntry(
   ) {
     return undefined;
   }
-  return { folder, id: name.slice(0, -".md".length) };
+  return { folder: parent, id: name.slice(0, -".md".length) };
 }
 
-/** ファイルの道筋から住所を作る。`.md` だけ外し、フォルダの README.md はフォルダの住所にする */
+/** 業務経歴か個人開発のファイルなら、そのフォルダ。一覧（README.md）も含む */
+export function entryFolderOf(file: string): EntryFolder | undefined {
+  const folder = parentOf(file);
+  return isEntryFolder(folder) ? folder : undefined;
+}
+
+/** ファイルの道筋から住所を作る。`docs/` と `.md` だけ外し、フォルダの README.md はフォルダの住所にする */
 export function toPath(file: string): string {
+  if (parentOf(file) === DOCS_FOLDER) return toPath(baseName(file));
   if (file === README) return "/";
   if (file.endsWith(`/${README}`))
     return `/${file.slice(0, -README.length - 1)}`;
   if (!file.endsWith(".md")) return `/${file}`;
   const name = file.slice(0, -".md".length);
-  // 一番上の大文字のファイル（CONTACT.md など）は、住所では小文字にする
+  // 大文字のファイル（CONTACT.md など）は、住所では小文字にする。ID は変えない
   return `/${name.includes("/") ? name : name.toLowerCase()}`;
 }
 
-/** 文に書いたリンクの行き先。サイトの中ならファイルの道筋、外なら住所で書いてある */
+/** 文に書いたリンクの行き先。サイトの中ならファイルの道筋、外なら住所で書いてある。`docs/` の中どうしは、名前だけで書いてある */
 export const toHref = (link: string) =>
   link.startsWith("https://") ? link : toPath(link);
 
@@ -160,12 +176,28 @@ export const BADGES: Record<Language, string> = {
 /** ファイルの名前だけ（フォルダを外す） */
 export const baseName = (file: string) => file.slice(file.lastIndexOf("/") + 1);
 
+/** ファイルが入っているフォルダ。一番上のファイルなら空の文字 */
+const parentOf = (file: string) =>
+  file.slice(0, Math.max(0, file.indexOf("/")));
+
 /** 開いたファイルを、整えた画面で見せるか、書いてある文のまま見せるか */
 export type ViewMode = "preview" | "source";
 
-/** タブやパンくずに出す名前。設定だけは、ファイルの名前だと何か分からないので、呼び名で出す。表示を渡すと、ソースのときだけファイルの名前にする */
+/** パンくずなどに出す名前。設定だけは、ファイルの名前だと何か分からないので、呼び名で出す。表示を渡すと、ソースのときだけファイルの名前にする */
 export const titleOf = (file: string, mode: ViewMode = "preview") =>
   file === FILES.settings && mode === "preview" ? "設定" : file;
+
+/** タブに出す名前。業務経歴と個人開発は、ファイルの名前の代わりに、まとまりの名前と題を出す */
+export function tabNameOf({ file, label }: SiteFile): string {
+  const folder = entryFolderOf(file);
+  if (!folder) return baseName(titleOf(file));
+  const group = ENTRY_GROUPS[folder];
+  return toEntry(file) && label ? `${group}: ${label}` : group;
+}
+
+/** タブを読み上げで伝える名前。同じ名前のファイルを取り違えないように、フォルダも付ける */
+export const fullTabNameOf = (tab: SiteFile): string =>
+  entryFolderOf(tab.file) ? tabNameOf(tab) : titleOf(tab.file);
 
 const CRUMB = " › ";
 
@@ -222,34 +254,42 @@ const collator = new Intl.Collator("en", {
   sensitivity: "base",
 });
 
-/** 最初に読んでほしい README.md だけを一番上に置き、ほかは名前順にする */
+/** 名前順より先に置くファイル。最初に読んでほしいものを、この順に並べる */
+const FIRST_FILES = [README];
+
 function compareNames(a: string, b: string): number {
-  const first = Number(b === README) - Number(a === README);
-  return first || collator.compare(a, b);
+  // 一覧にないものは、一覧にあるものより後ろにする
+  const order = (name: string) => FIRST_FILES.indexOf(name) + 1 || Infinity;
+  const [first, second] = [order(a), order(b)];
+  return first === second ? collator.compare(a, b) : first - second;
 }
+
+/** 1つのフォルダの中のファイルを、並べて返す。`folder` が空の文字なら、一番上のファイル */
+export const filesIn = (
+  files: readonly SiteFile[],
+  folder: string,
+): SiteFile[] =>
+  files
+    .filter(({ file }) => parentOf(file) === folder)
+    .sort((a, b) => compareNames(baseName(a.file), baseName(b.file)));
 
 /**
  * ファイルをフォルダごとにまとめ、フォルダを先にして名前順に並べる。フォルダは1段だけ。
- * 設定はサイトの中身ではないので、並べない
+ * 業務経歴と個人開発は拡張機能の一覧に並べ、設定はサイトの中身ではないので、どちらも入れない
  */
 export function toTree(files: readonly SiteFile[]): TreeNode[] {
   // Object.groupBy と toSorted は、動くように作るブラウザ（OVW-quality）の古いほうにないので使わない
-  const sorted = files
-    .filter(({ file }) => file !== FILES.settings)
-    .sort((a, b) => compareNames(baseName(a.file), baseName(b.file)));
-  const folderOf = ({ file }: SiteFile) =>
-    file.slice(0, Math.max(0, file.indexOf("/")));
-  const folders = [...new Set(sorted.map(folderOf))]
-    .filter((name) => name !== "")
+  const folders = [...new Set(files.map(({ file }) => parentOf(file)))]
+    .filter((name) => name !== "" && !isEntryFolder(name))
     .sort(compareNames);
   return [
     ...folders.map((name) => ({
       type: "folder" as const,
       name,
-      children: sorted.filter((item) => folderOf(item) === name),
+      children: filesIn(files, name),
     })),
-    ...sorted
-      .filter((item) => folderOf(item) === "")
+    ...filesIn(files, "")
+      .filter(({ file }) => file !== FILES.settings)
       .map((item) => ({ type: "file" as const, item })),
   ];
 }

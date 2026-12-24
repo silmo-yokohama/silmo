@@ -3,11 +3,10 @@ import type { Metadata } from "next";
 
 import { getWork, getWorks } from "@/data/works";
 import { toPath, workFile } from "@/domain/files";
-import { WorkPreview } from "@/features/works/WorkPreview";
 
-import { FilePage } from "../../FilePage";
 import { MissingFile } from "../../MissingFile";
 import { MISSING_METADATA, pageMetadata } from "../../page-metadata";
+import { WorkFile } from "../../WorkFile";
 
 type Props = PageProps<"/works/[id]">;
 
@@ -33,10 +32,5 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 export default async function WorkPage(props: Props) {
   const work = await findWork(props);
-  if (!work) return <MissingFile />;
-  return (
-    <FilePage file={workFile(work.id)} width="entry">
-      <WorkPreview work={work} />
-    </FilePage>
-  );
+  return work ? <WorkFile work={work} eager /> : <MissingFile />;
 }

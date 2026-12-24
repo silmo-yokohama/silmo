@@ -947,6 +947,61 @@ function anyProject() {
   return night({ floor: 62, seed: 23 }).add(screen);
 }
 
+/** カクテルグラスの絵で、1文字が3点四方。色は COCKTAIL_COLORS で決める */
+const COCKTAIL = [
+  "........................",
+  "........................",
+  "...s....................",
+  "..................o.....",
+  ".................o..s...",
+  "................o.......",
+  "..wwwwwwwwwwwwwwwwwwww..",
+  "...wh.........rr....w...",
+  "....wlgggggggrhrrggw....",
+  ".....wlgggggogrrggw.....",
+  "......wlgggogggggw......",
+  ".......wlgoggggdw.......",
+  "........wlggggdw........",
+  ".........wlgggw.........",
+  "..........wlgw..........",
+  "...........ww...........",
+  "...........wd...........",
+  "...........wd...........",
+  "...........wd...........",
+  "...........wd...........",
+  ".s........wwdd..........",
+  "ssssssswwwwwwdddddssssss",
+  "ssssssssssssssssssssssss",
+  "ssssssssssssssssssssssss",
+];
+
+/** @type {Readonly<Record<string, Color>>} */
+const COCKTAIL_COLORS = {
+  ".": "night",
+  s: "star",
+  w: "whiteDark",
+  d: "gray",
+  h: "white",
+  l: "tealLight",
+  g: "teal",
+  o: "amber",
+  r: "red",
+};
+
+/** 個人開発のアイコン。絵の真ん中の正方形だけが見えるので、そこに大きく描く */
+function cocktail() {
+  const picture = new Layer().rect(0, 0, WIDTH, HEIGHT, "night");
+  const left = (WIDTH - HEIGHT) / 2;
+  const size = HEIGHT / COCKTAIL.length;
+  COCKTAIL.forEach((row, y) =>
+    [...row].forEach((letter, x) => {
+      const color = COCKTAIL_COLORS[letter];
+      if (color) picture.rect(left + x * size, y * size, size, size, color);
+    }),
+  );
+  return picture;
+}
+
 /** 描ける絵の一覧 @type {Readonly<Record<string, () => Layer>>} */
 export const PICTURES = {
   works: anyWork,
@@ -961,4 +1016,5 @@ export const PICTURES = {
   "works/engineer-dispatch": engineerDispatch,
   "works/excel-tool": excelTool,
   "works/finance-system": financeSystem,
+  "icons/mpoop3dpq": cocktail,
 };

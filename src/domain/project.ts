@@ -1,8 +1,16 @@
-// 仕様: SCR-projects, SCR-project
+// 仕様: SCR-extensions, SCR-projects, SCR-project
 // 設計: DAT-sandboxes
 import { formatPeriod, type Period } from "./year-month";
 
 export const PROJECT_STATUSES = ["active", "paused", "archived"] as const;
+
+/** 画面に出す、状態の言葉 */
+export const STATUS_LABELS: Record<(typeof PROJECT_STATUSES)[number], string> =
+  {
+    active: "動いている",
+    paused: "休んでいる",
+    archived: "終わった",
+  };
 
 /** 個人開発1件。項目の意味は DAT-sandboxes にある。中身のない項目は `undefined` にする */
 export type Project = {

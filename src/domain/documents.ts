@@ -27,8 +27,8 @@ import { formatPeriod, type Period, type YearMonth } from "./year-month";
 export const EMPTY_NOTE = "まだ登録がありません。";
 
 /** 一覧と学習の記録の、見出しの下の1行 */
-export const WORKS_INTRO = "業務経歴。新しい順に並べています。";
-export const PROJECTS_INTRO = "個人開発。新しい順に並べています。";
+const WORKS_INTRO = "業務経歴。新しい順に並べています。";
+const PROJECTS_INTRO = "個人開発。新しい順に並べています。";
 export const LEARNING_INTRO = "学んだことの記録。新しい順に並べています。";
 /** 1件もないとき。1行だけだと、あとから動くターミナルの行のほうが大きくなり、速さの目標（OVW-quality）に届かない */
 export const LEARNING_EMPTY = `本や勉強会で学んだことを、新しい順に並べるページです。${EMPTY_NOTE}`;

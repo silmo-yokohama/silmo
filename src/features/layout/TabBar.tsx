@@ -1,10 +1,10 @@
 "use client";
-// 仕様: SCR-common, SCR-settings
+// 仕様: SCR-common, SCR-extensions, SCR-settings
 import Link from "next/link";
 import { useCallback, useEffect, useRef } from "react";
 
 import { Icon } from "@/components/ui/Icon";
-import { baseName, README, type SiteFile, titleOf } from "@/domain/files";
+import { fullTabNameOf, type SiteFile, tabNameOf } from "@/domain/files";
 import { isClosable } from "@/domain/tabs";
 
 import { FileBadge } from "./FileBadge";
@@ -49,8 +49,10 @@ export function TabBar({ tabs, current, onOpen, onClose }: Props) {
       // 縦のホイールしかないマウスでも、隠れたタブへ送れるようにする
       onWheel={(event) => (event.currentTarget.scrollLeft += event.deltaY)}
     >
-      {tabs.map(({ file, path }) => {
+      {tabs.map((tab) => {
+        const { file, path } = tab;
         const selected = file === current;
+        const full = fullTabNameOf(tab);
         const name = {
           ref: selected ? setActive : null,
           className: "tab-name",
@@ -58,13 +60,7 @@ export function TabBar({ tabs, current, onOpen, onClose }: Props) {
           children: (
             <>
               <FileBadge file={file} />
-              {baseName(titleOf(file))}
-              {/* README.md は3つあるので、フォルダも出して見分ける */}
-              {file.endsWith(`/${README}`) && (
-                <span className="text-xs text-muted">
-                  {file.slice(0, -README.length - 1)}
-                </span>
-              )}
+              <span className="max-w-64 truncate">{tabNameOf(tab)}</span>
             </>
           ),
         };
@@ -80,7 +76,7 @@ export function TabBar({ tabs, current, onOpen, onClose }: Props) {
                 type="button"
                 className="tab-close"
                 // ファイルの名前のあとだけ、区切りが分かるように空ける
-                aria-label={`${titleOf(file)}${titleOf(file) === file ? " " : ""}を閉じる`}
+                aria-label={`${full}${full === file ? " " : ""}を閉じる`}
                 onClick={() => {
                   closed.current = true;
                   onClose(file);

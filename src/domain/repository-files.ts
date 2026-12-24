@@ -94,7 +94,7 @@ RUN learn html css javascript && \\
     learn --again css
 
 WORKDIR ${WORKING_FOLDER}
-COPY README.md skills.yml works/ projects/ ./
+COPY README.md docs/ works/ projects/ ./
 # COPY .nda ./  守秘義務があるので入れません
 
 USER silmo

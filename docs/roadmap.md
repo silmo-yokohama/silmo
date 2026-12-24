@@ -54,7 +54,7 @@
 | T15  | 全体の確かめ                                         | [#60](https://github.com/silmo-yokohama/silmo/issues/60)   | T7〜T14、T19           | 計画で済み                                   | 完了 |
 | T20  | Lighthouse を PR ごとに測る                          | [#104](https://github.com/silmo-yokohama/silmo/issues/104) | 持ち主の返事           | 返事をもらってから始める                     |      |
 | T21  | ポリシーと規約の口調を直す                           | [#105](https://github.com/silmo-yokohama/silmo/issues/105) | なし                   | 全文を OK2 で見せる                          | 完了 |
-| T22  | 拡張機能の画面とツリー                               | [#106](https://github.com/silmo-yokohama/silmo/issues/106) | なし                   | 画面の見本で済み                             |      |
+| T22  | 拡張機能の画面とツリー                               | [#106](https://github.com/silmo-yokohama/silmo/issues/106) | なし                   | 画面の見本で済み                             | 完了 |
 | T23  | ターミナルの候補と連動                               | [#107](https://github.com/silmo-yokohama/silmo/issues/107) | なし                   | 画面の見本で済み                             | 完了 |
 | T24  | 遊びのファイル                                       | [#108](https://github.com/silmo-yokohama/silmo/issues/108) | T22、T23、持ち主の返事 | 設定ファイルの文は、返事をもらってから直す   |      |
 | T25  | 学習の記録                                           | [#109](https://github.com/silmo-yokohama/silmo/issues/109) | 持ち主の返事           | 載せる中身は、入れる前に見せる               |      |
@@ -521,12 +521,17 @@ OK2 で聞くこと:
   - タブの名前は「業務経歴: 題」「個人開発: 題」になっている
   - 左端のアイコン列に、お問い合わせがない。CONTACT.md とターミナルからは開ける
   - X のアイコンが、公式の形になっている。スマホのメニューも同じ
-  - ツリーは、`docs/`、`_script/`、README、設定ファイルの順に並ぶ。`docs/` には CONTACT、learning、PRIVACY、skills、TERMS を入れ、最初から開いておく。README.md が一番上という決まり（SCR-common）は、この並びに合わせて直してある。スマホの行の高さは32px
+  - ツリーは、見本のとおり `_script/`、`docs/`、README、設定ファイルの順に並ぶ。`docs/` には CONTACT、learning、PRIVACY、skills、TERMS を入れ、最初から開いておく。README.md が一番上という決まり（SCR-common）は、この並びに合わせて直してある。スマホの行の高さは32px
   - ツリーから `works/` と `projects/` がなくなる。`ls` と `code works/{id}.md` をどうするかは、先に仕様書で決めてある
   - 架空の数字（評価やインストール数）と、押しても何も起きないボタンがない
   - 住所は全部今のままで、前の住所からの転送も切れていない。JavaScript なしでも中身が読める。ファイルの道筋をそのまま住所にする決まり（SCR-common）は、`docs/` に入れても住所が変わらない形に直してある
 - **やらないこと:** AGENTS.md とスクリプトの中身（T24）。ターミナルの候補（T23）
 - **触る場所:** `src/features/layout/` のアイコン列、ツリー、タブ、スマホのメニュー。`/works` と `/projects` の一覧と詳細。`docs/specs/screens/`
+- **見比べた画面:** 持ち主が決めた見本の、PC 6場面とスマホ7場面。違うのは次の所だけ
+  - **タブ:** PC で `/works` を開いたときのタブは「業務経歴」だけにする。1件を開くと別のタブになるので、同じ名前のタブが2つ並ばないように
+  - **区切りの線:** 題の下の1行は、折り返したときに線を残さない。見本に残っていた崩れの直し
+  - **ほかのタスクで入れるもの:** AGENTS.md（T24）と、ターミナルの新しい候補（T23）
+- **X のアイコン:** 公式の配布ファイルは作業の環境から取れず、見比べていない。ブランドのアイコンを集めた simple-icons の形（x.com のロゴから取ったもの）を使った
 
 ### T23 ターミナルの候補と連動
 

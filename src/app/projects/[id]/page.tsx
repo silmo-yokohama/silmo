@@ -3,11 +3,10 @@ import type { Metadata } from "next";
 
 import { getProject, getProjects } from "@/data/projects";
 import { projectFile, toPath } from "@/domain/files";
-import { ProjectPreview } from "@/features/projects/ProjectPreview";
 
-import { FilePage } from "../../FilePage";
 import { MissingFile } from "../../MissingFile";
 import { MISSING_METADATA, pageMetadata } from "../../page-metadata";
+import { ProjectFile } from "../../ProjectFile";
 
 type Props = PageProps<"/projects/[id]">;
 
@@ -33,10 +32,5 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 export default async function ProjectPage(props: Props) {
   const project = await findProject(props);
-  if (!project) return <MissingFile />;
-  return (
-    <FilePage file={projectFile(project.id)} width="entry">
-      <ProjectPreview project={project} />
-    </FilePage>
-  );
+  return project ? <ProjectFile project={project} eager /> : <MissingFile />;
 }

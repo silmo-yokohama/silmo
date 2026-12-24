@@ -9,6 +9,7 @@
 @import "../components/ui/resize-handle.css";
 @import "../features/contact/contact.css";
 @import "../features/layout/branch.css";
+@import "../features/layout/extensions/extensions.css";
 @import "../features/layout/frame.css";
 @import "../features/layout/preview.css";
 @import "../features/layout/settings/settings.css";
@@ -48,13 +49,6 @@
 
 @layer base {
   :root {
-    /*
-     * 横に並べるものの flex の元の幅にすると、並べる箱が35rem（560px）以上なら0になって横に並び、
-     * 狭ければ大きい数になって1つずつ縦に積まれる。100% は、使う側の箱の幅になる。
-     * コンテナクエリ（container-type）は使わない。Chrome で、開いた直後の文字が黒いまま描かれることがあったため
-     */
-    --side-by-side: 35rem;
-    --stack-if-narrow: calc((var(--side-by-side) - 100%) * 999);
     /* 設定で選んだ文字の大きさの倍率。settings-store.ts と、画面を描く前のスクリプトが入れる */
     --text-zoom: 1;
     /* 小さくすると押しにくいもの（演出を止めるボタンなど）は、大きくするときだけ合わせる */
@@ -79,7 +73,7 @@
     text-size-adjust: 100%;
   }
   body {
-    /* 送るのは本文とツリーの箱だけ。画面全体は動かさない */
+    /* 送るのは、本文や左の列の箱だけ。画面全体は動かさない */
     @apply overflow-hidden bg-panel text-[13px] text-ink;
   }
   button {

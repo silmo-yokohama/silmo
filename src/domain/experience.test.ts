@@ -1,7 +1,13 @@
-// 仕様: SCR-skills
+// 仕様: SCR-skills, SCR-extensions
 import { describe, expect, test } from "vitest";
 
-import { careerStart, countMonths, formatYears, withUsage } from "./experience";
+import {
+  careerStart,
+  countMonths,
+  formatLength,
+  formatYears,
+  withUsage,
+} from "./experience";
 import type { Skill } from "./profile";
 import type { Work } from "./work";
 import type { Period } from "./year-month";
@@ -40,6 +46,17 @@ test("12か月で1年とし、端数は切り捨てる", () => {
 
 test("始まりと終わりが同じ月なら、1か月と数える", () => {
   expect(countMonths([{ start: "2026-05", end: "2026-05" }], NOW)).toBe(1);
+});
+
+test.each<[Period, string]>([
+  [{ start: "2026-08", end: "2026-12" }, "5か月"],
+  [{ start: "2025-01", end: "2025-12" }, "1年"],
+  [{ start: "2021-02", end: "2023-05" }, "2年4か月"],
+  [{ start: "2025-10", end: ongoing }, "1年3か月"],
+  [{ start: "2026-12", end: ongoing }, "1か月"],
+  [{ start: "2027-01", end: ongoing }, ""],
+])("%j の長さは、端数の月まで出して %s", (period, length) => {
+  expect(formatLength(period, NOW)).toBe(length);
 });
 
 test("働き始めた月は、並びに関わらずいちばん古い月。業務経歴がなければ今月", () => {

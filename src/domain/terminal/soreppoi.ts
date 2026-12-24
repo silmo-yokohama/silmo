@@ -152,8 +152,8 @@ export function soreppoi(data: TerminalData, random: () => number): Step[] {
   type("ls -la /var/www/html");
   say("drwxr-xr-x  5 www-data www-data  4096 Dec 21 03:14 .");
   say("-rw-r--r--  1 www-data www-data  1203 Dec 21 03:14 README.md");
+  say("drwxr-xr-x  2 www-data www-data  4096 Dec 21 03:14 docs");
   say("drwxr-xr-x  2 www-data www-data  4096 Dec 21 03:14 works");
-  say("-rw-r--r--  1 www-data www-data   861 Dec 21 03:14 skills.yml");
   say("-rw-------  1 root     root      2048 Dec 21 03:14 config.php");
 
   heading("データ収集");

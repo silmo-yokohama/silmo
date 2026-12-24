@@ -22,15 +22,15 @@ const get = (file: string) =>
 
 test.each([
   ["README.md", "# silmo\n"],
-  ["CONTACT.md", "---\nform:\n  name: "],
+  ["docs/CONTACT.md", "---\nform:\n  name: "],
   ["works/README.md", "# works\n"],
   ["works/ec-renewal.md", "---\nid: ec-renewal\n"],
   ["projects/README.md", "# projects\n"],
   ["projects/app.md", "---\nid: app\n"],
-  ["skills.yml", "# experience と"],
-  ["learning.md", "# learning\n"],
-  ["PRIVACY.md", "# プライバシーポリシー\n"],
-  ["TERMS.md", "# 利用規約\n"],
+  ["docs/skills.yml", "# experience と"],
+  ["docs/learning.md", "# learning\n"],
+  ["docs/PRIVACY.md", "# プライバシーポリシー\n"],
+  ["docs/TERMS.md", "# 利用規約\n"],
 ])("%s のソースを、文字として返す", async (file, start) => {
   const response = await get(file);
   expect(response.status).toBe(200);
@@ -53,7 +53,7 @@ test("自己紹介には、更新履歴の全部の版と、日本時間の今�
 test("スキルの経験年数も、今月で数える", async () => {
   vi.useFakeTimers({ now: new Date("2027-04-15T00:00:00.000Z") });
   // 見本の Go は、2024年4月から2025年3月までと、2025年4月から進行中
-  expect(await (await get("skills.yml")).text()).toContain(
+  expect(await (await get("docs/skills.yml")).text()).toContain(
     "  - name: Go\n    level: 2\n    experience: 3年\n    last_used: 現在\n",
   );
 });
@@ -78,8 +78,8 @@ test.each([
   "works/ec-renewal.md",
   "projects/README.md",
   "projects/app.md",
-  "skills.yml",
-  "learning.md",
+  "docs/skills.yml",
+  "docs/learning.md",
 ])(
   "microCMS から読めないときは、%s を404にせずに投げる。前の中身を出し続けるため",
   async (file) => {

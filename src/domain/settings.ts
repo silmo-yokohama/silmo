@@ -1,5 +1,6 @@
 // 仕様: SCR-settings
 // 設計: ARC-pages
+import { matchesQuery } from "./search";
 
 /** 色は colors.css の `data-theme` にある */
 export const THEME_CHOICES = [
@@ -128,25 +129,16 @@ export function parseSettings(source: string | null): Settings {
   return { ...DEFAULT_SETTINGS, ...Object.fromEntries(valid) };
 }
 
-/** 全角と半角、大文字と小文字の違いをなくす */
-const fold = (text: string) => text.normalize("NFKC").toLowerCase();
-
 /** 分類、題、説明、選択肢、settings.json の名前を合わせた文に、打った言葉が全部入っている設定 */
 export function searchSettings(query: string): SettingItem[] {
-  const words = fold(query).split(/\s+/).filter(Boolean);
-  return SETTING_ITEMS.filter(
-    ({ id, category, title, description, choices }) => {
-      const text = fold(
-        [
-          SETTING_NAMES[id],
-          category,
-          title,
-          description,
-          ...choices.map(({ label }) => label),
-        ].join(" "),
-      );
-      return words.every((word) => text.includes(word));
-    },
+  return SETTING_ITEMS.filter(({ id, category, title, description, choices }) =>
+    matchesQuery(query, [
+      SETTING_NAMES[id],
+      category,
+      title,
+      description,
+      ...choices.map(({ label }) => label),
+    ]),
   );
 }
 
