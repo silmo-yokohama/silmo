@@ -24,14 +24,13 @@ export function CompletionList({ id, completion, picked, onChoose }: Props) {
 
   const list = useRef<HTMLDivElement>(null);
   const option = useRef<HTMLButtonElement>(null);
+  // 並べるものが替わったら、下へ送ってあっても先頭から見せる。`key` で作り直すと、一覧のない瞬間に出力の箱が縮んで上へ動き、遡ったと取り違える
+  useEffect(() => {
+    if (picked === undefined && list.current) list.current.scrollTop = 0;
+  }, [title, word, picked]);
   // 選んだ行を見える所へ送る。長い名前を選んで打つ行が折り返すと、一覧が縮むので、そのときも送り直す
   useEffect(() => {
-    if (!list.current) return;
-    if (picked === undefined) {
-      // 選び終えて次の一覧に替わったら、先頭から見せる
-      list.current.scrollTop = 0;
-      return;
-    }
+    if (picked === undefined || !list.current) return;
     const observer = new ResizeObserver(() =>
       option.current?.scrollIntoView({ block: "nearest" }),
     );

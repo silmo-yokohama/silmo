@@ -514,8 +514,6 @@ export function Terminal(props: Props) {
           />
           {completion && (
             <CompletionList
-              // 打つたびに作り直して、下へ送ってあっても先頭から見せる
-              key={`${completion.title}:${completion.word}`}
               id={listId}
               completion={completion}
               picked={picked}
