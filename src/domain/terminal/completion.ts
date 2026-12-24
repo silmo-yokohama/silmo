@@ -1,6 +1,7 @@
 // 仕様: SCR-terminal, SCR-play
 import { CLAUDE_EXAMPLES } from "./claude";
 import { branchNames, CHECKOUT } from "./git";
+import { wordsOf } from "./input";
 import {
   COMMANDS,
   DOWN_COMMAND,
@@ -152,8 +153,7 @@ function sourceOf(
   }
   // 最後の空白で、打ち終わったコマンドと、打っている言葉に分ける
   const space = typed.lastIndexOf(" ") + 1;
-  // 空白をいくつ打っても、動かすときと同じに読む
-  const command = typed.slice(0, space).trim().split(/\s+/).join(" ");
+  const command = wordsOf(typed.slice(0, space)).join(" ");
   const word = typed.slice(space);
   const next = ARGUMENTS.get(command);
   if (!next) return { title, items: commandItems, word: typed };

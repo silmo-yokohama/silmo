@@ -14,6 +14,9 @@ export function oneLine(
   return { text: join(text), caret: join(text.slice(0, caret)).length };
 }
 
+/** 打った行を語に分ける。空白はいくつ続いてもよい。動かすときと、候補を出すときの両方で使う */
+export const wordsOf = (line: string): string[] => line.trim().split(/\s+/);
+
 /** Ctrl+C を押したときの、画面の様子 */
 type Interrupted = {
   /** スクリプトか `claude` の返事が流れているか */

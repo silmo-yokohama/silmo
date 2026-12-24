@@ -123,22 +123,17 @@ test("ターミナルのいちばん低い高さは、見出し、打つ行、�
     (pattern.exec(rule(terminal, name)) ?? []).slice(1).map(Number);
   const [head = NaN] = size("terminal-head", /md:h-\[(\d+)px\]/);
   const [font = NaN] = size("terminal-scroll", /md:text-\[(\d+)px\]/);
-  const [prompt = NaN, row = NaN] = size(
-    "terminal",
-    /@variant md \{\s+--prompt-least: ([\d.]+)em;\s+--completion-row: ([\d.]+)em;/,
-  );
-  const [title = NaN] = size(
-    "terminal",
-    /--least-rows: calc\(\s+var\(--prompt-row\) \+ ([\d.]+)em \+ var\(--completion-row\) \+\s+var\(--completion-space\)\s+\);/,
-  );
+  const [line = NaN] = size("terminal", /--leading: ([\d.]+);/);
   const [under = NaN] = size("terminal", /--completion-space: ([\d.]+)rem;/);
-  const [space = NaN] = size("terminal", /--box-space: ([\d.]+)rem;/);
+  const [top = NaN] = size("terminal", /--box-top: ([\d.]+)rem;/);
+  const [bottom = NaN] = size("terminal", /--box-bottom: ([\d.]+)rem;/);
+  // PC では、打つ行、候補の見出し、候補の1件が、どれも1行の高さになる
+  expect(rule(terminal, "terminal")).toMatch(
+    /@variant md \{\s+--prompt-least: var\(--line\);\s+--completion-row: var\(--line\);/,
+  );
   const topLine = /border-t /.test(rule(terminal, "terminal-panel")) ? 1 : 0;
   const least =
-    topLine +
-    head +
-    (prompt + title + row) * font +
-    (under + space) * ROOT_FONT;
+    topLine + head + 3 * line * font + (under + top + bottom) * ROOT_FONT;
   expect(INITIAL_TERMINAL_HEIGHT.min).toBe(Math.round(least));
 });
 
@@ -150,6 +145,9 @@ test("スマホの候補の行は28px にする。打つ行と候補の寸法は
   for (const [name, declaration] of [
     ["terminal-prompt", "min-height: var(--prompt-least);"],
     ["terminal-prompt", "padding-block: var(--claude-space);"],
+    ["terminal-prompt", "border-block-width: var(--claude-line);"],
+    ["terminal-scroll", "padding-block: var(--box-top) var(--box-bottom);"],
+    ["terminal-scroll", "line-height: var(--leading);"],
     ["completion", "padding-bottom: var(--completion-space);"],
     ["completion-row", "min-height: var(--completion-row);"],
   ] as const) {

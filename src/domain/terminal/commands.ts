@@ -17,6 +17,7 @@ import { formatPeriod, toYearMonth } from "../year-month";
 import { welcome } from "./boot";
 import { chat } from "./claude";
 import { closest } from "./closest";
+import { wordsOf } from "./input";
 import { catNda, catWithoutFile, JOKES, NDA_FILE } from "./jokes";
 import {
   COMMANDS,
@@ -391,7 +392,7 @@ function runOnHost(context: CommandContext, typed: string): Result {
 /** コマンド1つの返事を決める */
 export function runCommand(input: string, context: CommandContext): Result {
   if (context.shell.place === "claude") return chat(input, context);
-  const words = input.trim().split(/\s+/);
+  const words = wordsOf(input);
   const [name = "", ...args] = words;
   if (name === "") return { lines: [] };
   if (name === "clear") return { lines: [], clear: true };

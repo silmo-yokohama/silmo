@@ -24,27 +24,32 @@
     /* 低い画面で、打つ行と候補が入らないときは、縦に送る。中の出力を端まで送ったら、続けてこの箱が動く。ページまでは動かさない */
     @apply flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain;
     /* 部品の高さと余白。下の --least-rows と、それぞれの部品で使う。スマホの行は、指で押せる高さにする */
+    --leading: 1.6;
+    --line: calc(var(--leading) * 1em);
     --prompt-least: 2rem;
     --completion-row: 1.75rem;
     --completion-space: 0.25rem;
     --claude-space: 0.25rem;
+    --claude-line: 1px;
     /* 出力の箱の、上下の余白 */
-    --box-space: 0.75rem;
+    --box-top: 0.25rem;
+    --box-bottom: 0.5rem;
+    --box-space: calc(var(--box-top) + var(--box-bottom));
     @variant md {
-      --prompt-least: 1.6em;
-      --completion-row: 1.6em;
+      --prompt-least: var(--line);
+      --completion-row: var(--line);
     }
     /* 打つ行の高さ。`claude` の入力欄は、上下の線と余白の分だけ高い */
     --prompt-row: var(--prompt-least);
     &[data-mode="claude"] {
       --prompt-row: max(
         var(--prompt-least),
-        1.6em + 2 * (var(--claude-space) + 1px)
+        var(--line) + 2 * (var(--claude-space) + var(--claude-line))
       );
     }
     /* 一番低くしても見せる行の高さ。打つ行、候補の見出し、候補の1件と、一覧の下の余白 */
     --least-rows: calc(
-      var(--prompt-row) + 1.6em + var(--completion-row) +
+      var(--prompt-row) + var(--line) + var(--completion-row) +
         var(--completion-space)
     );
     /* 演出の間は候補を出さないので、打つ行だけを残し、止めるボタンに場所を使う */
@@ -54,7 +59,9 @@
   }
   /* 出力と、打つ行と、候補。文字を大きくすると `claude` の入力欄の線と余白も大きくなるので、同じ倍率にして場所を残す */
   .terminal-scroll {
-    @apply flex-1 overflow-y-auto px-4 pt-1 pb-2 font-code text-xs leading-[1.6] md:px-5 md:text-[13px];
+    @apply flex-1 overflow-y-auto px-4 font-code text-xs md:px-5 md:text-[13px];
+    padding-block: var(--box-top) var(--box-bottom);
+    line-height: var(--leading);
     overflow-wrap: anywhere;
     /* 下に付いていくのは useFollowBottom がする。ブラウザが位置をずらすと、上に遡ったと取り違える */
     overflow-anchor: none;
@@ -67,7 +74,7 @@
     }
   }
   .terminal-text {
-    @apply min-h-[1.6em] whitespace-pre-wrap;
+    @apply min-h-(--line) whitespace-pre-wrap;
     &[data-tone="muted"] {
       @apply text-muted;
     }
@@ -129,7 +136,8 @@
     min-height: var(--prompt-least);
     /* `claude` の入力欄。本物と同じで、上下に線を引く。下を詰めて、一番低くしても打つ行が見えるようにする */
     &[data-place="claude"] {
-      @apply mt-1.5 border-y border-line-strong;
+      @apply mt-1.5 border-line-strong;
+      border-block-width: var(--claude-line);
       padding-block: var(--claude-space);
     }
   }
@@ -145,7 +153,7 @@
     }
   }
   .terminal-typed {
-    @apply pointer-events-none relative block min-h-[1.6em];
+    @apply pointer-events-none relative block min-h-(--line);
   }
   .terminal-input {
     /* 16px より小さい欄に打つと、iPhone の Safari が画面を拡大する。標準の文字で16px になる大きさのまま、見た目だけを縮めて重ねる。スマホの文字は標準の文字に合わせて変わるので、欄も rem でそろえる */
@@ -195,7 +203,7 @@
     min-height: var(--completion-row);
     /* 先頭へ戻ったら、見出しまで見せる */
     &:first-child {
-      scroll-margin-top: 1.6em;
+      scroll-margin-top: var(--line);
     }
     /* 選んだ行は、端末と同じに、文字と背景の色を入れ替える */
     &[aria-selected="true"] {

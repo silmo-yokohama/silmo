@@ -1,6 +1,6 @@
 "use client";
 // 仕様: SCR-terminal
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 
 /** 一番下からこのくらいのずれなら、下にいるとみなす（px） */
 const FOLLOW_MARGIN = 16;
@@ -48,6 +48,11 @@ export function useFollowBottom() {
       ? box.current.scrollHeight
       : seen.current.scrollTop;
   }, []);
+
+  // 候補の一覧が消えてすぐ出ると、間で箱の中身が縮んで位置が上へ直され、遡ったと取り違える。描き直すたびに、位置の知らせが届く前に合わせ直す
+  useLayoutEffect(() => {
+    if (following.current) settle();
+  });
 
   /** 遡っていても、一番下へ戻って付いていく */
   const follow = useCallback(() => {
