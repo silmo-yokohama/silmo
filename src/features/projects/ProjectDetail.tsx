@@ -105,7 +105,7 @@ export function ProjectBody({ project, eager }: BodyProps) {
             <a href={diagram.src} target="_blank" rel="noopener">
               <Image
                 {...diagram}
-                alt={`${project.name}の構成図を大きく開く`}
+                alt={`${project.name}の構成図。新しいタブで大きく開く`}
                 unoptimized
               />
             </a>
