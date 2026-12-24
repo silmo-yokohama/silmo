@@ -56,7 +56,7 @@
 | T21  | ポリシーと規約の口調を直す                           | [#105](https://github.com/silmo-yokohama/silmo/issues/105) | なし         | 全文を OK2 で見せる                          | 完了 |
 | T22  | 拡張機能の画面とツリー                               | [#106](https://github.com/silmo-yokohama/silmo/issues/106) | なし         | 画面の見本で済み                             | 完了 |
 | T23  | ターミナルの候補と連動                               | [#107](https://github.com/silmo-yokohama/silmo/issues/107) | なし         | 画面の見本で済み                             | 完了 |
-| T24  | 遊びのファイル                                       | [#108](https://github.com/silmo-yokohama/silmo/issues/108) | T22、T23     |                                              | 完了 |
+| T24  | 遊びのファイル                                       | [#108](https://github.com/silmo-yokohama/silmo/issues/108) | T22、T23     | できあがりを OK2 で見せる                    | 完了 |
 | T25  | 学習の記録                                           | [#109](https://github.com/silmo-yokohama/silmo/issues/109) | 持ち主の返事 | 載せる中身は、入れる前に見せる               |      |
 | T26  | 全体の確かめ直し                                     | [#110](https://github.com/silmo-yokohama/silmo/issues/110) | T20〜T25     | 要らない                                     |      |
 | OK2  | 公開してよいか（持ち主）                             | なし                                                       | T26          | これが2回目の OK                             |      |

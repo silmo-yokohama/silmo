@@ -1,7 +1,11 @@
 // 仕様: SCR-play
 import { expect, test } from "vitest";
 
-import { composeSource, packageSource } from "./repository-files";
+import {
+  composeSource,
+  FIXED_CONFIGS,
+  packageSource,
+} from "./repository-files";
 import { text, upLines, WORKING_FOLDER } from "./terminal/lines";
 
 test("package.json は、持ち主の拠点と肩書きを説明にし、版に経験年数を使う", () => {
@@ -17,7 +21,7 @@ test("package.json は、持ち主の拠点と肩書きを説明にし、版に�
 test("docker-compose.yaml の名前は、起動演出に出る名前と合う", () => {
   const source = composeSource("1.0.0");
   const [project] = /(?<=^name: ).+/m.exec(source) ?? [];
-  const [volume] = /(?<=^volumes:\n(?: +#.*\n)*  )\w+/m.exec(source) ?? [];
+  const [volume] = /(?<=^volumes:\n  )\w+/m.exec(source) ?? [];
   expect(source).toContain(`- ${volume}:${WORKING_FOLDER}`);
   const [container] = /(?<=container_name: ).+/.exec(source) ?? [];
   expect(upLines()).toEqual([
@@ -26,4 +30,12 @@ test("docker-compose.yaml の名前は、起動演出に出る名前と合う", 
     text(` ✔ Volume  ${project}_${volume}    Created`, "ok"),
     text(` ✔ Container ${container}         Started`, "ok"),
   ]);
+});
+
+test("Dockerfile のユーザーとフォルダは、ターミナルに出る場所と合う", () => {
+  const source = FIXED_CONFIGS.Dockerfile;
+  const [user] = /(?<=^USER ).+/m.exec(source) ?? [];
+  expect(source).toContain(`adduser -D ${user}\n`);
+  expect(source).toContain(`WORKDIR ${WORKING_FOLDER}\n`);
+  expect(WORKING_FOLDER).toMatch(new RegExp(`^/home/${user}/`));
 });

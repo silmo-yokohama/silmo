@@ -66,7 +66,7 @@ volumes:
   career:
 `;
 
-const DOCKERFILE = `FROM node:24-alpine
+const dockerfile = `FROM node:24-alpine
 RUN adduser -D silmo
 WORKDIR ${WORKING_FOLDER}
 COPY . .
@@ -74,7 +74,7 @@ USER silmo
 CMD ["sh"]
 `;
 
-const GITIGNORE = `# 見せちゃいけないもの
+const gitignore = `# 見せちゃいけないもの
 .privacy.env
 
 # 見られたくないもの
@@ -82,6 +82,12 @@ src/my-first-code/
 school-days/poem.txt
 nomikai/error.log
 `;
+
+/** いつも同じ中身の設定ファイルの、道筋と中身 */
+export const FIXED_CONFIGS = {
+  [FILES.dockerfile]: dockerfile,
+  [FILES.gitignore]: gitignore,
+} satisfies Partial<Record<PlayFileName, string>>;
 
 /** サイトの中身を入れて作るものの、道筋と中身 */
 export function repositorySources(site: {
@@ -92,7 +98,5 @@ export function repositorySources(site: {
   return {
     [FILES.package]: packageSource(site.owner, toYears(site.careerMonths)),
     [FILES.compose]: composeSource(site.version),
-    [FILES.dockerfile]: DOCKERFILE,
-    [FILES.gitignore]: GITIGNORE,
   } satisfies Partial<Record<PlayFileName, string>>;
 }
