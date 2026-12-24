@@ -22,28 +22,36 @@
   }
   .terminal {
     @apply flex min-h-0 flex-1 flex-col;
+    /* 打つ行の高さ */
+    --prompt-row: 2rem;
     /* 一番低くしても見せる行の高さ。打つ行、候補の見出し、候補の1件と、一覧の下の余白 */
-    --least-rows: calc(2rem + 1.6em + 1.75rem + 0.25rem);
+    --least-rows: calc(var(--prompt-row) + 1.6em + 1.75rem + 0.25rem);
+    /* 出力の箱の、上下の余白 */
+    --box-space: 0.75rem;
     @variant md {
-      --least-rows: calc(3 * 1.6em + 0.25rem);
+      --prompt-row: 1.6em;
+      --least-rows: calc(var(--prompt-row) + 2 * 1.6em + 0.25rem);
     }
-    /* 演出の間は候補を出さないので、打つ行だけを残し、止めるボタンに場所を使う */
-    &[data-stoppable="true"] {
-      --least-rows: 2rem;
+    /* `claude` の入力欄は、上下の線と余白の分だけ高い */
+    &[data-mode="claude"] {
+      --prompt-row: calc(2rem + 0.625rem);
       @variant md {
-        --least-rows: 1.6em;
+        --prompt-row: calc(1.6em + 0.625rem);
       }
     }
+    /* 演出の間は候補を出さないので、打つ行だけを残し、止めるボタンに場所を使う */
+    &[data-mode="flowing"] {
+      --least-rows: var(--prompt-row);
+    }
   }
-
-  /* 出力と、打つ行と、候補。0.75rem は、箱の上下の余白。文字を大きくすると `claude` の入力欄の線と余白も大きくなるので、同じ倍率にして場所を残す */
+  /* 出力と、打つ行と、候補。文字を大きくすると `claude` の入力欄の線と余白も大きくなるので、同じ倍率にして場所を残す */
   .terminal-scroll {
     @apply flex-1 overflow-y-auto overscroll-contain px-4 pt-1 pb-2 font-code text-xs leading-[1.6] md:px-5 md:text-[13px];
     overflow-wrap: anywhere;
     /* 下に付いていくのは useFollowBottom がする。ブラウザが位置をずらすと、上に遡ったと取り違える */
     overflow-anchor: none;
     min-height: calc(
-      var(--least-rows) * var(--text-zoom) + 0.75rem * var(--text-grow)
+      var(--least-rows) * var(--text-zoom) + var(--box-space) * var(--text-grow)
     );
     /* 高さを測る箱は拡大せず、中身だけを拡大する */
     & > * {
@@ -162,21 +170,11 @@
   /* 打つ行の下の候補。zsh で Tab を押したときの一覧に合わせる */
   .completion {
     @apply overflow-y-auto pb-1;
-    /* 打つ行が隠れない高さで止める。--box-height は、出力の箱の今の高さ（useFollowBottom） */
-    --prompt: 2rem;
+    /* 打つ行が隠れない高さで止める。--box-height は出力の箱の、--prompt-height は打つ行の、今の高さ（useFollowBottom） */
     max-height: calc(
-      (var(--box-height) - 0.75rem) / var(--text-zoom) - var(--prompt)
+      (var(--box-height) - var(--box-space)) / var(--text-zoom) -
+        var(--prompt-height)
     );
-    @variant md {
-      --prompt: 1.6em;
-    }
-    /* `claude` の入力欄は、上下の線と余白の分だけ高い */
-    .terminal-prompt[data-place="claude"] + & {
-      --prompt: calc(2rem + 1rem);
-      @variant md {
-        --prompt: calc(1.6em + 1rem);
-      }
-    }
   }
   .completion-title {
     @apply text-term-warning;
@@ -227,13 +225,10 @@
     }
     .terminal {
       @apply overflow-y-auto;
+      --box-space: 0rem;
     }
     .terminal-scroll {
       @apply py-0;
-      min-height: calc((var(--least-rows) + 0.25rem) * var(--text-zoom));
-      @variant md {
-        min-height: calc(var(--least-rows) * var(--text-zoom));
-      }
     }
     .terminal-prompt[data-place="claude"] {
       @apply mt-0 py-0;

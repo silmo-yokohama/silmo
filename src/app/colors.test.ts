@@ -102,7 +102,7 @@ const PAIRS: [texts: string[], backgrounds: string[]][] = [
   [["term-warning"], ["editor", "panel", "hover"]],
   // 塗ったカーソルの上の文字
   [["panel"], ["ink"]],
-  // ターミナルの候補のボタン
+  // ターミナルの演出を止めるボタン
   [["ink"], ["field"]],
   // タブの印
   [["file-md", "file-yml", "file-py", "file-ts", "file-docker"], ["editor"]],

@@ -62,12 +62,18 @@ export function useTerminalHeight(
     });
     observer.observe(panel.current);
     observer.observe(body.current);
+    // 演出が済んだときと、低いまま `claude` を開いたときは、パネルの大きさは同じで、出力の箱だけが変わる
+    const [output] = panel.current.getElementsByClassName("terminal-scroll");
+    if (output) observer.observe(output);
     return () => observer.disconnect();
   }, [panel, body, fontSize]);
 
   const resize = (size: number) => {
     const range = measure(panel.current, body.current);
-    if (range) setHeight(limitTerminalHeight(size, range));
+    if (!range) return;
+    // 古い下限が残っていると、CSS がそこで止めてしまう
+    setShown(range);
+    setHeight(limitTerminalHeight(size, range));
   };
 
   return { height, shown, resize };

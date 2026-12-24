@@ -57,7 +57,10 @@ export function CompletionList({ id, completion, picked, onChoose }: Props) {
               // Tab と矢印は、打つ欄で受ける
               tabIndex={-1}
               className="completion-row"
-              onClick={() => onChoose(item)}
+              onClick={({ detail }) => {
+                // ダブルクリックの2回目が、入れ替わったあとの候補に当たらないようにする
+                if (detail < 2) onChoose(item);
+              }}
             >
               <span className="completion-name">
                 <b>{name.slice(0, word.length)}</b>

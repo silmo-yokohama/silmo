@@ -79,8 +79,8 @@ test("文字を大きくしたら、打つ行と候補と、演出を止める�
     ]
       .map(([, , body = ""]) => body)
       .flatMap((body) => body.match(/min-height: [^;]*;/g) ?? []);
-  // いつもの画面は、PC とスマホの違いを --least-rows で持つ
-  expect(heights("terminal-scroll")).toHaveLength(3);
+  // 画面ごとの違いは、--least-rows と --box-space で持つ
+  expect(heights("terminal-scroll")).toHaveLength(1);
   for (const height of heights("terminal-scroll")) {
     expect(height).toContain(`* var(${TEXT_ZOOM})`);
   }
@@ -122,17 +122,17 @@ test("ターミナルのいちばん低い高さは、見出し、打つ行、�
     (pattern.exec(rule(terminal, name)) ?? []).slice(1).map(Number);
   const [head = NaN] = size("terminal-head", /md:h-\[(\d+)px\]/);
   const [font = NaN] = size("terminal-scroll", /md:text-\[(\d+)px\]/);
-  const [rows = NaN, line = NaN, under = NaN] = size(
+  const [prompt = NaN, rows = NaN, line = NaN, under = NaN] = size(
     "terminal",
-    /@variant md \{\s+--least-rows: calc\((\d) \* ([\d.]+)em \+ ([\d.]+)rem\);/,
+    /@variant md \{\s+--prompt-row: ([\d.]+)em;\s+--least-rows: calc\(var\(--prompt-row\) \+ (\d) \* ([\d.]+)em \+ ([\d.]+)rem\);/,
   );
-  const [padding = NaN] = size(
-    "terminal-scroll",
-    /min-height: calc\(\s*var\(--least-rows\) \* var\(--text-zoom\) \+ ([\d.]+)rem \* var\(--text-grow\)\s*\);/,
-  );
+  const [space = NaN] = size("terminal", /--box-space: ([\d.]+)rem;/);
   const topLine = /border-t /.test(rule(terminal, "terminal-panel")) ? 1 : 0;
   const least =
-    topLine + head + rows * line * font + (under + padding) * ROOT_FONT;
+    topLine +
+    head +
+    (prompt + rows * line) * font +
+    (under + space) * ROOT_FONT;
   expect(INITIAL_TERMINAL_HEIGHT.min).toBe(Math.round(least));
 });
 

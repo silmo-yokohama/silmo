@@ -78,7 +78,12 @@ export function useFollowBottom() {
     const { current: scroller } = box;
     const observer = new ResizeObserver(() => {
       // 候補の一覧を、打つ行が隠れない高さで止めるのに使う（terminal.css）
+      const prompt = scroller.querySelector<HTMLElement>(".terminal-prompt");
       scroller.style.setProperty("--box-height", `${scroller.clientHeight}px`);
+      scroller.style.setProperty(
+        "--prompt-height",
+        `${prompt?.offsetHeight ?? 0}px`,
+      );
       settle();
     });
     observer.observe(scroller);

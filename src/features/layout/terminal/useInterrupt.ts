@@ -23,7 +23,7 @@ type Options = Pick<
   onExit: () => void;
 };
 
-/** Ctrl+C を受ける。ツリーや候補のボタンを押したあとは、フォーカスが打つ所にないので、画面のどこでも受ける */
+/** Ctrl+C を受ける。ツリーや本文を押したあとは、フォーカスが打つ所にないので、画面のどこでも受ける */
 export function useInterrupt(options: Options) {
   const press = useEffectEvent((event: KeyboardEvent) => {
     if (!isInterrupt(event)) return;

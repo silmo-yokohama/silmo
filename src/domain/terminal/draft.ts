@@ -1,0 +1,50 @@
+// 仕様: SCR-terminal
+import { recall, type Recalled } from "./input";
+
+/** 打つ行の中身と、それを履歴や候補で入れ替えている途中の様子 */
+export type Draft = {
+  text: string;
+  caret: number;
+  /** ↑↓ で見ている履歴 */
+  recalled?: Recalled | undefined;
+  /** Tab と矢印で選んでいる候補の番号と、選ぶ前に打っていた文字 */
+  picked?: { index: number; typed: string } | undefined;
+  /** Esc で候補を閉じたか */
+  closed?: boolean;
+};
+
+/** 打った文字。履歴と候補は選んでいないことになり、閉じた候補もまた出る */
+export const typeDraft = (text: string, caret = text.length): Draft => ({
+  text,
+  caret,
+});
+
+/** 候補を探すもとの文字。選んでいる間は一覧が変わらないように、選ぶ前の文字のままにする */
+export const typedOf = ({ text, picked }: Draft): string =>
+  picked?.typed ?? text;
+
+/** ↑↓ で履歴を動く。動けなければ、そのまま */
+export function recallDraft(
+  draft: Draft,
+  history: readonly string[],
+  step: 1 | -1,
+): Draft {
+  const next = recall(history, draft.recalled, draft.text, step);
+  return next ? { ...typeDraft(next.text), recalled: next.recalled } : draft;
+}
+
+/** 候補を選んで、打つ行に入れる */
+export const pickDraft = (
+  draft: Draft,
+  index: number,
+  line: string,
+): Draft => ({
+  ...typeDraft(line),
+  picked: { index, typed: typedOf(draft) },
+});
+
+/** 候補を閉じる。選んでいる途中なら、選ぶ前の文字に戻す */
+export const closeDraft = (draft: Draft): Draft => ({
+  ...(draft.picked ? typeDraft(draft.picked.typed) : draft),
+  closed: true,
+});

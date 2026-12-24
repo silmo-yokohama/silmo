@@ -56,15 +56,16 @@ const unfinished = (name: string, note: string): CompletionItem => ({
   unfinished: true,
 });
 
-/** `help` に出すコマンドのうち、後ろに続きが要るもの */
-const NEEDS_FILE = ["code", "cat"];
+/** 後ろに続きを打たないと動かないコマンド */
+const UNFINISHED = ["code", "cat", CHECKOUT];
 
+/** コンテナの中で打てるコマンド。`help` に出ない `git checkout` も、ブランチの名前を選べるように足す */
 const commandItems: readonly CompletionItem[] = [
-  ...COMMANDS.map(({ name, summary, note = summary }) =>
-    (NEEDS_FILE.includes(name) ? unfinished : ready)(name, note),
-  ),
-  unfinished(CHECKOUT, "ブランチを切り替える"),
-];
+  ...COMMANDS,
+  { name: CHECKOUT, summary: "ブランチを切り替える" },
+].map(({ name, summary, note = summary }: (typeof COMMANDS)[number]) =>
+  UNFINISHED.includes(name) ? unfinished(name, note) : ready(name, note),
+);
 
 const pickCommands = (names: readonly string[]) =>
   names.flatMap(
@@ -143,7 +144,9 @@ function sourceOf(
     return { title, items, word: typed };
   }
   // 最後の空白で、打ち終わったコマンドと、打っている言葉に分ける
-  const [, command = "", word = ""] = /^(.+?) +(\S*)$/.exec(typed) ?? [];
+  const space = typed.lastIndexOf(" ") + 1;
+  const command = typed.slice(0, space).trimEnd();
+  const word = typed.slice(space);
   const next = argumentsOf(command, data);
   if (!next) return { title, items: commandItems, word: typed };
   const items = next.choices.map(([name, note]) => ({

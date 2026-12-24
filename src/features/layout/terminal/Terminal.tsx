@@ -62,6 +62,7 @@ import { useDraft } from "./useDraft";
 import { useFocusFallback } from "./useFocusFallback";
 import { useFollowBottom } from "./useFollowBottom";
 import { useInterrupt } from "./useInterrupt";
+import { usePromptFocus } from "./usePromptFocus";
 import type { Print, TerminalLine } from "./usePrint";
 
 type PromptLineProps = {
@@ -227,6 +228,7 @@ export function Terminal(props: Props) {
     moveHistory,
     picked,
     pick,
+    unpick,
     closed,
     closeList,
     reopenList,
@@ -234,8 +236,7 @@ export function Terminal(props: Props) {
   const { box, content, follow, followIfSeen, onScroll } = useFollowBottom();
   const focusFallback = useFocusFallback(input);
 
-  /** 打つ行を選んでいるか。候補は、その間だけ出す */
-  const [focused, setFocused] = useState(false);
+  const { focused, onFocus, onBlur, onPress } = usePromptFocus(input);
   const listId = useId();
   const completion =
     focused && !busy && !closed ? completionOf(typed, data, shell) : null;
@@ -326,6 +327,8 @@ export function Terminal(props: Props) {
       random: Math.random,
     });
     follow();
+    // シェルやブランチが変わると候補も変わるので、選んでいた番号を残さない
+    unpick();
     dispatch({ type: "ran", command, result });
     if (result.cat) void showSource(result.cat);
     if (result.branch) onSwitchBranch(result.branch);
@@ -419,8 +422,8 @@ export function Terminal(props: Props) {
     if (isComposing(event.nativeEvent)) return;
     const { key, shiftKey } = event;
     if (key === "Tab") {
-      // 打てない間、Esc で閉じたあと、選ぶ前の Shift+Tab では、ほかの部品へ抜けられるようにする
-      if (busy || closed || (shiftKey && picked === undefined)) return;
+      // 候補が出ていないときと、選ぶ前の Shift+Tab では、ほかの部品へ抜けられるようにする
+      if (!completion || (shiftKey && picked === undefined)) return;
       event.preventDefault();
       movePick(shiftKey ? -1 : 1);
     } else if (key === "ArrowUp" || key === "ArrowDown") {
@@ -438,7 +441,8 @@ export function Terminal(props: Props) {
   return (
     <div
       className="terminal"
-      data-stoppable={booting || isPlaying}
+      data-mode={booting || isPlaying ? "flowing" : shell.place}
+      onMouseDownCapture={onPress}
       {...focusFallback}
     >
       <div
@@ -493,17 +497,19 @@ export function Terminal(props: Props) {
             }}
             onCaret={setCaret}
             onFocus={({ currentTarget }) => {
-              setFocused(true);
+              onFocus();
               reopenList();
               // 打つ行を選んだら、下に出る候補まで見せる
               followIfSeen(currentTarget);
             }}
-            onBlur={() => setFocused(false)}
+            onBlur={onBlur}
             onSubmit={submit}
             onKeyDown={pressKey}
           />
           {completion && (
             <CompletionList
+              // 打つたびに作り直して、下へ送ってあっても先頭から見せる
+              key={`${completion.title}:${completion.word}`}
               id={listId}
               completion={completion}
               picked={picked}
