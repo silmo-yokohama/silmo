@@ -24,6 +24,15 @@
   /* 上のバー */
   .title-bar {
     @apply relative flex h-12 shrink-0 items-center gap-1 border-b border-line bg-panel px-1 md:h-[35px] md:px-3.5;
+    /* ブラウザの標準の文字を大きくしている人のスマホでも、ファイルの名前に場所が残るように、ボタンの幅に上限を置く */
+    @variant max-md {
+      & .icon-button {
+        @apply w-[min(2.75rem,48px)];
+      }
+      & .mode-button {
+        @apply px-[min(0.625rem,10px)] text-[min(0.75rem,16px)];
+      }
+    }
   }
   .title-box {
     @apply absolute inset-0 m-auto flex h-6 w-[420px] max-w-[50%] items-center justify-center gap-1.5 rounded-md border border-line-strong bg-field text-xs text-muted max-md:hidden;

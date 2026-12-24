@@ -1,4 +1,4 @@
-// 仕様: SCR-common, SCR-settings, OVW-quality
+// 仕様: SCR-common, SCR-project, SCR-settings, OVW-quality
 import { readdirSync, readFileSync } from "node:fs";
 
 import { describe, expect, test } from "vitest";
@@ -41,9 +41,6 @@ function readColors(start: string): Colors {
 const DARK = readColors("@theme {");
 
 const THEMES = THEME_CHOICES.map(({ value }) => value);
-
-const colorsOf = (theme: string): Colors =>
-  theme === "dark" ? DARK : readColors(`[data-theme="${theme}"] {`);
 
 /** WCAG 2.2 の相対輝度 */
 function luminance(color: string): number {
@@ -159,7 +156,8 @@ test("問題のある行の背景の割合を、CSS から読めている", () =
 });
 
 describe.each(THEMES)("配色テーマ %s", (theme) => {
-  const colors = colorsOf(theme);
+  const colors =
+    theme === "dark" ? DARK : readColors(`[data-theme="${theme}"] {`);
 
   test("全部の色を決めている", () => {
     expect([...colors.keys()].sort()).toEqual([...DARK.keys()].sort());
