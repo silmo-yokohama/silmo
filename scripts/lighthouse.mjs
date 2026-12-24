@@ -69,7 +69,8 @@ const server = spawn(bin("next"), ["start", "--port", `${PORT}`], {
   stdio: ["ignore", process.stderr, process.stderr],
 });
 try {
-  const paths = pathsFromSitemap(await waitForSitemap());
+  // 試し: ないページを1つ混ぜて、測れなくする
+  const paths = [...pathsFromSitemap(await waitForSitemap()), "/nothing/here"];
   process.stdout.write(toMarkdown(paths.map(measurePage)));
 } finally {
   server.kill();
