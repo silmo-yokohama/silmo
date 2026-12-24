@@ -1,4 +1,4 @@
-/* 仕様: SCR-work, SCR-readme */
+/* 仕様: SCR-readme */
 @layer components {
   .recent-works {
     @apply my-4 divide-y divide-line border-y border-line;
@@ -13,37 +13,14 @@
       }
     }
   }
-  .work-facts {
-    /* 各行の先頭の区切り線は、左へはみ出させて隠す */
-    @apply my-5 overflow-hidden border-y border-line py-3;
-    & > dl {
-      @apply -ml-6.5 flex flex-wrap gap-y-3;
-      & > div {
-        @apply border-l border-line px-6.5;
-      }
-    }
-    & dt {
-      @apply text-xs text-muted;
-    }
-    & dd {
-      @apply text-[0.8125rem] text-bright;
-    }
+  .recent-period {
+    @apply font-code text-xs leading-6 text-muted;
   }
-  /* 中身のあるものだけで幅を分ける。2つでも、空いた列を残さない */
-  .work-story {
-    @apply my-6 grid gap-x-4 gap-y-5 md:flex md:flex-wrap;
-    & > section {
-      @apply border-t-2 border-line-strong pt-2;
-      flex: 1 1 var(--stack-if-narrow);
-      &[data-part="result"] {
-        @apply border-term-ok;
-      }
-    }
-    & h2 {
-      @apply my-0 border-0 pb-1 text-sm;
-    }
-    & p {
-      @apply my-0;
-    }
+  .recent-role {
+    @apply text-[0.8125rem] leading-normal text-muted;
+  }
+  /* 押せる所を、題だけでなく1件の全体に広げる */
+  .recent-link::after {
+    @apply absolute inset-0 content-[""];
   }
 }

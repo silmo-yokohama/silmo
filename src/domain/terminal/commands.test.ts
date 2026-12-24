@@ -9,16 +9,16 @@ const STOPPED = { place: "host", up: false } as const;
 describe("ファイルを開くコマンド", () => {
   test.each([
     ["whoami", "README.md"],
-    ["skills", "skills.yml"],
-    ["learning", "learning.md"],
-    ["contact", "CONTACT.md"],
+    ["skills", "docs/skills.yml"],
+    ["learning", "docs/learning.md"],
+    ["contact", "docs/CONTACT.md"],
     ["settings", "settings.json"],
     ["code settings.json", "settings.json"],
-    ['mail -s "案件のご相談" silmo', "CONTACT.md"],
+    ['mail -s "案件のご相談" silmo', "docs/CONTACT.md"],
     ["works ec-renewal", "works/ec-renewal.md"],
     ["works 2", "works/old-tool.md"],
     ["projects app", "projects/app.md"],
-    ["code skills.yml", "skills.yml"],
+    ["code docs/skills.yml", "docs/skills.yml"],
     ["code ./works/ec-renewal.md", "works/ec-renewal.md"],
     ["code works/", "works/README.md"],
     ["  code   README.md  ", "README.md"],
@@ -77,32 +77,39 @@ describe("一覧と中身を出すコマンド", () => {
   test("ls は、ツリーと同じ並びで出す。フォルダの名前を付けると、その中を出す", () => {
     expect(commands(run("ls").lines)).toEqual([
       "ls _script",
-      "ls projects",
-      "ls works",
+      "ls docs",
       "code README.md",
       "code compose.yaml",
-      "code CONTACT.md",
       "code Dockerfile",
-      "code learning.md",
       "code package.json",
-      "code PRIVACY.md",
-      "code skills.yml",
-      "code TERMS.md",
     ]);
     expect(run("ls .").lines).toEqual(run("ls").lines);
+    expect(commands(run("ls docs").lines)).toEqual([
+      "code docs/CONTACT.md",
+      "code docs/learning.md",
+      "code docs/PRIVACY.md",
+      "code docs/skills.yml",
+      "code docs/TERMS.md",
+    ]);
+    expect(run("ls nothing").lines[0]).toMatchObject({ tone: "error" });
+  });
+
+  test("業務経歴と個人開発は、ls には並べず、フォルダの名前を付けると中を出す", () => {
+    expect(commands(run("ls projects").lines)).toEqual([
+      "code projects/README.md",
+      "code projects/app.md",
+    ]);
     expect(commands(run("ls works/").lines)).toEqual([
       "code works/README.md",
       "code works/ec-renewal.md",
       "code works/old-tool.md",
     ]);
-    expect(run("ls nothing").lines[0]).toMatchObject({ tone: "error" });
   });
 
   test("点で始まるファイルは、ls -a でだけ出す。.nda はここだけに出て、読めない", () => {
-    expect(commands(run("ls -a").lines).slice(0, 6)).toEqual([
+    expect(commands(run("ls -a").lines).slice(0, 5)).toEqual([
       "ls _script",
-      "ls projects",
-      "ls works",
+      "ls docs",
       "code README.md",
       "code .gitignore",
       "cat .nda",

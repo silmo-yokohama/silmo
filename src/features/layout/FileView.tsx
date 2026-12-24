@@ -8,30 +8,19 @@ import type { Language } from "@/domain/files";
 import { SourceView } from "./SourceView";
 import { useViewMode } from "./view-mode";
 
-/** `text` は文だけのページ、`entry` は絵の付いた1件、`list` は絵の付いた一覧 */
-export type PreviewWidth = "text" | "entry" | "list";
-
 type Props = {
   source: string;
   language: Language;
-  /** 本文の幅。絵を並べるページだけ広げる */
-  width?: PreviewWidth | undefined;
+  /** 文の体裁（幅、余白、見出し）を付けるか。拡張機能の一覧だけは、自分で体裁を持つので付けない */
+  prose: boolean;
   /** プレビュー。サーバーで描いて渡すので、JavaScript がなくても読める */
   children: ReactNode;
 };
 
 /** 開いているファイルの中身。プレビューかソースのどちらかを出す */
-export function FileView({
-  source,
-  language,
-  width = "text",
-  children,
-}: Props) {
-  return useViewMode() === "source" ? (
-    <SourceView source={source} language={language} />
-  ) : (
-    <article className="preview" data-width={width}>
-      {children}
-    </article>
-  );
+export function FileView({ source, language, prose, children }: Props) {
+  if (useViewMode() === "source") {
+    return <SourceView source={source} language={language} />;
+  }
+  return prose ? <article className="preview">{children}</article> : children;
 }

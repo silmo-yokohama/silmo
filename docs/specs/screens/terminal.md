@@ -19,7 +19,7 @@
 | `whoami`                                 | README を開き、ターミナルにも一言出す                                                |
 | `works`、`works {id}`                    | 業務経歴の一覧をターミナルに出す。`{id}` か番号を付けると、その業務経歴を開く        |
 | `projects`、`projects {id}`              | 個人開発の一覧を `docker ps` 風に STATUS の列つきで出す。`{id}` か番号を付けると開く |
-| `skills`、`learning`                     | skills.yml、learning.md を開く                                                       |
+| `skills`、`learning`                     | `docs/` の skills.yml、learning.md を開く                                            |
 | `code {ファイル}`                        | そのファイルをタブで開く                                                             |
 | `cat {ファイル}`                         | 中身をソースのままターミナルに出す                                                   |
 | `contact`、`mail`                        | お問い合わせを開く                                                                   |
@@ -29,7 +29,7 @@
 | `help`、`ls`、`clear`、`exit`、`history` | 道具のコマンド                                                                       |
 
 - **個人開発の STATUS:** 続けているものは `Up 3 years` のように、始まりの月から、終わりの月（なければ今月）までの長さを出す。12か月に満たなければ月で、それからは年で数える。止めているものは、同じ長さの後ろに `(Paused)` を付ける。終わったものは `Exited (0)` とする
-- **`ls`:** 点で始まるファイルは出さない。`ls -a` で出す
+- **`ls`:** 点で始まるファイルは出さない。`ls -a` で出す。業務経歴と個人開発は、ツリーと同じで並べない。`ls works` と `ls projects` で、中のファイルを出す
 - **`help`:** 一覧の最後に、普段打つコマンドにも返事があることを1行で書く
 - **`mail`:** `contact` と同じもの。`help`、候補、Tab の補完には、`contact` だけを出す
 - **住所:** ジョークのコマンド、`clear`、隠しコマンドでは住所を変えない。お問い合わせを開く `sudo hire silmo` だけは別

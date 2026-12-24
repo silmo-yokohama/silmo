@@ -1,20 +1,21 @@
 // 仕様: SCR-works
-import { getWorks } from "@/data/works";
+import { getWork } from "@/data/works";
 import { FILES } from "@/domain/files";
-import { WorkList } from "@/features/works/WorkList";
 
-import { FilePage } from "../FilePage";
+import { EntryListPage } from "../EntryListPage";
 import { fileMetadata } from "../page-metadata";
+import { WorkFile } from "../WorkFile";
 
 export const metadata = fileMetadata(
   FILES.works,
   "これまでの業務経歴を、新しい順に並べています。",
 );
 
-export default async function WorksPage() {
-  return (
-    <FilePage file={FILES.works} width="list">
-      <WorkList works={await getWorks()} />
-    </FilePage>
-  );
+async function detail(id: string) {
+  const work = await getWork(id);
+  return work && <WorkFile work={work} eager={false} />;
+}
+
+export default function WorksPage() {
+  return <EntryListPage folder="works" detail={detail} />;
 }

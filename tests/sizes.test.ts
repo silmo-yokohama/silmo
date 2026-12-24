@@ -6,7 +6,7 @@ import { expect, test } from "vitest";
 
 import { WIDE_SCREEN } from "@/components/ui/wide-screen";
 import { BODY_HEIGHT, INITIAL_TERMINAL_HEIGHT } from "@/domain/terminal-height";
-import { TREE_SHARE } from "@/domain/tree-width";
+import { SIDE_SHARE } from "@/domain/side-width";
 import { TEXT_ZOOM } from "@/features/layout/settings/appearance-script";
 
 const read = (path: string) =>
@@ -96,6 +96,7 @@ test("文字を小さくしても、打つ欄は16px より小さくしない。
   );
   for (const css of [
     "features/layout/settings/settings.css",
+    "features/layout/extensions/extensions.css",
     "features/contact/contact.css",
   ]) {
     expect(read(css)).toContain("font-size: var(--input-size);");
@@ -135,9 +136,9 @@ test("ターミナルのいちばん低い高さは、見出し、1行分の出�
   expect(INITIAL_TERMINAL_HEIGHT.min).toBe(Math.round(least));
 });
 
-test("ツリーの幅の上限は、動かせる範囲の計算と同じにする", () => {
-  expect(rule(frame, "file-tree")).toContain(
-    `md:max-w-[${TREE_SHARE * 100}vw]`,
+test("左の列の幅の上限は、動かせる範囲の計算と同じにする", () => {
+  expect(rule(frame, "side-panel")).toContain(
+    `md:max-w-[${SIDE_SHARE * 100}vw]`,
   );
 });
 

@@ -1,20 +1,21 @@
 // 仕様: SCR-projects
-import { getProjects } from "@/data/projects";
+import { getProject } from "@/data/projects";
 import { FILES } from "@/domain/files";
-import { ProjectList } from "@/features/projects/ProjectList";
 
-import { FilePage } from "../FilePage";
+import { EntryListPage } from "../EntryListPage";
 import { fileMetadata } from "../page-metadata";
+import { ProjectFile } from "../ProjectFile";
 
 export const metadata = fileMetadata(
   FILES.projects,
   "個人で作っているアプリやサイトを並べています。",
 );
 
-export default async function ProjectsPage() {
-  return (
-    <FilePage file={FILES.projects} width="list">
-      <ProjectList projects={await getProjects()} />
-    </FilePage>
-  );
+async function detail(id: string) {
+  const project = await getProject(id);
+  return project && <ProjectFile project={project} eager={false} />;
+}
+
+export default function ProjectsPage() {
+  return <EntryListPage folder="projects" folded={["works"]} detail={detail} />;
 }

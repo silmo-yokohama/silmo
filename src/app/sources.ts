@@ -62,3 +62,10 @@ export async function getSource(file: string): Promise<string | undefined> {
   }
   return undefined;
 }
+
+/** あるはずのファイルのソース。なければ、つなぎ間違いなので止める */
+export async function requireSource(file: string): Promise<string> {
+  const source = await getSource(file);
+  if (source === undefined) throw new Error(`${file} のソースがありません`);
+  return source;
+}

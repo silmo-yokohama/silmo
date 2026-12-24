@@ -5,6 +5,7 @@ import { countMonths } from "../experience";
 import {
   baseName,
   FILES,
+  filesIn,
   projectFile,
   README,
   type SiteFile,
@@ -179,11 +180,8 @@ function ls({ data }: CommandContext, args: readonly string[]): Result {
       ),
     };
   }
-  const tree = toTree(data.files);
-  const folder = tree.find(
-    (node) => node.type === "folder" && node.name === name,
-  );
-  if (folder?.type === "folder") return { lines: folder.children.map(fileRow) };
+  const inside = filesIn(data.files, name);
+  if (inside.length > 0) return { lines: inside.map(fileRow) };
   const file = data.files.find((item) => item.file === name);
   return file
     ? { lines: [fileRow(file)] }

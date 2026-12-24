@@ -66,10 +66,10 @@ type Props = Omit<RowProps, "item"> & { files: readonly SiteFile[] };
 
 /** ファイルのツリー。フォルダは押すと開け閉めできる */
 export function FileTree({ files, ...row }: Props) {
-  // 遊びは、見つけた人が開くものにする
+  // 読んでほしいファイル（docs/）は開いておき、遊びは、見つけた人が開くものにする
   const [closed, setClosed] = useState<readonly string[]>([SCRIPT_FOLDER]);
   return (
-    <ul className="font-code text-[13px] md:text-[12.5px]">
+    <ul className="pb-4 font-code text-[13px] md:text-[12.5px]">
       {toTree(files).map((node) => {
         if (node.type === "file") {
           const { item } = node;

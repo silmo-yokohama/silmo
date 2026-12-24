@@ -6,71 +6,47 @@
       image-rendering: pixelated;
     }
   }
-  .entry-cards {
-    @apply my-5 grid gap-x-7 gap-y-7 md:gap-y-9;
-    @variant md {
-      /* 絵と文を横に並べる幅で、2列にする。3列目は作らない */
-      grid-template-columns: repeat(
-        auto-fill,
-        minmax(
-          min(
-            100%,
-            max((var(--side-by-side) - 1.75rem) / 2, (100% - 1.75rem) / 2)
-          ),
-          1fr
-        )
-      );
-    }
-    & > li {
-      @apply relative min-w-0;
-      & > div {
-        @apply mt-2.5 min-w-0;
-      }
-      &:hover .entry-link {
-        @apply underline;
-      }
-    }
-    & > :first-child {
-      @apply col-span-full items-center gap-x-6.5 gap-y-2.5 md:flex md:flex-wrap;
-      & > .entry-image {
-        flex: 3 1 var(--stack-if-narrow);
-      }
-      & > div {
-        @apply md:mt-0;
-        flex: 2 1 var(--stack-if-narrow);
-      }
-      & .entry-link {
-        @apply text-[1.0625rem] md:text-[1.3125rem];
-      }
-    }
-    & .entry-link {
-      @apply mt-0.5 mb-1 block text-base leading-normal font-semibold text-bright;
-    }
-    & .chips {
-      @apply mt-2;
-    }
-  }
-  /* 押せる所を、題だけでなく1件の全体に広げる */
-  .entry-link::after {
-    @apply absolute inset-0 content-[""];
+  .entry-icon {
+    @apply block shrink-0 rounded-sm;
+    image-rendering: pixelated;
   }
   .entry-head {
-    @apply mb-5 items-center gap-x-6.5 gap-y-3.5 md:flex md:flex-wrap;
-    & > .entry-image {
-      flex: 1.15 1 var(--stack-if-narrow);
+    @apply flex gap-4 px-5 pt-5 pb-3 md:gap-5;
+    & > .entry-icon {
+      @apply size-16 md:size-32;
     }
     & > div {
-      @apply mt-3.5 min-w-0 space-y-1.5 md:mt-0;
-      flex: 1 1 var(--stack-if-narrow);
+      @apply min-w-0 flex-1;
     }
     & h1 {
-      @apply mb-1.5 border-0 pb-0 text-[1.375rem] md:text-2xl;
+      @apply text-lg leading-snug font-semibold text-bright md:text-[1.625rem] md:leading-tight;
+      /* 言葉の途中で折り返さない。使えないブラウザでは、ふつうに折り返す */
+      word-break: auto-phrase;
+    }
+    & p {
+      @apply mt-2 md:text-sm;
     }
   }
-  .entry-meta {
-    @apply font-code text-xs leading-6 text-muted;
+  .entry-marks {
+    /* 折り返した行の先頭の区切り線は、左へはみ出させて隠す */
+    @apply mt-1.5 -ml-3.5 flex flex-wrap gap-y-1 overflow-hidden leading-5 md:text-sm;
+    & > li {
+      @apply flex items-center gap-1.5 pl-3.5 md:pr-3.5;
+      & > svg {
+        @apply shrink-0;
+      }
+      @variant md {
+        @apply relative;
+        &::before {
+          @apply absolute inset-y-0.5 -left-px w-px bg-handle content-[""];
+        }
+      }
+    }
   }
-  .entry-sub {
-    @apply text-[0.8125rem] leading-normal text-muted;
+  .entry-facts > div {
+    @apply grid grid-cols-[6rem_1fr] gap-2 px-1 py-0.5 text-xs leading-5 odd:bg-hover md:grid-cols-[4.5rem_1fr];
+    & > [data-code="true"] {
+      @apply font-code text-[0.6875rem];
+    }
   }
 }

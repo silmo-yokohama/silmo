@@ -76,7 +76,7 @@ describe("普段打つコマンドへの返し", () => {
   });
 
   test("隠しコマンド sudo hire silmo は、お問い合わせを開く", () => {
-    expect(run("sudo hire silmo").open).toBe("CONTACT.md");
+    expect(run("sudo hire silmo").open).toBe("docs/CONTACT.md");
   });
 
   test("押せる行は、どれも動くコマンドになっている", () => {

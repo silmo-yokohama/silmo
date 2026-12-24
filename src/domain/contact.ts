@@ -1,5 +1,5 @@
 // 仕様: SCR-contact
-import { FILES } from "./files";
+import { baseName, FILES } from "./files";
 import { field } from "./yaml";
 
 /** 件名の選択肢。`value` は microCMS に入れる値 */
@@ -154,7 +154,7 @@ ${REPLY_WITHIN}にお返事します。
 `;
 
 /** フォームのそばに出す、使いみちの一言 */
-export const CONTACT_USE = `いただいた情報は、内容の確認とお返事に使います。くわしくは[プライバシーポリシー](${FILES.privacy})にまとめています。`;
+export const CONTACT_USE = `いただいた情報は、内容の確認とお返事に使います。くわしくは[プライバシーポリシー](${baseName(FILES.privacy)})にまとめています。`;
 
 /** CONTACT.md のソース。フォームの項目は、頭の YAML に書く */
 export function contactSource(): string {

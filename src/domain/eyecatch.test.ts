@@ -1,10 +1,17 @@
-// 仕様: SCR-works, SCR-projects
+// 仕様: SCR-extensions, SCR-works, SCR-projects
 // 設計: DAT-eyecatch
 import { readdirSync, readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 
 import { CAREER_IDS } from "./career-ids";
-import { EYECATCH_IDS, projectEyecatch, workEyecatch } from "./eyecatch";
+import {
+  EYECATCH_IDS,
+  ICON_IDS,
+  projectEyecatch,
+  projectIcon,
+  workEyecatch,
+  workIcon,
+} from "./eyecatch";
 
 const PUBLIC = new URL("../../public/", import.meta.url);
 const namesIn = (folder: string) =>
@@ -58,4 +65,42 @@ test("絵の縦横の比は16対9で、点の絵は横128縦72、画面の画像
     if (pixelated) expect(width).toBe(128);
     else expect(width).toBeLessThanOrEqual(800);
   }
+});
+
+test("アイコンは、点で描いた絵の中の正方形を指す", () => {
+  const all = [
+    workIcon("no-picture"),
+    projectIcon("no-picture"),
+    ...namesIn("works").map(workIcon),
+    ...namesIn("projects").map(projectIcon),
+  ];
+  for (const { src, x, y, size, picture } of all) {
+    expect({ src, ...sizeOf(src) }).toEqual({ src, ...picture });
+    expect(Math.min(x, y), src).toBeGreaterThanOrEqual(0);
+    expect(x + size, src).toBeLessThanOrEqual(picture.width);
+    expect(y + size, src).toBeLessThanOrEqual(picture.height);
+  }
+});
+
+test("見せる所を決めた業務経歴には、絵が全部ある", () => {
+  for (const id of ICON_IDS) expect(EYECATCH_IDS.works).toContain(id);
+});
+
+test("見せる所を決めていない絵は、真ん中の正方形を見せる", () => {
+  // 横128、縦72の絵の、左右を28ずつ切る
+  const center = { x: 28, y: 0, size: 72 };
+  expect(workIcon("no-picture")).toMatchObject(center);
+  expect(projectIcon("no-picture")).toMatchObject(center);
+});
+
+test("業務経歴のアイコンは、前の ID でも今の ID でも同じ", () => {
+  for (const [before, now] of Object.entries(CAREER_IDS))
+    expect(workIcon(before)).toEqual(workIcon(now));
+});
+
+test("画面の画像を入れた絵だけに、アイコン用の絵がある", () => {
+  const photos = namesIn("projects").filter(
+    (id) => !projectEyecatch(id).pixelated,
+  );
+  expect(namesIn("icons").sort()).toEqual(photos.sort());
 });

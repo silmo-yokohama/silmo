@@ -1,7 +1,7 @@
 // 仕様: SCR-legal, SCR-common
 import { describe, expect, test } from "vitest";
 
-import { listFiles } from "./files";
+import { findByPath, listFiles, toHref } from "./files";
 import { PRIVACY_SOURCE, TERMS_SOURCE } from "./legal";
 
 /** 見出しの名前から、その節の文を取り出す */
@@ -41,13 +41,14 @@ describe.each([
     ).toBeNull();
   });
 
-  test("サイトの中へのリンクは、ツリーにあるファイルを指す", () => {
-    const files = listFiles([], []).map(({ file }) => file);
+  test("サイトの中へのリンクは、サイトにあるファイルを指す", () => {
+    const files = listFiles([], []);
     const links = [...source.matchAll(/\]\(([^)]+)\)/g)]
       .map(([, href = ""]) => href)
       .filter((href) => !href.startsWith("https://"));
     expect(links.length).toBeGreaterThan(0);
-    for (const link of links) expect(files).toContain(link);
+    for (const link of links)
+      expect(findByPath(files, toHref(link)), link).toBeDefined();
   });
 
   test("最後に、制定日と最終更新日を出す", () => {
