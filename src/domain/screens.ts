@@ -22,6 +22,15 @@ const APPS = {
     height: 992,
     labels: { top: "トップ", list: "レシピをさがす", dish: "料理の詳細" },
   },
+  "dev-automation": {
+    width: 485,
+    height: 992,
+    labels: {
+      review: "レビュー結果",
+      finding: "行ごとの指摘",
+      checks: "PRごとに走る検査",
+    },
+  },
 };
 
 /** ID から引く表。`constructor` のような名前を取り違えないように、Map にする */
