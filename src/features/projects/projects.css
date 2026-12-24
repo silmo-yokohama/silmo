@@ -11,8 +11,8 @@
   }
   /*
    * 本文の幅（100%）が40rem（640px）以上なら、幅に収める。狭ければ、決めた幅のまま横へ送る。
-   * 境目は extensions.css の --stack-side を使い、右の欄が下に回る所とそろえる。
-   * 広いときは負の数になるので、max の左の幅が残る
+   * 式は extensions.css の --stack-side を使う。100% はこの箱（本文の列）の幅で解けるので、
+   * 右の欄が横に並んでいても、本文が狭ければ横へ送る。広いときは負の数になり、max の左の幅が残る
    */
   .project-screens {
     @apply flex snap-x gap-4 overflow-x-auto pb-2;
