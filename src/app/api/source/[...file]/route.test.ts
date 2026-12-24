@@ -31,6 +31,7 @@ test.each([
   ["docs/learning.md", "# learning\n"],
   ["docs/PRIVACY.md", "# プライバシーポリシー\n"],
   ["docs/TERMS.md", "# 利用規約\n"],
+  ["AGENTS.md", "# AGENTS.md\n"],
 ])("%s のソースを、文字として返す", async (file, start) => {
   const response = await get(file);
   expect(response.status).toBe(200);

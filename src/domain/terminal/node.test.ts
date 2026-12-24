@@ -1,7 +1,7 @@
 // 仕様: SCR-play
 import { expect, test } from "vitest";
 
-import { commands, run, words } from "./fixture";
+import { commands, HOST, run, words } from "./fixture";
 
 test.each([
   "node soreppoi.ts",
@@ -28,6 +28,13 @@ test.each(["python", "python3"])("%s は、入っていないと返す", (name) 
     expect(words(lines)).toContain(`sh: ${name}: not found`);
     expect(commands(lines)).toEqual(["ls _script"]);
   }
+});
+
+test("コンテナの外では、python が中にあるとは言わない", () => {
+  const input = "python _script/soreppoi.py";
+  const { lines } = run(input, { shell: HOST });
+  expect(words(lines)).toContain("command not found: python");
+  expect(words(lines)).not.toContain("コンテナの中にあります");
 });
 
 test("拡張子のない言葉は、スクリプトの名前と同じでも、ファイルとして扱わない", () => {

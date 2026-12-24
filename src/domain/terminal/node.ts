@@ -1,6 +1,6 @@
 // 仕様: SCR-play
 import { baseName, SCRIPT_FOLDER } from "../files";
-import type { CommandContext, Result, Run } from "./commands";
+import type { CommandContext, Result } from "./commands";
 import { error, muted, row, suggestion } from "./lines";
 import { scriptCommand, scriptOf, SCRIPTS } from "./scripts";
 
@@ -49,11 +49,12 @@ export function node(
   };
 }
 
-/** コンテナに入っていない、ほかの言語のコマンド。スクリプトを動かそうとしていたら、`node` の形を教える */
-export const otherRuntime =
-  (name: string): Run =>
-  (_, [typed = ""]) =>
-    commandNotFound(name, typed);
+/** 入っていない `python` と `python3` で動かそうとしたら、`node` の形を教える。ほかの名前なら `undefined` */
+export const python = (
+  name: string,
+  [typed = ""]: readonly string[],
+): Result | undefined =>
+  /^python3?$/.test(name) ? commandNotFound(name, typed) : undefined;
 
 /** `./_script/neko.ts` のように、ファイルを直接打ったとき。スクリプトの名前でなければ `undefined` */
 export function runDirectly(

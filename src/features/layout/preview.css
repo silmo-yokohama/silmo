@@ -25,14 +25,12 @@
     & :where(section > p) {
       @apply my-3;
     }
-    & > :where(ol, ul) {
-      @apply my-3 pl-6;
+    /* Markdown の箇条書き。部品のリストは、自分のクラスで見た目を決めるので当てない */
+    & > :where(ol:not([class]), ul:not([class])) {
+      @apply my-3 list-disc pl-6;
     }
-    & > :where(ol) {
+    & > :where(ol:not([class])) {
       @apply list-decimal;
-    }
-    & > :where(ul) {
-      @apply list-disc;
     }
     & :where(a:not(.chip-button)) {
       @apply text-link hover:underline;

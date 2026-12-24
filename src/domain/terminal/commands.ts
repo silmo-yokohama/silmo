@@ -36,7 +36,7 @@ import {
   UP_COMMAND,
   upLines,
 } from "./lines";
-import { runDirectly } from "./node";
+import { python, runDirectly } from "./node";
 import { scriptCommand, scriptOf } from "./scripts";
 
 /** コマンドの返事。画面を動かすところ（開く、消すなど）は、受けた側がする */
@@ -402,5 +402,7 @@ export function runCommand(input: string, context: CommandContext): Result {
   }
   const run = CONTAINER_COMMANDS.get(name);
   if (run) return run(context, args);
-  return runDirectly(context, name) ?? notFound(name, args);
+  return (
+    runDirectly(context, name) ?? python(name, args) ?? notFound(name, args)
+  );
 }
