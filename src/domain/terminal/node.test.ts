@@ -22,6 +22,12 @@ test("ないファイルなら、動かせるものの一覧を案内する", ()
   expect(commands(lines)).toEqual(["ls _script"]);
 });
 
+test("ファイルを付けなければ、対話モードは開かず、動かせるものの一覧を案内する", () => {
+  const { lines } = run("node");
+  expect(words(lines)).toContain("対話モードは開きません");
+  expect(commands(lines)).toEqual(["ls _script"]);
+});
+
 test.each(["python", "python3"])("%s は、入っていないと返す", (name) => {
   for (const input of [name, `${name} nothing.py`]) {
     const { lines } = run(input);

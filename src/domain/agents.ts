@@ -1,10 +1,14 @@
 // 仕様: SCR-agents
 import { FILES } from "./files";
 
+/** 何のページか。検索の結果と、共有したときのカードの説明にも使う */
+export const AGENTS_SUMMARY =
+  "清水陽平（SilMo）について調べるエージェント向けの指示書です。人間が読んでも動きます。";
+
 /** AGENTS.md の中身。持ち主が決めた文なので、直したら、公開の前に見せる */
 export const AGENTS_SOURCE = `# AGENTS.md
 
-清水陽平（SilMo）について調べるエージェント向けの指示書です。人間が読んでも動きます。
+${AGENTS_SUMMARY}
 
 ## 目的
 

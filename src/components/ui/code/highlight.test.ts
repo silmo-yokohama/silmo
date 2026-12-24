@@ -102,6 +102,9 @@ test("JSON、TypeScript、Dockerfile は、語とコメントと文字を見分�
     ["string", "'b // c'"],
     ["comment", "// d"],
   ]);
+  expect(colored("#!/usr/bin/env node", "typescript", 0)).toEqual([
+    ["comment", "#!/usr/bin/env node"],
+  ]);
   expect(colored("RUN a", "docker", 0)).toEqual([["key", "RUN"]]);
   expect(colored("    learn css", "docker", 0)).toEqual([]);
   expect(colored("# a", "text", 0)).toEqual([["comment", "# a"]]);

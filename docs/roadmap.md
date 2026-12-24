@@ -33,35 +33,35 @@
 
 前提条件が全部終わったタスクは、いつでも始めてよい。同時に始められるものが2つ以上あれば、並べて進める。
 
-| 番号 | 中身                                                 | issue                                                      | 前提条件               | 持ち主の OK                                  | 状態   |
-| ---- | ---------------------------------------------------- | ---------------------------------------------------------- | ---------------------- | -------------------------------------------- | ------ |
-| T1   | 土台。前のサイトを消し、ひな形の骨組みと検査を入れる | [#46](https://github.com/silmo-yokohama/silmo/issues/46)   | 計画の OK              | 計画で済み                                   | 完了   |
-| T2   | microCMS に足す項目と、移す中身の一覧を作る          | [#47](https://github.com/silmo-yokohama/silmo/issues/47)   | 計画の OK              | 計画で済み                                   | 完了   |
-| T3   | データを読む所と、ソースの文                         | [#48](https://github.com/silmo-yokohama/silmo/issues/48)   | T1                     | 計画で済み                                   | 完了   |
-| T4   | エディタの枠                                         | [#49](https://github.com/silmo-yokohama/silmo/issues/49)   | T1                     | 計画で済み                                   | 完了   |
-| T14  | AI レビューをつなぐ                                  | [#59](https://github.com/silmo-yokohama/silmo/issues/59)   | T1                     | 計画で済み                                   | 完了   |
-| T18  | microCMS に項目を足し、中身を移す                    | [#63](https://github.com/silmo-yokohama/silmo/issues/63)   | T2                     | 計画で済み                                   | 完了   |
-| T5   | ページの中身                                         | [#50](https://github.com/silmo-yokohama/silmo/issues/50)   | T3、T4、T18            | 計画で済み                                   | 完了   |
-| T6   | ターミナル                                           | [#51](https://github.com/silmo-yokohama/silmo/issues/51)   | T3、T4                 | 計画で済み                                   | 完了   |
-| T7   | 業務経歴と個人開発のデザイン                         | [#52](https://github.com/silmo-yokohama/silmo/issues/52)   | T5                     | 計画で済み                                   | 完了   |
-| T8   | 問い合わせ                                           | [#53](https://github.com/silmo-yokohama/silmo/issues/53)   | T5、T6                 | 計画で済み                                   | 完了   |
-| T19  | まとめのレビューの指摘を直す                         | [#78](https://github.com/silmo-yokohama/silmo/issues/78)   | T8                     | 計画で済み                                   | 完了   |
-| T9   | 遊び                                                 | [#54](https://github.com/silmo-yokohama/silmo/issues/54)   | T19                    | 計画で済み                                   | 完了   |
-| T10  | 共有したときの画像と、検索エンジン向けの設定         | [#55](https://github.com/silmo-yokohama/silmo/issues/55)   | T5                     | 計画で済み                                   | 完了   |
-| T11  | プライバシーポリシーと利用規約の文                   | [#56](https://github.com/silmo-yokohama/silmo/issues/56)   | T5                     | 計画で済み                                   | 完了   |
-| T12  | 設定の画面                                           | [#57](https://github.com/silmo-yokohama/silmo/issues/57)   | T9                     | 計画で済み                                   | 完了   |
-| T13  | アクセス解析と監視                                   | [#58](https://github.com/silmo-yokohama/silmo/issues/58)   | T12                    | 計画で済み                                   | 完了   |
-| T15  | 全体の確かめ                                         | [#60](https://github.com/silmo-yokohama/silmo/issues/60)   | T7〜T14、T19           | 計画で済み                                   | 完了   |
-| T20  | Lighthouse を PR ごとに測る                          | [#104](https://github.com/silmo-yokohama/silmo/issues/104) | 持ち主の返事           | 返事をもらってから始める                     |        |
-| T21  | ポリシーと規約の口調を直す                           | [#105](https://github.com/silmo-yokohama/silmo/issues/105) | なし                   | 全文を OK2 で見せる                          | 完了   |
-| T22  | 拡張機能の画面とツリー                               | [#106](https://github.com/silmo-yokohama/silmo/issues/106) | なし                   | 画面の見本で済み                             | 完了   |
-| T23  | ターミナルの候補と連動                               | [#107](https://github.com/silmo-yokohama/silmo/issues/107) | なし                   | 画面の見本で済み                             | 完了   |
-| T24  | 遊びのファイル                                       | [#108](https://github.com/silmo-yokohama/silmo/issues/108) | T22、T23、持ち主の返事 | 設定ファイルの文は、返事をもらってから直す   | 作業中 |
-| T25  | 学習の記録                                           | [#109](https://github.com/silmo-yokohama/silmo/issues/109) | 持ち主の返事           | 載せる中身は、入れる前に見せる               |        |
-| T26  | 全体の確かめ直し                                     | [#110](https://github.com/silmo-yokohama/silmo/issues/110) | T20〜T25               | 要らない                                     |        |
-| OK2  | 公開してよいか（持ち主）                             | なし                                                       | T26                    | これが2回目の OK                             |        |
-| T16  | 公開の切り替え                                       | [#61](https://github.com/silmo-yokohama/silmo/issues/61)   | OK2                    | OK2 で済み                                   |        |
-| T17  | 公開したあとの片付け                                 | [#62](https://github.com/silmo-yokohama/silmo/issues/62)   | T16                    | OK2 で済み。データを消す直前に、もう一度聞く |        |
+| 番号 | 中身                                                 | issue                                                      | 前提条件     | 持ち主の OK                                  | 状態   |
+| ---- | ---------------------------------------------------- | ---------------------------------------------------------- | ------------ | -------------------------------------------- | ------ |
+| T1   | 土台。前のサイトを消し、ひな形の骨組みと検査を入れる | [#46](https://github.com/silmo-yokohama/silmo/issues/46)   | 計画の OK    | 計画で済み                                   | 完了   |
+| T2   | microCMS に足す項目と、移す中身の一覧を作る          | [#47](https://github.com/silmo-yokohama/silmo/issues/47)   | 計画の OK    | 計画で済み                                   | 完了   |
+| T3   | データを読む所と、ソースの文                         | [#48](https://github.com/silmo-yokohama/silmo/issues/48)   | T1           | 計画で済み                                   | 完了   |
+| T4   | エディタの枠                                         | [#49](https://github.com/silmo-yokohama/silmo/issues/49)   | T1           | 計画で済み                                   | 完了   |
+| T14  | AI レビューをつなぐ                                  | [#59](https://github.com/silmo-yokohama/silmo/issues/59)   | T1           | 計画で済み                                   | 完了   |
+| T18  | microCMS に項目を足し、中身を移す                    | [#63](https://github.com/silmo-yokohama/silmo/issues/63)   | T2           | 計画で済み                                   | 完了   |
+| T5   | ページの中身                                         | [#50](https://github.com/silmo-yokohama/silmo/issues/50)   | T3、T4、T18  | 計画で済み                                   | 完了   |
+| T6   | ターミナル                                           | [#51](https://github.com/silmo-yokohama/silmo/issues/51)   | T3、T4       | 計画で済み                                   | 完了   |
+| T7   | 業務経歴と個人開発のデザイン                         | [#52](https://github.com/silmo-yokohama/silmo/issues/52)   | T5           | 計画で済み                                   | 完了   |
+| T8   | 問い合わせ                                           | [#53](https://github.com/silmo-yokohama/silmo/issues/53)   | T5、T6       | 計画で済み                                   | 完了   |
+| T19  | まとめのレビューの指摘を直す                         | [#78](https://github.com/silmo-yokohama/silmo/issues/78)   | T8           | 計画で済み                                   | 完了   |
+| T9   | 遊び                                                 | [#54](https://github.com/silmo-yokohama/silmo/issues/54)   | T19          | 計画で済み                                   | 完了   |
+| T10  | 共有したときの画像と、検索エンジン向けの設定         | [#55](https://github.com/silmo-yokohama/silmo/issues/55)   | T5           | 計画で済み                                   | 完了   |
+| T11  | プライバシーポリシーと利用規約の文                   | [#56](https://github.com/silmo-yokohama/silmo/issues/56)   | T5           | 計画で済み                                   | 完了   |
+| T12  | 設定の画面                                           | [#57](https://github.com/silmo-yokohama/silmo/issues/57)   | T9           | 計画で済み                                   | 完了   |
+| T13  | アクセス解析と監視                                   | [#58](https://github.com/silmo-yokohama/silmo/issues/58)   | T12          | 計画で済み                                   | 完了   |
+| T15  | 全体の確かめ                                         | [#60](https://github.com/silmo-yokohama/silmo/issues/60)   | T7〜T14、T19 | 計画で済み                                   | 完了   |
+| T20  | Lighthouse を PR ごとに測る                          | [#104](https://github.com/silmo-yokohama/silmo/issues/104) | 持ち主の返事 | 返事をもらってから始める                     |        |
+| T21  | ポリシーと規約の口調を直す                           | [#105](https://github.com/silmo-yokohama/silmo/issues/105) | なし         | 全文を OK2 で見せる                          | 完了   |
+| T22  | 拡張機能の画面とツリー                               | [#106](https://github.com/silmo-yokohama/silmo/issues/106) | なし         | 画面の見本で済み                             | 完了   |
+| T23  | ターミナルの候補と連動                               | [#107](https://github.com/silmo-yokohama/silmo/issues/107) | なし         | 画面の見本で済み                             | 完了   |
+| T24  | 遊びのファイル                                       | [#108](https://github.com/silmo-yokohama/silmo/issues/108) | T22、T23     | 設定ファイルの文は、返事をもらってから直す   | 作業中 |
+| T25  | 学習の記録                                           | [#109](https://github.com/silmo-yokohama/silmo/issues/109) | 持ち主の返事 | 載せる中身は、入れる前に見せる               |        |
+| T26  | 全体の確かめ直し                                     | [#110](https://github.com/silmo-yokohama/silmo/issues/110) | T20〜T25     | 要らない                                     |        |
+| OK2  | 公開してよいか（持ち主）                             | なし                                                       | T26          | これが2回目の OK                             |        |
+| T16  | 公開の切り替え                                       | [#61](https://github.com/silmo-yokohama/silmo/issues/61)   | OK2          | OK2 で済み                                   |        |
+| T17  | 公開したあとの片付け                                 | [#62](https://github.com/silmo-yokohama/silmo/issues/62)   | T16          | OK2 で済み。データを消す直前に、もう一度聞く |        |
 
 - **持ち主の OK:** 計画の OK（OK1）と OK2 の2回だけ。ほかに、T17 でデータを消す直前にもう一度聞く。OK1 が出たら、OK2 まで止まらずに進める。OK2 を一度聞いたあとに直しが出たので、T20〜T26 を足し、T26 のあとに聞き直す。返事を待っている3つだけは、[未決のこと](#未決のこと) に書いた。間で聞くのは、計画から変えるときと、AI レビューで直せない指摘が残ったときだけ。何を見せるかは [持ち主の OK](#持ち主の-ok) に書く
 - **完了:** そのタスクの [受け入れ条件](#タスク) が全部そろい、`feat/rebuild` に入れるものは入ったとき。担当の Claude が確かめて決める
@@ -121,7 +121,8 @@ T16 で入れる設定:
 | お問い合わせ（SCR-contact）                                   | T8、T22（アイコン列の入口を外す）                                                                                                     |
 | プライバシーポリシーと利用規約（SCR-legal）                   | T11、T21（口調）                                                                                                                      |
 | ターミナル（SCR-terminal）                                    | T6、T23（候補）                                                                                                                       |
-| 遊び（SCR-play）                                              | T9、T24（スクリプト、案内のページ、設定ファイル）                                                                                     |
+| 遊び（SCR-play）                                              | T9、T24（スクリプト、設定ファイル）                                                                                                   |
+| エージェント向けの指示書（SCR-agents）                        | T24                                                                                                                                   |
 | 設定（SCR-settings）                                          | T12                                                                                                                                   |
 | 前の住所からの転送                                            | T1、T7（ID の対応表）、T16（本番での確かめ）                                                                                          |
 | 問い合わせに対応する流れ（PRC-contact）                       | T8、T16（通知）                                                                                                                       |

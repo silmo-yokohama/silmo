@@ -112,7 +112,8 @@ const codePattern = (comment: string, quoted: string, words: string) =>
   );
 
 const TYPESCRIPT = codePattern(
-  "//",
+  // 1行目の `#!` も、コメントと同じ色にする
+  "(?://|^#!)",
   "'[^']*'|\"[^\"]*\"|`[^`]*`",
   "type|const|let|var|async|await|function|return|for|of|while|true|new|export|default|import|from|as|string|number|any|undefined",
 );
