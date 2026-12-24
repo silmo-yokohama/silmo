@@ -71,11 +71,11 @@ export function readMeasurement({ runtimeError, categories, audits }) {
   const lcp = audits["largest-contentful-paint"]?.numericValue ?? 0;
   if (lcp > TARGET_LCP_MS)
     misses.push(
-      `いちばん大きい中身が出るまで ${(lcp / 1000).toFixed(2)}秒（目標は2.5秒以内）`,
+      `いちばん大きい中身が出るまで ${Math.ceil(lcp) / 1000}秒（目標は2.5秒以内）`,
     );
   const cls = audits["cumulative-layout-shift"]?.numericValue ?? 0;
   if (cls > TARGET_CLS)
-    misses.push(`画面のずれ ${cls.toFixed(3)}（目標は0.1以下）`);
+    misses.push(`画面のずれ ${Number(cls.toFixed(4))}（目標は0.1以下）`);
   return { scores, misses };
 }
 
