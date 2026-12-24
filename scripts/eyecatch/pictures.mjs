@@ -977,24 +977,26 @@ const COCKTAIL = [
 
 /** @type {Readonly<Record<string, Color>>} */
 const COCKTAIL_COLORS = {
-  ".": "#0d0d21",
-  s: "#1a1a46",
-  w: "#c8d6e6",
-  d: "#7886a0",
-  h: "#ffffff",
-  l: "#52d6be",
-  g: "#00a68c",
-  o: "#f5a623",
-  r: "#e0493a",
+  ".": "night",
+  s: "star",
+  w: "whiteDark",
+  d: "gray",
+  h: "white",
+  l: "tealLight",
+  g: "teal",
+  o: "amber",
+  r: "red",
 };
 
-/** 個人開発のアイコン。絵の真ん中だけが見えるので、そこに大きく描く */
+/** 個人開発のアイコン。絵の真ん中の正方形だけが見えるので、そこに大きく描く */
 function cocktail() {
-  const picture = new Layer().rect(0, 0, WIDTH, HEIGHT, "#0d0d21");
+  const picture = new Layer().rect(0, 0, WIDTH, HEIGHT, "night");
+  const left = (WIDTH - HEIGHT) / 2;
+  const size = HEIGHT / COCKTAIL.length;
   COCKTAIL.forEach((row, y) =>
     [...row].forEach((letter, x) => {
       const color = COCKTAIL_COLORS[letter];
-      if (color) picture.rect(28 + x * 3, y * 3, 3, 3, color);
+      if (color) picture.rect(left + x * size, y * size, size, size, color);
     }),
   );
   return picture;

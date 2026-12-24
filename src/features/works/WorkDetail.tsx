@@ -6,9 +6,13 @@ import { EntryIcon } from "@/components/ui/entry/EntryIcon";
 import { EntryImage } from "@/components/ui/entry/EntryImage";
 import { Icon } from "@/components/ui/Icon";
 import { formatLength } from "@/domain/experience";
-import { workPublisher } from "@/domain/extensions";
-import { DOTS, workEyecatch, workIcon } from "@/domain/eyecatch";
-import { stackNames, STORY_PARTS, type Work } from "@/domain/work";
+import { workEyecatch, workIcon } from "@/domain/eyecatch";
+import {
+  stackNames,
+  STORY_PARTS,
+  type Work,
+  workPublisher,
+} from "@/domain/work";
 import { formatPeriod, type YearMonth } from "@/domain/year-month";
 
 const STORY_LABELS = {
@@ -22,7 +26,7 @@ export function WorkHead({ work, now }: { work: Work; now: YearMonth }) {
   const length = formatLength(work.period, now);
   return (
     <EntryHead
-      icon={<EntryIcon {...workIcon(work.id)} picture={DOTS} />}
+      icon={<EntryIcon {...workIcon(work.id)} />}
       title={work.title}
       marks={[
         workPublisher(work),

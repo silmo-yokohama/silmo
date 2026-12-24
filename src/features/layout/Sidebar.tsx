@@ -12,11 +12,11 @@ import {
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { ResizeHandle } from "@/components/ui/ResizeHandle";
 import { XLogo } from "@/components/ui/XLogo";
-import type { Extension } from "@/domain/extensions";
+import { type Extension, firstOf } from "@/domain/extensions";
 import { entryFolderOf, FILES, type SiteFile, toEntry } from "@/domain/files";
 import { limitSideWidth, SIDE_WIDTH } from "@/domain/side-width";
 
-import { ExtensionList } from "./extensions/ExtensionList";
+import { ExtensionList, OPEN_ROW } from "./extensions/ExtensionList";
 import { FileTree } from "./FileTree";
 
 const PANEL_ID = "side-panel";
@@ -28,9 +28,11 @@ const VIEWS = [
 ] as const satisfies { name: string; icon: IconName; label: string }[];
 type ViewName = (typeof VIEWS)[number]["name"];
 
-/** そのファイルが並んでいるほう */
-const viewOf = (file: string): ViewName =>
-  entryFolderOf(file) ? "extensions" : "explorer";
+/** そのファイルが並んでいるほう。設定は、どちらにも並ばない */
+function viewOf(file: string): ViewName | undefined {
+  if (file === FILES.settings) return undefined;
+  return entryFolderOf(file) ? "extensions" : "explorer";
+}
 
 export type SiteLinks = { repository: string; social: string };
 
@@ -66,13 +68,13 @@ export function Sidebar(props: Props) {
   const { files, extensions, current, links, onOpen } = props;
   const [open, setOpen] = useState(true);
   const [width, setWidth] = useState(SIDE_WIDTH.initial);
-  const [view, setView] = useState(viewOf(current));
+  const [view, setView] = useState(viewOf(current) ?? "explorer");
 
   // ほかのファイルが前に出たら、そのファイルが並んでいるほうを出す
   const [seen, setSeen] = useState(current);
   if (seen !== current) {
     setSeen(current);
-    setView(viewOf(current));
+    setView(viewOf(current) ?? view);
   }
 
   const panel = useRef<HTMLDivElement>(null);
@@ -80,14 +82,12 @@ export function Sidebar(props: Props) {
   useLayoutEffect(() => {
     if (!document.activeElement?.closest(".side-view[hidden]")) return;
     panel.current
-      ?.querySelector<HTMLElement>(".side-view:not([hidden]) [aria-current]")
+      ?.querySelector<HTMLElement>(`.side-view:not([hidden]) ${OPEN_ROW}`)
       ?.focus();
   }, [view]);
 
-  /** 本文に出ている1件。一覧の住所では、PC の本文に1件目を出している */
-  const shown = toEntry(current)
-    ? current
-    : extensions.find(({ group }) => group === entryFolderOf(current))?.file;
+  /** 本文に出ている1件。一覧の住所では、PC の本文に出す1件目 */
+  const shown = toEntry(current) ? current : firstOf(extensions, current)?.file;
 
   const pick = (name: ViewName) => {
     setOpen(name === view ? !open : true);

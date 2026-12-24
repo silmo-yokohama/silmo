@@ -10,8 +10,10 @@ import { Icon } from "@/components/ui/Icon";
 import { WIDE_SCREEN } from "@/components/ui/wide-screen";
 import { EMPTY_NOTE } from "@/domain/documents";
 import { type Extension, filterExtensions } from "@/domain/extensions";
-import { DOTS } from "@/domain/eyecatch";
 import { ENTRY_GROUPS, type EntryFolder } from "@/domain/files";
+
+/** 開いている1件の行。一覧の住所で本文に出ているだけの1件も含む */
+export const OPEN_ROW = ':is([aria-current], [data-shown="true"])';
 
 const SEARCH_LABEL = "技術や会社名で絞り込む";
 
@@ -26,7 +28,7 @@ type RowProps = {
 };
 
 function ExtensionRow({ extension, current, shown }: RowProps) {
-  const { group, path, icon, title, summary, publisher, length, years } =
+  const { path, icon, title, summary, publisher, length, clock, years } =
     extension;
   return (
     <li>
@@ -37,12 +39,12 @@ function ExtensionRow({ extension, current, shown }: RowProps) {
         aria-current={current ? "page" : undefined}
         data-shown={shown}
       >
-        <EntryIcon {...icon} picture={DOTS} />
+        <EntryIcon {...icon} />
         <span className="extension-text">
           <span>
             <span className="extension-title">{title}</span>
             <span className="extension-length">
-              {group === "works" && length && <Icon name="clock" size={12} />}
+              {clock && <Icon name="clock" size={12} />}
               {length}
             </span>
           </span>
@@ -81,9 +83,7 @@ export function ExtensionList(props: Props) {
   useEffect(() => {
     if (!shown || !visible) return;
     if (!window.matchMedia(`(width >= ${WIDE_SCREEN})`).matches) return;
-    box.current
-      ?.querySelector('[aria-current], [data-shown="true"]')
-      ?.scrollIntoView({ block: "nearest" });
+    box.current?.querySelector(OPEN_ROW)?.scrollIntoView({ block: "nearest" });
   }, [shown, visible]);
 
   const found = filterExtensions(extensions, query);

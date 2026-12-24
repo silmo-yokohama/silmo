@@ -1,12 +1,11 @@
 // 仕様: SCR-work, SCR-works
 // 設計: ARC-layers
-import { languageOf, workFile } from "@/domain/files";
+import { workFile } from "@/domain/files";
 import type { Work } from "@/domain/work";
 import { toYearMonth } from "@/domain/year-month";
-import { ExtensionView } from "@/features/layout/extensions/ExtensionView";
 import { WorkBody, WorkHead, WorkSide } from "@/features/works/WorkDetail";
 
-import { requireSource } from "./sources";
+import { ExtensionPage } from "./ExtensionPage";
 
 type Props = {
   work: Work;
@@ -15,16 +14,14 @@ type Props = {
 };
 
 /** 業務経歴1件の詳細。1件のページと、PC の一覧のページに出す */
-export async function WorkFile({ work, eager }: Props) {
-  const file = workFile(work.id);
+export function WorkFile({ work, eager }: Props) {
   return (
-    <ExtensionView
+    <ExtensionPage
+      file={workFile(work.id)}
       head={<WorkHead work={work} now={toYearMonth(new Date())} />}
       side={<WorkSide work={work} />}
-      source={await requireSource(file)}
-      language={languageOf(file)}
     >
       <WorkBody work={work} eager={eager} />
-    </ExtensionView>
+    </ExtensionPage>
   );
 }

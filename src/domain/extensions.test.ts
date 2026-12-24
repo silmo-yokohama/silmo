@@ -1,7 +1,7 @@
 // 仕様: SCR-extensions
 import { describe, expect, test } from "vitest";
 
-import { filterExtensions, toExtensions } from "./extensions";
+import { filterExtensions, firstOf, toExtensions } from "./extensions";
 import type { Project } from "./project";
 import type { Work } from "./work";
 
@@ -80,6 +80,14 @@ describe("1件に出すもの", () => {
     ).toMatchObject({ length: "終わった", years: "2020 → 2022" });
   });
 
+  test("時計の印は、業務経歴の長さにだけ付ける。まだ始まっていなければ付けない", () => {
+    expect(firstWork({})?.clock).toBe(true);
+    expect(
+      firstWork({ period: { start: "2027-01", end: undefined } }),
+    ).toMatchObject({ length: "", clock: false });
+    expect(firstProject({})?.clock).toBe(false);
+  });
+
   test("業務経歴の出し手は社名、なければ業種。個人開発の出し手は持ち主", () => {
     expect(firstWork({})?.publisher).toBe("見本株式会社");
     expect(firstWork({ client: undefined })?.publisher).toBe("小売");
@@ -87,6 +95,21 @@ describe("1件に出すもの", () => {
       firstWork({ client: undefined, industry: undefined })?.publisher,
     ).toBeUndefined();
     expect(firstProject({})?.publisher).toBe("handle");
+  });
+});
+
+describe("一覧の住所で、本文に出す1件", () => {
+  const list = toList([work, { ...work, id: "old" }], [project]);
+
+  test("そのまとまりの、並びの先頭にする", () => {
+    expect(firstOf(list, "works/README.md")?.id).toBe("shop");
+    expect(firstOf(list, "projects/README.md")?.id).toBe("app");
+  });
+
+  test("1件もないときと、一覧の住所でないときは、選ばない", () => {
+    expect(firstOf([], "works/README.md")).toBeUndefined();
+    expect(firstOf(list, "works/old.md")).toBeUndefined();
+    expect(firstOf(list, "README.md")).toBeUndefined();
   });
 });
 

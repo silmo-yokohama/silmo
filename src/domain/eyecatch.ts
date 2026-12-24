@@ -12,7 +12,7 @@ export type Eyecatch = {
 };
 
 /** 点で描いた絵の大きさ */
-export const DOTS = { width: 128, height: 72 };
+const DOTS = { width: 128, height: 72 };
 
 const dots = (src: string): Eyecatch => ({ src, ...DOTS, pixelated: true });
 
@@ -52,13 +52,19 @@ export type EyecatchIcon = {
   x: number;
   y: number;
   size: number;
+  /** 元の絵の大きさ */
+  picture: { width: number; height: number };
 };
 
 /** 真ん中。切り取る所を決めていない絵は、ここを見せる */
-const CENTER = { x: 28, y: 0, size: DOTS.height };
+const CENTER = {
+  x: (DOTS.width - DOTS.height) / 2,
+  y: 0,
+  size: DOTS.height,
+};
 
 /** 何の仕事かが分かる物が写っている所。絵の名前（前の ID ではなく、今の ID）で引く */
-const ICONS: ReadonlyMap<string, Omit<EyecatchIcon, "src">> = new Map([
+const ICONS: ReadonlyMap<string, typeof CENTER> = new Map([
   ["agent-support-tool", { x: 82, y: 1, size: 46 }],
   ["ec-operation", { x: 58, y: 14, size: 56 }],
   ["spec-simulator", { x: 9, y: 16, size: 50 }],
@@ -70,6 +76,9 @@ const ICONS: ReadonlyMap<string, Omit<EyecatchIcon, "src">> = new Map([
   ["excel-tool", { x: 30, y: 10, size: 52 }],
   ["finance-system", { x: 11, y: 0, size: 72 }],
 ]);
+
+/** 見せる所を決めた絵の名前。絵があるかを、テストで比べる */
+export const ICON_IDS = [...ICONS.keys()];
 
 const nowId = (id: string) => NOW_IDS.get(id) ?? id;
 
@@ -89,10 +98,15 @@ export const projectEyecatch = (id: string): Eyecatch =>
 export const workIcon = (id: string): EyecatchIcon => ({
   src: workEyecatch(id).src,
   ...(ICONS.get(nowId(id)) ?? CENTER),
+  picture: DOTS,
 });
 
 /** 個人開発のアイコン。画面の画像を入れた絵は、小さくすると分からないので、別に描いた絵にする */
 export function projectIcon(id: string): EyecatchIcon {
   const { src, pixelated } = projectEyecatch(id);
-  return { src: pixelated ? src : `/images/icons/${id}.png`, ...CENTER };
+  return {
+    src: pixelated ? src : `/images/icons/${id}.png`,
+    ...CENTER,
+    picture: DOTS,
+  };
 }

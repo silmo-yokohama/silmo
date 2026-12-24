@@ -6,6 +6,7 @@ import {
   entryFolderOf,
   filesIn,
   findByPath,
+  fullTabNameOf,
   languageOf,
   listFiles,
   listPages,
@@ -101,6 +102,18 @@ describe("業務経歴と個人開発のファイル", () => {
     expect(tabName("docs/CONTACT.md")).toBe("CONTACT.md");
     expect(tabName("settings.json")).toBe("設定");
   });
+
+  test("題の分からない1件のタブは、まとまりの名前だけにする", () => {
+    expect(tabNameOf({ file: "works/x.md", path: null })).toBe("業務経歴");
+  });
+
+  test("タブを読み上げる名前には、フォルダも付ける。業務経歴は、見える名前と同じにする", () => {
+    const fullName = (file: string) =>
+      fullTabNameOf(files.find((item) => item.file === file)!);
+    expect(fullName("docs/CONTACT.md")).toBe("docs/CONTACT.md");
+    expect(fullName("works/item10.md")).toBe("業務経歴: 十");
+    expect(fullName("settings.json")).toBe("設定");
+  });
 });
 
 describe("1件ずつのファイル", () => {
@@ -174,6 +187,14 @@ describe("ツリー", () => {
       "works/Item2.md",
       "works/item10.md",
     ]);
+  });
+
+  test("業務経歴と個人開発が1件もなくても、一覧のファイルは残る", () => {
+    const empty = listFiles([], []);
+    for (const folder of ["works", "projects"])
+      expect(filesIn(empty, folder)).toMatchObject([
+        { file: `${folder}/README.md`, path: `/${folder}` },
+      ]);
   });
 });
 

@@ -4,12 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef } from "react";
 
 import { Icon } from "@/components/ui/Icon";
-import {
-  entryFolderOf,
-  type SiteFile,
-  tabNameOf,
-  titleOf,
-} from "@/domain/files";
+import { fullTabNameOf, type SiteFile, tabNameOf } from "@/domain/files";
 import { isClosable } from "@/domain/tabs";
 
 import { FileBadge } from "./FileBadge";
@@ -57,8 +52,7 @@ export function TabBar({ tabs, current, onOpen, onClose }: Props) {
       {tabs.map((tab) => {
         const { file, path } = tab;
         const selected = file === current;
-        /** 読み上げで伝える名前。同じ名前のファイルを取り違えないように、フォルダも付ける */
-        const full = entryFolderOf(file) ? tabNameOf(tab) : titleOf(file);
+        const full = fullTabNameOf(tab);
         const name = {
           ref: selected ? setActive : null,
           className: "tab-name",

@@ -47,9 +47,9 @@ export function ExtensionView(props: Props) {
       {mode === "source" ? (
         <SourceView source={source} language={language} />
       ) : (
-        <div className="entry-body">
-          <div className="entry-main">{children}</div>
-          <aside className="entry-side">{side}</aside>
+        <div className="extension-body">
+          <div className="extension-main">{children}</div>
+          <aside className="extension-side">{side}</aside>
         </div>
       )}
     </article>

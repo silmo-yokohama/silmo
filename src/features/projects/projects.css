@@ -1,0 +1,15 @@
+/* 仕様: SCR-project */
+@layer components {
+  .project-actions {
+    @apply flex flex-wrap gap-1.5;
+    & > a {
+      @apply rounded bg-selected px-2.5 text-[0.8125rem] leading-8 text-bright hover:bg-hover md:leading-[1.375rem];
+    }
+    & > .project-primary {
+      @apply on-button bg-button text-button-ink hover:bg-button hover:underline;
+    }
+  }
+  .project-resource {
+    @apply flex items-center gap-1.5 text-link;
+  }
+}

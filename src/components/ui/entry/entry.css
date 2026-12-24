@@ -13,11 +13,7 @@
   .entry-head {
     @apply flex gap-4 px-5 pt-5 pb-3 md:gap-5;
     & > .entry-icon {
-      @apply aspect-square w-16 self-start;
-      /* 左の列を広げて本文が狭くなったら、題に幅を譲る */
-      @variant md {
-        width: clamp(4rem, 22%, 8rem);
-      }
+      @apply size-16 md:size-32;
     }
     & > div {
       @apply min-w-0 flex-1;
@@ -47,58 +43,10 @@
       }
     }
   }
-  .entry-actions {
-    @apply flex flex-wrap gap-1.5;
-    & > a {
-      @apply rounded bg-selected px-2.5 text-[0.8125rem] leading-8 text-bright hover:bg-hover md:leading-[1.375rem];
-    }
-    & > .entry-primary {
-      @apply on-button bg-button text-button-ink hover:bg-button hover:underline;
-    }
-  }
-  .entry-body {
-    /*
-     * 横に並べるものの flex の元の幅にすると、この箱が40rem（640px）以上なら0になって横に並び、
-     * 狭ければ大きい数になって縦に積まれる。100% は、使う側の箱の幅になる。
-     * コンテナクエリ（container-type）は使わない。Chrome で、開いた直後の文字が黒いまま描かれることがあったため
-     */
-    --stack-side: calc((40rem - 100%) * 999);
-    @apply px-5 pt-5 pb-12 md:flex md:flex-wrap md:gap-x-8;
-  }
-  .entry-main {
-    @apply min-w-0 text-sm leading-[1.75];
-    flex: 999 1 var(--stack-side);
-    & h2 {
-      @apply mt-6 mb-2 border-b border-line pb-1.5 text-[1.0625rem] font-semibold text-bright md:text-lg;
-    }
-    & p {
-      /* microCMS の文の改行を、そのまま出す */
-      @apply whitespace-pre-line;
-    }
-    & blockquote {
-      @apply mt-6 border-l-4 border-line-strong pl-4 text-muted;
-    }
-  }
-  .entry-side {
-    @apply min-w-0 max-md:mt-8 max-md:border-t max-md:border-line-strong;
-    flex: 1 1 max(260px, var(--stack-side));
-    & > section {
-      @apply border-line-strong py-4 not-last:border-b md:first:pt-0;
-    }
-    & h2 {
-      @apply mb-2.5 text-[0.9375rem] leading-tight text-bright;
-    }
-    & .chips > li {
-      @apply rounded-sm border-handle bg-transparent px-1.5 font-sans leading-5;
-    }
-  }
   .entry-facts > div {
     @apply grid grid-cols-[6rem_1fr] gap-2 px-1 py-0.5 text-xs leading-5 odd:bg-hover md:grid-cols-[4.5rem_1fr];
     & > [data-code="true"] {
       @apply font-code text-[0.6875rem];
     }
-  }
-  .entry-links > li {
-    @apply flex items-center gap-1.5 text-link;
   }
 }

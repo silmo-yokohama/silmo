@@ -28,7 +28,7 @@
   }
   .settings-body {
     @apply mt-5 flex flex-wrap gap-x-7 gap-y-4;
-    /* 分類の名前は左に縦に並べ、箱が25rem より狭ければ、設定の上に横に並べる（entry.css の --stack-side と同じ仕組み） */
+    /* 分類の名前は左に縦に並べ、箱が25rem より狭ければ、設定の上に横に並べる（extensions.css の --stack-side と同じ仕組み） */
     & > nav {
       @apply flex flex-wrap content-start;
       flex: 0 1 max(8.5rem, min(100%, calc((25rem - 100%) * 999)));

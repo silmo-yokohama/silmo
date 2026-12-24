@@ -195,6 +195,10 @@ export function tabNameOf({ file, label }: SiteFile): string {
   return toEntry(file) && label ? `${group}: ${label}` : group;
 }
 
+/** タブを読み上げで伝える名前。同じ名前のファイルを取り違えないように、フォルダも付ける */
+export const fullTabNameOf = (tab: SiteFile): string =>
+  entryFolderOf(tab.file) ? tabNameOf(tab) : titleOf(tab.file);
+
 const CRUMB = " › ";
 
 /** パンくずの頭。スマホの上のバーでは、このあとにファイルの道筋をそのまま続ける */

@@ -7,9 +7,6 @@ export type EntryIconSource = {
   x: number;
   y: number;
   size: number;
-};
-
-type Props = EntryIconSource & {
   /** 元の絵の大きさ */
   picture: { width: number; height: number };
 };
@@ -19,7 +16,7 @@ const shift = (at: number, spare: number) =>
   `${spare === 0 ? 0 : (at / spare) * 100}%`;
 
 /** 1件を表す正方形のアイコン。絵を切り取らず、枠の後ろでずらして見せる。題がすぐ隣にあるので、読み上げには出さない */
-export function EntryIcon({ src, x, y, size, picture }: Props) {
+export function EntryIcon({ src, x, y, size, picture }: EntryIconSource) {
   const { width, height } = picture;
   const style: CSSProperties = {
     backgroundImage: `url("${src}")`,

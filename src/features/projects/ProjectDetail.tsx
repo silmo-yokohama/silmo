@@ -6,17 +6,19 @@ import { EntryIcon } from "@/components/ui/entry/EntryIcon";
 import { EntryImage } from "@/components/ui/entry/EntryImage";
 import { Icon } from "@/components/ui/Icon";
 import { TextLink } from "@/components/ui/TextLink";
-import { DOTS, projectEyecatch, projectIcon } from "@/domain/eyecatch";
+import { projectEyecatch, projectIcon } from "@/domain/eyecatch";
 import {
   formatProjectPeriod,
   type Project,
   STATUS_LABELS,
 } from "@/domain/project";
 
-/** 画面に出すリンク。サイトを先に置く */
-const linksOf = ({ links: { site, repo } }: Project) => [
+const REPOSITORY = "リポジトリ";
+
+/** 題の下のボタン。サイトを先に置き、目立たせる */
+const actionsOf = ({ links: { site, repo } }: Project) => [
   ...(site ? [{ name: "サイト", url: site, primary: true }] : []),
-  ...(repo ? [{ name: "リポジトリ", url: repo, primary: false }] : []),
+  ...(repo ? [{ name: REPOSITORY, url: repo, primary: false }] : []),
 ];
 
 type HeadProps = {
@@ -27,21 +29,21 @@ type HeadProps = {
 
 /** 個人開発1件の、題のまとまり */
 export function ProjectHead({ project, handle }: HeadProps) {
-  const links = linksOf(project);
+  const actions = actionsOf(project);
   return (
     <EntryHead
-      icon={<EntryIcon {...projectIcon(project.id)} picture={DOTS} />}
+      icon={<EntryIcon {...projectIcon(project.id)} />}
       title={project.name}
       marks={[handle, STATUS_LABELS[project.status], project.purpose]}
       summary={project.summary}
       actions={
-        links.length > 0 && (
-          <p className="entry-actions">
-            {links.map(({ name, url, primary }) => (
+        actions.length > 0 && (
+          <p className="project-actions">
+            {actions.map(({ name, url, primary }) => (
               <TextLink
                 key={name}
                 href={url}
-                {...(primary && { className: "entry-primary" })}
+                {...(primary && { className: "project-primary" })}
               >
                 {name}を開く
               </TextLink>
@@ -76,8 +78,7 @@ export function ProjectBody({ project, eager }: BodyProps) {
 
 /** 個人開発1件の、右の欄。中身のない項目は、見出しごと出さない */
 export function ProjectSide({ project }: { project: Project }) {
-  const { id, status, purpose, stack } = project;
-  const links = linksOf(project);
+  const { id, status, purpose, stack, links } = project;
   return (
     <>
       <EntryFacts
@@ -94,16 +95,12 @@ export function ProjectSide({ project }: { project: Project }) {
           <Chips names={stack} />
         </EntrySection>
       )}
-      {links.length > 0 && (
+      {links.repo && (
         <EntrySection title="リソース">
-          <ul className="entry-links">
-            {links.map(({ name, url }) => (
-              <li key={name}>
-                <Icon name="link" size={14} />
-                <TextLink href={url}>{name}</TextLink>
-              </li>
-            ))}
-          </ul>
+          <p className="project-resource">
+            <Icon name="link" size={14} />
+            <TextLink href={links.repo}>{REPOSITORY}</TextLink>
+          </p>
         </EntrySection>
       )}
     </>

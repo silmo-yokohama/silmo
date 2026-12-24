@@ -10,13 +10,21 @@ import { ExtensionList } from "./ExtensionList";
 
 const extension: Extension = {
   group: "works",
+  id: "a",
   file: "works/a.md",
   path: "/works/a",
-  icon: { src: "/a.png", x: 0, y: 0, size: 72 },
+  icon: {
+    src: "/a.png",
+    x: 0,
+    y: 0,
+    size: 72,
+    picture: { width: 128, height: 72 },
+  },
   title: "題",
   summary: "要約",
   publisher: "見本株式会社",
   length: "1年",
+  clock: true,
   years: "2025",
   words: [],
 };
@@ -56,8 +64,8 @@ test("一覧の住所で本文に出ているだけの1件を、今のページ�
   expect(draw({ current: file, shown: file })).toContain('aria-current="page"');
 });
 
-test("まだ始まっていない業務経歴には、長さの時計だけを残さない", () => {
-  const icons = (length: string) =>
-    draw({ extensions: [{ ...extension, length }] }).split("<svg").length;
-  expect(icons("")).toBe(icons("1年") - 1);
+test("時計の印は、付けると決めた1件にだけ出す", () => {
+  const icons = (clock: boolean) =>
+    draw({ extensions: [{ ...extension, clock }] }).split("<svg").length;
+  expect(icons(false)).toBe(icons(true) - 1);
 });

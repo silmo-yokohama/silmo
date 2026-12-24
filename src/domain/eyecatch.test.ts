@@ -5,8 +5,8 @@ import { expect, test } from "vitest";
 
 import { CAREER_IDS } from "./career-ids";
 import {
-  DOTS,
   EYECATCH_IDS,
+  ICON_IDS,
   projectEyecatch,
   projectIcon,
   workEyecatch,
@@ -74,15 +74,26 @@ test("アイコンは、点で描いた絵の中の正方形を指す", () => {
     ...namesIn("works").map(workIcon),
     ...namesIn("projects").map(projectIcon),
   ];
-  for (const { src, x, y, size } of all) {
-    expect({ src, ...sizeOf(src) }).toEqual({ src, ...DOTS });
+  for (const { src, x, y, size, picture } of all) {
+    expect({ src, ...sizeOf(src) }).toEqual({ src, ...picture });
     expect(Math.min(x, y), src).toBeGreaterThanOrEqual(0);
-    expect(x + size, src).toBeLessThanOrEqual(DOTS.width);
-    expect(y + size, src).toBeLessThanOrEqual(DOTS.height);
+    expect(x + size, src).toBeLessThanOrEqual(picture.width);
+    expect(y + size, src).toBeLessThanOrEqual(picture.height);
   }
 });
 
-test("見せる所を決めた業務経歴は、絵が全部あり、前の ID でも同じアイコンが出る", () => {
+test("見せる所を決めた業務経歴には、絵が全部ある", () => {
+  for (const id of ICON_IDS) expect(EYECATCH_IDS.works).toContain(id);
+});
+
+test("見せる所を決めていない絵は、真ん中の正方形を見せる", () => {
+  // 横128、縦72の絵の、左右を28ずつ切る
+  const center = { x: 28, y: 0, size: 72 };
+  expect(workIcon("no-picture")).toMatchObject(center);
+  expect(projectIcon("no-picture")).toMatchObject(center);
+});
+
+test("業務経歴のアイコンは、前の ID でも今の ID でも同じ", () => {
   for (const [before, now] of Object.entries(CAREER_IDS))
     expect(workIcon(before)).toEqual(workIcon(now));
 });

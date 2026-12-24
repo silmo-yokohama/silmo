@@ -1,5 +1,5 @@
 // 仕様: SCR-works
-import { getWorks } from "@/data/works";
+import { getWork } from "@/data/works";
 import { FILES } from "@/domain/files";
 
 import { EntryListPage } from "../EntryListPage";
@@ -11,11 +11,11 @@ export const metadata = fileMetadata(
   "これまでの業務経歴を、新しい順に並べています。",
 );
 
-export default async function WorksPage() {
-  const [first] = await getWorks();
-  return (
-    <EntryListPage folder="works">
-      {first && <WorkFile work={first} eager={false} />}
-    </EntryListPage>
-  );
+async function detail(id: string) {
+  const work = await getWork(id);
+  return work && <WorkFile work={work} eager={false} />;
+}
+
+export default function WorksPage() {
+  return <EntryListPage folder="works" detail={detail} />;
 }

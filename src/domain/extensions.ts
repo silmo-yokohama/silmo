@@ -2,15 +2,23 @@
 // 設計: ARC-layers
 import { formatLength } from "./experience";
 import { type EyecatchIcon, projectIcon, workIcon } from "./eyecatch";
-import { type EntryFolder, projectFile, toPath, workFile } from "./files";
+import {
+  type EntryFolder,
+  entryFolderOf,
+  projectFile,
+  toEntry,
+  toPath,
+  workFile,
+} from "./files";
 import { type Project, STATUS_LABELS } from "./project";
 import { matchesQuery } from "./search";
-import { stackNames, type Work } from "./work";
+import { stackNames, type Work, workPublisher } from "./work";
 import type { Period, YearMonth } from "./year-month";
 
 /** 拡張機能の一覧の1件。全部のページでブラウザに送るので、一覧に出すものと、絞り込みに使う言葉だけを持つ */
 export type Extension = {
   group: EntryFolder;
+  id: string;
   file: string;
   path: string;
   icon: EyecatchIcon;
@@ -20,6 +28,8 @@ export type Extension = {
   publisher: string | undefined;
   /** 期間の長さか、動いていない個人開発の状態 */
   length: string;
+  /** 長さの前に、時計の印を付けるか */
+  clock: boolean;
   years: string;
   /** 絞り込みで探す言葉 */
   words: string[];
@@ -38,9 +48,6 @@ function formatYearRange({ start, end }: Period, ongoing: boolean): string {
 const present = (words: readonly (string | undefined)[]): string[] =>
   words.filter((word) => word !== undefined);
 
-/** 業務経歴の出し手。社名は、掲載の許可を得たものだけが入っている */
-export const workPublisher = ({ client, industry }: Work) => client ?? industry;
-
 /**
  * 業務経歴と個人開発を、一覧の形にする。並びは渡した順のまま
  * @param site.handle 持ち主のハンドル
@@ -52,27 +59,33 @@ export function toExtensions(
   { handle, now }: { handle: string; now: YearMonth },
 ): Extension[] {
   return [
-    ...works.map((work) => ({
-      group: "works" as const,
-      file: workFile(work.id),
-      path: toPath(workFile(work.id)),
-      icon: workIcon(work.id),
-      title: work.title,
-      summary: work.summary,
-      publisher: workPublisher(work),
-      length: formatLength(work.period, now),
-      years: formatYearRange(work.period, true),
-      words: present([
-        work.title,
-        work.client,
-        work.industry,
-        ...stackNames(work),
-      ]),
-    })),
+    ...works.map((work) => {
+      const length = formatLength(work.period, now);
+      return {
+        group: "works" as const,
+        id: work.id,
+        file: workFile(work.id),
+        path: toPath(workFile(work.id)),
+        icon: workIcon(work.id),
+        title: work.title,
+        summary: work.summary,
+        publisher: workPublisher(work),
+        length,
+        clock: length !== "",
+        years: formatYearRange(work.period, true),
+        words: present([
+          work.title,
+          work.client,
+          work.industry,
+          ...stackNames(work),
+        ]),
+      };
+    }),
     ...projects.map((project) => {
       const active = project.status === "active";
       return {
         group: "projects" as const,
+        id: project.id,
         file: projectFile(project.id),
         path: toPath(projectFile(project.id)),
         icon: projectIcon(project.id),
@@ -82,12 +95,22 @@ export function toExtensions(
         length: active
           ? formatLength(project.period, now)
           : STATUS_LABELS[project.status],
+        clock: false,
         years: formatYearRange(project.period, active),
         words: [project.name, ...project.stack],
       };
     }),
   ];
 }
+
+/** 一覧の住所で、PC の本文に出す1件。並びの先頭にする。1件もないか、一覧の住所でなければ `undefined` */
+export const firstOf = (
+  extensions: readonly Extension[],
+  file: string,
+): Extension | undefined =>
+  toEntry(file)
+    ? undefined
+    : extensions.find(({ group }) => group === entryFolderOf(file));
 
 /** 打った言葉に当てはまるものだけを残す */
 export const filterExtensions = (

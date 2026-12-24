@@ -124,4 +124,40 @@
       }
     }
   }
+  .extension-body {
+    /*
+     * 横に並べるものの flex の元の幅にすると、この箱が40rem（640px）以上なら0になって横に並び、
+     * 狭ければ大きい数になって縦に積まれる。100% は、使う側の箱の幅になる。
+     * コンテナクエリ（container-type）は使わない。Chrome で、開いた直後の文字が黒いまま描かれることがあったため
+     */
+    --stack-side: calc((40rem - 100%) * 999);
+    @apply px-5 pt-5 pb-12 md:flex md:flex-wrap md:gap-x-8;
+  }
+  .extension-main {
+    @apply min-w-0 text-sm leading-[1.75];
+    flex: 999 1 var(--stack-side);
+    & h2 {
+      @apply mt-6 mb-2 border-b border-line pb-1.5 text-[1.0625rem] font-semibold text-bright md:text-lg;
+    }
+    & p {
+      /* microCMS の文の改行を、そのまま出す */
+      @apply whitespace-pre-line;
+    }
+    & blockquote {
+      @apply mt-6 border-l-4 border-line-strong pl-4 text-muted;
+    }
+  }
+  .extension-side {
+    @apply min-w-0 max-md:mt-8 max-md:border-t max-md:border-line-strong;
+    flex: 1 1 max(260px, var(--stack-side));
+    & > section {
+      @apply border-line-strong py-4 not-last:border-b md:first:pt-0;
+    }
+    & h2 {
+      @apply mb-2.5 text-[0.9375rem] leading-tight text-bright;
+    }
+    & .chips > li {
+      @apply rounded-sm border-handle bg-transparent px-1.5 font-sans leading-5;
+    }
+  }
 }
