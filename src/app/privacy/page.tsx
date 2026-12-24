@@ -5,7 +5,7 @@ import { fileMetadata } from "../page-metadata";
 
 export const metadata = fileMetadata(
   FILES.privacy,
-  "silmo.jpでお預かりする情報と、その使いみちです。",
+  "silmo.jpで取得する情報と、その利用方法です。",
 );
 
 export default function PrivacyPage() {
