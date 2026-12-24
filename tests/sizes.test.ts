@@ -41,7 +41,7 @@ test("ターミナルの最初の高さは、読み上げに最初に伝える�
   );
 });
 
-test("ターミナルの高さは、PC でもスマホでも、打つ行と候補の1段が見える高さより低くしない", () => {
+test("ターミナルの高さは、PC でもスマホでも、打つ行と候補の1件が見える高さより低くしない", () => {
   const heights = rule(terminal, "terminal-panel").match(/ height: .*;/g);
   expect(heights).toHaveLength(2);
   for (const height of heights ?? []) {
@@ -53,14 +53,14 @@ test("ターミナルの高さは、PC でもスマホでも、打つ行と候�
 
 const globals = read("app/globals.css");
 
-test("選んだ文字の大きさを、本文、ソース、ターミナル、候補に効かせる", () => {
+test("選んだ文字の大きさを、本文、ソース、ターミナル、演出を止めるボタンに効かせる", () => {
   expect(globals).toContain(`${TEXT_ZOOM}: 1;`);
   expect(globals).toContain(`--text-grow: max(1, var(${TEXT_ZOOM}));`);
   expect(rule(frame, "editor-pane")).toContain(`zoom: var(${TEXT_ZOOM});`);
   expect(rule(terminal, "terminal-scroll")).toContain(
     `zoom: var(${TEXT_ZOOM});`,
   );
-  expect(rule(terminal, "terminal-chips")).toContain("zoom: var(--text-grow);");
+  expect(rule(terminal, "terminal-stop")).toContain("zoom: var(--text-grow);");
 });
 
 test("中身を拡大できないブラウザでは、まわりの大きさも変えない", () => {
@@ -69,7 +69,7 @@ test("中身を拡大できないブラウザでは、まわりの大きさも�
   );
 });
 
-test("文字を大きくしたら、打つ行と候補の1段に残す高さも、どの画面でも同じだけ増やす", () => {
+test("文字を大きくしたら、打つ行と候補と、演出を止めるボタンに残す高さも、どの画面でも同じだけ増やす", () => {
   /** PC、スマホ、低い画面の PC とスマホ */
   const heights = (name: string) =>
     [
@@ -78,13 +78,14 @@ test("文字を大きくしたら、打つ行と候補の1段に残す高さも�
       ),
     ]
       .map(([, , body = ""]) => body)
-      .flatMap((body) => body.match(/min-height: .*;/g) ?? []);
-  expect(heights("terminal-scroll")).toHaveLength(4);
+      .flatMap((body) => body.match(/min-height: [^;]*;/g) ?? []);
+  // 画面ごとの違いは、--least-rows と --box-space で持つ
+  expect(heights("terminal-scroll")).toHaveLength(1);
   for (const height of heights("terminal-scroll")) {
     expect(height).toContain(`* var(${TEXT_ZOOM})`);
   }
-  expect(heights("terminal-chips")).toHaveLength(4);
-  for (const height of heights("terminal-chips")) {
+  expect(heights("terminal-stop")).toHaveLength(4);
+  for (const height of heights("terminal-stop")) {
     expect(height).toContain("* var(--text-grow)");
   }
 });
@@ -117,23 +118,65 @@ test("タブは、4文字の幅で見せる", () => {
   expect(read("components/ui/code/code.css")).toContain("tab-size: 4;");
 });
 
-test("ターミナルのいちばん低い高さは、見出し、1行分の出力、候補の1段と、上の線を足したものと同じにする", () => {
+test("ターミナルのいちばん低い高さは、見出し、打つ行、候補の見出しと1件、余白と、上の線を足したものと同じにする", () => {
   const size = (name: string, pattern: RegExp) =>
     (pattern.exec(rule(terminal, name)) ?? []).slice(1).map(Number);
   const [head = NaN] = size("terminal-head", /md:h-\[(\d+)px\]/);
   const [font = NaN] = size("terminal-scroll", /md:text-\[(\d+)px\]/);
-  const [lines = NaN, padding = NaN] = size(
-    "terminal-scroll",
-    /min-height: calc\(([\d.]+)em \* var\(--text-zoom\) \+ ([\d.]+)rem \* var\(--text-grow\)\);/,
+  const [line = NaN] = size("terminal", /--leading: ([\d.]+);/);
+  const [under = NaN] = size("terminal", /--completion-space: ([\d.]+)rem;/);
+  const [top = NaN] = size("terminal", /--box-top: ([\d.]+)rem;/);
+  const [bottom = NaN] = size("terminal", /--box-bottom: ([\d.]+)rem;/);
+  // PC では、打つ行、候補の見出し、候補の1件が、どれも1行の高さになる
+  expect(rule(terminal, "terminal")).toMatch(
+    /@variant md \{\s+--prompt-least: var\(--line\);\s+--completion-row: var\(--line\);/,
   );
-  const [button = NaN, space = NaN] = size(
-    "terminal-chips",
-    /min-height: calc\((\d+)px \* var\(--text-grow\) \+ ([\d.]+)rem\);/,
-  );
+  // 下で足すものと、CSS の計算の形を合わせる。--prompt-row は、`claude` の入力欄でなければ --prompt-least
+  for (const [name, sum] of [
+    ["terminal", "--line: calc(var(--leading) * 1em);"],
+    ["terminal", "--prompt-row: var(--prompt-least);"],
+    [
+      "terminal",
+      "--least-rows: calc( var(--prompt-row) + var(--line) + var(--completion-row) + var(--completion-space) );",
+    ],
+    ["terminal", "--box-space: calc(var(--box-top) + var(--box-bottom));"],
+    [
+      "terminal-scroll",
+      "min-height: calc( var(--least-rows) * var(--text-zoom) + var(--box-space) * var(--text-grow) );",
+    ],
+  ] as const) {
+    expect(rule(terminal, name).replace(/\s+/g, " ")).toContain(sum);
+  }
   const topLine = /border-t /.test(rule(terminal, "terminal-panel")) ? 1 : 0;
   const least =
-    topLine + head + lines * font + (padding + space) * ROOT_FONT + button;
+    topLine + head + 3 * line * font + (under + top + bottom) * ROOT_FONT;
   expect(INITIAL_TERMINAL_HEIGHT.min).toBe(Math.round(least));
+});
+
+test("スマホの候補の行は28px にする。打つ行と候補の寸法は、低い高さの計算と同じ変数で決める", () => {
+  // SCR-terminal の「候補」
+  expect(rule(terminal, "terminal")).toContain(
+    `--completion-row: ${28 / ROOT_FONT}rem;`,
+  );
+  for (const [name, declaration] of [
+    ["terminal-prompt", "min-height: var(--prompt-least);"],
+    ["terminal-prompt", "padding-block: var(--claude-space);"],
+    ["terminal-prompt", "border-block-width: var(--claude-line);"],
+    ["terminal-scroll", "padding-block: var(--box-top) var(--box-bottom);"],
+    ["terminal-scroll", "line-height: var(--leading);"],
+    ["completion", "padding-bottom: var(--completion-space);"],
+    ["completion-row", "min-height: var(--completion-row);"],
+  ] as const) {
+    expect(rule(terminal, name)).toContain(declaration);
+  }
+});
+
+test("低い画面でも、出力の箱と claude の入力欄の余白は、高さの計算と同じ変数で決める", () => {
+  const short = terminal.split("\n  @variant short {")[1] ?? "";
+  expect(short).toMatch(
+    /\.terminal \{\s+--box-top: 0rem;\s+--box-bottom: 0rem;\s+--claude-space: 0rem;\s+\}/,
+  );
+  expect(short).not.toContain("py-0");
 });
 
 test("左の列の幅の上限は、動かせる範囲の計算と同じにする", () => {

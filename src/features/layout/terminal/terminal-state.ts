@@ -30,8 +30,6 @@ export type TerminalState = {
   typing: string;
   /** `claude` が考えている間の言葉 */
   thinking: string;
-  /** コマンドで開こうとしているファイル。打った行がもうあるので、`code` の行を足さない */
-  opening: string | null;
   /** `cat` で読んでいるファイル。続けて打つと、いくつか並ぶ */
   reading: string[];
 };
@@ -47,7 +45,6 @@ export const INITIAL_STATE: TerminalState = {
   held: [],
   typing: "",
   thinking: "",
-  opening: null,
   reading: [],
 };
 
@@ -58,13 +55,12 @@ export type TerminalAction =
   | { type: "booted"; lines: readonly OutputLine[] }
   /** スクリプトを終わらせる。`stopped` なら途中で止め、違えば、まだ出していない行を全部出す */
   | { type: "played"; stopped?: true }
-  /** コマンドを動かした。`target` は、そのとき開いているか、開こうとしているファイル */
-  | { type: "ran"; command: string; result: Result; target: string }
+  | { type: "ran"; command: string; result: Result }
   | { type: "reading"; file: string }
   /** 読み終わった。読めなかったときも、`lines` に伝える行を入れて送る */
   | { type: "read"; file: string; lines: readonly TerminalLine[] }
-  /** ファイルが開いた。戻る・進むで移ったときも入る */
-  | { type: "opened"; file: string }
+  /** 打って見せている途中のコマンドを取りやめた */
+  | { type: "dropped" }
   | { type: "printed"; lines: readonly PrintedLine[] };
 
 function append(
@@ -153,7 +149,7 @@ export function terminalReducer(
         [...action.lines, ...state.held],
       );
     case "ran": {
-      const { command, result, target } = action;
+      const { command, result } = action;
       const { shell, history } = state;
       // `claude` に送った文は、シェルのコマンドではない
       const recorded = shell.place !== "claude" && command !== "";
@@ -168,8 +164,6 @@ export function terminalReducer(
           recorded && command !== history.at(-1)
             ? [...history, command]
             : history,
-        // もう開いているファイルは「開いた」が来ないので、覚えておくと、次に開いた行が消える
-        opening: result.open && result.open !== target ? result.open : null,
       };
       if (result.clear) return { ...next, lines: [] };
       return append(next, [
@@ -190,15 +184,9 @@ export function terminalReducer(
         },
         action.lines,
       );
-    case "opened": {
-      // 打って見せている途中のコマンドは、ここで取りやめになる
-      const typing = state.booting || state.playing ? state.typing : "";
-      const next = { ...state, opening: null, typing };
-      if (state.opening === action.file || state.shell.place === "claude") {
-        return next;
-      }
-      return print(next, [{ kind: "command", text: `code ${action.file}` }]);
-    }
+    case "dropped":
+      // 起動演出とスクリプトが打っている文字は、続きなので残す
+      return state.booting || state.playing ? state : { ...state, typing: "" };
     case "printed":
       return print(state, action.lines);
   }

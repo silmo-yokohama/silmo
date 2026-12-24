@@ -24,12 +24,15 @@ const booted: TerminalAction = {
     { kind: "logo" },
   ],
 };
-const opened = (file: string): TerminalAction => ({ type: "opened", file });
-const ran = (command: string, open?: string): TerminalAction => ({
+const dropped: TerminalAction = { type: "dropped" };
+const mail: TerminalAction = {
+  type: "printed",
+  lines: [{ kind: "command", text: "mail" }],
+};
+const ran = (command: string): TerminalAction => ({
   type: "ran",
   command,
-  result: { lines: [], ...(open && { open }) },
-  target: "README.md",
+  result: { lines: [] },
 });
 
 describe("起動演出", () => {
@@ -41,82 +44,39 @@ describe("起動演出", () => {
     expect(play(...flowing.slice(0, 10), booted)).toEqual(skipped);
   });
 
-  test("流れている間に開いたファイルの行と、ほかの機能が足した行は、済んだあとに出す", () => {
-    const during = play(opened("skills.yml"), {
-      type: "printed",
-      lines: [text("足した行")],
-    });
+  test("流れている間にほかの機能が足した行は、済んだあとに出す", () => {
+    const during = play(mail, { type: "printed", lines: [text("足した行")] });
     expect(during.lines).toEqual([]);
     const after = terminalReducer(during, booted);
     expect(after.lines.slice(-2).map(({ line }) => line)).toEqual([
-      { kind: "input", place: "container", text: "code skills.yml" },
+      { kind: "input", place: "container", text: "mail" },
       text("足した行"),
     ]);
     expect(after.held).toEqual([]);
   });
+
+  test("演出が打っている文字は、取りやめても残す", () => {
+    const typing: TerminalAction = {
+      type: "step",
+      step: { after: 0, typing: "docker" },
+    };
+    expect(play(typing, dropped).typing).toBe("docker");
+  });
 });
 
 test("ほかの機能が足すコマンドの行は、今いるシェルで打ったように見せる", () => {
-  const command: TerminalAction = {
-    type: "printed",
-    lines: [{ kind: "command", text: "mail" }],
-  };
   const left: TerminalAction = {
     type: "ran",
     command: "exit",
     result: { lines: [], shell: { place: "host" } },
-    target: "README.md",
   };
   const last = ({ lines }: TerminalState) => lines.at(-1)?.line;
-  expect(last(play(booted, command))).toEqual({
+  expect(last(play(booted, mail))).toEqual({
     kind: "input",
     place: "container",
     text: "mail",
   });
-  expect(last(play(booted, left, command))).toMatchObject({ place: "host" });
-});
-
-describe("ツリーとの連動", () => {
-  test("コマンドのほかで開くと、code を打った行が出る", () => {
-    expect(inputs(play(booted, opened("skills.yml"))).at(-1)).toBe(
-      "code skills.yml",
-    );
-  });
-
-  test("コマンドで開いたときは、打った行だけが残る", () => {
-    const state = play(
-      booted,
-      ran("skills", "skills.yml"),
-      opened("skills.yml"),
-    );
-    expect(inputs(state).at(-1)).toBe("skills");
-  });
-
-  test("もう開いているファイルをコマンドで開いても、次にほかで開いた行は出る", () => {
-    const state = play(
-      booted,
-      ran("whoami", "README.md"),
-      opened("skills.yml"),
-      opened("README.md"),
-    );
-    expect(inputs(state).slice(-3)).toEqual([
-      "whoami",
-      "code skills.yml",
-      "code README.md",
-    ]);
-  });
-
-  test("コンテナの外にいるときは、外のプロンプトに出す", () => {
-    const exit: TerminalAction = {
-      type: "ran",
-      command: "exit",
-      result: { lines: [], shell: { place: "host" } },
-      target: "README.md",
-    };
-    expect(play(booted, exit, opened("skills.yml")).lines.at(-1)?.line).toEqual(
-      { kind: "input", place: "host", text: "code skills.yml" },
-    );
-  });
+  expect(last(play(booted, left, mail))).toMatchObject({ place: "host" });
 });
 
 describe("cat で読んでいるファイル", () => {
@@ -142,14 +102,12 @@ describe("cat で読んでいるファイル", () => {
 });
 
 describe("打ったコマンド", () => {
-  test("打って見せている途中でほかのファイルが開いたら、途中の文字は消える", () => {
+  test("打って見せている途中で取りやめたら、途中の文字は消え、行は残らない", () => {
     const typing: TerminalAction = {
       type: "step",
       step: { after: 0, typing: "ski" },
     };
-    expect(play(booted, typing, opened("TERMS.md")).typing).toBe("");
-    // 起動演出の間は、演出の続きなので残す
-    expect(play(typing, opened("TERMS.md")).typing).toBe("ski");
+    expect(play(booted, typing, dropped)).toEqual(play(booted));
   });
 
   test("clear は行を全部消すが、履歴は残す", () => {
@@ -157,7 +115,6 @@ describe("打ったコマンド", () => {
       type: "ran",
       command: "clear",
       result: { lines: [], clear: true },
-      target: "README.md",
     });
     expect(state.lines).toEqual([]);
     expect(state.history).toEqual(["clear"]);
@@ -188,7 +145,6 @@ describe("スクリプトと claude の返事", () => {
     type: "ran",
     command: "python a.py",
     result: { lines: [], play: { name: "a.py", steps: flow } },
-    target: "README.md",
   };
   const step = (index: number): TerminalAction => ({
     type: "step",
@@ -198,7 +154,6 @@ describe("スクリプトと claude の返事", () => {
     type: "ran",
     command: "claude",
     result: { lines: [], shell: { place: "claude" } },
-    target: "README.md",
   };
   const chat: TerminalAction = {
     type: "ran",
@@ -213,7 +168,6 @@ describe("スクリプトと claude の返事", () => {
         ],
       },
     },
-    target: "README.md",
   };
   const words = ({ lines }: TerminalState) =>
     lines.map(({ line }) => ("text" in line ? line.text : ""));
@@ -237,27 +191,26 @@ describe("スクリプトと claude の返事", () => {
     expect(terminalReducer(state, stop)).toEqual(state);
   });
 
-  test("流れている間に開いたファイルの行は、終わってから出す", () => {
-    const during = play(booted, script, step(0), opened("skills.yml"));
-    expect(inputs(during).at(-1)).toBe("python a.py");
-    const after = terminalReducer(during, { type: "played" });
-    expect(inputs(after).at(-1)).toBe("code skills.yml");
+  test("猫が打っている文字は、取りやめても残す", () => {
+    const state = play(booted, script, step(0), step(1), dropped);
+    expect(state.typing).toBe("jjj");
   });
 
-  test("claude の間は、開いたファイルの行を出さず、送った文を履歴に残さない", () => {
-    const state = play(booted, claude, chat, opened("skills.yml"), {
-      type: "played",
-    });
+  test("流れている間に足された行は、終わってから出す", () => {
+    const during = play(booted, script, step(0), mail);
+    expect(inputs(during).at(-1)).toBe("python a.py");
+    const after = terminalReducer(during, { type: "played" });
+    expect(inputs(after).at(-1)).toBe("mail");
+  });
+
+  test("claude に送った文は、履歴に残さない", () => {
+    const state = play(booted, claude, chat, { type: "played" });
     expect(inputs(state).slice(-2)).toEqual(["claude", "文"]);
     expect(words(state).at(-1)).toBe("エラー");
     expect(state.history).toEqual(["claude"]);
   });
 
   test("claude が考えている間に足された行は、エラーのあとに、シェルで打ったように出す", () => {
-    const mail: TerminalAction = {
-      type: "printed",
-      lines: [{ kind: "command", text: "mail" }],
-    };
     const during = play(booted, claude, chat, mail);
     expect(inputs(during).at(-1)).toBe("文");
     const { lines } = terminalReducer(during, { type: "played" });
@@ -294,10 +247,5 @@ describe("スクリプトと claude の返事", () => {
     });
     expect(words(stopped).slice(-2)).toEqual(["文", "^C"]);
     expect(stopped).toMatchObject({ thinking: "", played: null });
-  });
-
-  test("猫が打っている途中にファイルを開いても、打っている文字は消えない", () => {
-    const state = play(booted, script, step(0), step(1), opened("skills.yml"));
-    expect(state.typing).toBe("jjj");
   });
 });

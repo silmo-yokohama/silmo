@@ -1,93 +1,5 @@
 // 仕様: SCR-terminal, SCR-play
-import { CLAUDE_BUTTONS } from "./claude";
-import { branchNames, checkoutCommand } from "./git";
-import {
-  COMMANDS,
-  DOWN_COMMAND,
-  ENTER_COMMAND,
-  HOST_COMMANDS,
-  PS_COMMAND,
-  type Shell,
-  type TerminalData,
-  UP_COMMAND,
-} from "./lines";
-
-/** 一度に並べる候補の数 */
-const MAX_CANDIDATES = 6;
-
-/** 押すたびに、ジョークのコマンドのどれかを打つ候補 */
-export const JOKE_BUTTON = "???";
-
-/** 何も打っていないときの候補 */
-const idle = ({ place, up }: Shell): string[] => {
-  if (place === "claude") return [...CLAUDE_BUTTONS];
-  if (place === "container") {
-    return [
-      "help",
-      "whoami",
-      "works",
-      "projects",
-      "skills",
-      "contact",
-      JOKE_BUTTON,
-    ];
-  }
-  return up
-    ? [ENTER_COMMAND, PS_COMMAND, DOWN_COMMAND]
-    : [UP_COMMAND, PS_COMMAND];
-};
-
-/** 補完と候補に使う、打てるコマンドの全部。`help` に出ない隠しコマンドは、見つけた人だけのものなので入れない */
-function typeable(data: TerminalData, place: Shell["place"]): string[] {
-  const { files, works, projects } = data;
-  if (place === "claude") return [...CLAUDE_BUTTONS];
-  if (place === "host") {
-    return [...HOST_COMMANDS, "history", "clear"];
-  }
-  return [
-    ...COMMANDS.map(({ name }) => name),
-    ...works.map(({ id }) => `works ${id}`),
-    ...projects.map(({ id }) => `projects ${id}`),
-    ...files.map(({ file }) => `code ${file}`),
-    ...files.map(({ file }) => `cat ${file}`),
-    ...branchNames(data).map(checkoutCommand),
-  ];
-}
-
-function matches(draft: string, data: TerminalData, { place }: Shell) {
-  const typed = draft.trimStart().toLowerCase();
-  return typeable(data, place).filter((command) =>
-    command.toLowerCase().startsWith(typed),
-  );
-}
-
-/** プロンプトの下に並べる候補。何も打っていなければ、よく使うコマンドを出す */
-export function candidates(
-  draft: string,
-  data: TerminalData,
-  shell: Shell,
-): string[] {
-  if (!draft.trim()) return idle(shell);
-  return matches(draft, data, shell)
-    .filter((command) => command !== draft.trim())
-    .slice(0, MAX_CANDIDATES);
-}
-
-/** Tab の補完。候補が1つならそれに、いくつかあれば同じ所まで進める */
-export function complete(
-  draft: string,
-  data: TerminalData,
-  shell: Shell,
-): string {
-  const found = matches(draft, data, shell);
-  if (found.length === 0) return draft;
-  const shared = found.reduce((a, b) => {
-    let length = 0;
-    while (length < a.length && a[length] === b[length]) length += 1;
-    return a.slice(0, length);
-  });
-  return shared.length > draft.trimStart().length ? shared : draft;
-}
+import type { Shell } from "./lines";
 
 /** 打つ欄の変わり方から、Enter を押したかを見分ける。キーで見ると、変換を確定する Enter や、Android の変換中の Enter を取り違える */
 export const isEnter = (event: object): boolean =>
@@ -101,6 +13,9 @@ export function oneLine(
   const join = (part: string) => part.replace(/[\r\n]/g, "");
   return { text: join(text), caret: join(text.slice(0, caret)).length };
 }
+
+/** 打った行を語に分ける。空白はいくつ続いてもよい。動かすときと、候補を出すときの両方で使う */
+export const wordsOf = (line: string): string[] => line.trim().split(/\s+/);
 
 /** Ctrl+C を押したときの、画面の様子 */
 type Interrupted = {

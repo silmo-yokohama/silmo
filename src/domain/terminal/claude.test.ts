@@ -1,7 +1,7 @@
 // 仕様: SCR-play
 import { describe, expect, test } from "vitest";
 
-import { CLAUDE_BUTTONS, sessionLimit } from "./claude";
+import { CLAUDE_EXAMPLES, sessionLimit } from "./claude";
 import { HOST, run as runShell, words } from "./fixture";
 
 const run = (
@@ -134,8 +134,8 @@ describe("入力欄", () => {
   );
 
   test("候補を押すだけでも、弾かれてから抜けられる", () => {
-    const [example, ...others] = CLAUDE_BUTTONS;
-    expect(CLAUDE_BUTTONS).toHaveLength(3);
+    const [example, ...others] = CLAUDE_EXAMPLES;
+    expect(CLAUDE_EXAMPLES).toHaveLength(3);
     expect(run(example!).play?.steps.at(-1)).toMatchObject({ line: refused });
     expect(others).toContain("/exit");
   });

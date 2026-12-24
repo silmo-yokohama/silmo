@@ -15,13 +15,16 @@ import {
 } from "./lines";
 
 /** 打てるブランチの名前。先頭は、ビルドしたときの実際のブランチ（公開中は main） */
-export const branchNames = ({ build }: TerminalData) => [
+export const branchNames = ({ build }: Pick<TerminalData, "build">) => [
   build.branch,
   ...BUGFIX_BRANCHES.map(({ name }) => name),
 ];
 
+/** ブランチを切り替えるコマンド。後ろにブランチの名前を打つ */
+export const CHECKOUT = "git checkout";
+
 /** ブランチを切り替えるときに打つコマンド */
-export const checkoutCommand = (branch: string) => `git checkout ${branch}`;
+export const checkoutCommand = (branch: string) => `${CHECKOUT} ${branch}`;
 
 /** コミットログに見立てた業務経歴 */
 export const careerLog = ({ works }: Pick<TerminalData, "works">) =>

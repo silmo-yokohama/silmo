@@ -28,10 +28,7 @@ export const welcome = (
   { kind: "logo" },
   text(`${profile.title}。開発経験は${formatYears(careerMonths)}。`),
   text(motd, "ok"),
-  text(
-    "Welcome. help でコマンド一覧。下の候補やファイルを押しても動きます。",
-    "muted",
-  ),
+  text("Welcome. help でコマンド一覧。", "muted"),
 ];
 
 const input = (command: string): OutputLine => ({

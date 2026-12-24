@@ -10,7 +10,7 @@ import {
 import { isTouch } from "./is-touch";
 
 /**
- * フォーカスのある部品が消えたら、`target` へ移す（「起動をスキップ」や、押すと消える候補）。
+ * フォーカスのある部品が消えたら、`target` へ移す（「起動をスキップ」や「^C 止める」）。
  * そのままだと、キーボードで使う人が、画面の最初から選び直しになる
  */
 export function useFocusFallback(target: RefObject<HTMLElement | null>) {

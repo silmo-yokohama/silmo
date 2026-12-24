@@ -49,11 +49,23 @@ export function useFollowBottom() {
       : seen.current.scrollTop;
   }, []);
 
+  /** 付いていっている間だけ、すぐに一番下へ合わせ直す。行が流れるたびに呼ぶと、遡り始めた人を引き戻す */
+  const settleNow = useCallback(() => {
+    if (following.current) settle();
+  }, [settle]);
+
   /** 遡っていても、一番下へ戻って付いていく */
   const follow = useCallback(() => {
     following.current = true;
     settle();
   }, [settle]);
+
+  /** 中の部品が見えていれば、一番下に付いていく。見えない所まで遡っていたら、読んでいる所を動かさない */
+  const followIfSeen = (part: Element) => {
+    if (!box.current) return;
+    const { bottom } = box.current.getBoundingClientRect();
+    if (part.getBoundingClientRect().top < bottom) follow();
+  };
 
   const onScroll = () => {
     if (!box.current) return;
@@ -68,11 +80,21 @@ export function useFollowBottom() {
   // 行、スピナー、パネルの高さの、どれが変わっても合わせ直す
   useEffect(() => {
     if (!box.current || !content.current) return;
-    const observer = new ResizeObserver(settle);
-    observer.observe(box.current);
+    const { current: scroller } = box;
+    const observer = new ResizeObserver(() => {
+      // 候補の一覧を、打つ行が隠れない高さで止めるのに使う（terminal.css）
+      const prompt = scroller.querySelector<HTMLElement>(".terminal-prompt");
+      scroller.style.setProperty("--box-height", `${scroller.clientHeight}px`);
+      scroller.style.setProperty(
+        "--prompt-height",
+        `${prompt?.offsetHeight ?? 0}px`,
+      );
+      settle();
+    });
+    observer.observe(scroller);
     observer.observe(content.current);
     return () => observer.disconnect();
   }, [settle]);
 
-  return { box, content, follow, onScroll };
+  return { box, content, follow, followIfSeen, settleNow, onScroll };
 }
