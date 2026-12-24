@@ -1,7 +1,12 @@
 // 仕様: SCR-terminal, SCR-play, SCR-settings
 import { describe, expect, test } from "vitest";
 
-import { completionOf, nextIndex } from "./completion";
+import {
+  choiceOf,
+  completionOf,
+  isChosenByEnter,
+  nextIndex,
+} from "./completion";
 import { DATA } from "./fixture";
 import { COMMANDS } from "./lines";
 
@@ -89,6 +94,7 @@ describe("コマンドの後ろを打っている間", () => {
     ["code read", "ファイル", "README.md", "自己紹介", "code README.md"],
     ["cat READ", "ファイル", "README.md", "自己紹介", "cat README.md"],
     ["git checkout f", "ブランチ", "feat/a", "", "git checkout feat/a"],
+    ["git  checkout  f", "ブランチ", "feat/a", "", "git checkout feat/a"],
     [
       "git checkout bugfix/u",
       "ブランチ",
@@ -146,6 +152,40 @@ test("候補に添える説明は1文にする。一覧の1行に収めるため
   for (const { note, summary } of COMMANDS) {
     expect(note ?? summary).not.toContain("。");
   }
+});
+
+describe("候補を選んだとき", () => {
+  const item = (draft: string, name: string) =>
+    complete(draft, inside)!.items.find((found) => found.name === name)!;
+
+  test("そのまま動くものは動かす。Enter では、打つ行に入れた文字を動かす", () => {
+    const whoami = item("", "whoami");
+    expect(choiceOf(whoami, "vim")).toEqual({ type: "run", line: "whoami" });
+    expect(isChosenByEnter(whoami)).toBe(false);
+    const work = item("works ", "ec-renewal");
+    expect(choiceOf(work, "vim").line).toBe("works ec-renewal");
+    expect(isChosenByEnter(work)).toBe(false);
+  });
+
+  test.each(["code", "cat", "git checkout"])(
+    "続きが要る %s は、押しても Enter でも、動かさずに打つ行へ入れる",
+    (name) => {
+      const found = item(name.slice(0, -1), name);
+      expect(choiceOf(found, "vim")).toEqual({
+        type: "insert",
+        line: `${name} `,
+      });
+      expect(isChosenByEnter(found)).toBe(true);
+      // 入れたあとは、続きの候補が出る
+      expect(names(`${name} `)).toBeDefined();
+    },
+  );
+
+  test("??? は、押しても Enter でも、渡したジョークのコマンドを動かす", () => {
+    const joke = item("", "???");
+    expect(choiceOf(joke, "vim")).toEqual({ type: "run", line: "vim" });
+    expect(isChosenByEnter(joke)).toBe(true);
+  });
 });
 
 test("Tab と矢印は先頭から選び始め、端まで行ったら反対の端へ回る", () => {

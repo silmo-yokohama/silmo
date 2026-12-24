@@ -185,7 +185,8 @@ export function terminalReducer(
         action.lines,
       );
     case "dropped":
-      return { ...state, typing: "" };
+      // 起動演出とスクリプトが打っている文字は、続きなので残す
+      return state.booting || state.playing ? state : { ...state, typing: "" };
     case "printed":
       return print(state, action.lines);
   }

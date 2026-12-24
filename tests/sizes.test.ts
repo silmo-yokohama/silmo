@@ -123,18 +123,38 @@ test("ターミナルのいちばん低い高さは、見出し、打つ行、�
     (pattern.exec(rule(terminal, name)) ?? []).slice(1).map(Number);
   const [head = NaN] = size("terminal-head", /md:h-\[(\d+)px\]/);
   const [font = NaN] = size("terminal-scroll", /md:text-\[(\d+)px\]/);
-  const [prompt = NaN, rows = NaN, line = NaN, under = NaN] = size(
+  const [prompt = NaN, row = NaN] = size(
     "terminal",
-    /@variant md \{\s+--prompt-row: ([\d.]+)em;\s+--least-rows: calc\(var\(--prompt-row\) \+ (\d) \* ([\d.]+)em \+ ([\d.]+)rem\);/,
+    /@variant md \{\s+--prompt-least: ([\d.]+)em;\s+--completion-row: ([\d.]+)em;/,
   );
+  const [title = NaN] = size(
+    "terminal",
+    /--least-rows: calc\(\s+var\(--prompt-row\) \+ ([\d.]+)em \+ var\(--completion-row\) \+\s+var\(--completion-space\)\s+\);/,
+  );
+  const [under = NaN] = size("terminal", /--completion-space: ([\d.]+)rem;/);
   const [space = NaN] = size("terminal", /--box-space: ([\d.]+)rem;/);
   const topLine = /border-t /.test(rule(terminal, "terminal-panel")) ? 1 : 0;
   const least =
     topLine +
     head +
-    (prompt + rows * line) * font +
+    (prompt + title + row) * font +
     (under + space) * ROOT_FONT;
   expect(INITIAL_TERMINAL_HEIGHT.min).toBe(Math.round(least));
+});
+
+test("スマホの候補の行は28px にする。打つ行と候補の寸法は、低い高さの計算と同じ変数で決める", () => {
+  // SCR-terminal の「候補」
+  expect(rule(terminal, "terminal")).toContain(
+    `--completion-row: ${28 / ROOT_FONT}rem;`,
+  );
+  for (const [name, declaration] of [
+    ["terminal-prompt", "min-height: var(--prompt-least);"],
+    ["terminal-prompt", "padding-block: var(--claude-space);"],
+    ["completion", "padding-bottom: var(--completion-space);"],
+    ["completion-row", "min-height: var(--completion-row);"],
+  ] as const) {
+    expect(rule(terminal, name)).toContain(declaration);
+  }
 });
 
 test("左の列の幅の上限は、動かせる範囲の計算と同じにする", () => {

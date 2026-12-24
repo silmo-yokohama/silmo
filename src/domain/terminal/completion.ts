@@ -56,15 +56,54 @@ const unfinished = (name: string, note: string): CompletionItem => ({
   unfinished: true,
 });
 
-/** 後ろに続きを打たないと動かないコマンド */
-const UNFINISHED = ["code", "cat", CHECKOUT];
+type Argument = {
+  title: string;
+  /** 続きを打たないと動かないか */
+  required?: true;
+  /** 並べるもの。名前と説明の組 */
+  choices: (data: TerminalData) => [name: string, note: string][];
+};
+
+const FILE: Argument = {
+  title: "ファイル",
+  required: true,
+  choices: ({ files }) => files.map(({ file, label = "" }) => [file, label]),
+};
+
+/** 後ろに続きを打てるコマンドと、その続き */
+const ARGUMENTS: ReadonlyMap<string, Argument> = new Map([
+  [
+    "works",
+    {
+      title: "業務経歴",
+      choices: ({ works }) => works.map(({ id, title }) => [id, title]),
+    },
+  ],
+  [
+    "projects",
+    {
+      title: "個人開発",
+      choices: ({ projects }) => projects.map(({ id, name }) => [id, name]),
+    },
+  ],
+  ["code", FILE],
+  ["cat", FILE],
+  [
+    CHECKOUT,
+    {
+      title: "ブランチ",
+      required: true,
+      choices: (data) => branchNames(data).map((name) => [name, ""]),
+    },
+  ],
+]);
 
 /** コンテナの中で打てるコマンド。`help` に出ない `git checkout` も、ブランチの名前を選べるように足す */
 const commandItems: readonly CompletionItem[] = [
   ...COMMANDS,
   { name: CHECKOUT, summary: "ブランチを切り替える" },
 ].map(({ name, summary, note = summary }: (typeof COMMANDS)[number]) =>
-  UNFINISHED.includes(name) ? unfinished(name, note) : ready(name, note),
+  ARGUMENTS.get(name)?.required ? unfinished(name, note) : ready(name, note),
 );
 
 const pickCommands = (names: readonly string[]) =>
@@ -92,38 +131,6 @@ const idleItems = ({ place, up }: Shell): readonly CompletionItem[] => {
   ).map((command) => ready(command));
 };
 
-/** 続きを打つコマンドの、続きに並べるもの。`choices` は、名前と説明の組 */
-function argumentsOf(
-  command: string,
-  { works, projects, files, ...data }: TerminalData,
-): { title: string; choices: [name: string, note: string][] } | undefined {
-  switch (command) {
-    case "works":
-      return {
-        title: "業務経歴",
-        choices: works.map(({ id, title }) => [id, title]),
-      };
-    case "projects":
-      return {
-        title: "個人開発",
-        choices: projects.map(({ id, name }) => [id, name]),
-      };
-    case "code":
-    case "cat":
-      return {
-        title: "ファイル",
-        choices: files.map(({ file, label = "" }) => [file, label]),
-      };
-    case CHECKOUT:
-      return {
-        title: "ブランチ",
-        choices: branchNames(data).map((name) => [name, ""]),
-      };
-    default:
-      return undefined;
-  }
-}
-
 /** 今打っている言葉と、そこに並べうるもの */
 function sourceOf(
   typed: string,
@@ -145,11 +152,12 @@ function sourceOf(
   }
   // 最後の空白で、打ち終わったコマンドと、打っている言葉に分ける
   const space = typed.lastIndexOf(" ") + 1;
-  const command = typed.slice(0, space).trimEnd();
+  // 空白をいくつ打っても、動かすときと同じに読む
+  const command = typed.slice(0, space).trim().split(/\s+/).join(" ");
   const word = typed.slice(space);
-  const next = argumentsOf(command, data);
+  const next = ARGUMENTS.get(command);
   if (!next) return { title, items: commandItems, word: typed };
-  const items = next.choices.map(([name, note]) => ({
+  const items = next.choices(data).map(([name, note]) => ({
     name,
     note,
     line: `${command} ${name}`,
@@ -176,6 +184,19 @@ export function completionOf(
     rest: Math.max(0, found.length - MAX_ITEMS),
   };
 }
+
+/** 候補を選んだときにすること。続きが要るものは打つ行に入れ、ほかは動かす。`joke` は、おまかせで打つコマンド */
+export const choiceOf = (
+  { line, unfinished }: CompletionItem,
+  joke: string,
+): { type: "insert" | "run"; line: string } => ({
+  type: unfinished ? "insert" : "run",
+  line: line === JOKE_ITEM ? joke : line,
+});
+
+/** Enter を、打つ行の文字を動かすのではなく、押したのと同じに受ける候補か */
+export const isChosenByEnter = ({ line, unfinished }: CompletionItem) =>
+  unfinished === true || line === JOKE_ITEM;
 
 /** Tab と矢印で動いた先の番号。選び始めは先頭で、端まで行ったら反対の端へ回る */
 export const nextIndex = (

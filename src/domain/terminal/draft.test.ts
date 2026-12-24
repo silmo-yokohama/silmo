@@ -48,6 +48,10 @@ describe("候補を選ぶ", () => {
     expect(moveCaret(first, "contact", 3).caret).toBe(3);
   });
 
+  test("カーソルが動いていなければ、描き直さないように同じものを返す", () => {
+    expect(moveCaret(first, "contact", 7)).toBe(first);
+  });
+
   test("閉じたあとに、打つか履歴を動くと、また出る", () => {
     const closed = closeDraft(second);
     expect(typeDraft("cod").closed).toBeUndefined();

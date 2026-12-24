@@ -29,9 +29,10 @@ import {
 import { EXIT_CLAUDE } from "@/domain/terminal/claude";
 import { runCommand } from "@/domain/terminal/commands";
 import {
+  choiceOf,
   completionOf,
   type CompletionItem,
-  JOKE_ITEM,
+  isChosenByEnter,
   nextIndex,
 } from "@/domain/terminal/completion";
 import { isEnter, oneLine } from "@/domain/terminal/input";
@@ -43,6 +44,7 @@ import {
   type TerminalData,
   text,
 } from "@/domain/terminal/lines";
+import { keyActionOf } from "@/domain/terminal/prompt-keys";
 import { isRunning, wayIn } from "@/domain/terminal/way-in";
 
 import { getSettings, useSettings } from "../settings/settings-store";
@@ -364,18 +366,17 @@ export function Terminal(props: Props) {
   );
 
   /** 候補を選んだとき。打ちかけの文字の続きを選んだことになるので、打ちかけの文字は消す */
-  const choose = ({ line, unfinished }: CompletionItem) => {
-    if (unfinished) return change(line);
+  const choose = (item: CompletionItem) => {
+    const { type, line } = choiceOf(item, pickOne(RANDOM_COMMANDS));
+    if (type === "insert") return change(line);
     change("");
-    press(line === JOKE_ITEM ? pickOne(RANDOM_COMMANDS) : line);
+    press(line);
   };
 
   const submit = () => {
     if (busy) return;
     const item = picked === undefined ? undefined : completion?.items[picked];
-    if (item && (item.unfinished || item.line === JOKE_ITEM)) {
-      return choose(item);
-    }
+    if (item && isChosenByEnter(item)) return choose(item);
     change("");
     run(draft);
   };
@@ -420,26 +421,20 @@ export function Terminal(props: Props) {
 
   const pressKey = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (isComposing(event.nativeEvent)) return;
-    const { key, shiftKey } = event;
-    if (key === "Tab" && pressed) {
-      // 打って見せている間は候補が消える。続けて選ぶつもりの Tab で、ほかの部品へ飛ばさない
-      event.preventDefault();
-    } else if (key === "Tab") {
-      // 候補が出ていないときと、選ぶ前の Shift+Tab では、ほかの部品へ抜けられるようにする
-      if (!completion || (shiftKey && picked === undefined)) return;
-      event.preventDefault();
-      movePick(shiftKey ? -1 : 1);
-    } else if (key === "ArrowUp" || key === "ArrowDown") {
-      event.preventDefault();
-      const step = key === "ArrowUp" ? -1 : 1;
-      if (picked !== undefined) movePick(step);
-      // `claude` に、シェルの履歴は出さない
-      else if (!busy && !inClaude) {
-        moveHistory(step);
-        follow();
-      }
-    } else if (key === "Escape" && !busy) {
-      closeList();
+    const action = keyActionOf(event, {
+      place: shell.place,
+      listed: completion !== null,
+      picking: picked !== undefined,
+      pressing: pressed !== null,
+      busy,
+    });
+    if (!action) return;
+    if (action.type === "close") return closeList();
+    event.preventDefault();
+    if (action.type === "pick") movePick(action.step);
+    if (action.type === "history") {
+      moveHistory(action.step);
+      follow();
     }
   };
 

@@ -23,10 +23,11 @@ export const typeDraft = (text: string, caret = text.length): Draft => ({
 
 /**
  * カーソルを動かす。`text` は、動かしたときに欄に入っていた文字。
- * ブラウザの知らせは、候補や履歴で文字を入れ替えたあとに届くことがある。前の文字での位置なら使わない
+ * ブラウザの知らせは、候補や履歴で文字を入れ替えたあとに届くことがある。前の文字での位置なら使わない。
+ * 動いていなければ同じものを返し、描き直しを省く
  */
 export const moveCaret = (draft: Draft, text: string, caret: number): Draft =>
-  draft.text === text ? { ...draft, caret } : draft;
+  draft.text === text && draft.caret !== caret ? { ...draft, caret } : draft;
 
 /** 候補を探すもとの文字。選んでいる間は一覧が変わらないように、選ぶ前の文字のままにする */
 export const typedOf = ({ text, picked }: Draft): string =>

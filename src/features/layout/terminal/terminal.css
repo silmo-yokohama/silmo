@@ -23,23 +23,30 @@
   .terminal {
     /* 低い画面で、打つ行と候補が入らないときは、縦に送る。中の出力を端まで送ったら、続けてこの箱が動く。ページまでは動かさない */
     @apply flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain;
-    /* 打つ行の高さ */
-    --prompt-row: 2rem;
-    /* 一番低くしても見せる行の高さ。打つ行、候補の見出し、候補の1件と、一覧の下の余白 */
-    --least-rows: calc(var(--prompt-row) + 1.6em + 1.75rem + 0.25rem);
+    /* 部品の高さと余白。下の --least-rows と、それぞれの部品で使う。スマホの行は、指で押せる高さにする */
+    --prompt-least: 2rem;
+    --completion-row: 1.75rem;
+    --completion-space: 0.25rem;
+    --claude-space: 0.25rem;
     /* 出力の箱の、上下の余白 */
     --box-space: 0.75rem;
     @variant md {
-      --prompt-row: 1.6em;
-      --least-rows: calc(var(--prompt-row) + 2 * 1.6em + 0.25rem);
+      --prompt-least: 1.6em;
+      --completion-row: 1.6em;
     }
-    /* `claude` の入力欄は、上下の線と余白の分だけ高い */
+    /* 打つ行の高さ。`claude` の入力欄は、上下の線と余白の分だけ高い */
+    --prompt-row: var(--prompt-least);
     &[data-mode="claude"] {
-      --prompt-row: calc(2rem + 0.625rem);
-      @variant md {
-        --prompt-row: calc(1.6em + 0.625rem);
-      }
+      --prompt-row: max(
+        var(--prompt-least),
+        1.6em + 2 * (var(--claude-space) + 1px)
+      );
     }
+    /* 一番低くしても見せる行の高さ。打つ行、候補の見出し、候補の1件と、一覧の下の余白 */
+    --least-rows: calc(
+      var(--prompt-row) + 1.6em + var(--completion-row) +
+        var(--completion-space)
+    );
     /* 演出の間は候補を出さないので、打つ行だけを残し、止めるボタンに場所を使う */
     &[data-mode="flowing"] {
       --least-rows: var(--prompt-row);
@@ -118,10 +125,12 @@
 
   /* 打つ行。文字の透明な入力欄を、描いた文字とぴったり重ねる */
   .terminal-prompt {
-    @apply max-md:min-h-8 max-md:pt-1;
+    @apply max-md:pt-1;
+    min-height: var(--prompt-least);
     /* `claude` の入力欄。本物と同じで、上下に線を引く。下を詰めて、一番低くしても打つ行が見えるようにする */
     &[data-place="claude"] {
-      @apply mt-1.5 border-y border-line-strong py-1;
+      @apply mt-1.5 border-y border-line-strong;
+      padding-block: var(--claude-space);
     }
   }
   .terminal-line {
@@ -170,7 +179,8 @@
 
   /* 打つ行の下の候補。zsh で Tab を押したときの一覧に合わせる */
   .completion {
-    @apply overflow-y-auto pb-1;
+    @apply overflow-y-auto;
+    padding-bottom: var(--completion-space);
     /* 打つ行が隠れない高さで止める。--box-height は出力の箱の、--prompt-height は打つ行の、今の高さ（useFollowBottom） */
     max-height: calc(
       (var(--box-height) - var(--box-space)) / var(--text-zoom) -
@@ -181,7 +191,8 @@
     @apply text-term-warning;
   }
   .completion-row {
-    @apply flex w-full gap-[1ch] overflow-hidden text-left whitespace-pre hover:bg-hover max-md:min-h-7 max-md:items-center;
+    @apply flex w-full gap-[1ch] overflow-hidden text-left whitespace-pre hover:bg-hover max-md:items-center;
+    min-height: var(--completion-row);
     /* 先頭へ戻ったら、見出しまで見せる */
     &:first-child {
       scroll-margin-top: 1.6em;

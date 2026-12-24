@@ -54,6 +54,14 @@ describe("起動演出", () => {
     ]);
     expect(after.held).toEqual([]);
   });
+
+  test("演出が打っている文字は、取りやめても残す", () => {
+    const typing: TerminalAction = {
+      type: "step",
+      step: { after: 0, typing: "docker" },
+    };
+    expect(play(typing, dropped).typing).toBe("docker");
+  });
 });
 
 test("ほかの機能が足すコマンドの行は、今いるシェルで打ったように見せる", () => {
@@ -181,6 +189,11 @@ describe("スクリプトと claude の返事", () => {
     expect(state).toMatchObject({ playing: null, typing: "" });
     // 二度止めても、何も足さない
     expect(terminalReducer(state, stop)).toEqual(state);
+  });
+
+  test("猫が打っている文字は、取りやめても残す", () => {
+    const state = play(booted, script, step(0), step(1), dropped);
+    expect(state.typing).toBe("jjj");
   });
 
   test("流れている間に足された行は、終わってから出す", () => {
