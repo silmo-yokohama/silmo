@@ -1,6 +1,8 @@
 // 仕様: SCR-common
 import { beforeEach, expect, test, vi } from "vitest";
 
+import { WIDE_QUERY } from "@/components/ui/wide-screen";
+
 /** 今の幅が PC の幅か */
 let wide = false;
 
@@ -8,7 +10,7 @@ beforeEach(() => {
   vi.resetModules();
   vi.stubGlobal("window", {
     matchMedia: (query: string) => ({
-      matches: query === "(width >= 48rem)" && wide,
+      matches: query === WIDE_QUERY && wide,
     }),
   });
   return () => vi.unstubAllGlobals();

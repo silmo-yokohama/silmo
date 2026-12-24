@@ -9,8 +9,8 @@ import { useFrames } from "./useFrames";
 const FRAMES = [..."⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"];
 
 /** 短い待ちでは出さず、出したら少しの間は消さない */
-function useSteady(label: string | null): string | null {
-  const [shown, setShown] = useState<string | null>(null);
+function useSteady<T extends string | true>(label: T | null): T | null {
+  const [shown, setShown] = useState<T | null>(null);
   /** 出し始めた時刻。出していなければ `null` */
   const since = useRef<number | null>(null);
   useEffect(() => {
@@ -27,12 +27,17 @@ function useSteady(label: string | null): string | null {
   return shown;
 }
 
-function Frames() {
+function Turning() {
   return (
     <span aria-hidden="true" className="text-term-ok">
       {useFrames(FRAMES, 80)}{" "}
     </span>
   );
+}
+
+/** 回る絵。視差効果を減らす設定のときは出さない */
+function Frames() {
+  return useReducedMotion() ? null : <Turning />;
 }
 
 type Props = {
@@ -46,13 +51,12 @@ type StatusProps = { loading: boolean; offline: boolean };
 
 /** ターミナルを隠して始めたとき、隠している間に出す、待っている印。ステータスバーに置く */
 export function StatusSpinner({ loading, offline }: StatusProps) {
-  const reduced = useReducedMotion();
-  const shown = useSteady(loading ? "" : null);
+  const shown = useSteady(loading ? true : null);
   return (
     <span role="status" className="status-waiting">
       {shown !== null && (
         <>
-          {!reduced && <Frames />}
+          <Frames />
           {offline ? "オフライン" : "読み込み中"}
         </>
       )}
@@ -67,7 +71,7 @@ export function Spinner({ waiting, offline }: Props) {
   if (shown === null) return null;
   return (
     <p className="terminal-text" data-tone="muted">
-      {!reduced && <Frames />}
+      <Frames />
       {offline
         ? "通信が切れています。つながったら続けます"
         : reduced
