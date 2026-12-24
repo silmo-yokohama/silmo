@@ -13,16 +13,18 @@ function sectionOf(source: string, title: string): string {
   return section;
 }
 
-/** 節を1文ずつに分ける */
-function sentencesOf(source: string, title: string): string[] {
-  return sectionOf(source, title)
-    .split(/(?<=。)|\n/)
-    .filter(Boolean);
+/** 1文を1行にする。前後の改行も付けて、文の頭と終わりで区切って探せるようにする */
+const toLines = (sentences: string[]) => `\n${sentences.join("\n")}\n`;
+
+/** 節の文を、出てくる順に1文1行で並べる */
+function linesOf(source: string, title: string): string {
+  return toLines(sectionOf(source, title).match(/[^。\n]+。?/g) ?? []);
 }
 
 /**
  * 仕様書の「書くこと」1つと、それを言い切っている文。
- * 文の一部だけを見ると、条件や主語が変わっても通るので、頭から終わりまでの1文で書く
+ * 文の一部だけを見ると、条件や主語が変わっても通るので、頭から終わりまでの1文で書く。
+ * 「Cookieは使用しません。」のように前の文を受ける文もあるので、続けて並んでいることも見る
  */
 type Item = [item: string, title: string, sentences: string[]];
 
@@ -244,14 +246,10 @@ const TERMS_ITEMS: Item[] = [
 test.each(PRIVACY_ITEMS)(
   "プライバシーポリシーに書くこと: %s",
   (_, title, sentences) => {
-    expect(sentencesOf(PRIVACY_SOURCE, title)).toEqual(
-      expect.arrayContaining(sentences),
-    );
+    expect(linesOf(PRIVACY_SOURCE, title)).toContain(toLines(sentences));
   },
 );
 
 test.each(TERMS_ITEMS)("利用規約に書くこと: %s", (_, title, sentences) => {
-  expect(sentencesOf(TERMS_SOURCE, title)).toEqual(
-    expect.arrayContaining(sentences),
-  );
+  expect(linesOf(TERMS_SOURCE, title)).toContain(toLines(sentences));
 });
