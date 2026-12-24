@@ -1,14 +1,14 @@
 // 仕様: SCR-learning
 import { TextLink } from "@/components/ui/TextLink";
-import { LEARNING_EMPTY, LEARNING_INTRO } from "@/domain/documents";
+import { LEARNING_INTRO } from "@/domain/documents";
 import type { LearningItem } from "@/domain/profile";
 
-/** 学習の記録のプレビュー */
+/** 学習の記録のプレビュー。1件もなければページごと出さないので、空のときの形はない */
 export function LearningList({ items }: { items: readonly LearningItem[] }) {
   return (
     <>
       <h1>learning</h1>
-      <p>{items.length > 0 ? LEARNING_INTRO : LEARNING_EMPTY}</p>
+      <p>{LEARNING_INTRO}</p>
       {items.map(({ date, topic, kind, note, link }, index) => (
         // 同じ日に同じ題を足せるので、並びの番号で分ける。並べ替えはしない
         <section key={index}>

@@ -1,4 +1,4 @@
-// 仕様: SCR-terminal, SCR-play, SCR-settings
+// 仕様: SCR-terminal, SCR-learning, SCR-play, SCR-settings
 import { describe, expect, test } from "vitest";
 
 import {
@@ -7,7 +7,7 @@ import {
   isChosenByEnter,
   nextIndex,
 } from "./completion";
-import { DATA } from "./fixture";
+import { DATA, WITHOUT_LEARNING } from "./fixture";
 import { COMMANDS } from "./lines";
 
 const inside = { place: "container", up: true } as const;
@@ -116,6 +116,17 @@ describe("コマンドの後ろを打っている間", () => {
   test("設定のファイルも、ほかのファイルと同じように出す", () => {
     expect(names("code set")).toEqual(["settings.json"]);
   });
+});
+
+test("学習の記録が1件もなければ、コマンドの候補にもファイルの候補にも出さない", () => {
+  for (const [draft, name] of [
+    ["lea", "learning"],
+    ["code docs/l", "docs/learning.md"],
+    ["cat docs/l", "docs/learning.md"],
+  ] as const) {
+    expect(names(draft)).toEqual([name]);
+    expect(completionOf(draft, WITHOUT_LEARNING, inside)).toBeNull();
+  }
 });
 
 test("最大8件まで並べ、残りは数だけを持つ", () => {

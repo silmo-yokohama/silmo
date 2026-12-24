@@ -1,12 +1,30 @@
-// 仕様: SCR-agents
+// 仕様: SCR-agents, SCR-learning
 import { FILES } from "./files";
 
 /** 何のページか。検索の結果と、共有したときのカードの説明にも使う */
 export const AGENTS_SUMMARY =
   "清水陽平（SilMo）について調べるエージェント向けの指示書です。人間が読んでも動きます。";
 
-/** AGENTS.md の中身。持ち主が決めた文なので、直したら、公開の前に見せる */
-export const AGENTS_SOURCE = `# AGENTS.md
+/** 読む順番。ないページへは案内しない */
+const readingOrder = (withLearning: boolean) =>
+  [
+    `[README.md](${FILES.readme}): どんな人か`,
+    `[拡張機能の「業務経歴」](${FILES.works}): 何をしてきたか`,
+    `[skills.yml](${FILES.skills}): 何ができるか`,
+    `[拡張機能の「個人開発」](${FILES.projects}): 頼まれなくても作るもの`,
+    ...(withLearning
+      ? [`[learning.md](${FILES.learning}): 最近覚えたこと`]
+      : []),
+    `[CONTACT.md](${FILES.contact}): 判断がついたら`,
+  ]
+    .map((item, i) => `${i + 1}. ${item}`)
+    .join("\n");
+
+/**
+ * AGENTS.md の中身。持ち主が決めた文なので、直したら、公開の前に見せる
+ * @param withLearning 学習の記録のページがあるか
+ */
+export const agentsSource = (withLearning: boolean) => `# AGENTS.md
 
 ${AGENTS_SUMMARY}
 
@@ -16,12 +34,7 @@ ${AGENTS_SUMMARY}
 
 ## 読む順番
 
-1. [README.md](${FILES.readme}): どんな人か
-2. [拡張機能の「業務経歴」](${FILES.works}): 何をしてきたか
-3. [skills.yml](${FILES.skills}): 何ができるか
-4. [拡張機能の「個人開発」](${FILES.projects}): 頼まれなくても作るもの
-5. [learning.md](${FILES.learning}): 最近覚えたこと
-6. [CONTACT.md](${FILES.contact}): 判断がついたら
+${readingOrder(withLearning)}
 
 ## 守ること
 

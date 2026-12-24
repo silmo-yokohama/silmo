@@ -1,8 +1,8 @@
-// 仕様: SCR-terminal, SCR-play, SCR-settings
+// 仕様: SCR-terminal, SCR-learning, SCR-play, SCR-settings
 import { describe, expect, test } from "vitest";
 
 import { formatUptime, projectStatus } from "./commands";
-import { commands, HOST, run, words } from "./fixture";
+import { commands, HOST, run, WITHOUT_LEARNING, words } from "./fixture";
 
 const STOPPED = { place: "host", up: false } as const;
 
@@ -41,6 +41,49 @@ describe("ファイルを開くコマンド", () => {
     const result = run(input);
     expect(result.open).toBeUndefined();
     expect(result.lines[0]).toMatchObject({ kind: "text", tone: "error" });
+  });
+});
+
+describe("学習の記録が1件もないとき", () => {
+  const without = (input: string, extra: Parameters<typeof run>[1] = {}) =>
+    run(input, { data: WITHOUT_LEARNING, ...extra });
+
+  test("learning は、ないコマンドと同じ返事をする。何も勧めない", () => {
+    expect(without("learning")).toEqual({
+      lines: [{ kind: "text", text: "sh: learning: not found", tone: "error" }],
+    });
+    expect(without("learnin")).toEqual({
+      lines: [{ kind: "text", text: "sh: learnin: not found", tone: "error" }],
+    });
+    // 1件でもあれば、打ち間違いに勧める
+    expect(commands(run("learnin").lines)).toEqual(["learning"]);
+  });
+
+  test("コンテナの外で打っても、中にあるとは言わない", () => {
+    expect(words(without("learning", { shell: HOST }).lines)).not.toContain(
+      "コンテナの中にあります",
+    );
+    expect(words(run("learning", { shell: HOST }).lines)).toContain(
+      "コンテナの中にあります",
+    );
+  });
+
+  test("help には、learning だけを出さない", () => {
+    const all = commands(run("help").lines);
+    expect(all).toContain("learning");
+    expect(commands(without("help").lines)).toEqual(
+      all.filter((command) => command !== "learning"),
+    );
+  });
+
+  test("ls、code、cat でも、ないファイルとして扱う", () => {
+    expect(commands(without("ls docs").lines).join()).not.toContain("learning");
+    for (const input of ["code docs/learning.md", "cat docs/learning.md"]) {
+      const result = without(input);
+      expect(result.open).toBeUndefined();
+      expect(result.cat).toBeUndefined();
+      expect(words(result.lines)).toContain("No such file or directory");
+    }
   });
 });
 

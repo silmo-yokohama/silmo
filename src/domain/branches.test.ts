@@ -11,7 +11,7 @@ import { listFiles } from "./files";
 
 test("ファイルの名前は、ほかのファイルと重ならない", () => {
   const names = [
-    ...listFiles([], []).map(({ file }) => file),
+    ...listFiles([], [], true).map(({ file }) => file),
     ...BUGFIX_BRANCHES.flatMap((item) => item.files.map(({ file }) => file)),
   ];
   expect(new Set(names).size).toBe(names.length);
@@ -62,7 +62,10 @@ test("エラーと警告を分けて数える。ふだんのファイルには�
     },
   ];
   expect(countProblems(files)).toEqual({ errors: 2, warnings: 1 });
-  expect(countProblems(listFiles([], []))).toEqual({ errors: 0, warnings: 0 });
+  expect(countProblems(listFiles([], [], true))).toEqual({
+    errors: 0,
+    warnings: 0,
+  });
 });
 
 test("ツリーの横の数は、9を超えたら 9+ にする", () => {

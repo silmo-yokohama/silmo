@@ -1,4 +1,4 @@
-// 仕様: SCR-terminal, SCR-play
+// 仕様: SCR-terminal, SCR-learning, SCR-play
 import { listFiles } from "../files";
 import { type CommandContext, runCommand } from "./commands";
 import { toTerminalData } from "./data";
@@ -32,7 +32,7 @@ const projects: TerminalData["projects"] = [
 /** テストに使う、架空のサイトの中身。経験は、2026年12月までで45か月 */
 export const DATA = toTerminalData(
   {
-    files: listFiles(works, projects),
+    files: listFiles(works, projects, true),
     works,
     projects,
     profile: {
@@ -52,6 +52,12 @@ export const DATA = toTerminalData(
   },
   "2026-12",
 );
+
+/** 学習の記録が1件もないときの、サイトの中身 */
+export const WITHOUT_LEARNING: TerminalData = {
+  ...DATA,
+  files: listFiles(works, projects, false),
+};
 
 /** コンテナの中で打つ。乱数はいつも同じなので、返事も変わらない */
 export const run = (input: string, extra: Partial<CommandContext> = {}) =>

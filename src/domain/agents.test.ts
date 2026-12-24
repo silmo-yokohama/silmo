@@ -1,28 +1,49 @@
-// 仕様: SCR-agents
+// 仕様: SCR-agents, SCR-learning
 import { expect, test } from "vitest";
 
-import { AGENTS_SOURCE } from "./agents";
+import { agentsSource } from "./agents";
 import { findByPath, listFiles, toHref } from "./files";
 
-test("読む順番の1つずつが、そのページへのリンクになっている", () => {
-  const files = listFiles([], []);
-  const items = AGENTS_SOURCE.match(/^\d+\. .+$/gm) ?? [];
-  const opened = items.map((item) => {
-    const [, link = ""] = /^\d+\. \[[^\]]+\]\(([^)]+)\): .+$/.exec(item) ?? [];
-    return findByPath(files, toHref(link))?.label;
-  });
-  expect(opened).toEqual([
-    "自己紹介",
-    "業務経歴の一覧",
-    "スキル",
-    "個人開発の一覧",
-    "学習の記録",
-    "お問い合わせ",
-  ]);
-});
+test.each([
+  [
+    "学習の記録があるとき",
+    true,
+    [
+      "1. 自己紹介",
+      "2. 業務経歴の一覧",
+      "3. スキル",
+      "4. 個人開発の一覧",
+      "5. 学習の記録",
+      "6. お問い合わせ",
+    ],
+  ],
+  [
+    "学習の記録が1件もないとき",
+    false,
+    [
+      "1. 自己紹介",
+      "2. 業務経歴の一覧",
+      "3. スキル",
+      "4. 個人開発の一覧",
+      "5. お問い合わせ",
+    ],
+  ],
+])(
+  "読む順番の1つずつが、サイトにあるページへのリンクになっている（%s）",
+  (_, hasLearning, expected) => {
+    const files = listFiles([], [], hasLearning);
+    const items = agentsSource(hasLearning).match(/^\d+\. .+$/gm) ?? [];
+    const opened = items.map((item) => {
+      const [, number, link = ""] =
+        /^(\d+)\. \[[^\]]+\]\(([^)]+)\): .+$/.exec(item) ?? [];
+      return `${number}. ${findByPath(files, toHref(link))?.label}`;
+    });
+    expect(opened).toEqual(expected);
+  },
+);
 
 test("目的、読む順番、守ること、完了条件の順に書く", () => {
-  expect(AGENTS_SOURCE.match(/(?<=^## ).+$/gm)).toEqual([
+  expect(agentsSource(true).match(/(?<=^## ).+$/gm)).toEqual([
     "目的",
     "読む順番",
     "守ること",

@@ -42,7 +42,8 @@ describe.each([
   });
 
   test("サイトの中へのリンクは、サイトにあるファイルを指す", () => {
-    const files = listFiles([], []);
+    // 学習の記録は1件もなければ消えるので、消えていても指すファイルがあるかを見る
+    const files = listFiles([], [], false);
     const links = [...source.matchAll(/\]\(([^)]+)\)/g)]
       .map(([, href = ""]) => href)
       .filter((href) => !href.startsWith("https://"));

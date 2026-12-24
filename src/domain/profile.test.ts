@@ -1,7 +1,12 @@
 // 仕様: SCR-skills, SCR-learning
 import { expect, test } from "vitest";
 
-import { groupSkills, type LearningItem, sortLearning } from "./profile";
+import {
+  groupSkills,
+  hasLearning,
+  type LearningItem,
+  sortLearning,
+} from "./profile";
 
 test("スキルは、フロントエンド、バックエンド、AI、ツールの順にまとめ、分類の中はデータの順のままにする", () => {
   const skills = [
@@ -20,6 +25,18 @@ test("スキルは、フロントエンド、バックエンド、AI、ツール
     ["ai", ["b"]],
     ["tools", ["c"]],
   ]);
+});
+
+test("学習の記録は、1件でもあれば出し、1件もなければ出さない", () => {
+  const item: LearningItem = {
+    date: "2026-02-01",
+    topic: "本",
+    kind: "本",
+    note: undefined,
+    link: undefined,
+  };
+  expect(hasLearning({ learning: [item] })).toBe(true);
+  expect(hasLearning({ learning: [] })).toBe(false);
 });
 
 test("学習の記録は日付の新しい順で、同じ日付ならデータの順のままにする", () => {

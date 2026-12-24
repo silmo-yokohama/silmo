@@ -12,6 +12,7 @@ import {
   AVATAR,
   countFreelanceYears,
   groupSkills,
+  hasLearning,
   type LearningItem,
   type Profile,
   type Skill,
@@ -23,15 +24,13 @@ import { STACK_KINDS, STORY_PARTS, type Work } from "./work";
 import { field, scalar } from "./yaml";
 import { formatPeriod, type Period, type YearMonth } from "./year-month";
 
-/** 一覧と学習の記録が1件もないことを伝える文 */
+/** 業務経歴か個人開発の一覧が1件もないことを伝える文 */
 export const EMPTY_NOTE = "まだ登録がありません。";
 
 /** 一覧と学習の記録の、見出しの下の1行 */
 const WORKS_INTRO = "業務経歴。新しい順に並べています。";
 const PROJECTS_INTRO = "個人開発。新しい順に並べています。";
 export const LEARNING_INTRO = "学んだことの記録。新しい順に並べています。";
-/** 1件もないとき。1行だけだと、あとから動くターミナルの行のほうが大きくなり、速さの目標（OVW-quality）に届かない */
-export const LEARNING_EMPTY = `本や勉強会で学んだことを、新しい順に並べるページです。${EMPTY_NOTE}`;
 
 /** 段落や見出しを、空の行で区切ってつなぐ。中身のないものは、区切りごと出さない */
 function join(blocks: readonly (string | readonly string[] | undefined)[]) {
@@ -139,10 +138,11 @@ export function skillsSource(
   ]);
 }
 
+/** 学習の記録のソース。1件もなければページごと出さないので、ここには来ない */
 export function learningSource(items: readonly LearningItem[]): string {
   return join([
     "# learning",
-    items.length > 0 ? LEARNING_INTRO : LEARNING_EMPTY,
+    LEARNING_INTRO,
     ...sortLearning(items).flatMap((item) => [
       `## ${item.date} ${item.topic}`,
       [
@@ -158,6 +158,16 @@ export function learningSource(items: readonly LearningItem[]): string {
 const README_LEVEL = 4;
 /** 自己紹介に出す、新しい業務経歴の数 */
 const RECENT_WORKS = 3;
+
+/** 自己紹介の「このサイトの歩き方」 */
+const siteGuide = (profile: Profile) => [
+  { file: FILES.works, note: "業務経歴" },
+  { file: FILES.projects, note: "個人開発" },
+  { file: FILES.skills, note: "スキルと経験年数" },
+  ...(hasLearning(profile)
+    ? [{ file: FILES.learning, note: "学習の記録" }]
+    : []),
+];
 
 /** 自己紹介のうち、ほかのデータから選んだり数えたりするもの。画面とソースの両方を、ここから作る */
 export function readmeContent(
@@ -182,16 +192,9 @@ export function readmeContent(
       profile.skills.filter(({ level }) => level >= README_LEVEL),
     ),
     recentWorks: works.slice(0, RECENT_WORKS),
+    guide: siteGuide(profile),
   };
 }
-
-/** 自己紹介の「このサイトの歩き方」 */
-export const README_GUIDE = [
-  { file: FILES.works, note: "業務経歴" },
-  { file: FILES.projects, note: "個人開発" },
-  { file: FILES.skills, note: "スキルと経験年数" },
-  { file: FILES.learning, note: "学習の記録" },
-] as const;
 
 /** 自己紹介の見出しとリンクの言葉 */
 export const README_LABELS = {
@@ -217,7 +220,11 @@ export function readmeSource(
   releases: readonly Release[],
   now: YearMonth,
 ): string {
-  const { facts, skills, recentWorks } = readmeContent(profile, works, now);
+  const { facts, skills, recentWorks, guide } = readmeContent(
+    profile,
+    works,
+    now,
+  );
   return join([
     `# ${WORKSPACE}`,
     `![${profile.fullName}](${AVATAR})`,
@@ -255,7 +262,7 @@ export function readmeSource(
         ]
       : []),
     `## ${README_LABELS.guide}`,
-    README_GUIDE.map(({ file, note }) => `- [${file}](${file}): ${note}`),
+    guide.map(({ file, note }) => `- [${file}](${file}): ${note}`),
     README_HINT,
     `## ${README_LABELS.changelog}`,
     ...releases.flatMap((release) => [
