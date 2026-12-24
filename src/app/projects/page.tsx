@@ -1,10 +1,10 @@
 // 仕様: SCR-projects
 import { getProjects } from "@/data/projects";
 import { FILES } from "@/domain/files";
-import { ProjectList } from "@/features/projects/ProjectList";
 
-import { FilePage } from "../FilePage";
+import { EntryListPage } from "../EntryListPage";
 import { fileMetadata } from "../page-metadata";
+import { ProjectFile } from "../ProjectFile";
 
 export const metadata = fileMetadata(
   FILES.projects,
@@ -12,9 +12,10 @@ export const metadata = fileMetadata(
 );
 
 export default async function ProjectsPage() {
+  const [first] = await getProjects();
   return (
-    <FilePage file={FILES.projects} width="list">
-      <ProjectList projects={await getProjects()} />
-    </FilePage>
+    <EntryListPage folder="projects" folded={["works"]}>
+      {first && <ProjectFile project={first} eager={false} />}
+    </EntryListPage>
   );
 }

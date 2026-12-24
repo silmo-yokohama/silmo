@@ -9,12 +9,12 @@
 @import "../components/ui/resize-handle.css";
 @import "../features/contact/contact.css";
 @import "../features/layout/branch.css";
+@import "../features/layout/extensions/extensions.css";
 @import "../features/layout/frame.css";
 @import "../features/layout/preview.css";
 @import "../features/layout/settings/settings.css";
 @import "../features/layout/terminal/terminal.css";
 @import "../features/profile/profile.css";
-@import "../features/projects/projects.css";
 @import "../features/works/works.css";
 
 /* 高さの低い画面（SCR-common の「高さの低い画面」）。横向きのスマホや、大きく拡大した画面 */

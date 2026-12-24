@@ -1,10 +1,10 @@
 // 仕様: SCR-works
 import { getWorks } from "@/data/works";
 import { FILES } from "@/domain/files";
-import { WorkList } from "@/features/works/WorkList";
 
-import { FilePage } from "../FilePage";
+import { EntryListPage } from "../EntryListPage";
 import { fileMetadata } from "../page-metadata";
+import { WorkFile } from "../WorkFile";
 
 export const metadata = fileMetadata(
   FILES.works,
@@ -12,9 +12,10 @@ export const metadata = fileMetadata(
 );
 
 export default async function WorksPage() {
+  const [first] = await getWorks();
   return (
-    <FilePage file={FILES.works} width="list">
-      <WorkList works={await getWorks()} />
-    </FilePage>
+    <EntryListPage folder="works">
+      {first && <WorkFile work={first} eager={false} />}
+    </EntryListPage>
   );
 }

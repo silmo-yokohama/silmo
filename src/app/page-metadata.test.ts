@@ -29,7 +29,7 @@ test("ページの名前と住所は、画面の一覧と同じにする", () =>
     title: "業務経歴の一覧",
     alternates: { canonical: "/works" },
   });
-  expect(fileMetadata("skills.yml", "説明")).toMatchObject({
+  expect(fileMetadata("docs/skills.yml", "説明")).toMatchObject({
     title: "スキル",
     alternates: { canonical: "/skills.yml" },
   });

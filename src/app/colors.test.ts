@@ -80,7 +80,8 @@ const PAIRS: [texts: string[], backgrounds: string[]][] = [
     ["ink", "bright", "muted", "link"],
     ["editor", "panel", "hover"],
   ],
-  [["bright"], ["selected"]],
+  // 選んだファイルと、拡張機能の一覧で選んだ1件
+  [["ink", "bright"], ["selected"]],
   [["muted"], ["field"]],
   [["button-ink"], ["button"]],
   [

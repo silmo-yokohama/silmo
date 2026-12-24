@@ -1,7 +1,7 @@
 // 仕様: SCR-works, SCR-work, SCR-projects
 import { expect, test } from "vitest";
 
-import { listedStack, sortWorks, stackNames, type Work } from "./work";
+import { sortWorks, stackNames, type Work } from "./work";
 import type { YearMonth } from "./year-month";
 
 const work = (id: string, start: YearMonth, end?: YearMonth): Work => ({
@@ -62,13 +62,4 @@ test("2つの分け方に入っている技術は、1回だけ出す", () => {
     "TypeScript",
     "Go",
   ]);
-});
-
-test("一覧の先頭の1件は、使った技術を全部出す", () => {
-  expect(listedStack(names, 0)).toEqual(names);
-});
-
-test("一覧の2件目からは、使った技術を4つまで出す", () => {
-  expect(listedStack(names, 1)).toEqual(["Next.js", "Go", "AWS", "Docker"]);
-  expect(listedStack(["Go"], 1)).toEqual(["Go"]);
 });

@@ -10,12 +10,12 @@ export function RecentWorks({ works }: { works: readonly Work[] }) {
     <ul className="recent-works">
       {works.map(({ id, period, title, role }) => (
         <li key={id}>
-          <p className="entry-meta">{formatPeriod(period)}</p>
+          <p className="recent-period">{formatPeriod(period)}</p>
           <div>
-            <TextLink href={toPath(workFile(id))} className="entry-link">
+            <TextLink href={toPath(workFile(id))} className="recent-link">
               {title}
             </TextLink>
-            <p className="entry-sub">{role}</p>
+            <p className="recent-role">{role}</p>
           </div>
         </li>
       ))}

@@ -122,13 +122,16 @@ microCMS での作り（全部の API に共通）:
 
 ## DAT-eyecatch アイキャッチの絵
 
-仕様: SCR-works, SCR-work, SCR-projects, SCR-project
+仕様: SCR-extensions, SCR-works, SCR-work
+
+仕様: SCR-projects, SCR-project
 
 1枚が、業務経歴か個人開発の1件を表すドット絵。`public/images/works/` と `public/images/projects/` に PNG で置く。
 
 - **名前:** コンテンツ ID に `.png` を付ける。ID を変えたら、同じ PR で、絵の名前と、描くコードの中の名前も変える。共通の絵は `public/images/works.png` と `public/images/projects.png`
 - **どの絵を出すか:** `src/domain/eyecatch.ts` に、絵のある ID の一覧を持つ。動いているサーバーからは `public/` の中が見えず、ファイルがあるかを開いたときに確かめられないため。一覧と、置いてある PNG がずれると、テストで落ちる
 - **前の ID のとき:** 業務経歴は、前の ID と今の ID の対応表（`src/domain/career-ids.ts`）を通して探す。microCMS の ID を変えても、変える前と同じ絵が出る。この表は、前の住所の転送にも使う
+- **アイコン:** 絵の一部を正方形に切り取って見せる。切り取る所（左、上、1辺）は `src/domain/eyecatch.ts` に持ち、書いていなければ真ん中にする。切り取った画像は作らず、同じ絵を CSS でずらして見せる。経歴を足すときに、絵が1枚で済むため。画面の画像を入れた絵だけは、アイコン用の絵を `public/images/icons/` に同じ大きさで置く
 - **大きさ:** 横128、縦72の点で描く。自分で作った画面の画像を入れた絵だけは、横800までの大きさにする。画面での見え方は SCR-works にある
 - **届け方:** 点で描いた絵は、`next/image` で縮めずにそのまま届ける。1枚1KB ほどしかなく、縮めると色がにじむため
 - **描く道具:** 絵を描くコードは `scripts/eyecatch/` に置く。同じ大きさの PNG に差し替えるだけでも、絵は変わる。描く手順は [runbook.md](../operations/runbook.md#アイキャッチの絵を描く) にある

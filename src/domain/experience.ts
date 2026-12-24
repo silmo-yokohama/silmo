@@ -1,4 +1,4 @@
-// 仕様: SCR-skills, SCR-readme
+// 仕様: SCR-skills, SCR-readme, SCR-extensions
 import { groupSkills, type Skill, type SkillGroup } from "./profile";
 import type { Work } from "./work";
 import { type Period, toMonthIndex, type YearMonth } from "./year-month";
@@ -38,6 +38,17 @@ export const toYears = (months: number) => Math.floor(months / 12);
 /** 月数を、画面に出す年数の言葉にする */
 export function formatYears(months: number): string {
   return months < 12 ? "1年未満" : `${toYears(months)}年`;
+}
+
+/**
+ * 期間の長さ。`2年4か月` の形。端数の月も出す
+ * @param now 今月
+ */
+export function formatLength(period: Period, now: YearMonth): string {
+  const months = countMonths([period], now);
+  const years = toYears(months);
+  const rest = months % 12;
+  return `${years > 0 ? `${years}年` : ""}${rest > 0 ? `${rest}か月` : ""}`;
 }
 
 /** 業務経歴から数えた、スキル1つの経験。業務で使っていなければ、どちらもない */

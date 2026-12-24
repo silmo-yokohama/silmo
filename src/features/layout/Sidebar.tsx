@@ -1,31 +1,45 @@
 "use client";
-// 仕様: SCR-common, SCR-settings
+// 仕様: SCR-common, SCR-extensions, SCR-settings
 import Link from "next/link";
-import { useState, type CSSProperties } from "react";
+import { type CSSProperties, type ReactNode, useState } from "react";
 
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { ResizeHandle } from "@/components/ui/ResizeHandle";
-import { FILES, type SiteFile, toPath } from "@/domain/files";
-import { limitTreeWidth, TREE_WIDTH } from "@/domain/tree-width";
+import { XLogo } from "@/components/ui/XLogo";
+import type { Extension } from "@/domain/extensions";
+import { entryFolderOf, FILES, type SiteFile, toEntry } from "@/domain/files";
+import { limitSideWidth, SIDE_WIDTH } from "@/domain/side-width";
 
+import { ExtensionList } from "./extensions/ExtensionList";
 import { FileTree } from "./FileTree";
 
-const TREE_ID = "file-tree";
+const PANEL_ID = "side-panel";
+
+/** 左の列に出せるもの。アイコン列にも、この順に並べる */
+const VIEWS = [
+  { name: "explorer", icon: "files", label: "エクスプローラー" },
+  { name: "extensions", icon: "extensions", label: "拡張機能" },
+] as const satisfies { name: string; icon: IconName; label: string }[];
+type ViewName = (typeof VIEWS)[number]["name"];
+
+/** そのファイルが並んでいるほう */
+const viewOf = (file: string): ViewName =>
+  entryFolderOf(file) ? "extensions" : "explorer";
 
 export type SiteLinks = { repository: string; social: string };
 
-function BarLink(props: { icon: IconName; label: string; href: string }) {
+/** 外のサイトを開くアイコン */
+function BarLink(props: { icon: ReactNode; label: string; href: string }) {
   const { icon, label, href } = props;
-  const outside = !href.startsWith("/");
   return (
     <Link
       href={href}
-      scroll={false}
       title={label}
       className="bar-item"
-      {...(outside && { target: "_blank", rel: "noopener noreferrer" })}
+      target="_blank"
+      rel="noopener noreferrer"
     >
-      <Icon name={icon} size={22} className="shrink-0 max-md:size-5" />
+      {icon}
       {/* PC ではアイコンだけにし、名前は読み上げと、マウスを載せたときに出す */}
       <span className="md:sr-only">{label}</span>
     </Link>
@@ -34,40 +48,70 @@ function BarLink(props: { icon: IconName; label: string; href: string }) {
 
 type Props = {
   files: readonly SiteFile[];
+  extensions: readonly Extension[];
   current: string;
   links: SiteLinks;
   /** 住所のないファイルを開く */
   onOpen: (file: string) => void;
 };
 
-/** アイコン列とツリー。PC では左に並べ、スマホでは同じものをメニューの中に縦に並べる */
-export function Sidebar({ files, current, links, onOpen }: Props) {
-  const [treeOpen, setTreeOpen] = useState(true);
-  const [width, setWidth] = useState(TREE_WIDTH.initial);
+/** アイコン列と左の列。PC では左に並べ、スマホでは同じものをメニューの中に縦に並べる */
+export function Sidebar(props: Props) {
+  const { files, extensions, current, links, onOpen } = props;
+  const [open, setOpen] = useState(true);
+  const [width, setWidth] = useState(SIDE_WIDTH.initial);
+  const [view, setView] = useState(viewOf(current));
+
+  // ほかのファイルが前に出たら、そのファイルが並んでいるほうを出す
+  const [seen, setSeen] = useState(current);
+  if (seen !== current) {
+    setSeen(current);
+    setView(viewOf(current));
+  }
+
+  /** 本文に出ている1件。一覧の住所では、PC の本文に1件目を出している */
+  const shown = toEntry(current)
+    ? current
+    : extensions.find(({ group }) => group === entryFolderOf(current))?.file;
+
+  const pick = (name: ViewName) => {
+    setOpen(name === view ? !open : true);
+    setView(name);
+  };
   return (
     <>
       <nav aria-label="リンクと設定" className="activity-bar">
-        <button
-          type="button"
-          className="bar-item max-md:hidden"
-          title="エクスプローラー"
-          aria-label="エクスプローラー"
-          aria-expanded={treeOpen}
-          aria-controls={TREE_ID}
-          onClick={() => setTreeOpen(!treeOpen)}
-        >
-          <Icon name="files" size={22} />
-        </button>
+        {VIEWS.map(({ name, icon, label }) => (
+          <button
+            key={name}
+            type="button"
+            className="bar-item max-md:hidden"
+            title={label}
+            aria-label={label}
+            aria-expanded={open && view === name}
+            aria-controls={PANEL_ID}
+            onClick={() => pick(name)}
+          >
+            <Icon name={icon} size={name === "extensions" ? 24 : 22} />
+          </button>
+        ))}
         <BarLink
-          icon="repository"
+          icon={
+            <Icon
+              name="repository"
+              size={22}
+              className="shrink-0 max-md:size-5"
+            />
+          }
           label="GitHubのリポジトリ"
           href={links.repository}
         />
-        <BarLink icon="social" label="X（SNS）" href={links.social} />
         <BarLink
-          icon="mail"
-          label="お問い合わせ"
-          href={toPath(FILES.contact)}
+          icon={
+            <XLogo size={19} className="shrink-0 text-bright max-md:size-5" />
+          }
+          label="X（SNS）"
+          href={links.social}
         />
         <button
           type="button"
@@ -80,25 +124,55 @@ export function Sidebar({ files, current, links, onOpen }: Props) {
           <span className="md:sr-only">設定</span>
         </button>
       </nav>
-      <nav
-        id={TREE_ID}
-        aria-label="ファイル"
-        className="file-tree"
-        data-open={treeOpen}
-        style={{ "--tree-width": `${width}px` } as CSSProperties}
+      <div
+        id={PANEL_ID}
+        className="side-panel"
+        data-open={open}
+        style={{ "--side-width": `${width}px` } as CSSProperties}
       >
-        <p className="tree-title">エクスプローラー</p>
-        <FileTree files={files} current={current} onOpen={onOpen} />
-      </nav>
-      {treeOpen && (
+        <div role="group" aria-label="メニューの中身" className="side-switch">
+          {VIEWS.map(({ name, icon, label }) => (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={view === name}
+              onClick={() => setView(name)}
+            >
+              <Icon name={icon} size={18} />
+              {label}
+            </button>
+          ))}
+        </div>
+        {VIEWS.map(({ name, label }) => (
+          // 出していないほうも、リンクと絞り込みの文字を残すために、消さずに隠す
+          <nav
+            key={name}
+            aria-label={label}
+            className="side-view"
+            hidden={view !== name}
+          >
+            <p className="side-title">{label}</p>
+            {name === "explorer" ? (
+              <FileTree files={files} current={current} onOpen={onOpen} />
+            ) : (
+              <ExtensionList
+                extensions={extensions}
+                current={current}
+                shown={shown}
+              />
+            )}
+          </nav>
+        ))}
+      </div>
+      {open && (
         <ResizeHandle
-          label="ツリーの幅"
-          controls={TREE_ID}
+          label="左の列の幅"
+          controls={PANEL_ID}
           orientation="vertical"
           value={width}
-          min={TREE_WIDTH.min}
-          max={TREE_WIDTH.max}
-          onChange={(size) => setWidth(limitTreeWidth(size, window.innerWidth))}
+          min={SIDE_WIDTH.min}
+          max={SIDE_WIDTH.max}
+          onChange={(size) => setWidth(limitSideWidth(size, window.innerWidth))}
         />
       )}
     </>

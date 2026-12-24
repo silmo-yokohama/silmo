@@ -66,11 +66,11 @@
 
 1. `scripts/eyecatch/pictures.mjs` へ、絵を描く関数を1つ足す。`works/{ID}` か `projects/{ID}` の名前で、最後の `PICTURES` へ並べる。ほかの絵と調子がそろうように、色は `canvas.mjs` にあるものから選ぶ。足りない地の色や陰の色だけは、直に書いてよい
 2. `node scripts/draw-eyecatch.mjs works/{ID}` を打つ。`public/images/` に PNG ができる。同じ名前の PNG は上書きするので、持ち主が差し替えた絵の名前は渡さない
-3. `src/domain/eyecatch.ts` の、絵のある ID の一覧に足す。`src/domain/career-ids.ts` は前の住所の転送にも使うので、新しい経歴は足さない
+3. `src/domain/eyecatch.ts` の、絵のある ID の一覧に足す。`src/domain/career-ids.ts` は前の住所の転送にも使うので、新しい経歴は足さない。アイコンで何の仕事か分かりにくければ、同じファイルに、切り取る所も書く
 4. 客先の画面、ロゴ、商品に見えるものがないかを、大きく広げて見る
 
 - **持ち主が描いた絵に替えるとき:** 1 と 2 の代わりに、DAT-eyecatch の大きさの PNG を、同じ名前で置く
-- **自分で作った画面の画像を入れるとき:** `public/images/projects.png` を6倍に広げ、画面の所（左から108、上から30、横552、縦312）に画像を重ねる。出来上がりは、横768、縦432の PNG。広げるときはぼかさない。`src/domain/eyecatch.ts` には、大きさと、点で描いた絵ではないことも書く
+- **自分で作った画面の画像を入れるとき:** `public/images/projects.png` を6倍に広げ、画面の所（左から108、上から30、横552、縦312）に画像を重ねる。出来上がりは、横768、縦432の PNG。広げるときはぼかさない。`src/domain/eyecatch.ts` には、大きさと、点で描いた絵ではないことも書く。アイコン用の絵は、`icons/{ID}` の名前で、1 と 2 のとおりに描く
 - **できたかの確かめ方:** `npm run test` が通る。そのあと、一覧と詳細に絵が出ているかを見る。新しく足すときは、microCMS に中身を入れてから見る
 - **うまくいかないとき:** 共通の絵が出たら、3 の ID と、microCMS のコンテンツ ID が違う
 

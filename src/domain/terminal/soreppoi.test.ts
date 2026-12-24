@@ -36,7 +36,7 @@ describe("soreppoi.py", () => {
     expect(lines.slice(-3)).toMatchObject([
       { command: "code README.md" },
       { command: "code works/", text: "works/（業務経歴11件）" },
-      { command: "code skills.yml" },
+      { command: "code docs/skills.yml" },
     ]);
   });
 });

@@ -37,13 +37,3 @@ export function sortWorks(works: readonly Work[]): Work[] {
 export const stackNames = ({ stack }: Work): string[] => [
   ...new Set(STACK_KINDS.flatMap((kind) => stack[kind])),
 ];
-
-/** 一覧の2件目からは、技術をここまで出す */
-const LISTED_STACK_MAX = 4;
-
-/**
- * 一覧に出す技術。先頭の1件だけ、全部を出す。個人開発の一覧も同じ
- * @param index 一覧の中の番号。0から
- */
-export const listedStack = (names: readonly string[], index: number) =>
-  index === 0 ? names : names.slice(0, LISTED_STACK_MAX);

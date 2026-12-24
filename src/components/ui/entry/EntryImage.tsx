@@ -13,11 +13,11 @@ export type EntryImageSource = {
 
 type Props = EntryImageSource & {
   /** 開いてすぐ見える所に置くか。ほかの絵は、近づいてから読む */
-  eager?: boolean;
+  eager: boolean;
 };
 
 /** 1件を表す絵。題がすぐ隣にあるので、読み上げには出さない */
-export function EntryImage({ pixelated, eager = false, ...image }: Props) {
+export function EntryImage({ pixelated, eager, ...image }: Props) {
   return (
     <Image
       {...image}

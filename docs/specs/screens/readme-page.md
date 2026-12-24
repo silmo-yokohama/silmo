@@ -25,7 +25,7 @@
 **見本 太郎（handle）** / エンジニア
 
 - GitHub: [https://example.com/github](https://example.com/github)
-- [お問い合わせ](CONTACT.md)
+- [お問い合わせ](docs/CONTACT.md)
 
 画面を作る仕事をしています。
 
@@ -39,7 +39,7 @@
 
 - frontend: Next.js
 
-段階と経験年数は [skills.yml](skills.yml) にあります。
+段階と経験年数は [docs/skills.yml](docs/skills.yml) にあります。
 
 ## 最近の仕事
 
@@ -55,8 +55,8 @@
 
 - [works/README.md](works/README.md): 業務経歴
 - [projects/README.md](projects/README.md): 個人開発
-- [skills.yml](skills.yml): スキルと経験年数
-- [learning.md](learning.md): 学習の記録
+- [docs/skills.yml](docs/skills.yml): スキルと経験年数
+- [docs/learning.md](docs/learning.md): 学習の記録
 
 ファイルを開くと、読みやすい「プレビュー」と、生の「ソース」を切り替えられます。下のターミナルでも同じことができます。
 

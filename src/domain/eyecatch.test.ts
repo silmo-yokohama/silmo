@@ -1,10 +1,17 @@
-// 仕様: SCR-works, SCR-projects
+// 仕様: SCR-extensions, SCR-works, SCR-projects
 // 設計: DAT-eyecatch
 import { readdirSync, readFileSync } from "node:fs";
 import { expect, test } from "vitest";
 
 import { CAREER_IDS } from "./career-ids";
-import { EYECATCH_IDS, projectEyecatch, workEyecatch } from "./eyecatch";
+import {
+  DOTS,
+  EYECATCH_IDS,
+  projectEyecatch,
+  projectIcon,
+  workEyecatch,
+  workIcon,
+} from "./eyecatch";
 
 const PUBLIC = new URL("../../public/", import.meta.url);
 const namesIn = (folder: string) =>
@@ -58,4 +65,31 @@ test("絵の縦横の比は16対9で、点の絵は横128縦72、画面の画像
     if (pixelated) expect(width).toBe(128);
     else expect(width).toBeLessThanOrEqual(800);
   }
+});
+
+test("アイコンは、点で描いた絵の中の正方形を指す", () => {
+  const all = [
+    workIcon("no-picture"),
+    projectIcon("no-picture"),
+    ...namesIn("works").map(workIcon),
+    ...namesIn("projects").map(projectIcon),
+  ];
+  for (const { src, x, y, size } of all) {
+    expect({ src, ...sizeOf(src) }).toEqual({ src, ...DOTS });
+    expect(Math.min(x, y), src).toBeGreaterThanOrEqual(0);
+    expect(x + size, src).toBeLessThanOrEqual(DOTS.width);
+    expect(y + size, src).toBeLessThanOrEqual(DOTS.height);
+  }
+});
+
+test("見せる所を決めた業務経歴は、絵が全部あり、前の ID でも同じアイコンが出る", () => {
+  for (const [before, now] of Object.entries(CAREER_IDS))
+    expect(workIcon(before)).toEqual(workIcon(now));
+});
+
+test("画面の画像を入れた絵だけに、アイコン用の絵がある", () => {
+  const photos = namesIn("projects").filter(
+    (id) => !projectEyecatch(id).pixelated,
+  );
+  expect(namesIn("icons").sort()).toEqual(photos.sort());
 });
