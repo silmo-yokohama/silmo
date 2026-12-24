@@ -128,6 +128,9 @@ const SHAPES: typeof PAIRS = [
   [["line-active", "handle"], ["panel"]],
 ];
 
+/** 塗ったボタンと、ふつうのボタンの差の下限。AA が求める数ではない。ほとんど同じ色を落とすために置き、4つの配色の今の差（1.9〜5.2）より少し低くした */
+const BUTTON_GAP = 1.5;
+
 /** 差が足りない組 */
 function tooLow(colors: Colors, pairs: typeof PAIRS, least: number) {
   const colorOf = (name: string) => {
@@ -164,7 +167,9 @@ describe.each(THEMES)("配色テーマ %s", (theme) => {
   });
 
   test("塗ったボタンを、隣のふつうのボタンと色で見分けられる", () => {
-    expect(colors.get("button")).not.toBe(colors.get("selected"));
+    expect(tooLow(colors, [[["button"], ["selected"]]], BUTTON_GAP)).toEqual(
+      [],
+    );
   });
 
   test("文字の色と背景のコントラストが、AA（4.5）に届く", () => {

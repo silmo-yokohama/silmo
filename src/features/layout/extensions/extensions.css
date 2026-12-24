@@ -38,8 +38,9 @@
     @apply px-5 py-2 text-xs text-muted;
   }
   .extension-row {
-    @apply flex h-20 items-center gap-3 pr-3 pl-4 text-ink hover:bg-hover md:h-18;
-    /* 文字の場所（下の min-width。すき間の0.75rem を除いた幅まで）が足りなければ、アイコンから縮める */
+    --row-gap: --spacing(3);
+    @apply flex h-20 items-center gap-(--row-gap) pr-3 pl-4 text-ink hover:bg-hover md:h-18;
+    /* 文字の場所（下の min-width。すき間を除いた幅まで）が足りなければ、アイコンから縮める */
     & > .entry-icon {
       @apply aspect-square w-12 shrink md:w-10.5;
     }
@@ -52,7 +53,8 @@
     }
   }
   .extension-text {
-    @apply grid min-w-[min(4.75rem,100%-0.75rem)] flex-1 text-[0.8125rem] leading-5;
+    /* 4.75rem は、題か出し手の2文字分と、長さか年が読める幅 */
+    @apply grid min-w-[min(4.75rem,100%-var(--row-gap))] flex-1 text-[0.8125rem] leading-5;
     & > :not(.extension-summary) {
       @apply flex min-w-0 items-center gap-2;
     }

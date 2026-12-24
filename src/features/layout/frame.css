@@ -24,13 +24,14 @@
   /* 上のバー */
   .title-bar {
     @apply relative flex h-12 shrink-0 items-center gap-1 border-b border-line bg-panel px-1 md:h-[35px] md:px-3.5;
-    /* ブラウザの標準の文字を大きくしている人のスマホでも、ファイルの名前に場所が残るように、ボタンの幅に上限を置く */
+    /* 幅320px、ブラウザの標準の文字32pxのスマホでも、ファイルの名前に場所が残るように、ボタンの幅に上限を置く。
+       標準の文字が16pxのときの大きさ（44px、10px、12px）は変えない */
     @variant max-md {
       & .icon-button {
-        @apply w-[min(2.75rem,48px)];
+        @apply max-w-[48px];
       }
       & .mode-button {
-        @apply px-[min(0.625rem,10px)] text-[min(0.75rem,16px)];
+        @apply px-[min(--spacing(2.5),10px)] text-[min(var(--text-xs),16px)];
       }
     }
   }
