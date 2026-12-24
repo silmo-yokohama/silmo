@@ -144,7 +144,7 @@
     --color-hover: #343746;
     --color-field: #343746;
     --color-input: #343746;
-    --color-button: #44475a;
+    --color-button: #6272a4; /* 元の色（#44475a）は --color-selected と同じで、塗ったボタンを見分けられない */
     --color-shadow: #00000073;
     --color-backdrop: #0000008c;
 
@@ -158,7 +158,7 @@
     --color-bright: #ffffff;
     --color-muted: #97a2c3; /* ★ */
     --color-link: #8be9fd;
-    --color-button-ink: #f8f8f2;
+    --color-button-ink: #ffffff;
     --color-folder: #ffb86c;
     --color-file-md: #8be9fd;
     --color-file-yml: #f1fa8c;

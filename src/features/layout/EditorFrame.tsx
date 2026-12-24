@@ -307,9 +307,12 @@ export function EditorFrame(props: Props) {
           <Icon name="search" size={12} />
           {WORKSPACE} — {SITE_HOST}
         </p>
-        <p className="min-w-0 flex-1 truncate font-code text-[13px] text-muted md:hidden">
-          {BREADCRUMB_ROOT}
-          <span className="text-bright">{group ?? title}</span>
+        <p className="flex min-w-0 flex-1 font-code text-[13px] text-muted md:hidden">
+          {/* 幅が足りないときは、ファイルの名前より先に、ここを縮める */}
+          <span className="min-w-0 shrink-99999 truncate whitespace-pre">
+            {BREADCRUMB_ROOT}
+          </span>
+          <span className="min-w-0 truncate text-bright">{group ?? title}</span>
         </p>
         {/* 1件の詳細では、本文の中のタブで切り替える */}
         {!toEntry(current) && fileAction("md:hidden")}

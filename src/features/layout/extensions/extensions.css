@@ -59,17 +59,24 @@
       @apply truncate;
     }
   }
+  /* 幅が足りないときは、長さと年も縮める。題と出し手は、2文字分より狭くしない */
   .extension-title {
-    @apply min-w-0 flex-1 truncate font-semibold text-bright;
+    @apply min-w-[2em] flex-1 truncate font-semibold text-bright;
   }
   .extension-publisher {
-    @apply min-w-0 flex-1 truncate text-[0.6875rem] font-semibold text-muted;
+    @apply min-w-[2em] flex-1 truncate text-[0.6875rem] font-semibold text-muted;
   }
   .extension-length {
-    @apply flex shrink-0 items-center gap-1 text-[0.6875rem] text-muted;
+    @apply flex min-w-0 items-center gap-1 text-[0.6875rem] text-muted;
+    & > svg {
+      @apply shrink-0;
+    }
+    & > span {
+      @apply truncate;
+    }
   }
   .extension-years {
-    @apply shrink-0 font-code text-[0.6875rem] text-muted;
+    @apply min-w-0 truncate font-code text-[0.6875rem] text-muted;
   }
   /* 選んだ行とマウスを載せた行は背景が明るいので、薄い文字も読める色にする */
   .extension-row

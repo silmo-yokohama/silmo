@@ -42,6 +42,9 @@ const DARK = readColors("@theme {");
 
 const THEMES = THEME_CHOICES.map(({ value }) => value);
 
+const colorsOf = (theme: string): Colors =>
+  theme === "dark" ? DARK : readColors(`[data-theme="${theme}"] {`);
+
 /** WCAG 2.2 の相対輝度 */
 function luminance(color: string): number {
   const channel = (at: number) => {
@@ -156,11 +159,14 @@ test("問題のある行の背景の割合を、CSS から読めている", () =
 });
 
 describe.each(THEMES)("配色テーマ %s", (theme) => {
-  const colors =
-    theme === "dark" ? DARK : readColors(`[data-theme="${theme}"] {`);
+  const colors = colorsOf(theme);
 
   test("全部の色を決めている", () => {
     expect([...colors.keys()].sort()).toEqual([...DARK.keys()].sort());
+  });
+
+  test("塗ったボタンを、隣のふつうのボタンと色で見分けられる", () => {
+    expect(colors.get("button")).not.toBe(colors.get("selected"));
   });
 
   test("文字の色と背景のコントラストが、AA（4.5）に届く", () => {
