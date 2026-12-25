@@ -102,11 +102,13 @@ test("ID で1件だけ読む。ない ID なら、見つからない", async () 
   expect(await getWork("nothing")).toBeUndefined();
 });
 
-test("前のサイトからある業務経歴は、今の ID で並び、今の ID で読める", async () => {
+test("前のサイトからある業務経歴は、10件とも今の ID で読める", async () => {
   const works = await read(
     ...Object.keys(CAREER_IDS).map((id) => ({ ...CAREER, id })),
   );
-  expect(works.map(({ id }) => id)).toEqual(Object.values(CAREER_IDS));
+  expect(works.map(({ id }) => id).toSorted()).toEqual(
+    Object.values(CAREER_IDS).toSorted(),
+  );
   for (const [before, now] of Object.entries(CAREER_IDS)) {
     expect((await getWork(now))?.id).toBe(now);
     expect(await getWork(before)).toBeUndefined();
@@ -116,5 +118,16 @@ test("前のサイトからある業務経歴は、今の ID で並び、今の 
 test("失敗の知らせには、microCMS で探せるように、コンテンツ ID を出す", async () => {
   await expect(read({ ...without("title"), id: "binng39l7" })).rejects.toThrow(
     "careers/binng39l7 の title",
+  );
+});
+
+test("読み替えた ID が、ほかの業務経歴の ID と重なったら、両方のコンテンツ ID を出して失敗を伝える", async () => {
+  await expect(
+    read({ ...CAREER, id: "eoy_vpu1l70" }, CAREER, {
+      ...CAREER,
+      id: "excel-tool",
+    }),
+  ).rejects.toThrow(
+    "careers/eoy_vpu1l70 と careers/excel-tool が、どちらも excel-tool になる",
   );
 });

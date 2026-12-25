@@ -65,9 +65,27 @@ function toWork(content: Content): Work {
   };
 }
 
+/** 読み替えた ID が重なると、片方の詳細が開けなくなるので、読み込みを失敗にする */
+function mustNotOverlap(contents: readonly Content[]): void {
+  const taken = new Map<string, string>();
+  for (const content of contents) {
+    const contentId = mustHave("careers")("id", text(content["id"]));
+    const id = careerIdOf(contentId);
+    const other = taken.get(id);
+    if (other !== undefined) {
+      throw new Error(
+        `careers/${other} と careers/${contentId} が、どちらも ${id} になる`,
+      );
+    }
+    taken.set(id, contentId);
+  }
+}
+
 /** 業務経歴を、始まりの新しい順に全部読む */
 export async function getWorks(): Promise<Work[]> {
-  return sortWorks((await readList("careers", FIELDS)).map(toWork));
+  const contents = await readList("careers", FIELDS);
+  mustNotOverlap(contents);
+  return sortWorks(contents.map(toWork));
 }
 
 /** 業務経歴を1件だけ読む。なければ `undefined` */
