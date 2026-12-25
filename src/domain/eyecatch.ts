@@ -16,14 +16,9 @@ const DOTS = { width: 128, height: 72 };
 
 const dots = (src: string): Eyecatch => ({ src, ...DOTS, pixelated: true });
 
-/** 前の ID から今の ID を引く表。`constructor` のような名前を取り違えないように、Map にする */
-const NOW_IDS: ReadonlyMap<string, string> = new Map(
-  Object.entries(CAREER_IDS),
-);
-
 /** 絵のある業務経歴 */
 const WORKS: ReadonlySet<string> = new Set([
-  ...NOW_IDS.values(),
+  ...Object.values(CAREER_IDS),
   // 対応表にない、新しく足した業務経歴の ID は、ここに並べる
 ]);
 
@@ -66,7 +61,7 @@ const CENTER = {
   size: DOTS.height,
 };
 
-/** 何の仕事や個人開発かが分かる物が写っている所。絵の名前（前の ID ではなく、今の ID）で引く */
+/** 何の仕事や個人開発かが分かる物が写っている所。絵の名前で引く */
 const ICONS: ReadonlyMap<string, typeof CENTER> = new Map([
   ["agent-support-tool", { x: 82, y: 1, size: 46 }],
   ["ec-operation", { x: 58, y: 14, size: 56 }],
@@ -86,24 +81,18 @@ const ICONS: ReadonlyMap<string, typeof CENTER> = new Map([
 /** 見せる所を決めた絵の名前。絵があるかを、テストで比べる */
 export const ICON_IDS = [...ICONS.keys()];
 
-const nowId = (id: string) => NOW_IDS.get(id) ?? id;
-
-/** 業務経歴の絵。前の ID のままでも、対応表を通して探す。なければ共通の絵にする */
-export function workEyecatch(id: string): Eyecatch {
-  const name = nowId(id);
-  return dots(
-    WORKS.has(name) ? `/images/works/${name}.png` : "/images/works.png",
-  );
-}
+/** 業務経歴の絵。なければ共通の絵にする */
+export const workEyecatch = (id: string): Eyecatch =>
+  dots(WORKS.has(id) ? `/images/works/${id}.png` : "/images/works.png");
 
 /** 個人開発の絵。なければ共通の絵にする */
 export const projectEyecatch = (id: string): Eyecatch =>
   PROJECTS.get(id) ?? dots("/images/projects.png");
 
-/** 業務経歴のアイコン。絵と同じで、前の ID のままでも出る */
+/** 業務経歴のアイコン */
 export const workIcon = (id: string): EyecatchIcon => ({
   src: workEyecatch(id).src,
-  ...(ICONS.get(nowId(id)) ?? CENTER),
+  ...(ICONS.get(id) ?? CENTER),
   picture: DOTS,
 });
 

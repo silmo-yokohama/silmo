@@ -1,5 +1,6 @@
 // 仕様: SCR-works, SCR-work
 // 設計: DAT-careers
+import { careerIdOf } from "@/domain/career-ids";
 import { sortWorks, type Work } from "@/domain/work";
 
 import {
@@ -29,9 +30,13 @@ const FIELDS = [
   "aside",
 ] as const;
 
+const contentIdOf = (content: Content): string =>
+  mustHave("careers")("id", text(content["id"]));
+
 function toWork(content: Content): Work {
-  const id = mustHave("careers")("id", text(content["id"]));
-  const where = `careers/${id}`;
+  const contentId = contentIdOf(content);
+  // 失敗の知らせには、microCMS の画面で探せるように、コンテンツ ID を出す
+  const where = `careers/${contentId}`;
   const must = mustHave(where);
   const stack = group(content["stack"]);
   const story = group(content["story"]);
@@ -43,7 +48,7 @@ function toWork(content: Content): Work {
   };
   must("stack", Object.values(technologies).flat());
   return {
-    id,
+    id: careerIdOf(contentId),
     title: must("title", text(content["title"])),
     period: period(where, content),
     role: must("role", text(content["role"])),
@@ -63,9 +68,26 @@ function toWork(content: Content): Work {
   };
 }
 
+/** 全部の件を画面が使う形にする。ID が重なると、片方の詳細が開けなくなるので、読み込みを失敗にする */
+function toWorks(contents: readonly Content[]): Work[] {
+  const taken = new Map<string, string>();
+  return contents.map((content) => {
+    const work = toWork(content);
+    const contentId = contentIdOf(content);
+    const other = taken.get(work.id);
+    if (other !== undefined) {
+      throw new Error(
+        `careers/${other} と careers/${contentId} が、どちらも ${work.id} になる`,
+      );
+    }
+    taken.set(work.id, contentId);
+    return work;
+  });
+}
+
 /** 業務経歴を、始まりの新しい順に全部読む */
 export async function getWorks(): Promise<Work[]> {
-  return sortWorks((await readList("careers", FIELDS)).map(toWork));
+  return sortWorks(toWorks(await readList("careers", FIELDS)));
 }
 
 /** 業務経歴を1件だけ読む。なければ `undefined` */

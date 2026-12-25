@@ -2,6 +2,7 @@
 // 設計: ARC-pages
 import { expect, test } from "vitest";
 
+import { CAREER_IDS } from "./career-ids";
 import { redirects } from "./redirects";
 
 test("前の住所は、画面の仕様の「転送する住所」の表のとおりに送る", () => {
@@ -32,4 +33,10 @@ test("対応表にある業務経歴は、一覧へ送る決まりより先に�
 
   expect(list[mapped]?.destination).toBe("/works/now");
   expect(mapped).toBeLessThan(rest);
+});
+
+test("何も渡さなければ、本物の対応表の業務経歴を全部送る", () => {
+  const sent = new Map(redirects().map((r) => [r.source, r.destination]));
+  for (const [before, now] of Object.entries(CAREER_IDS))
+    expect(sent.get(`/career/${before}`)).toBe(`/works/${now}`);
 });
