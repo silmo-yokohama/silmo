@@ -56,6 +56,10 @@ describe("ファイルの道筋と住所", () => {
     expect(findByPath(files, "/readme")?.file).toBe("README.md");
   });
 
+  test("Vercel がトップを作り直すときの /index でも、README を開く", () => {
+    expect(findByPath(files, "/index")?.file).toBe("README.md");
+  });
+
   test("ない住所では、何も見つからない", () => {
     expect(findByPath(files, "/works/nothing")).toBeUndefined();
     expect(findByPath(files, "/works/")).toBeUndefined();
