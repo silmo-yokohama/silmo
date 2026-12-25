@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "deny": [
+      "Read(.env)",
+      "Read(.env.*)",
+      "Read(*.pem)",
+      "Read(*.key)",
+      "Read(*.p12)",
+      "Read(*.pfx)",
+      "Read(id_rsa)",
+      "Read(id_ed25519)",
+      "Bash(git push *--no-verify*)",
+      "Bash(gh repo edit*)",
+      "Bash(gh repo delete*)",
+      "Bash(gh repo archive*)",
+      "Bash(gh repo rename*)",
+      "Bash(gh api *default_branch*)",
+      "Bash(gh api *visibility*)",
+      "Bash(gh api *private=*)",
+      "Bash(gh api graphql*updateRepository*)",
+      "Bash(gh api *rulesets*)",
+      "Bash(gh api *branches/*/protection*)",
+      "Bash(gh api graphql*Ruleset*)",
+      "Bash(gh api graphql*BranchProtection*)",
+      "Bash(gh api */statuses/*)",
+      "Bash(curl *api.github.com*default_branch*)",
+      "Bash(curl *api.github.com*visibility*)",
+      "Bash(curl *api.github.com*private*)",
+      "Bash(curl *api.github.com*rulesets*)",
+      "Bash(curl *api.github.com*branches/*/protection*)",
+      "Bash(curl *api.github.com*/statuses/*)",
+      "Bash(vercel)",
+      "Bash(vercel *)",
+      "Bash(vc)",
+      "Bash(vc *)",
+      "Bash(npx vercel*)",
+      "Bash(npx --yes vercel*)",
+      "Bash(npx -y vercel*)",
+      "Bash(curl *api.vercel.com*)",
+      "Bash(curl *.microcms.io/api/*)",
+      "Bash(curl *microcms-management.io*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "mcp__.*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-production.mjs\" || exit 2"
+          }
+        ]
+      }
+    ]
+  }
+}

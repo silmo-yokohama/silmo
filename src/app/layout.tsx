@@ -1,69 +1,89 @@
-import type { Metadata } from 'next';
-import { GoogleAnalytics } from '@next/third-parties/google';
-import { JetBrains_Mono, Noto_Sans_JP, Press_Start_2P } from 'next/font/google';
+// 仕様: SCR-common, SCR-extensions, SCR-learning, SCR-terminal, SCR-settings
+// 設計: ARC-pages, ARC-guards
+import { JetBrains_Mono } from "next/font/google";
+import type { ReactNode } from "react";
 
-import { ClarityInit } from '@/components/layout/clarity';
-import { Footer } from '@/components/layout/footer';
-import { Header } from '@/components/layout/header';
-import { generateMetadata as genMeta } from '@/lib/seo/metadata';
+import { getProfile } from "@/data/profile";
+import { getProjects } from "@/data/projects";
+import { getWorks } from "@/data/works";
+import { CONSOLE_SCRIPT, HTML_COMMENT } from "@/domain/about-files";
+import { listFiles } from "@/domain/files";
+import { hasLearning } from "@/domain/profile";
+import { isProduction, REPOSITORY_URL } from "@/domain/site";
+import { toTerminalData } from "@/domain/terminal/data";
+import { toYearMonth } from "@/domain/year-month";
+import { Analytics } from "@/features/layout/Analytics";
+import { EditorFrame } from "@/features/layout/EditorFrame";
+import { APPEARANCE_SCRIPT } from "@/features/layout/settings/appearance-script";
 
-import './globals.css';
+import { version } from "../../package.json";
+import { getExtensions } from "./extensions";
+import "./globals.css";
+import { SITE_METADATA } from "./page-metadata";
 
-// --- フォント読み込み ---
-const notoSansJp = Noto_Sans_JP({
-  subsets: ['latin'],
-  variable: '--font-noto-sans-jp',
-  display: 'swap',
-});
-
-const pressStart2P = Press_Start_2P({
-  weight: '400',
-  subsets: ['latin'],
-  variable: '--font-press-start',
-  display: 'swap',
-});
+export const metadata = SITE_METADATA;
 
 const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  variable: '--font-jetbrains-mono',
-  display: 'swap',
+  subsets: ["latin"],
+  variable: "--font-jetbrains-mono",
 });
 
-// --- メタデータ ---
-export const metadata: Metadata = {
-  ...genMeta(),
-  icons: {
-    icon: '/favicon.ico',
-    apple: '/images/apple-touch-icon.png',
-  },
+/** アイコン列から開く、外のサイト */
+const LINKS = {
+  repository: REPOSITORY_URL,
+  social: "https://x.com/silmo_yokohama",
 };
 
-/**
- * ルートレイアウト
- * 全ページ共通のHeader/Footer、フォント、メタデータを提供する
- */
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+/** 組み立てたときの実際の値。Vercel の外では、ブランチとコミットの代わりに local と出す */
+const BUILD = {
+  version,
+  branch: process.env["VERCEL_GIT_COMMIT_REF"] ?? "local",
+  commit: process.env["VERCEL_GIT_COMMIT_SHA"]?.slice(0, 7) ?? "local",
+  // next.config.ts が、組み立てのたびに入れる
+  deployedAt: process.env["BUILD_TIME"]!,
+};
+
+/** 全部のページの一番外側。エディタの枠を、ページを移っても残る所に置く */
+export default async function RootLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  const [works, projects, profile, extensions] = await Promise.all([
+    getWorks(),
+    getProjects(),
+    getProfile(),
+    getExtensions(),
+  ]);
+  const data = toTerminalData(
+    {
+      files: listFiles(works, projects, hasLearning(profile)),
+      works,
+      projects,
+      profile,
+      build: BUILD,
+    },
+    toYearMonth(new Date()),
+  );
   return (
-    <html
-      lang="ja"
-      className={`${notoSansJp.variable} ${pressStart2P.variable} ${jetbrainsMono.variable}`}
-    >
-      <body className="flex min-h-screen flex-col antialiased">
-        {/* CRTスキャンラインオーバーレイ（レトロゲーム感を演出） */}
-        <div className="scanline-overlay" aria-hidden="true" />
-
-        <Header />
-        <main className="flex-1">{children}</main>
-        <Footer />
-
-        {/* Google Analytics 4（環境変数未設定時はスキップ） */}
-        {process.env.NEXT_PUBLIC_GA4_ID && (
-          <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA4_ID} />
-        )}
-
-        {/* Microsoft Clarity（環境変数未設定時はスキップ） */}
-        {process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID && (
-          <ClarityInit projectId={process.env.NEXT_PUBLIC_CLARITY_PROJECT_ID} />
+    // 下のスクリプトが React より先に html の属性を足すので、その食い違いだけは知らせない
+    <html lang="ja" className={jetbrainsMono.variable} suppressHydrationWarning>
+      <head>
+        {/* React はコメントを HTML に出せないので、画面に出ない template の中に入れる */}
+        <template dangerouslySetInnerHTML={{ __html: HTML_COMMENT }} />
+        {/* viewport に書くと、ページを移るたびに最初の色へ戻る（ARC-pages） */}
+        <meta name="theme-color" content="#181818" />
+        <script dangerouslySetInnerHTML={{ __html: APPEARANCE_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: CONSOLE_SCRIPT }} />
+      </head>
+      <body>
+        <EditorFrame data={data} links={LINKS} extensions={extensions}>
+          {children}
+        </EditorFrame>
+        {isProduction(process.env["VERCEL_ENV"]) && (
+          <Analytics
+            clarityId={process.env["NEXT_PUBLIC_CLARITY_PROJECT_ID"]}
+          />
         )}
       </body>
     </html>

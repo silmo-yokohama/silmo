@@ -1,0 +1,26 @@
+/* 仕様: SCR-readme */
+@layer components {
+  .recent-works {
+    @apply my-4 divide-y divide-line border-y border-line;
+    & > li {
+      /* 横に並べる幅がなければ、題を次の行に送る */
+      @apply relative flex flex-wrap gap-x-4 px-1 py-3 hover:bg-hover;
+      & > :first-child {
+        @apply w-[10.5rem];
+      }
+      & > :last-child {
+        @apply min-w-0 flex-[1_1_20rem];
+      }
+    }
+  }
+  .recent-period {
+    @apply font-code text-xs leading-6 text-muted;
+  }
+  .recent-role {
+    @apply text-[0.8125rem] leading-normal text-muted;
+  }
+  /* 押せる所を、題だけでなく1件の全体に広げる */
+  .recent-link::after {
+    @apply absolute inset-0 content-[""];
+  }
+}

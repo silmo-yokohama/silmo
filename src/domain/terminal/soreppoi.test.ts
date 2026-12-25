@@ -1,0 +1,42 @@
+// 仕様: SCR-play
+import { describe, expect, test } from "vitest";
+
+import { DATA, words } from "./fixture";
+import { soreppoi } from "./soreppoi";
+
+describe("soreppoi.ts", () => {
+  /** 長さが業務経歴の数で変わるので、今のサイトに近い数にする */
+  const works = Array.from({ length: 11 }, (_, i) => ({
+    ...DATA.works[0]!,
+    id: `work-${i}`,
+  }));
+  const steps = soreppoi({ ...DATA, works }, () => 0.5);
+  const lines = steps.flatMap((step) => ("line" in step ? [step.line] : []));
+  const text = words(lines);
+
+  test("約170行を、12秒ほどで流す", () => {
+    const seconds = steps.reduce((sum, { after }) => sum + after, 0) / 1000;
+    expect(lines.length).toBeGreaterThan(150);
+    expect(lines.length).toBeLessThan(190);
+    expect(seconds).toBeGreaterThan(10);
+    expect(seconds).toBeLessThan(15);
+  });
+
+  test("番地は、文書用に取ってあるものだけを使う", () => {
+    const addresses = text.match(/\b\d{1,3}(\.\d{1,3}){3}\b/g) ?? [];
+    expect(addresses.length).toBeGreaterThan(0);
+    for (const address of addresses)
+      expect(address).toMatch(/^(203\.0\.113|198\.51\.100)\./);
+  });
+
+  test("管理者の権限、データベース、ログの消去は失敗し、最後に経歴だけを出す", () => {
+    expect(text).toContain("/etc/shadow: Permission denied");
+    expect(text).toContain("Access denied for user");
+    expect(text).toContain("cannot remove /var/log/auth.log");
+    expect(lines.slice(-3)).toMatchObject([
+      { command: "code README.md" },
+      { command: "code works/", text: "works/（業務経歴11件）" },
+      { command: "code docs/skills.yml" },
+    ]);
+  });
+});

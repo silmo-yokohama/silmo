@@ -1,76 +1,41 @@
-import { NextResponse } from 'next/server';
+// 仕様: SCR-contact
+// 設計: ARC-api, ARC-guards
+import { checkBotId } from "botid/server";
 
-import { createContact } from '@/lib/microcms/contacts';
-import { contactSchema } from '@/lib/validations';
-
-/**
- * レート制限用のシンプルなメモリキャッシュ（IP別）
- * 注意: サーバーレス環境ではインスタンス間で共有されないため、完全なレート制限にはならない
- */
-const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
-
-/** 1分あたりの最大リクエスト数 */
-const RATE_LIMIT = 3;
-/** レート制限のウィンドウ（ミリ秒） */
-const RATE_WINDOW = 60 * 1000;
+import { createContact, storesContacts } from "@/data/contacts";
+import { BOT_CHECK_LEVEL, readContact } from "@/domain/contact";
 
 /**
- * お問い合わせ送信APIルート
- * バリデーション → Honeypotチェック → レート制限 → microCMS WRITE API
+ * 判定か microCMS が答えないときに止まるまでの秒数。画面が待つ上限（20秒）より短くする。
+ * 画面があきらめたあとに書けて、送り直した分と2件になるのを減らすため
  */
-export async function POST(request: Request) {
+export const maxDuration = 15;
+
+/** 問い合わせを受け取る。`stored` は、本当に残したか。プレビューと手元では残さない */
+export async function POST(request: Request): Promise<Response> {
   try {
-    // レート制限チェック（x-forwarded-forはカンマ区切りの場合があるため先頭IPを取得）
-    const forwardedFor = request.headers.get('x-forwarded-for');
-    const ip = forwardedFor ? forwardedFor.split(',')[0].trim() : 'unknown';
-    const now = Date.now();
-    const rateData = rateLimitMap.get(ip);
+    const { isBot } = await checkBotId({
+      advancedOptions: { checkLevel: BOT_CHECK_LEVEL },
+    });
+    if (isBot) return Response.json({}, { status: 403 });
+    // 判定のサービスがエラーを返すと、投げずに undefined になる。人と決まったときだけ通す
+    if (isBot !== false) throw new Error("ボットの判定が返ってこない");
 
-    if (rateData) {
-      if (now < rateData.resetAt) {
-        if (rateData.count >= RATE_LIMIT) {
-          return NextResponse.json(
-            { message: '送信回数の上限に達しました。しばらく経ってからお試しください。' },
-            { status: 429 },
-          );
-        }
-        rateData.count++;
-      } else {
-        rateLimitMap.set(ip, { count: 1, resetAt: now + RATE_WINDOW });
-      }
-    } else {
-      rateLimitMap.set(ip, { count: 1, resetAt: now + RATE_WINDOW });
+    const received = readContact(await request.json().catch(() => null));
+    if (received.type === "trapped") return Response.json({}, { status: 403 });
+    // 断った理由は返さない。画面には「送れませんでした」とだけ出る
+    if (received.type === "foreign") return Response.json({}, { status: 422 });
+    if (received.type === "invalid") {
+      return Response.json({ errors: received.errors }, { status: 400 });
     }
 
-    // リクエストボディをパース
-    const body = await request.json();
-
-    // Zodバリデーション
-    const result = contactSchema.safeParse(body);
-    if (!result.success) {
-      const errors = result.error.flatten().fieldErrors;
-      return NextResponse.json(
-        { message: '入力内容にエラーがあります。', errors },
-        { status: 400 },
-      );
-    }
-
-    // Honeypotチェック（ボットが自動入力するフィールドが空でなければスパム判定）
-    if (result.data.honeypot) {
-      // スパムと判定するが、ボットにはバレないよう200を返す
-      return NextResponse.json({ message: '送信しました。' }, { status: 200 });
-    }
-
-    // microCMS WRITE APIでお問い合わせデータを保存
-    const { honeypot: _, ...contactData } = result.data;
-    await createContact(contactData);
-
-    return NextResponse.json({ message: 'お問い合わせを受け付けました。' }, { status: 200 });
+    const stored = storesContacts();
+    if (stored) await createContact(received.contact);
+    return Response.json({ stored });
   } catch (error) {
-    console.error('お問い合わせ送信エラー:', error);
-    return NextResponse.json(
-      { message: 'サーバーエラーが発生しました。しばらく経ってからお試しください。' },
-      { status: 500 },
-    );
+    // 問い合わせの中身は個人情報なので、記録に残さない。microCMS の説明は2行目からなので、1行目だけにする
+    const reason = error instanceof Error ? error.message.split("\n")[0] : "";
+    console.error("問い合わせを受け取れませんでした:", reason);
+    return Response.json({}, { status: 500 });
   }
 }

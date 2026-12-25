@@ -1,0 +1,219 @@
+/* 仕様: SCR-common, SCR-extensions, SCR-play, SCR-settings */
+/* エディタの枠。PC とスマホの境目は、Tailwind の md */
+@layer components {
+  .editor-frame {
+    @apply flex h-dvh flex-col bg-editor;
+  }
+  .editor-body {
+    @apply relative flex min-h-0 flex-1;
+  }
+  .editor-main {
+    @apply flex min-w-0 flex-1 flex-col;
+  }
+  .editor-pane {
+    /* relative がないと、中に隠した要素がこの箱を抜けて、画面の下に余分な高さを作る */
+    @apply relative flex-1 overflow-y-auto overscroll-contain;
+    /* 横向きのスマホや、大きく拡大した画面でも、本文が読めるように残す */
+    min-height: min(8rem, 50%);
+    /* 設定で選んだ文字の大きさ。高さを計算に使う箱は拡大せず、中身だけを拡大する */
+    & > * {
+      zoom: var(--text-zoom);
+    }
+  }
+
+  /* 上のバー */
+  .title-bar {
+    @apply relative flex h-12 shrink-0 items-center gap-1 border-b border-line bg-panel px-1 md:h-[35px] md:px-3.5;
+    /* 幅320px、ブラウザの標準の文字32pxのスマホでも、ファイルの名前に場所が残るように、ボタンの幅に上限を置く。
+       標準の文字が16pxのときは、もとの大きさのまま */
+    @variant max-md {
+      & .icon-button {
+        @apply max-w-[48px];
+      }
+      & .mode-button {
+        @apply px-[min(var(--mode-pad),10px)] text-[min(var(--mode-text),16px)];
+      }
+    }
+  }
+  .title-box {
+    @apply absolute inset-0 m-auto flex h-6 w-[420px] max-w-[50%] items-center justify-center gap-1.5 rounded-md border border-line-strong bg-field text-xs text-muted max-md:hidden;
+  }
+  .icon-button {
+    @apply grid size-11 shrink-0 place-items-center rounded text-ink hover:bg-hover hover:text-bright;
+  }
+  .mode-switch {
+    @apply flex shrink-0 items-center gap-0.5 pr-1.5 md:pr-3 md:pl-2;
+  }
+  .mode-button {
+    --mode-pad: --spacing(2.5);
+    --mode-text: var(--text-xs);
+    @apply h-8 rounded px-(--mode-pad) text-(length:--mode-text) leading-(--text-xs--line-height) text-muted hover:text-bright md:h-6;
+    &[aria-pressed="true"] {
+      @apply on-button bg-button text-button-ink;
+    }
+  }
+
+  .run-button {
+    @apply grid size-11 shrink-0 place-items-center text-term-ok hover:bg-hover hover:text-bright md:h-full;
+  }
+
+  /* アイコン列と左の列。スマホでは同じものを、上下を入れ替えてメニューにする */
+  .sidebar {
+    @apply flex shrink-0 bg-panel;
+    @variant max-md {
+      @apply invisible fixed inset-y-0 left-0 z-20 w-[304px] max-w-[85vw] -translate-x-full flex-col border-r border-line-strong;
+      transition:
+        translate 0.18s ease-out,
+        visibility 0.18s;
+      &[data-open="true"] {
+        @apply visible translate-x-0 shadow-[8px_0_24px_var(--color-shadow)];
+        /* 開くときはすぐ見えるようにする。隠れている間は、中のボタンへフォーカスを移せない */
+        transition: translate 0.18s ease-out;
+      }
+    }
+  }
+  .menu-head {
+    @apply flex h-12 shrink-0 items-center border-b border-line pr-1 pl-4 md:hidden;
+  }
+  .menu-backdrop {
+    @apply fixed inset-0 z-10 hidden bg-backdrop;
+    &[data-open="true"] {
+      @apply max-md:block;
+    }
+  }
+  .activity-bar {
+    @apply order-2 flex shrink-0 border-line max-md:border-t md:order-none md:w-12 md:flex-col md:gap-1 md:border-r md:py-1.5;
+  }
+  .bar-item {
+    @apply flex h-11 items-center justify-center border-transparent text-ink hover:text-bright max-md:flex-1 max-md:border-b-2 md:border-l-2 md:text-muted;
+    &[aria-expanded="true"] {
+      @apply border-line-active text-bright;
+    }
+    /* スマホの印は、メニューの上の切り替え（.side-switch）と同じ線にする */
+    &[aria-current] {
+      @apply text-bright max-md:border-line-active;
+    }
+  }
+  .side-panel {
+    @apply flex min-h-0 flex-1 flex-col border-line md:w-(--side-width) md:max-w-[50vw] md:flex-none md:border-r;
+    /* 隠せるのは PC だけ。スマホのメニューでは、いつも出す */
+    &[data-open="false"] {
+      @apply md:hidden;
+    }
+  }
+  /* エクスプローラーか拡張機能の中身 */
+  .side-view {
+    @apply flex min-h-0 flex-1 flex-col overflow-y-auto;
+  }
+  .side-title {
+    @apply shrink-0 px-5 py-2.5 text-[11px] tracking-wider text-muted max-md:hidden;
+  }
+  /* スマホにはアイコン列がないので、メニューの上で切り替える */
+  .side-switch {
+    @apply grid shrink-0 grid-cols-2 border-b border-line md:hidden;
+    & > button {
+      @apply flex h-11 items-center justify-center gap-2 border-b-2 border-transparent text-[13px] text-muted;
+      &[aria-pressed="true"] {
+        @apply border-line-active text-bright;
+      }
+    }
+  }
+  .file-badge {
+    @apply w-6 shrink-0 text-[10px] font-semibold;
+    &[data-language="markdown"] {
+      @apply text-file-md;
+    }
+    &:is([data-language="yaml"], [data-language="json"]) {
+      @apply text-file-yml;
+    }
+    &[data-language="typescript"] {
+      @apply text-file-ts;
+    }
+    &[data-language="docker"] {
+      @apply text-file-docker;
+    }
+    &[data-language="text"] {
+      @apply text-muted;
+    }
+  }
+  .tree-row {
+    @apply flex h-8 w-full items-center gap-1.5 pr-3 pl-9 text-left whitespace-nowrap text-ink hover:bg-hover hover:text-bright md:h-[22px] md:pl-[34px];
+    &[aria-current] {
+      @apply bg-selected text-bright;
+    }
+    /* 開いている印。キーボードで選んでいる間は、ほかの行と同じ枠に譲る */
+    &[aria-current]:not(:focus-visible) {
+      @apply outline -outline-offset-1 outline-line-active;
+    }
+    /* 選んだ行とマウスを載せた行は背景が明るいので、印も一番明るい色にそろえる */
+    &:is(:hover, [aria-current]) .file-badge {
+      color: inherit;
+    }
+  }
+  .tree-row[data-problem="true"]:not(:hover, [aria-current]) {
+    @apply text-term-error;
+  }
+  .tree-folder {
+    @apply pl-4 text-folder md:pl-5;
+  }
+  .tree-children .tree-row {
+    @apply pl-[54px] md:pl-[50px];
+  }
+
+  /* 横向きのスマホでは、メニューの上と下の段に場所を取られて左の列が狭いので、メニューごと送る */
+  @variant max-md {
+    @variant short {
+      .sidebar {
+        @apply overflow-y-auto overscroll-contain;
+      }
+      :is(.side-panel, .side-view) {
+        @apply flex-none overflow-visible;
+      }
+    }
+  }
+
+  /* 幅を変えられるのは PC だけ */
+  .sidebar > .resize-handle {
+    @apply max-md:hidden;
+  }
+
+  /* タブ */
+  .tab-row {
+    @apply flex h-9 shrink-0 border-b border-line bg-panel md:h-[35px];
+  }
+  .tab-bar {
+    @apply flex min-w-0 flex-1 overflow-x-auto;
+    scrollbar-width: none;
+  }
+  .tab {
+    @apply flex shrink-0 items-center border-t-2 border-r border-t-transparent border-r-line text-muted;
+    &[data-active="true"] {
+      @apply border-t-line-active bg-editor text-bright;
+    }
+  }
+  .tab-name {
+    @apply flex h-full items-center gap-1.5 pl-3.5 whitespace-nowrap last:pr-3.5 hover:text-bright;
+  }
+  .tab-close {
+    @apply grid h-full w-9 place-items-center text-muted hover:text-bright md:w-7;
+  }
+  .breadcrumb {
+    @apply shrink-0 truncate px-4 font-code text-xs leading-[22px] text-muted max-md:hidden;
+  }
+
+  /* 下端のステータスバー */
+  .status-bar {
+    @apply box-content flex h-8 shrink-0 items-center gap-3 border-t border-line bg-panel px-3 text-[11px] whitespace-nowrap text-muted md:h-6 md:gap-4 md:text-xs;
+  }
+  /* スマホでは幅が足りないので、待っている印が出ている間は、コミットの場所に出す */
+  .status-bar:has(.status-waiting:not(:empty)) .status-commit {
+    @apply max-md:hidden;
+  }
+  .status-button {
+    @apply h-full px-2 hover:bg-hover hover:text-bright;
+    /* スマホで隠して始めるターミナルの入口。ほかの文字より目立たせて、押せると分かるようにする */
+    &[aria-expanded="false"] {
+      @apply max-md:text-bright;
+    }
+  }
+}

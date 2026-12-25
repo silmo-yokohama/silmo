@@ -1,0 +1,52 @@
+/* 仕様: 全体 */
+@layer components {
+  .entry-image {
+    @apply aspect-video h-auto w-full min-w-0 rounded;
+    &[data-pixelated="true"] {
+      image-rendering: pixelated;
+    }
+  }
+  .entry-icon {
+    @apply block shrink-0 rounded-sm;
+    image-rendering: pixelated;
+  }
+  .entry-head {
+    @apply flex gap-4 px-5 pt-5 pb-3 md:gap-5;
+    & > .entry-icon {
+      @apply size-16 md:size-32;
+    }
+    & > div {
+      @apply min-w-0 flex-1;
+    }
+    & h1 {
+      @apply text-lg leading-snug font-semibold text-bright md:text-[1.625rem] md:leading-tight;
+      /* 言葉の途中で折り返さない。使えないブラウザでは、ふつうに折り返す */
+      word-break: auto-phrase;
+    }
+    & p {
+      @apply mt-2 md:text-sm;
+    }
+  }
+  .entry-marks {
+    /* 折り返した行の先頭の区切り線は、左へはみ出させて隠す */
+    @apply mt-1.5 -ml-3.5 flex flex-wrap gap-y-1 overflow-hidden leading-5 md:text-sm;
+    & > li {
+      @apply flex items-center gap-1.5 pl-3.5 md:pr-3.5;
+      & > svg {
+        @apply shrink-0;
+      }
+      @variant md {
+        @apply relative;
+        &::before {
+          @apply absolute inset-y-0.5 -left-px w-px bg-handle content-[""];
+        }
+      }
+    }
+  }
+  .entry-facts > div {
+    @apply grid grid-cols-[6rem_1fr] gap-2 px-1 py-0.5 text-xs leading-5 odd:bg-hover md:grid-cols-[4.5rem_1fr];
+    & > [data-code="true"] {
+      @apply font-code text-[0.6875rem];
+    }
+  }
+}

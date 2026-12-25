@@ -1,0 +1,180 @@
+/* 仕様: SCR-common, SCR-settings, OVW-quality */
+/* サイトの色は、全部ここに置く。文字の色は、載せる背景とのコントラストが AA（4.5）以上のものにする（colors.test.ts） */
+@theme {
+  --color-*: initial;
+  --color-transparent: transparent;
+
+  /* 面 */
+  --color-editor: #1f1f1f;
+  --color-panel: #181818;
+  --color-selected: #37373d;
+  --color-hover: #2a2d2e;
+  --color-field: #222222;
+  --color-input: #2b2b2b;
+  --color-button: #0078d4;
+  --color-shadow: #00000073;
+  --color-backdrop: #0000008c;
+
+  /* 線 */
+  --color-line: #2b2b2b;
+  --color-line-strong: #3c3c3c;
+  --color-line-active: #0078d4;
+  --color-handle: #6e6e6e;
+  --color-input-line: #6e6e6e;
+
+  /* 文字 */
+  --color-ink: #cccccc;
+  --color-bright: #ffffff;
+  --color-muted: #9d9d9d;
+  --color-link: #4daafc;
+  --color-button-ink: #ffffff;
+  --color-folder: #dcb67a;
+  --color-file-md: #519aba;
+  --color-file-yml: #cbcb41;
+  --color-file-ts: #5a9bdc;
+  --color-file-docker: #4fb3d9;
+  --color-term-ok: #73c991;
+  --color-term-path: #c586c0;
+  --color-term-error: #f48771;
+  --color-term-warning: #cca700;
+  /* スキルの段階のうち、届いていない分の点 */
+  --color-level-off: #6e6e6e;
+
+  /* ソースの色分け */
+  --color-line-number: #8d8d8d;
+  --color-tok-key: #569cd6;
+  --color-tok-string: #ce9178;
+  --color-tok-number: #b5cea8;
+  --color-tok-comment: #7cae66;
+  --color-tok-heading: #4daafc;
+}
+
+/*
+ * 見る人が選ぶ配色。何も付かないときは、上のダークになる。
+ * 色は次の MIT ライセンスのテーマから取った。★ は、元の色だと AA に届かないので、明るさだけを変えた色
+ * - ライト: microsoft/vscode の extensions/theme-defaults（light_modern、light_plus、light_vs）
+ * - Monokai: microsoft/vscode の extensions/theme-monokai
+ * - Dracula: dracula/visual-studio-code
+ */
+@layer theme {
+  [data-theme="light"] {
+    --color-editor: #ffffff;
+    --color-panel: #f8f8f8;
+    --color-selected: #e8e8e8;
+    --color-hover: #f2f2f2;
+    --color-field: #ffffff;
+    --color-input: #ffffff;
+    --color-button: #005fb8;
+    --color-shadow: #00000026;
+    --color-backdrop: #0000008c;
+
+    --color-line: #e5e5e5;
+    --color-line-strong: #cecece;
+    --color-line-active: #005fb8;
+    --color-handle: #767676;
+    --color-input-line: #767676;
+
+    --color-ink: #3b3b3b;
+    --color-bright: #1f1f1f;
+    --color-muted: #616161;
+    --color-link: #005fb8;
+    --color-button-ink: #ffffff;
+    --color-folder: #895503;
+    --color-file-md: #0451a5;
+    --color-file-yml: #795e26;
+    --color-file-ts: #0451a5;
+    --color-file-docker: #24778f; /* ★ */
+    --color-term-ok: #008000;
+    --color-term-path: #af00db;
+    --color-term-error: #c72e0f;
+    --color-term-warning: #895503;
+    --color-level-off: #919191; /* ★ */
+
+    --color-line-number: #6a717c; /* ★ */
+    --color-tok-key: #0451a5;
+    --color-tok-string: #a31515;
+    --color-tok-number: #098155; /* ★ */
+    --color-tok-comment: #008000;
+    --color-tok-heading: #800000;
+  }
+  [data-theme="monokai"] {
+    --color-editor: #272822;
+    --color-panel: #1e1f1c;
+    --color-selected: #414339;
+    --color-hover: #333229; /* ★ */
+    --color-field: #414339;
+    --color-input: #414339;
+    --color-button: #75715e;
+    --color-shadow: #00000073;
+    --color-backdrop: #0000008c;
+
+    --color-line: #414339;
+    --color-line-strong: #75715e;
+    --color-line-active: #99947c;
+    --color-handle: #90908a;
+    --color-input-line: #90908a;
+
+    --color-ink: #f8f8f2;
+    --color-bright: #ffffff;
+    --color-muted: #b2afa2; /* ★ */
+    --color-link: #66d9ef;
+    --color-button-ink: #ffffff;
+    --color-folder: #e6db74;
+    --color-file-md: #66d9ef;
+    --color-file-yml: #e6db74;
+    --color-file-ts: #66d9ef;
+    --color-file-docker: #ae81ff;
+    --color-term-ok: #a6e22e;
+    --color-term-path: #ae81ff;
+    --color-term-error: #fa649b; /* ★ */
+    --color-term-warning: #e2e22e;
+    --color-level-off: #75715e;
+
+    --color-line-number: #989892; /* ★ */
+    --color-tok-key: #fb5f97; /* ★ */
+    --color-tok-string: #e6db74;
+    --color-tok-number: #ae81ff;
+    --color-tok-comment: #9b9885; /* ★ */
+    --color-tok-heading: #a6e22e;
+  }
+  [data-theme="dracula"] {
+    --color-editor: #282a36;
+    --color-panel: #21222c;
+    --color-selected: #44475a;
+    --color-hover: #343746;
+    --color-field: #343746;
+    --color-input: #343746;
+    --color-button: #6272a4; /* 元の色（#44475a）は --color-selected と同じで、塗ったボタンを見分けられない */
+    --color-shadow: #00000073;
+    --color-backdrop: #0000008c;
+
+    --color-line: #424450;
+    --color-line-strong: #6272a4;
+    --color-line-active: #ff79c6;
+    --color-handle: #6272a4;
+    --color-input-line: #6272a4;
+
+    --color-ink: #f8f8f2;
+    --color-bright: #ffffff;
+    --color-muted: #97a2c3; /* ★ */
+    --color-link: #8be9fd;
+    --color-button-ink: #ffffff; /* 元の色（#f8f8f2）は、上のボタンの色だと AA に届かない */
+    --color-folder: #ffb86c;
+    --color-file-md: #8be9fd;
+    --color-file-yml: #f1fa8c;
+    --color-file-ts: #8be9fd;
+    --color-file-docker: #bd93f9;
+    --color-term-ok: #50fa7b;
+    --color-term-path: #ff79c6;
+    --color-term-error: #ff7676; /* ★ */
+    --color-term-warning: #f1fa8c;
+    --color-level-off: #6272a4;
+
+    --color-line-number: #909cbf; /* ★ */
+    --color-tok-key: #8be9fd;
+    --color-tok-string: #f1fa8c;
+    --color-tok-number: #bd93f9;
+    --color-tok-comment: #909cbf; /* ★ */
+    --color-tok-heading: #bd93f9;
+  }
+}

@@ -1,0 +1,36 @@
+// 仕様: SCR-work
+import type { Metadata } from "next";
+
+import { getWork, getWorks } from "@/data/works";
+import { toPath, workFile } from "@/domain/files";
+
+import { MissingFile } from "../../MissingFile";
+import { MISSING_METADATA, pageMetadata } from "../../page-metadata";
+import { WorkFile } from "../../WorkFile";
+
+type Props = PageProps<"/works/[id]">;
+
+export const generateStaticParams = async () =>
+  (await getWorks()).map(({ id }) => ({ id }));
+
+const findWork = async ({ params }: Props) => getWork((await params).id);
+
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const work = await findWork(props);
+  if (!work) return MISSING_METADATA;
+  const path = toPath(workFile(work.id));
+  return pageMetadata({
+    title: work.title,
+    path,
+    description: work.summary,
+    image: {
+      url: `${path}/share.png`,
+      alt: "コードエディタ風の画面に、業務経歴の題、期間、役割、使った技術が出ている",
+    },
+  });
+}
+
+export default async function WorkPage(props: Props) {
+  const work = await findWork(props);
+  return work ? <WorkFile work={work} eager /> : <MissingFile />;
+}

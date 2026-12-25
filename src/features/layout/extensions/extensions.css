@@ -1,0 +1,174 @@
+/* 仕様: SCR-extensions */
+@layer components {
+  .extension-search {
+    @apply mx-3 mb-2 flex h-9 shrink-0 items-center gap-2 rounded border border-line-strong bg-field px-2.5 text-muted focus-within:border-line-active max-md:mt-3 md:ml-5 md:h-[26px] md:px-2;
+    & input {
+      @apply min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-muted md:text-xs;
+      /* iPhone の Safari に拡大させない。本文に出したときは、設定で縮めた分だけ大きく書く */
+      @variant max-md {
+        font-size: max(16px, 1rem);
+        .editor-pane & {
+          font-size: var(--input-size);
+        }
+      }
+      &::-webkit-search-cancel-button {
+        @apply hidden;
+      }
+    }
+  }
+  .extension-groups {
+    & h2 > button {
+      @apply flex h-9 w-full items-center gap-1.5 px-3 text-left text-[0.8125rem] font-bold hover:bg-hover md:h-7 md:pl-1.5 md:text-xs;
+    }
+    /* まとまりの境目が分かるように、見出しの色を変え、間に線を引く */
+    & > [data-group="works"] h2 {
+      @apply text-link;
+    }
+    & > [data-group="projects"] {
+      @apply border-t border-line-strong;
+      & h2 {
+        @apply text-term-ok;
+      }
+    }
+  }
+  .extension-count {
+    @apply ml-auto grid h-4.5 min-w-4.5 place-items-center rounded-full bg-selected px-1.5 text-[0.6875rem] font-normal text-bright;
+  }
+  .extension-empty {
+    @apply px-5 py-2 text-xs text-muted;
+  }
+  .extension-row {
+    --row-gap: --spacing(3);
+    @apply flex h-20 items-center gap-(--row-gap) pr-3 pl-4 text-ink hover:bg-hover md:h-18;
+    /* 文字の場所（下の min-width。すき間を除いた幅まで）が足りなければ、アイコンから縮める */
+    & > .entry-icon {
+      @apply aspect-square w-12 shrink md:w-10.5;
+    }
+    &[aria-current] {
+      @apply bg-selected text-bright;
+    }
+    /* 一覧の住所では、本文に1件目を出すのは PC だけ */
+    &[data-shown="true"] {
+      @apply md:bg-selected md:text-bright;
+    }
+  }
+  .extension-text {
+    /* 4.75rem は、題か出し手の2文字分と、長さか年が読める幅 */
+    @apply grid min-w-[min(4.75rem,100%-var(--row-gap))] flex-1 text-[0.8125rem] leading-5;
+    & > :not(.extension-summary) {
+      @apply flex min-w-0 items-center gap-2;
+    }
+    & > .extension-summary {
+      @apply truncate;
+    }
+  }
+  /* 幅が足りないときは、長さと年も縮める。題と出し手は、2文字分より狭くしない */
+  .extension-title {
+    @apply min-w-[2em] flex-1 truncate font-semibold text-bright;
+  }
+  .extension-publisher {
+    @apply min-w-[2em] flex-1 truncate text-[0.6875rem] font-semibold text-muted;
+  }
+  .extension-length {
+    @apply flex min-w-0 items-center gap-1 text-[0.6875rem] text-muted;
+    /* 時計の印は、文字を縮めきってから縮める */
+    & > svg {
+      @apply min-w-0;
+    }
+    & > span {
+      @apply shrink-99999 truncate;
+    }
+  }
+  .extension-years {
+    @apply min-w-0 truncate font-code text-[0.6875rem] text-muted;
+  }
+  /* 選んだ行とマウスを載せた行は背景が明るいので、薄い文字も読める色にする */
+  .extension-row
+    :is(.extension-publisher, .extension-length, .extension-years) {
+    .extension-row:is(:hover, [aria-current]) & {
+      @apply text-ink;
+    }
+    .extension-row[data-shown="true"] & {
+      @apply md:text-ink;
+    }
+  }
+
+  /* 左の列では、業務経歴と個人開発を上下に半分ずつ見せ、それぞれの中で送る */
+  @variant not-short {
+    .side-panel .extension-list {
+      @apply flex min-h-0 flex-1 flex-col;
+      & > .extension-groups {
+        @apply flex min-h-0 flex-1 flex-col;
+        & > section {
+          @apply flex min-h-0 flex-col;
+          & > h2 {
+            @apply shrink-0;
+          }
+          & > ul {
+            @apply min-h-0 overflow-y-auto overscroll-contain;
+            scrollbar-width: thin;
+            scrollbar-color: var(--color-line-strong) transparent;
+          }
+        }
+        /* 半分より短ければ、その分だけ個人開発が上へ詰まる */
+        & > [data-group="works"] {
+          @apply max-h-1/2 shrink-0;
+        }
+        & > [data-group="projects"] {
+          @apply flex-1;
+        }
+      }
+    }
+  }
+
+  .extension-view {
+    @apply mx-auto max-w-[1180px] text-[0.8125rem] leading-[1.7] md:px-8;
+    /* 長い住所や英単語で、横にはみ出さない */
+    overflow-wrap: anywhere;
+  }
+  .extension-tabs {
+    @apply flex h-11 border-b border-line-strong px-5 md:h-9;
+    & > button {
+      @apply -mb-px border-b border-transparent px-3 text-[0.8125rem] text-muted hover:text-bright md:px-2.5 md:text-xs;
+      &[aria-pressed="true"] {
+        @apply border-bright text-bright;
+      }
+    }
+  }
+  .extension-body {
+    /*
+     * 横に並べるものの flex の元の幅にすると、この箱が40rem（640px）以上なら0になって横に並び、
+     * 狭ければ大きい数になって縦に積まれる。100% は、使う側の箱の幅になる。
+     * コンテナクエリ（container-type）は使わない。Chrome で、開いた直後の文字が黒いまま描かれることがあったため
+     */
+    --stack-side: calc((40rem - 100%) * 999);
+    @apply px-5 pt-5 pb-12 md:flex md:flex-wrap md:gap-x-8;
+  }
+  .extension-main {
+    @apply min-w-0 text-sm leading-[1.75];
+    flex: 999 1 var(--stack-side);
+    & h2 {
+      @apply mt-6 mb-2 border-b border-line pb-1.5 text-[1.0625rem] font-semibold text-bright md:text-lg;
+    }
+    & p {
+      /* microCMS の文の改行を、そのまま出す */
+      @apply whitespace-pre-line;
+    }
+    & blockquote {
+      @apply mt-6 border-l-4 border-line-strong pl-4 text-muted;
+    }
+  }
+  .extension-side {
+    @apply min-w-0 max-md:mt-8 max-md:border-t max-md:border-line-strong;
+    flex: 1 1 max(260px, var(--stack-side));
+    & > section {
+      @apply border-line-strong py-4 not-last:border-b md:first:pt-0;
+    }
+    & h2 {
+      @apply mb-2.5 text-[0.9375rem] leading-tight text-bright;
+    }
+    & .chips > li {
+      @apply rounded-sm border-handle bg-transparent px-1.5 font-sans leading-5;
+    }
+  }
+}

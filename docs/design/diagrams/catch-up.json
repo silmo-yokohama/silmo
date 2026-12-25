@@ -1,0 +1,106 @@
+{
+  "pitch": [152, 180],
+  "legend": {
+    "main": "記事が届いて読まれるまで",
+    "sub": "控え",
+    "dev": "ビルド"
+  },
+  "nodes": {
+    "feeds": {
+      "at": [0, 0],
+      "icon": "lucide:rss",
+      "name": "ニュースの配信元",
+      "role": ["Qiita、Zenn", "Hacker Newsなど"]
+    },
+    "collect": {
+      "at": [1.4, 0],
+      "icon": "lucide:newspaper",
+      "name": "収集と要約",
+      "role": ["朝7時と夜8時", "国内と海外で5本ずつ"]
+    },
+    "db": {
+      "at": [2.75, 0],
+      "icon": "logo:PostgreSQL",
+      "name": "Postgres",
+      "role": ["記事と要約", "読んだ記録"]
+    },
+    "app": {
+      "at": [4.1, 0],
+      "icon": "logo:Next.js",
+      "name": "LIFFアプリ",
+      "role": ["Next.js 15", "LINEでログイン"]
+    },
+    "repo": {
+      "at": [0, 1.2],
+      "icon": "logo:GitHub",
+      "name": "catch-up",
+      "role": ["非公開リポジトリ"]
+    },
+    "deliver": {
+      "at": [1.4, 1.2],
+      "icon": "lucide:send",
+      "name": "配信",
+      "role": ["朝8時と夜9時"]
+    },
+    "line": {
+      "at": [2.75, 1.2],
+      "icon": "lucide:message-circle",
+      "name": "Messaging API",
+      "role": ["LINEの無料枠", "月200通まで"]
+    },
+    "user": {
+      "at": [4.1, 1.2],
+      "icon": "lucide:users",
+      "name": "使う人",
+      "role": ["自分と友だち", "LINEの中で読む"]
+    }
+  },
+  "groups": {
+    "claude": {
+      "name": "Claude Codeの定期実行",
+      "icon": "logo:Claude AI",
+      "color": "gray",
+      "has": ["collect", "deliver"]
+    },
+    "supabase": {
+      "name": "Supabase（Free）",
+      "icon": "logo:Supabase",
+      "color": "blue",
+      "has": ["db"]
+    },
+    "vercel": {
+      "name": "Vercel（Hobby）",
+      "icon": "logo:Vercel",
+      "color": "orange",
+      "has": ["app"]
+    }
+  },
+  "edges": [
+    { "from": "feeds:r", "to": "collect:l", "kind": "main", "label": "集める" },
+    { "from": "collect:r", "to": "db:l", "kind": "main", "label": "要約" },
+    {
+      "from": "deliver:t",
+      "to": "db:b",
+      "kind": "main",
+      "label": "5本を選ぶ",
+      "via": [0.62]
+    },
+    { "from": "deliver:r", "to": "line:l", "kind": "main", "label": "送る" },
+    { "from": "line:r", "to": "user:l", "kind": "main", "label": "届く" },
+    { "from": "user:t", "to": "app:b", "kind": "main", "label": "開く" },
+    { "from": "app:l", "to": "db:r", "kind": "main", "label": "読み書き" },
+    {
+      "from": "collect:l",
+      "to": "repo:r",
+      "kind": "sub",
+      "label": "原本を残す"
+    },
+    {
+      "from": "deliver:t",
+      "to": "app:b",
+      "kind": "dev",
+      "label": "作り直す",
+      "via": [0.72]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+#!/bin/sh
+# 仕様: docs/development/quality.md#作業する-ai-の権限
+# main への直接の push を止める。main に入ったものは、そのまま公開されるため（共通の FLOW-01）
+set -eu
+
+while read -r _ _ remote_ref _; do
+  if [ "$remote_ref" = refs/heads/main ]; then
+    echo "main へは直接 push しない。PR を通す（docs/development/workflow.md）" >&2
+    exit 1
+  fi
+done

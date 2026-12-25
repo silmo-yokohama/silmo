@@ -1,0 +1,58 @@
+/* 仕様: SCR-project */
+@layer components {
+  .project-actions {
+    @apply flex flex-wrap gap-1.5;
+    & > a {
+      @apply rounded bg-selected px-2.5 text-[0.8125rem] leading-8 text-bright hover:bg-hover md:leading-[1.375rem];
+    }
+    & > .project-primary {
+      @apply on-button bg-button text-button-ink hover:bg-button hover:underline;
+    }
+  }
+  /*
+   * 本文の幅（100%）が40rem（640px）以上なら、幅に収める。狭ければ、決めた幅のまま横へ送る。
+   * 式は extensions.css の --stack-side を使う。100% はこの箱（本文の列）の幅で解けるので、
+   * 右の欄が横に並んでいても、本文が狭ければ横へ送る。広いときは負の数になり、max の左の幅が残る
+   */
+  .project-screens {
+    @apply flex snap-x gap-4 overflow-x-auto pb-2;
+    & > figure {
+      @apply shrink-0 snap-start;
+      width: max(calc((100% - 2rem) / 3), min(14.5rem, var(--stack-side)));
+    }
+    & img {
+      @apply h-auto w-full rounded-lg border border-line;
+    }
+    & figcaption {
+      @apply mt-1.5 text-center text-xs;
+    }
+  }
+  .project-steps {
+    @apply flex flex-col gap-4;
+    counter-reset: step;
+    & > li {
+      @apply relative pl-9;
+      counter-increment: step;
+      &::before {
+        @apply absolute top-0.5 left-0 grid size-6 place-items-center rounded-full bg-selected font-code text-xs text-bright;
+        content: counter(step);
+      }
+    }
+    & h3 {
+      @apply font-bold text-bright;
+    }
+  }
+  .project-diagram {
+    @apply overflow-x-auto pb-2;
+    & > a {
+      @apply block;
+      width: max(100%, min(53rem, var(--stack-side)));
+    }
+    & img {
+      @apply h-auto w-full rounded-lg;
+    }
+  }
+  .project-resource {
+    @apply flex items-center gap-1.5 text-link;
+  }
+}

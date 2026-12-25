@@ -1,4 +1,4 @@
-# 公開中のサイトで回せる検査だけを回す。作り直しの検査は feat/rebuild にあり、公開の切り替えで置き換わる
+# 仕様: docs/development/quality.md#自動の検査
 name: CI
 
 on:
@@ -22,18 +22,25 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          # 文章の検査が、変えた文書を base と比べるため
+          fetch-depth: 0
           # 取り込んだ部品から読まれないよう、トークンをディスクに残さない（DEP-05）
           persist-credentials: false
       - uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version-file: .nvmrc
           cache: npm
       # 部品のインストールスクリプトを動かさない（DEP-03）
       - run: npm ci --ignore-scripts
       # 検査の並びは package.json の check が正本。ここに 1 つずつ書き写さない（QA-03）
-      # microCMS の鍵は渡さない。鍵がないときは、経歴などの一覧が空のまま組み立てられる
-      - name: 検査（Lint、型、組み立て）
+      - name: 検査
         run: npm run check
+      # PR で変えた文書だけを見る（DOC-23）
+      - name: 文章
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: npx --no-install lint-text --base "$BASE_SHA"
 
   secrets:
     runs-on: ubuntu-latest
@@ -44,7 +51,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       # gitleaks-action は PR の先頭の 30 件のコミットしか調べないので、版を固定した gitleaks 本体を直接動かす。
-      # 落とした本体は、リリースの checksums.txt に載っている SHA-256 と同じかを確かめてから使う（DEP-04 の考え方）
+      # 落とした本体は、リリースの checksums.txt に載っている SHA-256 と同じかを確かめてから使う（DEP-01）
       - name: gitleaks を入れる
         env:
           GITLEAKS_VERSION: 8.24.3
@@ -54,8 +61,9 @@ jobs:
             "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
           echo "${GITLEAKS_SHA256}  ${RUNNER_TEMP}/gitleaks.tar.gz" | sha256sum -c -
           tar -xzf "${RUNNER_TEMP}/gitleaks.tar.gz" -C "${RUNNER_TEMP}" gitleaks
-      # PR はコミットの数に関係なく base から head まで全部、main への push は押したコミットを全部調べる。
-      # マージのコミットで入った変更も見るよう -m を付ける。公開リポジトリでログも見えるので、見つけた場所（ファイルと行）だけを出し、値は伏せる（--redact）
+      # PR は base から head まで、main への push は押したコミットを、数に関係なく全部調べる。
+      # マージのコミットで入った変更も見るよう -m を付ける。
+      # ログには見つけた場所だけを出す。--verbose は使わない
       - name: 秘密の混入
         env:
           EVENT_NAME: ${{ github.event_name }}
@@ -64,19 +72,24 @@ jobs:
           PUSH_BEFORE: ${{ github.event.before }}
           PUSH_AFTER: ${{ github.sha }}
         run: |
-          # 範囲は git にそのまま渡す語の並び（配列）で持つ。"-1 <sha>" のように 2 語になることがあるため
           if [ "${EVENT_NAME}" = "pull_request" ]; then
-            range=("${PR_BASE}..${PR_HEAD}")
-          elif [ -z "${PUSH_BEFORE}" ] || [ "${PUSH_BEFORE}" = "0000000000000000000000000000000000000000" ]; then
-            range=(-1 "${PUSH_AFTER}")
+            range="${PR_BASE}..${PR_HEAD}"
+          elif [ "${PUSH_BEFORE}" = "0000000000000000000000000000000000000000" ]; then
+            # 初めての push と、main を消して作り直した push は、比べる元がない。履歴を全部調べる
+            range="${PUSH_AFTER}"
           else
-            range=("${PUSH_BEFORE}..${PUSH_AFTER}")
+            range="${PUSH_BEFORE}..${PUSH_AFTER}"
           fi
-          # 範囲を読めないと gitleaks は「0 件見て合格」になるので、先に数えて止める
-          count="$(git rev-list --count "${range[@]}")"
+          # 範囲が空でも gitleaks は合格にするので、先に数えて、0 件なら止める
+          count="$(git rev-list --count "${range}")"
           if [ "${count}" -eq 0 ]; then
-            echo "::error::調べるコミットが 0 件だった（範囲: ${range[*]}）"
+            echo "::error::調べるコミットが 0 件だった（範囲: ${range}）"
             exit 1
           fi
           echo "調べるコミット: ${count} 件"
-          "${RUNNER_TEMP}/gitleaks" git --no-banner --redact --verbose --exit-code 1 --log-opts="-m ${range[*]}" .
+          report="${RUNNER_TEMP}/gitleaks.json"
+          if ! "${RUNNER_TEMP}/gitleaks" git --no-banner --redact --report-path="${report}" --log-opts="-m ${range}" .; then
+            echo "::error::秘密の混入の検査に失敗した。見つけた場所があれば、下に並べる"
+            jq -r '.[] | "\(.RuleID)  \(.File):\(.StartLine)  \(.Commit)"' "${report}"
+            exit 1
+          fi

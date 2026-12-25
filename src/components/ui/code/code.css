@@ -1,0 +1,61 @@
+/* 仕様: 全体 */
+/* ソースの見た目 */
+@layer components {
+  .code-view {
+    @apply py-1.5 font-code text-[13px] leading-[1.5];
+    tab-size: 4;
+    & > code {
+      font-family: inherit;
+    }
+  }
+  .code-line {
+    @apply flex;
+  }
+  .code-number {
+    @apply w-11 shrink-0 pr-3 text-right text-line-number md:w-14 md:pr-[18px];
+    &::before {
+      content: attr(data-line);
+    }
+  }
+  .code-text {
+    @apply min-w-0 flex-1 pr-4 whitespace-pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  /* 問題のある行。波線と、行の右（スマホでは下）に出す文 */
+  .code-line[data-problem] {
+    --problem: var(--color-term-error);
+    background: color-mix(in srgb, var(--problem) 5%, transparent);
+    &[data-problem="warning"] {
+      --problem: var(--color-term-warning);
+    }
+    & [data-marked] {
+      text-decoration: underline wavy var(--problem) 1px;
+      text-decoration-skip-ink: none;
+      text-underline-offset: 3px;
+    }
+  }
+  .code-problem {
+    /* 写し取ったときに、ソースに混ざらないようにする */
+    @apply select-none max-md:block max-md:text-[0.92em] md:ml-8;
+    color: var(--problem);
+  }
+  .tok-key {
+    color: var(--color-tok-key);
+  }
+  .tok-string {
+    color: var(--color-tok-string);
+  }
+  .tok-number {
+    color: var(--color-tok-number);
+  }
+  .tok-comment {
+    color: var(--color-tok-comment);
+  }
+  .tok-heading {
+    @apply font-semibold;
+    color: var(--color-tok-heading);
+  }
+  .tok-link {
+    color: var(--color-muted);
+  }
+}
