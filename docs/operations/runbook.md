@@ -218,8 +218,9 @@ main に入ったものは、そのまま silmo.jp に出る。検査が通っ�
 4. 「Settings」の「Setup」を開き、「Get tracking code」を押す。出てきたコードの終わりのほうに `"clarity", "script", "英数字"` という並びがある。この「英数字」の所がプロジェクトの ID なので、控える。コードは、どこにも貼らない
 5. 「Settings」の「Masking」を開き、「Masking mode」が「Balanced」になっているのを見る。「Relaxed」なら「Balanced」に戻す
 6. Vercel に戻り、左の並びの「Environment Variables」を押して、一覧に `NEXT_PUBLIC_CLARITY_PROJECT_ID` があるかを見る
-   - ある: 右の点3つを押して編集を選ぶ。環境に「Production」が入っていて、値が 4 の ID と同じなら、そのまま閉じる。違うか、値が見えなければ、4 の ID を入れて「Save」を押す
-   - ない: 名前に `NEXT_PUBLIC_CLARITY_PROJECT_ID`、値に 4 の ID を入れる。環境は「Production」だけを選び、「Save」を押す
+   - 種類が「Config」である: 右の点3つを押して編集を選ぶ。環境に「Production」が入っていて、値が 4 の ID と同じなら、そのまま閉じる。違えば直して「Save」を押す
+   - 種類が「Secret」である: 値は見えず、書き替えても保存を断られる。環境に「Production」が入っていて、Clarity のプロジェクトを作り直していなければ、そのまま使う。違えば、この変数を消して、下の「ない」のとおりに足す
+   - ない: 名前に `NEXT_PUBLIC_CLARITY_PROJECT_ID`、値に 4 の ID を入れる。種類は「Config」、環境は「Production」だけを選び、「Save」を押す。`NEXT_PUBLIC_` で始まる値は画面に出るもので、「Secret」では保存できない
 7. 設定が済んだことを Claude に伝える。新しい版を公開すると動き始める。もう公開したあとなら、[もう一度デプロイする](#もう一度デプロイする)
 
 - **できたかの確かめ方:** 次の「公開のあとに、解析を確かめる」で見る
@@ -282,6 +283,7 @@ PC の Chrome で行う。広告を止める拡張機能は切っておく。
 - **うまくいかないとき:**
   - **コンソールに1行も出ない:** ブラウザの Global Privacy Control がオンなら切る。オフなら、`NEXT_PUBLIC_CLARITY_PROJECT_ID` を入れたあとに組み立てた版が公開されているかを、Vercel の「Deployments」の日時で見る。前の版なら、[もう一度デプロイする](#もう一度デプロイする)
   - **「NG」と出る:** Vercel の「Environment Variables」で `NEXT_PUBLIC_CLARITY_PROJECT_ID` を消し、[もう一度デプロイする](#もう一度デプロイする)。Clarity が止まるので、出た行を Claude に渡して直してもらう。直ったら、前の節の 6 からやり直す
+  - **1日待っても、Clarity に録画が出ない:** ID の違いを疑う。`NEXT_PUBLIC_CLARITY_PROJECT_ID` を消し、前の節の 6 の「ない」のとおりに足して、[もう一度デプロイする](#もう一度デプロイする)
   - **合計が3件に足りない:** ページを読み直し、2 からやり直す
   - **「Content Security Policy」のエラーが出る:** Clarity が、設計書（[ARC-guards](../design/architecture.md)）にない住所を使い始めた。エラーの文を Claude に渡す
   - **Vercel の数が0のままか、`Failed to load script from /_vercel/insights/script.js` と出る:** 「Enable」より前の版が出ている。[もう一度デプロイする](#もう一度デプロイする)
@@ -352,11 +354,11 @@ PC の Chrome で行う。広告を止める拡張機能は切っておく。
 
 ### microCMS の Webhook のシークレット
 
-この手順は、公開の切り替えで新しい Webhook を入れたあとに使う。それまでの公開中のサイトは、別の変数 `REVALIDATION_SECRET` を使う。microCMS の Webhook に付けたヘッダー `X-REVALIDATION-SECRET` の値と、Vercel の値を、同じものに替えて、もう一度デプロイする。
+シークレットを入れ替えるときと、変数か Webhook がないときに使う。公開の切り替えが済むまでの公開中のサイトは、別の変数 `REVALIDATION_SECRET` を使う。microCMS の Webhook に付けたヘッダー `X-REVALIDATION-SECRET` の値と、Vercel の値を、同じものに替えて、もう一度デプロイする。
 
 1. 推測できない、長い文字列を作る。パスワード管理の道具で作ったものでよい
-2. Vercel の `MICROCMS_WEBHOOK_SECRET` を、サイト用のキーの 3〜5 と同じように替えて、もう一度デプロイする
-3. microCMS の careers、sandboxes、profile の、それぞれの「API設定」の「Webhook」を開き、カスタム通知のシークレットを同じ値に替える
+2. Vercel の `MICROCMS_WEBHOOK_SECRET` を、サイト用のキーの 3〜5 と同じように替えて、もう一度デプロイする。まだなければ、種類は「Secret」、環境は「Production」だけを選んで足す
+3. microCMS の careers、sandboxes、profile の、それぞれの「API設定」の「Webhook」を開き、カスタム通知のシークレットを同じ値に替える。まだなければ、「追加」から「カスタム通知」を選ぶ。住所は `https://silmo.jp/api/revalidate`、知らせる時は「コンテンツの公開時・更新時」「コンテンツの公開終了時」「公開中コンテンツの削除時」の3つだけにする
 
 - **できたかの確かめ方:** microCMS で経歴を1件保存し直し、その経歴のページを2回再読み込みする。1回目は前の中身のままで、2回目に新しい中身が出る
 - **うまくいかないとき:** 2 と 3 の間の更新は、署名が合わずに断られる。3 のあとに保存し直すか、1時間待つと出る
