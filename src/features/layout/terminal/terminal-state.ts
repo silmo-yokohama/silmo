@@ -17,7 +17,7 @@ export type TerminalState = {
   nextId: number;
   shell: Shell;
   history: string[];
-  /** 起動演出を流しているか */
+  /** 起動演出が済んでいないか。隠して始めたときは、流れ出す前も入る */
   booting: boolean;
   /** 流しているジョークスクリプトか、`claude` の返事。`rest` は、まだ出していないこま */
   playing: { name: string; rest: readonly Step[] } | null;

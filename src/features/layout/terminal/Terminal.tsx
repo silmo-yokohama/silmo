@@ -188,6 +188,8 @@ export type TerminalHandle = {
 
 type Props = {
   ref: Ref<TerminalHandle>;
+  /** 画面に出しているか */
+  shown: boolean;
   data: TerminalData;
   /** 最後に開くと決めたファイル */
   target: string;
@@ -206,6 +208,9 @@ const pickOne = (items: readonly string[]) =>
 export function Terminal(props: Props) {
   const { ref, data, target, loading, offline } = props;
   const { onOpen, onSwitchBranch } = props;
+  /** 一度でも画面に出したか */
+  const [seen, setSeen] = useState(false);
+  if (props.shown && !seen) setSeen(true);
   const reduced = useReducedMotion();
   const { bootAnimation } = useSettings();
   const [state, dispatch] = useReducer(terminalReducer, INITIAL_STATE);
@@ -264,10 +269,11 @@ export function Terminal(props: Props) {
     });
   const onBooted = useEffectEvent(finishBoot);
   useEffect(() => {
-    if (!booting) return;
+    // 隠して始めたときは、初めて出したときに頭から流す
+    if (!booting || !seen) return;
     const steps = openingSteps(new Date(), { bootAnimation, reduced });
     return playSteps(steps, step, onBooted);
-  }, [booting, bootAnimation, reduced]);
+  }, [booting, seen, bootAnimation, reduced]);
 
   const stopPlaying = () => dispatch({ type: "played", stopped: true });
   const restOfPlay = useEffectEvent(() => playing?.rest ?? []);

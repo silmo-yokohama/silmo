@@ -10,6 +10,7 @@ import { Terminal } from "./Terminal";
 const markup = renderToStaticMarkup(
   createElement(Terminal, {
     ref: null,
+    shown: true,
     data: DATA,
     target: "README.md",
     loading: false,

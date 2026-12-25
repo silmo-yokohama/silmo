@@ -84,7 +84,8 @@ export const SETTING_ITEMS: readonly SettingItem[] = [
     id: "bootAnimation",
     category: "ターミナル",
     title: "起動演出",
-    description: "サイトを開いたときに、docker compose の起動演出を流します。",
+    description:
+      "ターミナルを最初に出したときに、docker compose の起動演出を流します。",
     choices: [
       { value: true, label: "オン" },
       { value: false, label: "オフ" },

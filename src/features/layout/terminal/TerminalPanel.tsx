@@ -1,6 +1,6 @@
 "use client";
 // 仕様: SCR-common, SCR-terminal, SCR-settings
-// 設計: ARC-guards
+// 設計: ARC-guards, ARC-pages
 import type { ComponentProps, CSSProperties, RefObject } from "react";
 
 import { CLARITY_MASK } from "@/components/ui/clarity-marks";
@@ -15,9 +15,10 @@ type Props = {
   panel: RefObject<HTMLElement | null>;
   /** 高さを分け合う、本文の箱 */
   body: RefObject<HTMLElement | null>;
-  open: boolean;
+  /** まだ決まっていなければ `undefined`（useTerminalOpen） */
+  open: boolean | undefined;
   onHide: () => void;
-  terminal: ComponentProps<typeof Terminal>;
+  terminal: Omit<ComponentProps<typeof Terminal>, "shown">;
 };
 
 /** 下のパネル。高さを変えられ、隠せる */
@@ -31,9 +32,10 @@ export function TerminalPanel(props: Props) {
       {...CLARITY_MASK}
       id={id}
       aria-label="ターミナル"
-      className="terminal-panel"
+      // 決まるまでは、幅で出し分ける。スマホで一瞬だけ見えて、本文がずれるのを防ぐ
+      className={`terminal-panel ${open === undefined ? "max-md:hidden" : ""}`}
       // 隠しても消さない。行と、打ちかけの文字を残すため
-      hidden={!open}
+      hidden={open === false}
       style={
         {
           "--terminal-least": `${shown.min}px`,
@@ -59,7 +61,7 @@ export function TerminalPanel(props: Props) {
           <Icon name="down" size={18} />
         </button>
       </div>
-      <Terminal {...terminal} />
+      <Terminal {...terminal} shown={open === true} />
     </section>
   );
 }

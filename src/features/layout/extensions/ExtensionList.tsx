@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { CLARITY_SECRET } from "@/components/ui/clarity-marks";
 import { EntryIcon } from "@/components/ui/entry/EntryIcon";
 import { Icon } from "@/components/ui/Icon";
-import { WIDE_SCREEN } from "@/components/ui/wide-screen";
+import { WIDE_QUERY } from "@/components/ui/wide-screen";
 import { EMPTY_NOTE } from "@/domain/documents";
 import { type Extension, filterExtensions } from "@/domain/extensions";
 import { ENTRY_GROUPS, type EntryFolder } from "@/domain/files";
@@ -82,7 +82,7 @@ export function ExtensionList(props: Props) {
   // スマホでは、開くとメニューが閉じる
   useEffect(() => {
     if (!shown || !visible) return;
-    if (!window.matchMedia(`(width >= ${WIDE_SCREEN})`).matches) return;
+    if (!window.matchMedia(WIDE_QUERY).matches) return;
     box.current?.querySelector(OPEN_ROW)?.scrollIntoView({ block: "nearest" });
   }, [shown, visible]);
 
