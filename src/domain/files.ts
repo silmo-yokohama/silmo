@@ -1,4 +1,4 @@
-// 仕様: SCR-common, SCR-extensions, SCR-learning, SCR-agents, SCR-play, SCR-settings
+// 仕様: SCR-common, SCR-readme, SCR-extensions, SCR-learning, SCR-agents, SCR-play, SCR-settings
 // 設計: ARC-pages
 import { WORKSPACE } from "./site";
 
