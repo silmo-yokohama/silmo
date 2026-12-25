@@ -219,7 +219,7 @@ main に入ったものは、そのまま silmo.jp に出る。検査が通っ�
 5. 「Settings」の「Masking」を開き、「Masking mode」が「Balanced」になっているのを見る。「Relaxed」なら「Balanced」に戻す
 6. Vercel に戻り、左の並びの「Environment Variables」を押して、一覧に `NEXT_PUBLIC_CLARITY_PROJECT_ID` があるかを見る
    - 種類が「Config」である: 右の点3つを押して編集を選ぶ。環境に「Production」が入っていて、値が 4 の ID と同じなら、そのまま閉じる。違えば直して「Save」を押す
-   - 種類が「Secret」である: 値は見えず、書き替えても保存を断られる。Clarity のプロジェクトを作り直していなければ、そのまま使う。作り直していたら、この変数を消して、下の「ない」のとおりに足す
+   - 種類が「Secret」である: 値は見えず、書き替えても保存を断られる。環境に「Production」が入っていて、Clarity のプロジェクトを作り直していなければ、そのまま使う。違えば、この変数を消して、下の「ない」のとおりに足す
    - ない: 名前に `NEXT_PUBLIC_CLARITY_PROJECT_ID`、値に 4 の ID を入れる。種類は「Config」、環境は「Production」だけを選び、「Save」を押す。`NEXT_PUBLIC_` で始まる値は画面に出るもので、「Secret」では保存できない
 7. 設定が済んだことを Claude に伝える。新しい版を公開すると動き始める。もう公開したあとなら、[もう一度デプロイする](#もう一度デプロイする)
 
@@ -283,6 +283,7 @@ PC の Chrome で行う。広告を止める拡張機能は切っておく。
 - **うまくいかないとき:**
   - **コンソールに1行も出ない:** ブラウザの Global Privacy Control がオンなら切る。オフなら、`NEXT_PUBLIC_CLARITY_PROJECT_ID` を入れたあとに組み立てた版が公開されているかを、Vercel の「Deployments」の日時で見る。前の版なら、[もう一度デプロイする](#もう一度デプロイする)
   - **「NG」と出る:** Vercel の「Environment Variables」で `NEXT_PUBLIC_CLARITY_PROJECT_ID` を消し、[もう一度デプロイする](#もう一度デプロイする)。Clarity が止まるので、出た行を Claude に渡して直してもらう。直ったら、前の節の 6 からやり直す
+  - **1日待っても、Clarity に録画が出ない:** ID の違いを疑う。`NEXT_PUBLIC_CLARITY_PROJECT_ID` を消し、前の節の 6 の「ない」のとおりに足して、[もう一度デプロイする](#もう一度デプロイする)
   - **合計が3件に足りない:** ページを読み直し、2 からやり直す
   - **「Content Security Policy」のエラーが出る:** Clarity が、設計書（[ARC-guards](../design/architecture.md)）にない住所を使い始めた。エラーの文を Claude に渡す
   - **Vercel の数が0のままか、`Failed to load script from /_vercel/insights/script.js` と出る:** 「Enable」より前の版が出ている。[もう一度デプロイする](#もう一度デプロイする)
