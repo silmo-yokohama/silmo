@@ -233,7 +233,7 @@ main に入ったものは、そのまま silmo.jp に出る。検査が通っ�
 
 見るのは、解析の設定をしたあとと、止まっていないか気になるとき。急がない。
 
-Clarity が記録を送れているかだけなら、Claude が見る。管理画面は開かなくてよい。[PageSpeed Insights](https://pagespeed.web.dev/) で silmo.jp を測り、「パフォーマンス」の「第三者」（英語の画面では「3rd parties」）を開く。`clarity.ms` の `/collect` の行があり、大きさが 0 バイトでなければ、送って応答が返っている。録画が残っているかは分からない。
+Clarity が記録を送れているかだけなら、Claude が見る。管理画面は開かなくてよい。[PageSpeed Insights](https://pagespeed.web.dev/) で silmo.jp を測り、「パフォーマンス」の「サードパーティ」（英語の画面では「3rd parties」）を開く。`clarity.ms` の `/collect` の行があり、大きさが 0 バイトでなければ、送って応答が返っている。録画が残っているかは分からない。
 
 1. Vercel の「Analytics」を開く
 2. Clarity で silmo.jp のプロジェクトを開き、「Recordings」を押す
