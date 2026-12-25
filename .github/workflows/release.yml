@@ -1,0 +1,65 @@
+# 仕様: docs/development/workflow.md#版とリリースノート
+# 設計: DAT-changelog
+# package.json の版を上げた変更が main に入ったら、その版のタグとリリースノートを公開する
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      # タグとリリースを作るため。ブランチへの push と、タグやリリースの書き換えもできる権限なので、
+      # 部品は入れず、このリポジトリのスクリプトを動かすステップにはトークンを渡さない
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # push の前のコミットの package.json と比べるため
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      # 版を上げていない push では何もしない。別のコミットに、前の版のタグを付けないため
+      - name: 版が上がったかを見る
+        id: version
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          current="$(jq -er .version package.json)"
+          previous="$(git show "${BEFORE}:package.json" | jq -er .version)"
+          if [ "${current}" = "${previous}" ]; then
+            echo "版は ${current} のまま。何もしない"
+            exit 0
+          fi
+          if ! [[ "${current}" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::版の番号が 2.0.0 の形でない"
+            exit 1
+          fi
+          # 取り消しの PR で版が下がったときに、古い番号で公開しないため
+          if [ "$(printf '%s\n' "${previous}" "${current}" | sort -V | tail -n 1)" != "${current}" ]; then
+            echo "::error::版が ${previous} から ${current} に下がった。公開しない。取り消すときも、版は次の番号に上げる"
+            exit 1
+          fi
+          echo "${previous} から ${current} に上がった"
+          echo "new=${current}" >> "${GITHUB_OUTPUT}"
+      - name: 更新履歴から本文を作る
+        if: steps.version.outputs.new
+        env:
+          VERSION: ${{ steps.version.outputs.new }}
+        run: node scripts/release-note.mjs "${VERSION}" > "${RUNNER_TEMP}/note.md"
+      - name: タグとリリースノートを公開する
+        if: steps.version.outputs.new
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.new }}
+        run: |
+          gh release create "v${VERSION}" --repo "${GITHUB_REPOSITORY}" --target "${GITHUB_SHA}" \
+            --title "v${VERSION}" --notes-file "${RUNNER_TEMP}/note.md"

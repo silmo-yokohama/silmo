@@ -49,8 +49,8 @@
 1. Claude: 持ち主に聞き取り、career-log に詳しい記録を書く
 2. Claude: 要約、アイキャッチの絵、更新履歴の文を作り、個人開発では画面の画像と構成図（要るものには仕組みの説明）も添えて、持ち主に見せる
 3. Claude: OK をもらったら、絵と画像、仕組みの説明、更新履歴の新しい版、`package.json` の版を足す PR を出す
-4. Claude: PR がマージされたら、要約を microCMS に入れる
-5. microCMS: Webhook でサイトの表示を新しくする（API-revalidate）
-6. 持ち主: 用意されたリリースノートを公開する
+4. GitHub: PR がマージされたら、新しい版のタグとリリースノートを公開する
+5. Claude: 要約を microCMS に入れる
+6. microCMS: Webhook でサイトの表示を新しくする（API-revalidate）
 
 手順: [経歴を足す、直す](../operations/runbook.md#経歴を足す直す)
