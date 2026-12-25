@@ -30,8 +30,11 @@ const FIELDS = [
   "aside",
 ] as const;
 
+const contentIdOf = (content: Content): string =>
+  mustHave("careers")("id", text(content["id"]));
+
 function toWork(content: Content): Work {
-  const contentId = mustHave("careers")("id", text(content["id"]));
+  const contentId = contentIdOf(content);
   // 失敗の知らせには、microCMS の画面で探せるように、コンテンツ ID を出す
   const where = `careers/${contentId}`;
   const must = mustHave(where);
@@ -65,27 +68,26 @@ function toWork(content: Content): Work {
   };
 }
 
-/** 読み替えた ID が重なると、片方の詳細が開けなくなるので、読み込みを失敗にする */
-function mustNotOverlap(contents: readonly Content[]): void {
+/** 全部の件を画面が使う形にする。ID が重なると、片方の詳細が開けなくなるので、読み込みを失敗にする */
+function toWorks(contents: readonly Content[]): Work[] {
   const taken = new Map<string, string>();
-  for (const content of contents) {
-    const contentId = mustHave("careers")("id", text(content["id"]));
-    const id = careerIdOf(contentId);
-    const other = taken.get(id);
+  return contents.map((content) => {
+    const work = toWork(content);
+    const contentId = contentIdOf(content);
+    const other = taken.get(work.id);
     if (other !== undefined) {
       throw new Error(
-        `careers/${other} と careers/${contentId} が、どちらも ${id} になる`,
+        `careers/${other} と careers/${contentId} が、どちらも ${work.id} になる`,
       );
     }
-    taken.set(id, contentId);
-  }
+    taken.set(work.id, contentId);
+    return work;
+  });
 }
 
 /** 業務経歴を、始まりの新しい順に全部読む */
 export async function getWorks(): Promise<Work[]> {
-  const contents = await readList("careers", FIELDS);
-  mustNotOverlap(contents);
-  return sortWorks(contents.map(toWork));
+  return sortWorks(toWorks(await readList("careers", FIELDS)));
 }
 
 /** 業務経歴を1件だけ読む。なければ `undefined` */
