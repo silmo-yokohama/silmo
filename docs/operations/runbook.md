@@ -354,7 +354,7 @@ PC の Chrome で行う。広告を止める拡張機能は切っておく。
 
 ### microCMS の Webhook のシークレット
 
-この手順は、公開の切り替えが済んだあとに使う。済むまでの公開中のサイトは、別の変数 `REVALIDATION_SECRET` を使う。microCMS の Webhook に付けたヘッダー `X-REVALIDATION-SECRET` の値と、Vercel の値を、同じものに替えて、もう一度デプロイする。
+シークレットを入れ替えるときと、変数か Webhook がないときに使う。公開の切り替えが済むまでの公開中のサイトは、別の変数 `REVALIDATION_SECRET` を使う。microCMS の Webhook に付けたヘッダー `X-REVALIDATION-SECRET` の値と、Vercel の値を、同じものに替えて、もう一度デプロイする。
 
 1. 推測できない、長い文字列を作る。パスワード管理の道具で作ったものでよい
 2. Vercel の `MICROCMS_WEBHOOK_SECRET` を、サイト用のキーの 3〜5 と同じように替えて、もう一度デプロイする。まだなければ、種類は「Secret」、環境は「Production」だけを選んで足す

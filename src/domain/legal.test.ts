@@ -53,7 +53,9 @@ describe.each([
   });
 
   test("最後に、制定日と最終更新日を出す", () => {
-    expect(source).toMatch(/\n\n制定日：.+\n最終更新日：.+\n$/);
+    expect(source).toMatch(
+      /\n\n制定日：\d{4}年\d{1,2}月\d{1,2}日\n最終更新日：\d{4}年\d{1,2}月\d{1,2}日\n$/,
+    );
   });
 
   test("持ち主の Google Cloud につないでいるアプリの説明は書かない", () => {
