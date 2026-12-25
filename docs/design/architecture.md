@@ -13,7 +13,7 @@ flowchart LR
   cms -->|"問い合わせをメールで知らせる"| owner["持ち主"]
   visitor -->|"使われ方を送る"| clarity["Microsoft Clarity"]
   web -->|"フォントを取る"| fonts["Google Fonts"]
-  uptime["UptimeRobot"] -->|"5分おきに開く"| web
+  uptime["GitHub Actions"] -->|"15分おきに開く"| web
   uptime -->|"落ちたら知らせる"| owner
   claude["Claude"] -->|"経歴を書く"| cms
   claude -->|"詳しい記録を書く"| log["career-log（非公開リポジトリ）"]
@@ -103,9 +103,9 @@ flowchart LR
 - **つなぎ方:** サーバーから取る（ARC-pages）。鍵は使わない
 - **落ちているとき:** 組み立てが止まり、前の版が公開されたままになる
 
-### UptimeRobot
+### GitHub Actions の死活監視
 
-- **つなぎ方:** 外から5分おきに silmo.jp を開く。鍵は使わない
+- **つなぎ方:** [uptime.yml](../../.github/workflows/uptime.yml) が、外から15分おきに silmo.jp のトップを開く。鍵は使わない
 - **落ちているとき:** サイトは変わらない
 
 ## ARC-api API の作り
