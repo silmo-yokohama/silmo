@@ -1,4 +1,4 @@
-// 仕様: SCR-common, SCR-extensions, SCR-learning, SCR-agents, SCR-play, SCR-settings
+// 仕様: SCR-common, SCR-readme, SCR-extensions, SCR-learning, SCR-agents, SCR-play, SCR-settings
 // 設計: ARC-pages
 import { WORKSPACE } from "./site";
 
@@ -137,12 +137,19 @@ export function toPath(file: string): string {
 export const toHref = (link: string) =>
   link.startsWith("https://") ? link : toPath(link);
 
-/** 住所から、開くファイルを探す。`/readme` は `/` と同じファイル。ない住所なら `undefined` */
+/**
+ * トップと同じファイルを開く住所。
+ * `/index` は、Vercel がトップを作り直すときに、サーバーの `usePathname` に渡ってくる（https://github.com/vercel/next.js/issues/95648）。
+ * 読み替えないと、枠が「見つからないファイル」のまま HTML に残る
+ */
+const HOME_ALIASES: readonly string[] = ["/readme", "/index"];
+
+/** 住所から、開くファイルを探す。ない住所なら `undefined` */
 export function findByPath(
   files: readonly SiteFile[],
   pathname: string,
 ): PageFile | undefined {
-  const path = pathname === "/readme" ? "/" : pathname;
+  const path = HOME_ALIASES.includes(pathname) ? "/" : pathname;
   return files.find((item): item is PageFile => item.path === path);
 }
 

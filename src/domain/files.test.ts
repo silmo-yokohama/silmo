@@ -1,4 +1,4 @@
-// 仕様: SCR-common, SCR-extensions, SCR-learning, SCR-agents, SCR-play, SCR-settings
+// 仕様: SCR-common, SCR-readme, SCR-extensions, SCR-learning, SCR-agents, SCR-play, SCR-settings
 import { describe, expect, test } from "vitest";
 
 import {
@@ -54,6 +54,10 @@ describe("ファイルの道筋と住所", () => {
     expect(findByPath(files, "/works/item10")?.file).toBe("works/item10.md");
     expect(findByPath(files, "/")?.file).toBe("README.md");
     expect(findByPath(files, "/readme")?.file).toBe("README.md");
+  });
+
+  test("Vercel がトップを作り直すときの /index でも、README を開く", () => {
+    expect(findByPath(files, "/index")?.file).toBe("README.md");
   });
 
   test("ない住所では、何も見つからない", () => {
