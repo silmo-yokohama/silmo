@@ -8,12 +8,13 @@
 
 ### app（サイトの作り）
 
-| 番号                                     | 題                                                             | 状態             | 今の形                                                                                   |
-| ---------------------------------------- | -------------------------------------------------------------- | ---------------- | ---------------------------------------------------------------------------------------- |
-| [0001](app/0001-contact-bot-check.md)    | 問い合わせの自動送信は、Vercel の BotID の無料の段階で見分ける | 決定             | [ARC-guards](../design/architecture.md)                                                  |
-| [0002](app/0002-analytics-and-uptime.md) | アクセス解析は Vercel、死活監視は UptimeRobot を使う           | 一部変更（0003） | [environments.md](../operations/environments.md)                                         |
-| [0003](app/0003-clarity.md)              | 画面の使われ方は、Microsoft Clarity で見る                     | 決定             | [ARC-guards](../design/architecture.md)、SCR-legal                                       |
-| [0004](app/0004-rebuild-from-scratch.md) | 前のサイトのコードを残さず、作り直す                           | 決定             | [architecture.md](../design/architecture.md)、[引き継ぐもの](../roadmap.md#引き継ぐもの) |
+| 番号                                     | 題                                                             | 状態                   | 今の形                                                                                   |
+| ---------------------------------------- | -------------------------------------------------------------- | ---------------------- | ---------------------------------------------------------------------------------------- |
+| [0001](app/0001-contact-bot-check.md)    | 問い合わせの自動送信は、Vercel の BotID の無料の段階で見分ける | 決定                   | [ARC-guards](../design/architecture.md)                                                  |
+| [0002](app/0002-analytics-and-uptime.md) | アクセス解析は Vercel、死活監視は UptimeRobot を使う           | 一部変更（0003、0007） | [environments.md](../operations/environments.md)                                         |
+| [0003](app/0003-clarity.md)              | 画面の使われ方は、Microsoft Clarity で見る                     | 決定                   | [ARC-guards](../design/architecture.md)、SCR-legal                                       |
+| [0004](app/0004-rebuild-from-scratch.md) | 前のサイトのコードを残さず、作り直す                           | 決定                   | [architecture.md](../design/architecture.md)、[引き継ぐもの](../roadmap.md#引き継ぐもの) |
+| [0007](app/0007-uptime-by-actions.md)    | 死活監視は、GitHub Actions で行う                              | 決定                   | [environments.md](../operations/environments.md#自動で動くもの)                          |
 
 ### development（進め方）
 

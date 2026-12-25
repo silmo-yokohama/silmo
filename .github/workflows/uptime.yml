@@ -1,0 +1,36 @@
+# 仕様: docs/operations/environments.md#自動で動くもの
+# 設計: ARC-overview, ARC-services
+# silmo.jp のトップが開けるかを見て、開けなければ失敗で終わる。失敗すると、GitHub が持ち主にメールを送る
+name: Uptime
+
+on:
+  schedule:
+    # 毎時0分は GitHub が混んで遅れやすいので、ずらす
+    - cron: "7,22,37,52 * * * *"
+  workflow_dispatch:
+    inputs:
+      test_notice:
+        description: 知らせの試し。わざと失敗で終わらせる
+        type: boolean
+        default: false
+
+permissions: {}
+
+jobs:
+  uptime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # 一時的な失敗で知らせないように、30秒おきに3回までやり直す。
+      # サーバーが長く待つように返しても、時間切れの前に失敗で終わらせる
+      - name: トップを開く
+        run: >-
+          curl --fail --location --silent --show-error --output /dev/null
+          --max-time 20 --retry 3 --retry-delay 30 --retry-max-time 200 --retry-all-errors
+          --write-out '%{http_code} %{url_effective}\n'
+          https://silmo.jp/
+      - name: 知らせを試す
+        if: inputs.test_notice
+        run: |
+          echo "::error::知らせの試し。サイトは落ちていない"
+          exit 1

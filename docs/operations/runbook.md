@@ -1,6 +1,6 @@
 # 運用の手順
 
-画面の名前は、Vercel、microCMS、Claude、Clarity、UptimeRobot の公式の説明で確かめたもの。違っていたら、この文書を直す。
+画面の名前は、Vercel、microCMS、Claude、Clarity、GitHub の公式の説明で確かめたもの。違っていたら、この文書を直す。
 
 ## 前の版に戻す
 
@@ -201,12 +201,12 @@ main に入ったものは、そのまま silmo.jp に出る。検査が通っ�
 - **知っておくこと:** Attack Mode の間は、見る人に数秒の確かめの画面が出る。検索エンジンと microCMS の知らせは、そのまま通る
 - **うまくいかないとき:** 枠を使い切って止まったら、使えるようになるまで待つか、有料のプランにする（[お金](environments.md#お金)）
 
-## アクセス解析と監視を始める
+## アクセス解析を始める
 
 - **使うとき:** 新しいサイトを公開するとき。Vercel や Clarity のプロジェクトを作り直して、解析が止まったとき
 - **する人:** 持ち主。main に入れて公開するところだけは Claude
 
-3つに分けて、上から順に行う。どれも無料の範囲で使い、カードは登録しない。
+初めの2つを、上から順に行う。どちらも無料の範囲で使い、カードは登録しない。3つ目は、Claude が続けて行う見直し。
 
 ### 公開の前に、解析の設定をする
 
@@ -228,82 +228,56 @@ main に入ったものは、そのまま silmo.jp に出る。検査が通っ�
 
 ### 公開のあとに、解析を確かめる
 
-PC の Chrome で行う。広告を止める拡張機能は切っておく。
+次に Vercel か Clarity を開いたついでに見る。急がない。
 
-1. silmo.jp を開く。F12 キー（Mac は Command + Option + I）を押して開発者ツールを開き、「Console」を選ぶ
-2. 次のコードを貼って Enter を押す。貼り付けを止める注意が出たら、`allow pasting` と打って Enter を押してから、もう一度貼る。Clarity に送る中身を、送るたびに調べて1行で出すもの（2026-12-24 に、Clarity のプログラムの 0.8.78 で確かめた）
+1. Vercel の「Analytics」を開く
+2. Clarity で silmo.jp のプロジェクトを開き、「Recordings」を押す
 
-   ```js
-   let total = 0;
-   const check = async (body) => {
-     // ふだんは gzip で縮めて送り、送り直すときは文字列のまま送る
-     const text =
-       typeof body === "string"
-         ? body
-         : await new Response(
-             new Blob([body])
-               .stream()
-               .pipeThrough(new DecompressionStream("gzip")),
-           ).text();
-     // 42番は「欄の中身が変わった」という記録。その6つ目が、文字から計算した値
-     const changes = JSON.parse(text).a.filter(([, type]) => type === 42);
-     total += changes.length;
-     console.log(
-       `打った文字: ${text.includes("himitsu") ? "NG" : "なし"}`,
-       `計算した値: ${changes.some((change) => change[5]) ? "NG" : "なし"}`,
-       `欄を変えた記録: 合計${total}件`,
-     );
-   };
-   const { open, send } = XMLHttpRequest.prototype;
-   XMLHttpRequest.prototype.open = function (method, url, ...rest) {
-     this.toClarity = new URL(url, location).host.endsWith(".clarity.ms");
-     open.call(this, method, url, ...rest);
-   };
-   XMLHttpRequest.prototype.send = function (body) {
-     send.call(this, body);
-     if (body && this.toClarity)
-       check(body).catch(() => console.log("読めない記録: NG"));
-   };
-   ```
-
-3. 左の並びからお問い合わせを開き、「お名前」に `himitsu-test` と打って、Tab キーを押す。送信はしない
-4. ターミナルに `clear` と打って Enter を押す。続けて `himitsu-test` と打って Enter を押す
-5. ターミナルに出た行の上でマウスのボタンを押し、押したまま、打つ行の下に出ている候補まで動かして離す
-6. ターミナルに、もう一度 `himitsu-test` と打つ。Enter は押さずに、上の本文の空いた所を押す
-7. 左下の歯車を押し、「設定を検索」に `himitsu-test` と打って、Tab キーを押す
-8. 40秒待ち、コンソールに出た行を全部見る
-9. Clarity で silmo.jp のプロジェクトを開き、「Recordings」を押して、自分の録画を再生する
-10. Vercel の「Analytics」を開く
-
-- **できたかの確かめ方:** 次の4つがそろっている
-  - コンソールの行が、どれも「打った文字: なし」「計算した値: なし」で、最後の行の「欄を変えた記録」が合計3件以上
-  - コンソールに「Content Security Policy」と書かれた赤いエラーがない
-  - Clarity の録画で、打った文字が点に置き換わっている。録画は、すぐ出ることも、数時間かかることもある
-  - Vercel の「Visitors」と「Page Views」に数が出ている
+- **できたかの確かめ方:** Vercel の「Visitors」と「Page Views」に数が出ている。Clarity に録画が1件でもある
+- **知っておくこと:** 打った文字が Clarity に送られないことは、ここでは見ない。次の [打った文字が Clarity に送られないかを見直す](#打った文字が-clarity-に送られないかを見直す) で、Claude が見る
 - **うまくいかないとき:**
-  - **コンソールに1行も出ない:** ブラウザの Global Privacy Control がオンなら切る。オフなら、`NEXT_PUBLIC_CLARITY_PROJECT_ID` を入れたあとに組み立てた版が公開されているかを、Vercel の「Deployments」の日時で見る。前の版なら、[もう一度デプロイする](#もう一度デプロイする)
-  - **「NG」と出る:** Vercel の「Environment Variables」で `NEXT_PUBLIC_CLARITY_PROJECT_ID` を消し、[もう一度デプロイする](#もう一度デプロイする)。Clarity が止まるので、出た行を Claude に渡して直してもらう。直ったら、前の節の 6 からやり直す
-  - **1日待っても、Clarity に録画が出ない:** ID の違いを疑う。`NEXT_PUBLIC_CLARITY_PROJECT_ID` を消し、前の節の 6 の「ない」のとおりに足して、[もう一度デプロイする](#もう一度デプロイする)
-  - **合計が3件に足りない:** ページを読み直し、2 からやり直す
-  - **「Content Security Policy」のエラーが出る:** Clarity が、設計書（[ARC-guards](../design/architecture.md)）にない住所を使い始めた。エラーの文を Claude に渡す
-  - **Vercel の数が0のままか、`Failed to load script from /_vercel/insights/script.js` と出る:** 「Enable」より前の版が出ている。[もう一度デプロイする](#もう一度デプロイする)
+  - **数が0か、録画がない:** まだ誰も開いていないだけのことがある。広告を止める拡張機能と、ブラウザの Global Privacy Control を切って silmo.jp を開き、1日待ってからもう一度見る
+  - **それでも Clarity に録画が出ない:** ID の違いを疑う。`NEXT_PUBLIC_CLARITY_PROJECT_ID` を消し、前の節の 6 の「ない」のとおりに足して、[もう一度デプロイする](#もう一度デプロイする)。次の日も出なければ Claude に伝える。Clarity が、設計書（[ARC-guards](../design/architecture.md)）にない住所を使い始めたおそれがある
+  - **それでも Vercel の数が0のまま:** 「Enable」より前の版が出ている。[もう一度デプロイする](#もう一度デプロイする)
 
-### 公開のあとに、死活監視を登録する
+### 打った文字が Clarity に送られないかを見直す
 
-公開の前に登録すると、切り替えの途中の一時的な失敗でも知らせが来る。
+- **使うとき:** 伏せる印の付け方を変えたとき。Clarity のプログラムの版が、最後に確かめた 0.8.78 から変わったとき。版は、[週1回の見直し](environments.md#自動で動くもの) で Claude が見る
+- **する人:** Claude
 
-1. [UptimeRobot](https://uptimerobot.com/) を開き、「Register for Free」から登録する。知らせを受けたいメールアドレスを使う。確かめのメールが届いたら、中のリンクを押す
-2. サインインして「+ Add New Monitor」を押す
-3. 種類は「HTTP(s)」を選び、見る住所に `https://silmo.jp/` を入れる。「Friendly Name」は自動で入るので、そのままでよい
-4. 知らせる先で、メールにチェックが入っているのを見る
-5. 見る間隔を5分にする。それより短いものは有料なので選ばない
-6. 「Create monitor」を押す
-7. 作った監視の画面で「Test Notification」を押し、送り先にメールを選ぶ
+本番の Clarity のプログラムは、Microsoft が版を固定せずに配る。印の効き方が変わっても、サイトの側では何も起きないので、こちらから見に行く。
 
-- **できたかの確かめ方:** 監視の画面が「Up」になる。試しの知らせが、落ちたときの分と戻ったときの分の2通、メールで届く
+1. `npm view clarity-js version` で、公開されている版を見る。0.8.78 のままなら、ここで終わる
+2. 手元で本番と同じ扱いにして組み立て、その版の `clarity-js` を読み込ませる。返事をするサーバーは、手元で作る
+3. [前の手順書](https://github.com/silmo-yokohama/silmo/blob/55e3c7f/docs/operations/runbook.md#公開のあとに解析を確かめる) のコードと操作で、フォーム、ターミナル、設定を探す欄から送る中身を読む
+4. この節の版の番号を、確かめた版に書き換える
+
+- **できたかの確かめ方:** 打った文字も、文字から計算した値も、送る中身にない
+- **知っておくこと:** 初めに確かめたのは 2026-12-24。フォームとターミナルに伏せる印が付いているかは、テストでも見ている。本番で配られる版が、公開されている版より先に変わることもありうる。週1回の見直しまでの間も、変わったことには気づけない
+- **うまくいかないとき:** 送る中身に打った文字か計算した値があれば、すぐ持ち主に伝える。直るまで、持ち主が Vercel の「Environment Variables」で `NEXT_PUBLIC_CLARITY_PROJECT_ID` を消し、[もう一度デプロイする](#もう一度デプロイする)。Clarity が止まる
+
+## サイトが開けない知らせが来たとき
+
+- **使うとき:** GitHub から「Uptime」の失敗のメールが届いたとき。落ちている間は、見るたびに届く
+- **する人:** 持ち主が Claude に伝え、Claude が原因を見る
+
+1. silmo.jp を自分のスマホで開く
+2. 開けなければ、Claude に「サイトが開けない」と伝える。最近の公開のあとなら、[前の版に戻す](#前の版に戻す)
+3. 開けたら、GitHub の「Actions」で「Uptime」の新しい実行を見る。緑なら、もう戻っている
+
+- **できたかの確かめ方:** silmo.jp が開け、「Uptime」の新しい実行が緑になっている
 - **うまくいかないとき:**
-  - **メールが来ない:** 迷惑メールのフォルダを見る。なければ、4 のチェックと、1 の確かめのメールのリンクを押したかを見る
-  - **サイトは開けるのに「Down」になる:** Vercel の「Firewall」で、UptimeRobot が止められていないかを見る
+  - **開けるのに失敗が続く:** Vercel の「Firewall」で、GitHub からの要求が止められていないかを見る。Attack Mode の間は、開けても失敗になる
+  - **「Uptime」が止まっている:** リポジトリに60日動きがないと、GitHub が止める。「Actions」で「Uptime」を開き、「Enable workflow」を押す。次からの知らせは、押した人に届く
+
+### 知らせを試す
+
+1. GitHub の「Actions」で「Uptime」を開き、「Run workflow」を押す
+2. 「知らせの試し」にチェックを入れて動かす。サイトが開けていても、わざと失敗で終わる
+
+- **できたかの確かめ方:** 「Uptime」の失敗のメールが届く
+- **知っておくこと:** 試しの知らせは、動かした人に届く。15分おきの実行の知らせが届くのは、ワークフローの時刻を最後に直した人。時刻は、持ち主のアカウントのコミットで直す
+- **うまくいかないとき:** GitHub の「Settings」の「Notifications」で、「Actions」の知らせがメールになっているかを見る
 
 ## もう一度デプロイする
 
