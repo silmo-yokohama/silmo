@@ -2,6 +2,8 @@
 // 設計: DAT-careers
 import { expect, test, vi } from "vitest";
 
+import { CAREER_IDS } from "@/domain/career-ids";
+
 import type { Content } from "./fields";
 import { readList } from "./microcms";
 import { getWork, getWorks } from "./works";
@@ -98,4 +100,21 @@ test("ID で1件だけ読む。ない ID なら、見つからない", async () 
   vi.mocked(readList).mockResolvedValue([CAREER]);
   expect((await getWork("ec-renewal"))?.id).toBe("ec-renewal");
   expect(await getWork("nothing")).toBeUndefined();
+});
+
+test("前のサイトからある業務経歴は、今の ID で並び、今の ID で読める", async () => {
+  const works = await read(
+    ...Object.keys(CAREER_IDS).map((id) => ({ ...CAREER, id })),
+  );
+  expect(works.map(({ id }) => id)).toEqual(Object.values(CAREER_IDS));
+  for (const [before, now] of Object.entries(CAREER_IDS)) {
+    expect((await getWork(now))?.id).toBe(now);
+    expect(await getWork(before)).toBeUndefined();
+  }
+});
+
+test("失敗の知らせには、microCMS で探せるように、コンテンツ ID を出す", async () => {
+  await expect(read({ ...without("title"), id: "binng39l7" })).rejects.toThrow(
+    "careers/binng39l7 の title",
+  );
 });

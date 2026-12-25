@@ -1,5 +1,6 @@
 // 仕様: SCR-works, SCR-work
 // 設計: DAT-careers
+import { careerIdOf } from "@/domain/career-ids";
 import { sortWorks, type Work } from "@/domain/work";
 
 import {
@@ -30,8 +31,9 @@ const FIELDS = [
 ] as const;
 
 function toWork(content: Content): Work {
-  const id = mustHave("careers")("id", text(content["id"]));
-  const where = `careers/${id}`;
+  const contentId = mustHave("careers")("id", text(content["id"]));
+  // 失敗の知らせには、microCMS の画面で探せるように、コンテンツ ID を出す
+  const where = `careers/${contentId}`;
   const must = mustHave(where);
   const stack = group(content["stack"]);
   const story = group(content["story"]);
@@ -43,7 +45,7 @@ function toWork(content: Content): Work {
   };
   must("stack", Object.values(technologies).flat());
   return {
-    id,
+    id: careerIdOf(contentId),
     title: must("title", text(content["title"])),
     period: period(where, content),
     role: must("role", text(content["role"])),

@@ -27,11 +27,9 @@ test("置いてある絵は、名前と同じ ID の業務経歴と個人開発�
     expect(projectEyecatch(id).src).toBe(`/images/projects/${id}.png`);
 });
 
-test("対応表の業務経歴は、前の ID でも今の ID でも同じ絵が出て、共通の絵にならない", () => {
-  for (const [before, now] of Object.entries(CAREER_IDS)) {
-    expect(workEyecatch(before)).toEqual(workEyecatch(now));
-    expect(workEyecatch(now).src).toBe(`/images/works/${now}.png`);
-  }
+test("対応表の業務経歴には、それぞれの絵が出て、共通の絵にならない", () => {
+  for (const id of Object.values(CAREER_IDS))
+    expect(workEyecatch(id).src).toBe(`/images/works/${id}.png`);
 });
 
 test("絵のない業務経歴と個人開発には、それぞれの共通の絵を出す", () => {
@@ -85,11 +83,6 @@ test("見せる所を決めていない絵は、真ん中の正方形を見せ�
   const center = { x: 28, y: 0, size: 72 };
   expect(workIcon("no-picture")).toMatchObject(center);
   expect(projectIcon("no-picture")).toMatchObject(center);
-});
-
-test("業務経歴のアイコンは、前の ID でも今の ID でも同じ", () => {
-  for (const [before, now] of Object.entries(CAREER_IDS))
-    expect(workIcon(before)).toEqual(workIcon(now));
 });
 
 test("画面の画像を入れた絵だけに、アイコン用の絵がある", () => {
