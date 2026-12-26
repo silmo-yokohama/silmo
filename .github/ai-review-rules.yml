@@ -68,7 +68,3 @@ reviewers:
     - .claude/hooks/
     - .githooks/
   refactoring: ["src/**/*.ts", "src/**/*.tsx", scripts/]
-# dev-guideline の標準のルールを、このリポジトリで使わないときだけ書く。足す、変える、消す PR は OK が要る
-overrides:
-  - rule: FLOW-03
-    reason: 作り直しが全部そろうまで main に入れられない。main に入れると、作りかけの画面が公開されるため。公開の切り替えまでは、ブランチを feat/rebuild から切る（決定記録 0005）。切り替えのあとの片付けで消す

@@ -30,7 +30,6 @@ AI レビューのまとめ役が、共通の手順のあとに読むファイ�
 - CSP で認める外のサイトが、[守りの作り](../docs/design/architecture.md#arc-guards-守りの作り) に書いたものより多い、は警告以上
 - 文字を打つ欄に、打った文字を解析へ送らない印がない、は警告以上
 - microCMS の文を HTML として差し込んでいる、は警告以上
-- `feat/rebuild` 宛の PR では、ブランチを main から切っていないことを指摘しない。理由は [決定記録 0005](../docs/decisions/development/0005-integration-branch.md) にある
 
 ## 手で流す再レビューを置かないとき
 

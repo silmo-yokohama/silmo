@@ -66,5 +66,4 @@ clone したら、部品を入れて、コミットの前の検査を有効に�
 共通の決まりのうち、特に [変更の進め方](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/workflow.md)、[仕様書と設計書の決まり](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/docs.md#doc-04)、[作業する AI の決まり](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/agent.md)、[秘密](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/secrets.md)、[お金](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/cost.md) を守る。このリポジトリだけのものは次のとおり。
 
 - **公開リポジトリ:** コード、コミット、PR、issue は誰でも読める。[守る約束](docs/specs/overview.md#ovw-promises-守る約束) で出さないと決めたものと、客先の情報を、どこにも書かない
-- **作り直しの間:** ブランチは main からではなく `feat/rebuild` から切る。進め方は [作り直しの間の進め方](docs/development/workflow.md#作り直しの間の進め方) にある
 - **本番のデータ:** Claude が書いてよい範囲は [環境とサービス](docs/operations/environments.md#claude-が本番のデータに書いてよい範囲) にある。問い合わせは読まない

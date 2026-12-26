@@ -88,7 +88,7 @@ flowchart LR
 
 ### Vercel
 
-- **つなぎ方:** push のたびに組み立てる。main は本番、ほかのブランチはプレビューになる。ボットの判定（BotID）とアクセス解析（Web Analytics）は ARC-guards にある
+- **つなぎ方:** push で組み立てるのは、main と `release/*` だけ（[ブランチとデプロイ](../development/workflow.md#ブランチとデプロイ)）。main は本番、`release/*` はプレビューになる。ボットの判定（BotID）とアクセス解析（Web Analytics）は ARC-guards にある
 - **使う鍵の種類:** なし。ボットの判定は、Vercel が自動で入れるトークンを使う
 - **落ちているとき:** サイトごと開かない。ボットの判定だけなら、問い合わせを受け付けない。アクセス解析だけなら、画面は変わらない
 
