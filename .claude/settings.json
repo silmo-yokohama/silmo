@@ -39,7 +39,12 @@
       "Bash(npx -y vercel*)",
       "Bash(curl *api.vercel.com*)",
       "Bash(curl *.microcms.io/api/*)",
-      "Bash(curl *microcms-management.io*)"
+      "Bash(curl *microcms-management.io*)",
+      "Bash(gcloud)",
+      "Bash(gcloud *)",
+      "Bash(bq *)",
+      "Bash(gsutil *)",
+      "Bash(curl *monitoring.googleapis.com*)"
     ]
   },
   "hooks": {

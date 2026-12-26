@@ -57,6 +57,8 @@ PR を出したときと直したときに、[lighthouse.yml](../../.github/work
 | Vercel のコネクタで、デプロイ、設定の変更、環境変数やトークンを見ること                           | [guard-production.mjs](../../.claude/hooks/guard-production.mjs) が、読むだけの道具のほかを全部止める                                            |
 | microCMS のコネクタで、消すこと、公開の状態を変えること、API や権限やメディアを変えること         | 同じスクリプトが、読む、足す、直す道具のほかを全部止める                                                                                         |
 | microCMS の問い合わせ（contacts）を読むこと、書くこと                                             | 同じスクリプトが、careers、sandboxes、profile を指していない呼び出しを全部止める。API やメディアの一覧を見るだけの道具は、中身を返さないので通す |
+| 名前に gcp、gcloud、google cloud を含むコネクタで、死活監視の設定を読むことのほか、全部           | 同じスクリプトが、死活監視の設定を読むコマンドのほかを全部止める                                                                                 |
+| Google Cloud の CLI（`gcloud`、`bq`、`gsutil`）。死活監視の API を `curl` で直接呼ぶこと          | settings.json が、コマンドの形で止める                                                                                                           |
 | main へ直接 push すること                                                                         | [pre-push](../../.githooks/pre-push) が、push の先を見て止める。`--no-verify` は settings.json で止める                                          |
 | GitHub の main の守り、既定のブランチ、公開の範囲を変えること。検査の合格の印を、自分で付けること | settings.json が、`gh` と `curl` のコマンドの形で止める。偽の印を防ぐ本体は、main の守りで検査の出どころを決めること。settings.json は、その補い |
 
@@ -64,6 +66,7 @@ PR を出したときと直したときに、[lighthouse.yml](../../.github/work
 - コマンドの形で止めるのは、よくある打ち方だけ。別の打ち方までは防げない。確実に守れるのは、鍵の権限で付けていないことだけ。Claude 用の API キーには、消す権限と問い合わせの権限を付けない（[鍵と変数の置き場所](../operations/environments.md#鍵と変数の置き場所)）
 - GitHub の main の守りは、[手順書](../operations/runbook.md#main-の守りを置く) の形で置いてある。中身は、手順書の「できたかの確かめ方」で見られる
 - main の守りは、リポジトリの管理の権限があれば外せる。作業する AI は持ち主のアカウントで GitHub につながるので、この権限も付いてくる。止めているのは、上の表のコマンドの形と、「自分では外さず、持ち主に画面で操作してもらう」という決まり。権限のない認証に替えるかは、[未決のこと](../roadmap.md#未決のこと) にある
+- Google Cloud を変えるのは、インフラを受け持つ Claude だけ。このリポジトリの外で、インフラの決まりに従って動く（[変えるときの決まり](../operations/environments.md#claude-が本番のデータに書いてよい範囲)）。上の道具では止められない。持ち主のアカウントでつながるので、死活監視のほかのものも変えられる権限が付いてくる。権限をしぼった認証に替えるかは、[未決のこと](../roadmap.md#未決のこと) にある
 - settings.json とスクリプトが効くのは、このリポジトリを開いた Claude Code だけ。pre-push は、[作業の始めに](../../AGENTS.md#作業の始めに) の手順を済ませた所でだけ効く
 
 ## 止めている検査の決まり

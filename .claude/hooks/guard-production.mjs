@@ -23,6 +23,13 @@ const VERCEL_READ =
 /** 読むだけでも、環境変数やトークンの値、保護を通り抜ける住所が返る Vercel の道具 */
 const VERCEL_SECRET = /_envs?(?:_|$)|token|secret|key|access/;
 
+/** Google Cloud のコネクタ。付ける名前の揺れを拾う */
+const GOOGLE_CLOUD = /gcp|gcloud|google[_-]?cloud/;
+
+/** 読むだけの Google Cloud のコマンド。死活監視の設定を見るものだけ。知らせの宛先はメールアドレスが返るので入れない */
+const GOOGLE_CLOUD_READ =
+  /^gcloud monitoring (?:uptime (?:list-configs|describe)|policies (?:list|describe))(?: [^;&|`$<>\\\n\r]*)?$/;
+
 /**
  * 止める理由。通してよければ null
  * @param {unknown} call Claude Code が渡す、道具の呼び出しの中身
@@ -60,6 +67,17 @@ export function refusal(call) {
     return VERCEL_READ.test(tool) && !VERCEL_SECRET.test(tool)
       ? null
       : "Vercel では読むことだけをする。デプロイと設定の変更は、main へのマージか、持ち主の操作で行う";
+  }
+
+  if (GOOGLE_CLOUD.test(name)) {
+    const input = "tool_input" in call ? call.tool_input : null;
+    const command =
+      typeof input === "object" && input !== null && "command" in input
+        ? input.command
+        : null;
+    return typeof command === "string" && GOOGLE_CLOUD_READ.test(command)
+      ? null
+      : "Google Cloud では、死活監視の設定を読むことだけをする。変えることは、インフラを受け持つ Claude に頼む";
   }
   return null;
 }
