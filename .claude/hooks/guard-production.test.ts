@@ -121,6 +121,53 @@ describe("Vercel", () => {
   });
 });
 
+describe("Google Cloud", () => {
+  // コネクタの名前は、つなぎ方で変わる
+  const tools = [
+    "mcp__GCP_CLI_MCP__run_gcloud_command",
+    "mcp__Google_Cloud__run_command",
+    "mcp__claude_ai_gcloud__run",
+  ];
+
+  test.each(tools)("%s で、死活監視の設定を読める", (tool) => {
+    for (const command of [
+      "gcloud monitoring uptime list-configs --project=example",
+      "gcloud monitoring uptime describe silmo-jp --project=example",
+      "gcloud monitoring policies list",
+      "gcloud monitoring policies describe 1 --project=example",
+    ]) {
+      expect(blocked(tool, { command })).toBe(false);
+    }
+  });
+
+  test.each(tools)("%s で、変えることと、ほかを読むことはできない", (tool) => {
+    for (const command of [
+      "gcloud monitoring uptime create silmo --project=example",
+      "gcloud monitoring uptime update silmo-jp --period=1",
+      "gcloud monitoring uptime delete silmo-jp --quiet",
+      "gcloud monitoring policies delete 1",
+      "gcloud monitoring channels list",
+      "gcloud projects add-iam-policy-binding example",
+      "gcloud projects get-iam-policy example",
+      "gcloud secrets versions access latest --secret=x",
+      "gcloud monitoring uptime list-configs; gcloud projects delete example",
+      "gcloud monitoring uptime list-configs\ngcloud projects delete example",
+      "gcloud monitoring uptime list-configs-x",
+      "",
+      undefined,
+    ]) {
+      expect(blocked(tool, { command })).toBe(true);
+    }
+  });
+
+  test("コマンドを渡さない道具は止める", () => {
+    expect(blocked("mcp__GCP_CLI_MCP__run_bq_command")).toBe(true);
+    expect(
+      blocked("mcp__GCP_CLI_MCP__run_bq_command", { command: "bq rm x" }),
+    ).toBe(true);
+  });
+});
+
 test("ほかのコネクタには関わらない", () => {
   expect(blocked("mcp__Google_Drive__delete_file")).toBe(false);
 });
@@ -131,6 +178,7 @@ test.each([
   "mcp__Vercel__create_deployment",
   "mcp__claude_ai_Vercel__get_project_env",
   "mcp__plugin_vercel_vercel__request_promote",
+  "mcp__GCP_CLI_MCP__run_gcloud_command",
 ])("確かめる仕組みが、%s にもかかる", (tool) => {
   const matcher = settings.hooks.PreToolUse[0]?.matcher ?? "";
   expect(tool).toMatch(new RegExp(`^(?:${matcher})$`));
