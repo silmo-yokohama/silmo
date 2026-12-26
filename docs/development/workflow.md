@@ -9,32 +9,12 @@
 | サイト、文書、設定                         | `タスク` の issue に計画を書き、PR を出す（共通の [ROLE-10](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/roles.md#role-10)）。PR にラベルは付けなくてよい | 自動の検査と AI のレビュー     |
 | 経歴、個人開発、プロフィール、スキル、学習 | microCMS。流れは PRC-career（[flows.md](../specs/flows.md)）                                                                                                               | 入れる前に、持ち主が中身を見る |
 
-## 作り直しの間の進め方
+## ブランチとデプロイ
 
-公開の切り替えが済むまでの決まり。理由は [決定記録 0005](../decisions/development/0005-integration-branch.md) にある。
+どの変更を main へ直接出し、どれを release にためるかは、共通の [FLOW-14](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/workflow.md#flow-14) に従う。push で Vercel のデプロイが動くのは、main（本番）と `release/*`（プレビュー）だけ（共通の [FLOW-15](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/workflow.md#flow-15)）。設定は [vercel.json](../../vercel.json) にある。
 
-1. タスクのブランチを `feat/rebuild` から切り、PR を `feat/rebuild` に向けて、下書きで出す
-2. 自動の検査を全部通す
-3. 文脈を知らない AI に見てもらう。差分だけでなく、関わるファイルの全体を見せる。共通の決まり、[レビューの観点](../../.github/ai-review.md)、タスクの受け入れ条件も渡す。指摘を直したら、直したあとの版をもう一度見てもらう
-4. 指摘と直しの経過を、PR の本文に残す
-5. 下書きを外す。外すと AI レビューが動くので、これを最後の「文脈を知らない AI のレビュー」にする。指摘は、共通の [指摘を受けたとき](https://github.com/silmo-yokohama/ai-review/blob/v1/docs/handling-findings.md) のとおりに扱う。直しを push せずに指摘が残ったときは、[再レビューを手で流せない](../../.github/ai-review.md#手で流す再レビューを置かないとき) ので、止まって持ち主に聞く
-6. 「マージ可」が付いたら、squash でマージする。計画に入っている変更は、持ち主の OK を待たない
-
-- **計画から変えるとき:** 何が変わったら聞くかは [持ち主の OK](../roadmap.md#持ち主の-ok) にある
-- **main に入れるもの:** `feat/rebuild` から main への PR は、公開の直前まで下書きのままにする。検査と CodeQL の結果を見るために置いておく。マージするのは、公開の切り替えのときだけ
-
-### main を直したときの取り込み方
-
-公開中のサイトの急ぎの直しは、main から切ったブランチで直し、main へ PR を出す。
-
-main が変わったら、次のタスクの PR を入れる前に `feat/rebuild` へ取り込む。ぶつかったままだと、`feat/rebuild` から main への PR で自動の検査が動かないため。
-
-1. `feat/rebuild` から `chore/merge-main` を切り、`git merge origin/main` を打つ
-2. ぶつかった所は `feat/rebuild` のほうを残す
-3. `git diff --stat HEAD^1` で、前のサイトのファイルが増えていないかを見る。main で新しく足されたファイルは、ぶつからずに入ってくる。増えていたら消す
-4. `feat/rebuild` へ PR を出し、ふつうの PR と同じように検査とレビューを通す
-5. この PR だけは、squash ではなくマージコミットで入れる。squash にすると、取り込んだ記録が Git に残らない。そのため、同じ所がまたぶつかる。共通の FLOW-10 は main の履歴を読める形にそろえる決まりで、main へは `feat/rebuild` を squash で入れるので、そこは守れる
-6. main で直した不具合が、新しいサイトでも起きるかを見る。起きるなら、新しいコードの直しを別の PR で出す
+- **release の名前:** `release/v3` のように、`/` は1つだけにする。`release/v3/menu` のように2つあると、デプロイが動かない
+- **画面を見せるとき:** ほかのブランチの PR にはプレビューが出ない。release のプレビューか、前と後の画面の写真を見せる（共通の [APV-01](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/approval.md#apv-01)）
 
 ## OK が要る変更の当てはめ
 
