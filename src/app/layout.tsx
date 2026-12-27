@@ -28,7 +28,7 @@ const jetbrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
 });
 
-/** アイコン列から開く、外のサイト */
+/** アイコン列とブランチの画面から開く、外のサイト */
 const LINKS = {
   repository: REPOSITORY_URL,
   social: "https://x.com/silmo_yokohama",
