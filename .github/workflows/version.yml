@@ -9,11 +9,8 @@ on:
     # 題だけを直したときにも動かす。やり直し（Re-run）では、前の題のまま確かめてしまう
     types: [opened, reopened, synchronize, edited]
 
+# 前の実行は止めない。題や本文を直すたびに、同じコミットに「中止」の印が残るため
 permissions: {}
-
-concurrency:
-  group: version-${{ github.ref }}
-  cancel-in-progress: true
 
 jobs:
   version:
