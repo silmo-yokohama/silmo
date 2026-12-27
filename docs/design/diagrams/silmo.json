@@ -1,0 +1,264 @@
+{
+  "pitch": [152, 164],
+  "legend": {
+    "main": "見る人の操作で動く流れ",
+    "sub": "更新、記録、監視",
+    "dev": "ビルド"
+  },
+  "nodes": {
+    "monitor": {
+      "at": [0, -1],
+      "icon": "logo:Google Cloud",
+      "name": "Google Cloud",
+      "role": ["死活監視、15分おき", "落ちたらメール"]
+    },
+    "fonts": {
+      "at": [2.72, -1],
+      "icon": "logo:google-fonts",
+      "name": "Google Fonts",
+      "role": ["英数字の書体", "共有用の画像の文字"]
+    },
+    "visitor": {
+      "at": [0, 0],
+      "icon": "lucide:user",
+      "name": "見る人",
+      "role": ["PCかスマホで見る"]
+    },
+    "screen": {
+      "at": [0, 1],
+      "icon": "logo:React",
+      "name": "画面",
+      "role": ["エディタの枠と", "ターミナル"]
+    },
+    "clarity": {
+      "at": [0, 4],
+      "icon": "github:microsoft/clarity/packages/clarity-devtools/static/icon-128.png",
+      "name": "Microsoft Clarity",
+      "role": ["録画とヒートマップ"]
+    },
+    "build": {
+      "at": [2.72, 0],
+      "icon": "lucide:hammer",
+      "name": "ビルド",
+      "role": ["mainが本番"]
+    },
+    "page": {
+      "at": [1.45, 0],
+      "icon": "logo:Next.js",
+      "name": "ページ",
+      "role": ["Next.js 16", "控えを1時間持つ"]
+    },
+    "source": {
+      "at": [1.45, 2],
+      "icon": "lucide:braces",
+      "name": "/api/source",
+      "role": ["ファイルの中身を返す"]
+    },
+    "contact": {
+      "at": [1.45, 3],
+      "icon": "lucide:mail",
+      "name": "/api/contact",
+      "role": ["中身を確かめる"]
+    },
+    "analytics": {
+      "at": [1.45, 4],
+      "icon": "logo:Vercel",
+      "name": "Web Analytics",
+      "role": ["表示の数"]
+    },
+    "revalidate": {
+      "at": [2.72, 1.1],
+      "icon": "lucide:refresh-cw",
+      "name": "/api/revalidate",
+      "role": ["署名を確かめる"]
+    },
+    "botid": {
+      "at": [2.72, 4],
+      "icon": "lucide:bot",
+      "name": "BotID",
+      "role": ["ボットか判定"]
+    },
+    "actions": {
+      "at": [4.1, -1],
+      "icon": "logo:GitHub Actions",
+      "name": "GitHub Actions",
+      "role": ["検査とAIレビュー", "版とリリースノート"]
+    },
+    "repo": {
+      "at": [4.1, 0],
+      "icon": "logo:GitHub",
+      "name": "silmo",
+      "role": ["公開リポジトリ"]
+    },
+    "careers": {
+      "at": [4.1, 1.1],
+      "icon": "lucide:database",
+      "name": "経歴データ",
+      "role": ["経歴、個人開発", "プロフィール"]
+    },
+    "contacts": {
+      "at": [4.1, 3],
+      "icon": "lucide:inbox",
+      "name": "問い合わせ",
+      "role": ["本番だけ残す"]
+    },
+    "claude": {
+      "at": [5.35, 0],
+      "icon": "logo:Claude AI",
+      "name": "Claude",
+      "role": ["コードと経歴を書く"]
+    },
+    "owner": {
+      "at": [5.35, 3],
+      "icon": "lucide:user",
+      "name": "持ち主",
+      "role": ["決める、返信する"]
+    }
+  },
+  "groups": {
+    "vercel": {
+      "name": "Vercel（Hobby）",
+      "icon": "logo:Vercel",
+      "color": "orange",
+      "has": [
+        "build",
+        "page",
+        "source",
+        "contact",
+        "analytics",
+        "revalidate",
+        "botid"
+      ]
+    },
+    "github": {
+      "name": "GitHub",
+      "icon": "logo:GitHub",
+      "color": "gray",
+      "has": ["repo", "actions"]
+    },
+    "microcms": {
+      "name": "microCMS（Hobby）",
+      "color": "blue",
+      "has": ["careers", "contacts"],
+      "icon": "logo:microCMS"
+    }
+  },
+  "edges": [
+    {
+      "from": "visitor:b",
+      "to": "screen:t",
+      "kind": "main",
+      "label": "開く"
+    },
+    {
+      "from": "screen:r",
+      "to": "page:l",
+      "kind": "main",
+      "label": "ページ",
+      "via": [0.72]
+    },
+    {
+      "from": "screen:r",
+      "to": "source:l",
+      "kind": "main",
+      "label": "cat"
+    },
+    {
+      "from": "screen:r",
+      "to": "contact:l",
+      "kind": "main",
+      "label": "送信"
+    },
+    {
+      "from": "screen:r",
+      "to": "analytics:l"
+    },
+    {
+      "from": "screen:b",
+      "to": "clarity:t",
+      "label": "使われ方"
+    },
+    {
+      "from": "page:r",
+      "to": "careers:l",
+      "kind": "main",
+      "label": "読む",
+      "via": [2.12, 0.56, 3.42]
+    },
+    {
+      "from": "source:r",
+      "to": "careers:b",
+      "kind": "main",
+      "label": "読む"
+    },
+    {
+      "from": "contact:r",
+      "to": "contacts:l",
+      "kind": "main",
+      "label": "残す"
+    },
+    {
+      "from": "contact:r",
+      "to": "botid:t",
+      "kind": "main"
+    },
+    {
+      "from": "careers:l",
+      "to": "revalidate:r",
+      "label": "更新の知らせ"
+    },
+    {
+      "from": "revalidate:l",
+      "to": "page:b",
+      "label": "作り直す印"
+    },
+    {
+      "from": "monitor:r",
+      "to": "page:l",
+      "via": [0.72],
+      "label": "開く"
+    },
+    {
+      "from": "contacts:r",
+      "to": "owner:l",
+      "label": "メール"
+    },
+    {
+      "from": "owner:t",
+      "to": "claude:b",
+      "label": "依頼とOK"
+    },
+    {
+      "from": "claude:l",
+      "to": "repo:r",
+      "label": "PR"
+    },
+    {
+      "from": "claude:b",
+      "to": "careers:r",
+      "label": "MCPで足す"
+    },
+    {
+      "from": "repo:t",
+      "to": "actions:b"
+    },
+    {
+      "from": "repo:l",
+      "to": "build:r",
+      "kind": "dev",
+      "label": "push"
+    },
+    {
+      "from": "build:l",
+      "to": "page:r",
+      "kind": "dev",
+      "label": "先に作る"
+    },
+    {
+      "from": "build:t",
+      "to": "fonts:b",
+      "kind": "dev",
+      "label": "取る"
+    }
+  ]
+}

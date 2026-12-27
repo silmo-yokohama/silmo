@@ -7,6 +7,31 @@ export type Step = { title: string; text: string };
 /** 仕組みの説明のある個人開発。`constructor` のような名前を取り違えないように、Map にする */
 const MECHANISMS: ReadonlyMap<string, readonly Step[]> = new Map([
   [
+    "silmo",
+    [
+      {
+        title: "ページは先に作っておく",
+        text: "経歴はmicroCMSに置いてあって、Next.jsがビルドのときに読んでページを先に作っておきます。開いた人にはVercelにあるその控えを返します。",
+      },
+      {
+        title: "枠は残して中身だけを入れ替える",
+        text: "ツリーやタブ、ターミナルはエディタの枠として出したままにして、ファイルを開くと中身だけが替わります。ターミナルはブラウザの中で動く見せかけのもので、catで中身を出すときだけサーバーから取ってきます。",
+      },
+      {
+        title: "経歴を足すとページに出る",
+        text: "経歴はClaudeと話しながらmicroCMSに入れています。変わるとmicroCMSから知らせが来るので、署名を確かめて古くなったページを作り直します。知らせが届かなくても1時間たてば読み直します。",
+      },
+      {
+        title: "問い合わせは確かめてから残す",
+        text: "フォームから届いた中身はサーバーで確かめて、ボットではないと分かったものだけをmicroCMSに残します。残ると自分にメールが来ます。",
+      },
+      {
+        title: "コードはPRから公開まで自動で進む",
+        text: "Claude CodeがPRを出すと、テストやLighthouseの計測と別のClaudeのレビューが走ります。mainに入るとVercelが公開して、版とリリースノートも自動で付きます。",
+      },
+    ],
+  ],
+  [
     "dev-automation",
     [
       {

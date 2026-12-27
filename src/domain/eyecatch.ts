@@ -36,6 +36,7 @@ const PROJECTS: ReadonlyMap<string, Eyecatch> = new Map([
   ["catch-up", dots("/images/projects/catch-up.png")],
   ["recipe-book", dots("/images/projects/recipe-book.png")],
   ["dev-automation", dots("/images/projects/dev-automation.png")],
+  ["silmo", dots("/images/projects/silmo.png")],
 ]);
 
 /** 絵のある ID。置いてある PNG と同じかを、テストで比べる */
@@ -76,6 +77,7 @@ const ICONS: ReadonlyMap<string, typeof CENTER> = new Map([
   ["catch-up", { x: 34, y: 1, size: 68 }],
   ["recipe-book", { x: 61, y: 1, size: 64 }],
   ["dev-automation", { x: 38, y: 0, size: 62 }],
+  ["silmo", { x: 24, y: 3, size: 54 }],
 ]);
 
 /** 見せる所を決めた絵の名前。絵があるかを、テストで比べる */

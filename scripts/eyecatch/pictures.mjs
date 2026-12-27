@@ -1280,6 +1280,109 @@ function devAutomation() {
     .add(lens);
 }
 
+/** コードエディタの画面と、キーボード、名刺 */
+function silmo() {
+  const desk = new Layer()
+    .rect(2, 60, 124, 5, "brown")
+    .rect(2, 60, 124, 1, "amberDark")
+    .rect(2, 63, 124, 2, "brownDark");
+
+  const editor = monitor(24, 3, 80, 51, "night")
+    // 左のアイコン列、ファイルの一覧、タブ
+    .rect(26, 5, 5, 46, "grayDark")
+    .rect(27, 7, 3, 3, "white")
+    .rect(27, 12, 3, 3, "gray")
+    .rect(27, 17, 3, 3, "gray")
+    .rect(31, 5, 16, 46, "floor")
+    .rect(47, 5, 55, 5, "grayDark")
+    .rect(47, 5, 18, 5, "night")
+    .rect(47, 5, 18, 1, "teal")
+    .rect(49, 7, 11, 1, "white")
+    .rect(68, 7, 11, 1, "gray")
+    // 下のターミナル
+    .rect(47, 36, 55, 15, "black")
+    .rect(47, 36, 55, 1, "gray")
+    .dotsAt(
+      [
+        [50, 40],
+        [51, 41],
+        [50, 42],
+      ],
+      "green",
+    )
+    .rect(54, 41, 12, 1, "white")
+    .rect(50, 44, 24, 1, "grayLight")
+    .rect(50, 48, 3, 1, "green")
+    .rect(55, 46, 3, 3, "white");
+  for (const [index, [indent, width, color]] of /** @type {const} */ ([
+    [0, 9, "amber"],
+    [2, 8, "grayLight"],
+    [2, 9, "tealLight"],
+    [2, 7, "grayLight"],
+    [0, 8, "amber"],
+    [2, 9, "grayLight"],
+    [2, 6, "grayLight"],
+  ]).entries())
+    editor.rect(33 + indent, 8 + index * 4, width, 1, color);
+  editor.rect(31, 15, 16, 3, "blueDark").rect(35, 16, 9, 1, "white");
+  for (const [index, words] of /** @type {const} */ ([
+    [
+      [0, 7, "purple"],
+      [9, 10, "amberLight"],
+    ],
+    [
+      [3, 9, "blueLight"],
+      [14, 13, "tealLight"],
+    ],
+    [
+      [3, 6, "blueLight"],
+      [11, 20, "tealLight"],
+    ],
+    [
+      [3, 11, "blueLight"],
+      [16, 8, "red"],
+    ],
+    [[6, 22, "grayLight"]],
+    [
+      [3, 7, "blueLight"],
+      [12, 15, "tealLight"],
+    ],
+    [[0, 5, "purple"]],
+  ]).entries()) {
+    editor.dot(49, 13 + index * 3, "gray");
+    for (const [x, width, color] of words)
+      editor.rect(53 + x, 13 + index * 3, width, 1, color);
+  }
+
+  // 手前に置いた名刺。似顔絵の代わりに、人の形だけを描く
+  const card = new Layer()
+    .rect(3, 43, 27, 17, "white")
+    .rect(3, 58, 27, 2, "whiteDark")
+    .rect(5, 46, 9, 10, "teal")
+    .ellipse(7, 47, 5, 5, "skin")
+    .rect(6, 53, 7, 3, "amber")
+    .rect(16, 47, 11, 2, "grayDark")
+    .rect(16, 51, 9, 1, "grayLight")
+    .rect(16, 54, 11, 1, "grayLight");
+
+  const keyboard = new Layer()
+    .rect(78, 52, 46, 9, "whiteDark")
+    .rect(78, 60, 46, 1, "grayLight");
+  for (let y = 0; y < 2; y++)
+    for (let x = 0; x < 10; x++)
+      keyboard.rect(80 + x * 4 + y, 53 + y * 2, 3, 1, x || y ? "gray" : "red");
+  keyboard
+    .rect(80, 57, 5, 1, "gray")
+    .rect(87, 57, 24, 1, "gray")
+    .rect(113, 57, 9, 1, "teal");
+
+  return night({ floor: 66, seed: 41 })
+    .add(desk)
+    .add(editor)
+    .add(card)
+    .add(keyboard);
+}
+
 /** 描ける絵の一覧 @type {Readonly<Record<string, () => Layer>>} */
 export const PICTURES = {
   works: anyWork,
@@ -1297,5 +1400,6 @@ export const PICTURES = {
   "projects/catch-up": catchUp,
   "projects/recipe-book": recipeBook,
   "projects/dev-automation": devAutomation,
+  "projects/silmo": silmo,
   "icons/mpoop3dpq": cocktail,
 };
