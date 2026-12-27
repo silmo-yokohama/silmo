@@ -1,5 +1,5 @@
 # 仕様: docs/development/workflow.md#版とリリースノート
-# main が変わるたびに、次の版のタグとリリースノートを公開する。版は PR の題から決まる
+# main が変わるたびに、次の版のタグとリリースノートを公開する。中身は共通の部品にある
 name: Release
 
 on:
@@ -19,33 +19,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
-      # タグとリリースを作るため。ブランチへの push と、タグやリリースの書き換えもできる権限なので、
-      # 部品は入れず、このリポジトリのスクリプトを動かすステップにはトークンを渡さない
+      # タグとリリースを作るため。ブランチへの push もできる権限なので、このジョブにほかのステップを足さない
       contents: write
     steps:
-      - uses: actions/checkout@v7
+      - uses: silmo-yokohama/dev-guideline/release@38b8adfdcf373f301ab712923dc6a6970087d2ff # v1.0.16
         with:
-          # 最後に出した版のタグと、そのあとのコミットを読むため
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-      # もう出した版に入っているコミットなら、タグは空になり、下は動かない
-      - name: 次の版のタグと本文を決める
-        id: note
-        run: |
-          tag="$(node scripts/release.mjs note "${RUNNER_TEMP}/note.md")"
-          echo "次の版: ${tag:-なし}"
-          echo "tag=${tag}" >> "${GITHUB_OUTPUT}"
-      - name: タグとリリースノートを公開する
-        if: steps.note.outputs.tag
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.note.outputs.tag }}
-        run: |
-          gh release create "${TAG}" --repo "${GITHUB_REPOSITORY}" --target "${GITHUB_SHA}" \
-            --title "${TAG}" --notes-file "${RUNNER_TEMP}/note.md"
-      # 番号がずれていても記録は残すので、公開したあとに見る
-      - name: サイトの更新履歴の番号を確かめる
-        run: node scripts/release.mjs verify
+          changelog: src/data/changelog.json

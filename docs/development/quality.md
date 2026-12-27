@@ -4,22 +4,22 @@
 
 ## 自動の検査
 
-| 検査           | コマンド                                        | 確かめること                                                                                                                 |
-| -------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| フォーマット   | `npm run format:check`                          | 書式が Prettier の既定の形か。直すのは `npm run format`                                                                      |
-| Lint           | `npm run lint`                                  | Next.js と React の書き方、`any` を使っていないか、フォルダを読む向き（共通の NEXT-02）                                      |
-| 型             | `npm run typecheck`                             | 型が合っているか。設定は [tsconfig.json](../../tsconfig.json)                                                                |
-| 単体テスト     | `npm run test`                                  | 決まりとデータの読み出しが、仕様書のとおりか。通っていない行も記録に出す                                                     |
-| 文書のつながり | `npm run check:docs`                            | リンク、ID、`仕様:` と `設計:` の行                                                                                          |
-| 組み立て       | `npm run build`                                 | 公開できる形に組み立てられるか。`npm run check` では、鍵がなくても回せるように架空の見本で組み立てる                         |
-| PR の題と版    | （CI だけ）                                     | 題の頭に種類があるか。更新履歴に足した番号が、これから出る版と同じか（[版とリリースノート](workflow.md#版とリリースノート)） |
-| 秘密の鍵       | （CI だけ）                                     | 鍵やトークンの混入                                                                                                           |
-| 危ない書き方   | GitHub の CodeQL（既定の設定）                  | 共通の QA-15                                                                                                                 |
-| 文章           | `npx --no-install lint-text --base origin/main` | 変えた文書の読みやすさ                                                                                                       |
+| 検査           | コマンド                                        | 確かめること                                                                                                                                  |
+| -------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| フォーマット   | `npm run format:check`                          | 書式が Prettier の既定の形か。直すのは `npm run format`                                                                                       |
+| Lint           | `npm run lint`                                  | Next.js と React の書き方、`any` を使っていないか、フォルダを読む向き（共通の NEXT-02）                                                       |
+| 型             | `npm run typecheck`                             | 型が合っているか。設定は [tsconfig.json](../../tsconfig.json)                                                                                 |
+| 単体テスト     | `npm run test`                                  | 決まりとデータの読み出しが、仕様書のとおりか。通っていない行も記録に出す                                                                      |
+| 文書のつながり | `npm run check:docs`                            | リンク、ID、`仕様:` と `設計:` の行                                                                                                           |
+| 組み立て       | `npm run build`                                 | 公開できる形に組み立てられるか。`npm run check` では、鍵がなくても回せるように架空の見本で組み立てる                                          |
+| PR の題と版    | （CI だけ）                                     | 題の形（Dependabot の PR では見ない）。更新履歴に足した番号が、これから出る版と同じか（[版とリリースノート](workflow.md#版とリリースノート)） |
+| 秘密の鍵       | （CI だけ）                                     | 鍵やトークンの混入                                                                                                                            |
+| 危ない書き方   | GitHub の CodeQL（既定の設定）                  | 共通の QA-15                                                                                                                                  |
+| 文章           | `npx --no-install lint-text --base origin/main` | 変えた文書の読みやすさ                                                                                                                        |
 
 手元では `npm run check` で回せる。PR の題と版、秘密の鍵、危ない書き方、文章のほかを、上から順に回す。
 
-CI の設定は [ci.yml](../../.github/workflows/ci.yml)。どのブランチに向けた PR でも、下書きでも動く。main に入ったあとも、もう一度回る。CodeQL は、main に向けた PR でだけ動く。PR の題と版の検査は [version.yml](../../.github/workflows/version.yml) にあり、これも main に向けた PR でだけ動く。
+CI の設定は [ci.yml](../../.github/workflows/ci.yml)。どのブランチに向けた PR でも、下書きでも動く。main に入ったあとも、もう一度回る。CodeQL は、main に向けた PR でだけ動く。PR の題と版の検査は [version.yml](../../.github/workflows/version.yml) にあり、これも main に向けた PR でだけ動く。中身は共通の [release/check](https://github.com/silmo-yokohama/dev-guideline/blob/v1/release/README.md) にある。
 
 点数を出すだけの計測は、下の [Lighthouse の計測](#lighthouse-の計測) にある。CI で回さず、手で回すものと、目標の数は、[品質の目標](../specs/overview.md#ovw-quality-品質の目標) にある。
 

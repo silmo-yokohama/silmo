@@ -37,49 +37,22 @@ microCMS の項目を変える順番は、設計書の [形を変えるとき](.
 
 ## 版とリリースノート
 
-main が変わるたびに、版を1つ上げて、GitHub のリリースノートに記録する。文書だけの PR も、部品の更新の PR も同じ。サイトの更新履歴（[data.md](../design/data.md) の DAT-changelog）は、見る人に影響のある変更だけを載せる。決めたわけは [決定記録 0009](../decisions/development/0009-release-every-merge.md) にある。
+共通の [FLOW-16](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/workflow.md#flow-16) を始めた。main が変わるたびに、[release.yml](../../.github/workflows/release.yml) が版を1つ上げ、タグとリリースノートを公開する。文書だけの PR も、部品の更新の PR も同じ。
 
-版の番号の正本は、Git のタグ（`v2.1.3` の形）。`2.1.3` なら、2 が大きい版、1 が中の版、3 が小さい版。`package.json` に `version` は書かない。
+版の決め方、リリースノートの形、うまくいかないときの直し方は、共通の [版とリリースノートを自動で出す部品](https://github.com/silmo-yokohama/dev-guideline/blob/v1/release/README.md) にある。ここには、このリポジトリのことだけを書く。決めたわけは [決定記録 0009](../decisions/development/0009-release-every-merge.md) と [0010](../decisions/development/0010-shared-release-action.md) にある。
 
-どこを上げるかは、PR の題の頭の種類で決まる。種類は、ブランチの名前と同じもの（共通の [FLOW-03](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/workflow.md#flow-03)）を使う。Dependabot が付ける形に合わせて、`build` と、`chore(deps): …` のように範囲を付けた題も通す。
-
-| 上げる所 | どんなとき                         | PR の題の頭                           |
-| -------- | ---------------------------------- | ------------------------------------- |
-| 大きい版 | 大規模な修正                       | 種類に `!` を付ける（例: `feat!: …`） |
-| 中の版   | 機能や画面の追加                   | `feat: …`                             |
-| 小さい版 | 不具合の修正、機能の変更、設定変更 | `fix: …`、`chore: …`、`docs: …`       |
-
-もうある機能を変えるだけなら、`feat` ではなく `fix` にする。経歴や文を足す、直すのは `fix`、部品の更新と道具の追加は `chore`。表にない種類と、形の違う題は、小さい版にする。main に入ったものを、題のまちがいで記録から落とさないため。
-
-### 作業する AI がすること
-
-- **PR の題:** `種類: 変えたこと` の形で、あとで題だけを読んで分かる文にする。マージのメッセージ（共通の [FLOW-10](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/workflow.md#flow-10)）が、そのままリリースノートになる。題の形が違うと、[version.yml](../../.github/workflows/version.yml) の検査で落ちる。main の守りの必須の検査ではないので、マージする AI が合格を確かめる
-- **見る人に影響があるとき:** 更新履歴の JSON にも、同じ PR で1件を足す。当たるのは、画面、文、動き、集める情報のどれかを変えるとき。番号は `npm run --silent release next "{PR の題}"` で出たものを書く。サイトの更新履歴の番号は、飛んでよい
-- **更新履歴を足した PR をマージする直前:** `git fetch --tags` のあとに同じコマンドをもう一度打ち、番号が変わっていないかを見る。先にほかの PR が入ると、番号がずれるため。変わっていたら、直して push する
-- **release にためるとき:** 版を決めるのは、release を main に入れる PR の題。更新履歴は、その PR で1件にまとめる。途中の PR には足さない
-- **ワークフローを変える PR を入れる直前:** 前の「Release」の実行が終わっているかを見る。終わる前に入れると、前の公開が権限で断られ、2つの変更が1つの版にまとまる
-- **変更を取り消すとき:** 版は前の番号に戻さず、`fix: …を取り消す` の PR で次の番号に上げる。見る人に影響があれば、更新履歴にも、取り消したことを1件足す
-
-### 自動で動くこと
-
-動かすのは [release.yml](../../.github/workflows/release.yml)。main が変わると、最後に出した版のタグから今のコミットまでを読む。次の版のタグを付け、リリースノートを公開する。続けて入ったときは、1つずつ順番に出す。
-
-- **リリースノートの中身:** 入った PR の題と、マージのメッセージの箇条書き。`package.json` の部品の版が変わっていれば、前と後の版も並ぶ。`@名前` が人への呼びかけに、`<` が HTML にならないよう、そのまま読める形にする。手元で見るときは `npm run --silent release note {書き出すファイル}`
-- **タグが1つもないとき:** 最初の版は 1.0.0 にする
-- **まだ出していない変更があるとき:** 次の版にまとめて載せ、いちばん大きい上げ方に合わせる。前の公開が失敗していても、記録は抜けない
-- **もう出した変更:** 実行をやり直しても、もう一度は出さない
-
-### うまくいかないとき
-
-- **公開に失敗した:** GitHub の「Actions」で「Release」の実行を開き、理由を見る。通信の失敗なら、持ち主が「Re-run jobs」を押すか、次の PR が入るのを待つ。スクリプトの間違いなら、AI が直す PR を出す。どちらも、出ていない分は次の版に載る。作業する AI は、別の道でリリースを作らない
-- **「更新履歴の番号」で失敗した:** 版とリリースノートは、正しい番号で出ている。AI が、更新履歴の JSON の番号を直す PR を出す。やり直すと合格の印に変わるが、番号は直っていない
-- **出したあとに文のまちがいを見つけた:** サイトの更新履歴は PR で直す。リリースノートは、持ち主が GitHub の画面で直す
+- **番号の正本:** Git のタグ（`v2.1.3` の形）。`package.json` に `version` は書かない
+- **PR の題:** `種類: 変えたこと` の形にする。そのままリリースノートになるので、あとで題だけを読んで分かる文にする。形が違うと [version.yml](../../.github/workflows/version.yml) の検査で落ちる。main の守りの必須の検査ではないので、マージする AI が合格を確かめる
+- **種類の選び方:** もうある機能を変えるだけなら、`feat` ではなく `fix` にする。経歴や文を足す、直すのは `fix`、部品の更新と道具の追加は `chore`
+- **更新履歴:** `src/data/changelog.json`（[data.md](../design/data.md) の DAT-changelog）。見る人に影響のある変更だけを、その変更の PR で1件足す（共通の [FLOW-17](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/workflow.md#flow-17)）。release にためるときと、番号の見直し方は、共通の [更新履歴の画面があるサイト](https://github.com/silmo-yokohama/dev-guideline/blob/v1/release/README.md#更新履歴の画面があるサイト) のとおり
+- **手元で見るとき:** 先に `git fetch --tags origin main` を打つ。次に出る番号は `npm run --silent release next "{PR の題}"` で見る。リリースノートの本文は `npm run --silent release note {書き出すファイル}` で書き出す
 
 ## 部品の更新
 
 - 更新は Dependabot が週に1回 PR を出す。設定は [dependabot.yml](../../.github/dependabot.yml)。main に入るまでは動かない
 - 更新するのは、npm の部品と、GitHub Actions の部品。出てから7日たった版だけにする
 - dev-guideline と、その `peerDependencies` にある部品（`textlint` と2つの preset）は、手の PR で一緒に上げる（共通の [DEP-01](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/supply-chain.md#dep-01)）。部品の版は `peerDependencies` に合わせる
+- 版とリリースノートの部品（[release.yml](../../.github/workflows/release.yml) と [version.yml](../../.github/workflows/version.yml) が呼ぶもの）も、dev-guideline の中にある。Dependabot では上げず、npm の部品と同じ PR で、3か所を同じ SHA にする
 - 鍵の混入を見る gitleaks は、Dependabot が版を上げないので、これも手で PR を出す（DEP-01、[APV-04](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/approval.md#apv-04)）。公式のリリースの `checksums.txt` を見て、[ci.yml](../../.github/workflows/ci.yml) の版と SHA-256 を一緒に直す
 - 部品を手で足すときは、`npm install --before={7日前の日付}` で入れる。下の部品にも、出たばかりの版を入れないため
 

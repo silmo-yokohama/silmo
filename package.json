@@ -13,7 +13,7 @@
     "format:check": "prettier --check .",
     "test": "vitest run --coverage",
     "check:docs": "check-docs",
-    "release": "node scripts/release.mjs",
+    "release": "site-version",
     "lighthouse": "USE_SAMPLE_CONTENT=1 node scripts/lighthouse.mjs",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run check:docs && npm run build:sample"
   },
@@ -32,7 +32,7 @@
     "@types/react": "19.2.13",
     "@types/react-dom": "19.2.3",
     "@vitest/coverage-v8": "4.1.12",
-    "dev-guideline": "github:silmo-yokohama/dev-guideline#9081a4064f8db83a2d18350e64fa8e5cc762c65f",
+    "dev-guideline": "github:silmo-yokohama/dev-guideline#38b8adfdcf373f301ab712923dc6a6970087d2ff",
     "eslint": "9.39.2",
     "eslint-config-next": "16.5.2",
     "lighthouse": "13.9.0",
