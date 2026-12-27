@@ -31,6 +31,11 @@ const APPS = {
       checks: "PRごとに走る検査",
     },
   },
+  silmo: {
+    width: 780,
+    height: 1596,
+    labels: { top: "トップ", terminal: "ターミナル", list: "個人開発の一覧" },
+  },
 };
 
 /** ID から引く表。`constructor` のような名前を取り違えないように、Map にする */

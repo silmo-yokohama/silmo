@@ -36,7 +36,7 @@ test.each([
     const opened = items.map((item) => {
       const [, number, link = ""] =
         /^(\d+)\. \[[^\]]+\]\(([^)]+)\): .+$/.exec(item) ?? [];
-      return `${number}. ${findByPath(files, toHref(link))?.label}`;
+      return `${number}. ${findByPath(files, toHref(link) ?? "")?.label}`;
     });
     expect(opened).toEqual(expected);
   },

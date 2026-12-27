@@ -7,76 +7,112 @@
   },
   "nodes": {
     "owner": {
-      "at": [0, -0.53],
+      "at": [0, -1.1],
       "icon": "lucide:user",
       "name": "持ち主",
       "role": ["仕様や画面を決める"]
     },
-    "claude": {
-      "at": [0, 0.5653409090909091],
-      "icon": "logo:Claude AI",
-      "name": "Claude",
-      "role": ["コードと文書を書く"]
-    },
     "bot": {
-      "at": [1.45, -0.53],
+      "at": [2.6990657894736843, -1.1],
       "icon": "logo:Dependabot",
       "name": "Dependabot",
       "role": ["部品の更新を毎週見る"]
     },
-    "vercel": {
-      "at": [2.6, -0.53],
-      "icon": "logo:Vercel",
-      "name": "Vercel",
-      "role": ["mainを公開する"]
+    "claude": {
+      "at": [0, 0],
+      "icon": "logo:Claude AI",
+      "name": "Claude",
+      "role": ["コードと文書を書く"]
     },
     "app": {
-      "at": [1.45, 0.5653409090909091],
+      "at": [2.6990657894736843, 0],
       "icon": "logo:GitHub",
       "name": "アプリ",
       "role": ["1つずつ別のリポジトリ"]
     },
     "newapp": {
-      "at": [2.6, 0.5653409090909091],
+      "at": [3.9490657894736843, 0],
       "icon": "logo:GitHub",
       "name": "新しいアプリ",
       "role": ["ひな形から始める"]
     },
-    "secret": {
-      "at": [4.05, 0],
-      "icon": "lucide:key-round",
-      "name": "鍵の混入",
-      "role": ["gitleaksで探す"]
-    },
-    "score": {
-      "at": [5.25, 0],
-      "icon": "logo:Lighthouse",
-      "name": "Lighthouse",
-      "role": ["4つの点数を付ける", "要るアプリだけ"]
-    },
-    "ci": {
-      "at": [4.05, 1.0511363636363635],
-      "icon": "lucide:list-checks",
-      "name": "自動の検査",
-      "role": ["書式、型、テスト", "文書、ビルド"]
-    },
-    "review": {
-      "at": [5.25, 1.0511363636363635],
-      "icon": "logo:Claude AI",
-      "name": "レビュー",
-      "role": ["AIの担当5人が見る", "指摘を疑う反証役"]
+    "vercel": {
+      "at": [5.3, 0],
+      "icon": "logo:Vercel",
+      "name": "Vercel",
+      "role": ["mainを公開する"]
     },
     "guide": {
-      "at": [4.05, 2.4],
+      "at": [0, 1.55],
       "icon": "logo:GitHub",
       "name": "dev-guideline",
       "role": ["共通のガイドライン", "文書を確かめる道具"]
     },
     "air": {
-      "at": [5.25, 2.4],
+      "at": [0, 2.95],
       "icon": "logo:GitHub",
       "name": "ai-review",
       "role": ["レビューの手順", "直すと全部に届く"]
+    },
+    "secret": {
+      "at": [2.05, 1.55],
+      "icon": "lucide:key-round",
+      "name": "鍵の混入",
+      "role": ["gitleaksで探す"]
+    },
+    "ci": {
+      "at": [3.25, 1.55],
+      "icon": "lucide:list-checks",
+      "name": "自動の検査",
+      "role": ["書式、型、テスト", "文書、ビルド"]
+    },
+    "score": {
+      "at": [4.45, 1.55],
+      "icon": "logo:Lighthouse",
+      "name": "Lighthouse",
+      "role": ["4つの点数を付ける", "要るアプリだけ"]
+    },
+    "general": {
+      "at": [1.55, 2.95],
+      "icon": "logo:Claude AI",
+      "name": "汎用",
+      "role": ["バグ、読みやすさ"]
+    },
+    "security": {
+      "at": [2.4, 2.95],
+      "icon": "logo:Claude AI",
+      "name": "セキュリティ",
+      "role": ["脆弱性、個人情報"]
+    },
+    "perf": {
+      "at": [3.25, 2.95],
+      "icon": "logo:Claude AI",
+      "name": "パフォーマンス",
+      "role": ["速さ、無駄な処理"]
+    },
+    "test": {
+      "at": [4.1, 2.95],
+      "icon": "logo:Claude AI",
+      "name": "テスト",
+      "role": ["確かめ漏れ"]
+    },
+    "refactor": {
+      "at": [4.95, 2.95],
+      "icon": "logo:Claude AI",
+      "name": "リファクタリング",
+      "role": ["重複、作りの崩れ"]
+    },
+    "lead": {
+      "at": [2.4, 4.1],
+      "icon": "logo:Claude AI",
+      "name": "まとめ役",
+      "role": ["指摘をまとめて", "クリティカル、警告、提案に分ける"]
+    },
+    "rebut": {
+      "at": [4.1, 4.1],
+      "icon": "logo:Claude AI",
+      "name": "反証役",
+      "role": ["正しいか、過剰でないか", "取り下げるか、レベルを下げる"]
     }
   },
   "groups": {
@@ -85,18 +121,32 @@
       "color": "orange",
       "has": ["app", "newapp"]
     },
+    "common": {
+      "name": "共通",
+      "color": "gray",
+      "icon": "lucide:library",
+      "has": ["guide", "air"]
+    },
+    "experts": {
+      "name": "観点ごとの担当5人",
+      "color": "gray",
+      "has": ["general", "security", "perf", "test", "refactor"]
+    },
+    "review": {
+      "name": "AIレビュー",
+      "color": "orange",
+      "has": ["experts", "lead", "rebut"]
+    },
+    "checks": {
+      "name": "機械の検査",
+      "color": "gray",
+      "has": ["secret", "ci", "score"]
+    },
     "actions": {
       "name": "GitHub Actions",
       "icon": "lucide:workflow",
       "color": "blue",
-      "has": ["secret", "score", "ci", "review"]
-    },
-    "common": {
-      "name": "共通",
-      "color": "gray",
-      "has": ["guide", "air"],
-      "icon": "lucide:library",
-      "pad": 0
+      "has": ["checks", "review"]
     }
   },
   "edges": [
@@ -114,15 +164,9 @@
     },
     {
       "from": "apps:r",
-      "to": "actions:l",
+      "to": "vercel:l",
       "kind": "main",
-      "label": "動かす"
-    },
-    {
-      "from": "actions:l",
-      "to": "apps:r",
-      "kind": "sub",
-      "label": "結果"
+      "label": "マージ"
     },
     {
       "from": "bot:b",
@@ -131,34 +175,58 @@
       "label": "更新のPR"
     },
     {
-      "from": "apps:t",
-      "to": "vercel:b",
+      "from": "apps:b",
+      "to": "actions:t",
       "kind": "main",
-      "label": "マージ"
+      "label": "動かす"
     },
     {
-      "from": "guide:l",
+      "from": "actions:t",
+      "to": "apps:b",
+      "kind": "sub",
+      "label": "結果"
+    },
+    {
+      "from": "guide:t",
       "to": "claude:b",
       "kind": "sub",
       "label": "書く前に読む"
     },
     {
-      "from": "guide:t",
-      "to": "ci:b",
-      "kind": "sub",
-      "label": "道具"
-    },
-    {
-      "from": "guide:r",
-      "to": "air:l",
+      "from": "guide:b",
+      "to": "air:t",
       "kind": "sub",
       "label": "ルール"
     },
     {
-      "from": "air:t",
-      "to": "review:b",
+      "from": "guide:r",
+      "to": "checks:l",
+      "kind": "sub",
+      "label": "道具"
+    },
+    {
+      "from": "air:r",
+      "to": "review:l",
       "kind": "sub",
       "label": "手順"
+    },
+    {
+      "from": "experts:b",
+      "to": "lead:t",
+      "kind": "main",
+      "label": "見つけた指摘"
+    },
+    {
+      "from": "lead:r",
+      "to": "rebut:l",
+      "kind": "main",
+      "label": "出す前に渡す"
+    },
+    {
+      "from": "rebut:l",
+      "to": "lead:r",
+      "kind": "main",
+      "label": "確かめて返す"
     }
   ]
 }

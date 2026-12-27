@@ -133,9 +133,17 @@ export function toPath(file: string): string {
   return `/${name.includes("/") ? name : name.toLowerCase()}`;
 }
 
-/** 文に書いたリンクの行き先。サイトの中ならファイルの道筋、外なら住所で書いてある。`docs/` の中どうしは、名前だけで書いてある */
-export const toHref = (link: string) =>
-  link.startsWith("https://") ? link : toPath(link);
+/** ファイルの道筋の形。`/` や `\\` で始まるものと `:` を含むものは、外の住所になりうるので当てない */
+const FILE_LINK = /^[\w.-]+(?:\/[\w.-]+)*$/;
+
+/**
+ * 文に書いたリンクの行き先。サイトの中ならファイルの道筋、外なら `https://` の住所で書いてある。
+ * `docs/` の中どうしは、名前だけで書いてある。ほかの形なら `undefined`
+ */
+export function toHref(link: string): string | undefined {
+  if (link.startsWith("https://")) return link;
+  return FILE_LINK.test(link) ? toPath(link) : undefined;
+}
 
 /**
  * トップと同じファイルを開く住所。
