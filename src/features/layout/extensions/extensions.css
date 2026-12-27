@@ -154,6 +154,9 @@
       /* microCMS の文の改行を、そのまま出す */
       @apply whitespace-pre-line;
     }
+    & p + p {
+      @apply mt-5;
+    }
     & blockquote {
       @apply mt-6 border-l-4 border-line-strong pl-4 text-muted;
     }

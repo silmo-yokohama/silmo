@@ -7,9 +7,11 @@ import { EntryHead } from "@/components/ui/entry/EntryHead";
 import { EntryIcon } from "@/components/ui/entry/EntryIcon";
 import { EntryImage } from "@/components/ui/entry/EntryImage";
 import { Icon } from "@/components/ui/Icon";
+import { Markdown } from "@/components/ui/markdown/Markdown";
 import { TextLink } from "@/components/ui/TextLink";
 import { projectDiagram } from "@/domain/diagram";
 import { projectEyecatch, projectIcon } from "@/domain/eyecatch";
+import { toHref } from "@/domain/files";
 import { projectMechanism } from "@/domain/mechanism";
 import {
   formatProjectPeriod,
@@ -77,7 +79,7 @@ export function ProjectBody({ project, eager }: BodyProps) {
       {project.why && (
         <section>
           <h2>作ったわけ</h2>
-          <p>{project.why}</p>
+          <Markdown source={project.why} toHref={toHref} />
         </section>
       )}
       {screens.length > 0 && (
