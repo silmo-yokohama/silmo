@@ -1,9 +1,12 @@
 /* 仕様: SCR-play */
 /* ブランチの一覧と、経歴のコミットログ */
 @layer components {
+  /* 一覧とログの、左右の余白 */
+  :is(.branch-dialog, .branch-panel) {
+    --branch-inset: --spacing(4);
+  }
   /* PC では左下に、スマホでは下からせり上げて出す */
   .branch-dialog {
-    --branch-inset: --spacing(4);
     @apply fixed top-auto bottom-0 left-0 m-0 max-h-[75dvh] w-full max-w-none overflow-y-auto overscroll-contain border-t border-line-strong bg-panel whitespace-normal text-ink md:bottom-7 md:left-2 md:w-[460px] md:rounded-md md:border;
     &[open] {
       @apply max-md:animate-rise;
@@ -14,7 +17,6 @@
   }
   /* 左の列に出すほう。左の端を、ほかの画面の題（.side-title）とそろえ、幅が狭いので、ログの文字も小さくする */
   .branch-panel {
-    --branch-inset: --spacing(4);
     @variant md {
       --branch-inset: --spacing(5);
     }
