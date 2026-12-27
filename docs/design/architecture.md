@@ -84,7 +84,7 @@ flowchart LR
 
 ### GitHub
 
-- **つなぎ方:** GitHub の API は呼ばない。更新履歴は、リポジトリの JSON をビルドのときに読む。リリースノートは、同じ JSON から GitHub Actions が作って出す（[版とリリースノート](../development/workflow.md#版とリリースノート)）
+- **つなぎ方:** GitHub の API は呼ばない。更新履歴は、リポジトリの JSON をビルドのときに読む。リリースノートは、main のコミットから GitHub Actions が作って出す（[版とリリースノート](../development/workflow.md#版とリリースノート)）
 
 ### Vercel
 
@@ -130,8 +130,9 @@ flowchart LR
 | 詳しい活動記録                                                                          | career-log（非公開リポジトリ） |
 | 自己紹介に並べるリンク                                                                  | microCMS（profile の `links`） |
 | アイコン列の SNS のリンク。microCMS が落ちていても出せるように、別に持つ                | `src/app/layout.tsx`           |
-| 更新履歴、GitHub のリリースノート                                                       | リポジトリの更新履歴の JSON    |
-| サイトの版                                                                              | `package.json` の `version`    |
+| サイトの更新履歴、サイトの版                                                            | リポジトリの更新履歴の JSON    |
+| リポジトリの版                                                                          | Git のタグ                     |
+| GitHub のリリースノート                                                                 | main のコミットのメッセージ    |
 | いつもあるファイルの道筋、開いているファイルの道筋の出し方                              | `src/domain/files.ts`          |
 | 公開する住所とホスト名                                                                  | `src/domain/site.ts`           |
 | 業務経歴の、前の ID と今の ID の対応                                                    | `src/domain/career-ids.ts`     |

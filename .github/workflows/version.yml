@@ -1,0 +1,33 @@
+# 仕様: docs/development/workflow.md#版とリリースノート
+# PR の題の形と、サイトの更新履歴に足した番号を確かめる
+name: Version
+
+on:
+  pull_request:
+    # release にためる PR では見ない。版と更新履歴は、release を main に入れる PR で決めるため
+    branches: [main]
+    # 題だけを直したときにも動かす。やり直し（Re-run）では、前の題のまま確かめてしまう
+    types: [opened, reopened, synchronize, edited]
+
+# 前の実行は止めない。題や本文を直すたびに、同じコミットに「中止」の印が残るため
+permissions: {}
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # 最後に出した版のタグを読むため
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - name: 題と更新履歴の番号
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: node scripts/release.mjs check "${PR_TITLE}"

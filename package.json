@@ -1,6 +1,5 @@
 {
   "name": "silmo",
-  "version": "2.0.1",
   "private": true,
   "type": "module",
   "scripts": {
@@ -14,7 +13,7 @@
     "format:check": "prettier --check .",
     "test": "vitest run --coverage",
     "check:docs": "check-docs",
-    "release-note": "node scripts/release-note.mjs",
+    "release": "node scripts/release.mjs",
     "lighthouse": "USE_SAMPLE_CONTENT=1 node scripts/lighthouse.mjs",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm run test && npm run check:docs && npm run build:sample"
   },

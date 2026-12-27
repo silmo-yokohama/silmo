@@ -63,6 +63,7 @@ SilMo さんが受け入れてよいと言ったものだけを残してマー�
 ## チェック
 
 - [ ] `npm run check` が手元で通る
+- [ ] 題の頭の種類が、[上げる版](https://github.com/silmo-yokohama/silmo/blob/main/docs/development/workflow.md#版とリリースノート) に合っている。見る人に影響があるなら、更新履歴に1件足した
 - [ ] 仕様が変わるなら `docs/specs`、作りが変わるなら `docs/design` を同じ PR で直した（今の形だけを書き、古い形は消した）
 - [ ] `docs/roadmap.md` の状態を、この PR のあとの形に直した
 - [ ] 決定記録の書く基準に当たる決定があれば、`docs/decisions` に決定記録を足した

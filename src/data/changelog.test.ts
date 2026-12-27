@@ -1,17 +1,12 @@
 // 設計: DAT-changelog, ARC-sources
-import { readFileSync } from "node:fs";
-
 import { expect, test } from "vitest";
 
 import { CHANGE_KINDS } from "@/domain/changelog";
 
-import { CHANGELOG } from "./changelog";
+import { CHANGELOG, SITE_VERSION } from "./changelog";
 
-test("いちばん新しい版は、package.json の版と同じ", () => {
-  const { version } = JSON.parse(
-    readFileSync(new URL("../../package.json", import.meta.url), "utf8"),
-  ) as { version: string };
-  expect(CHANGELOG[0]?.version).toBe(version);
+test("サイトの版は、いちばん新しい1件の番号", () => {
+  expect(SITE_VERSION).toBe(CHANGELOG[0]?.version);
 });
 
 test("新しい順に並び、同じ版が2つない", () => {
