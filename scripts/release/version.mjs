@@ -18,10 +18,18 @@
 /** タグが1つもないリポジトリで、最初に付ける版 */
 const FIRST_VERSION = "1.0.0";
 
-// 種類はブランチの名前と同じもの（共通の FLOW-03）。db は、データベースを持つリポジトリで使う。
-// build は、Dependabot が題に付けることがある
-const TITLE =
-  /^(?<type>feat|fix|docs|chore|db|build)(\([^()]+\))?(?<major>!)?: \S/;
+/** PR の題の頭に使える種類。使い分けは、進め方の文書の「版とリリースノート」にある */
+export const TITLE_TYPES = ["feat", "fix", "docs", "chore", "db", "build"];
+
+const TITLE = new RegExp(
+  `^(?<type>${TITLE_TYPES.join("|")})(\\([^()]+\\))?(?<major>!)?: \\S`,
+);
+
+// タグの形は、読むほうと作るほうをここにそろえる
+const TAG = /^v(\d+\.\d+\.\d+)$/;
+
+/** 版に付けるタグの名前 @param {string} version */
+export const toTag = (version) => `v${version}`;
 
 /** 題が `種類: 変えたこと` の形か @param {string} title */
 export const isValidTitle = (title) => TITLE.test(title);
@@ -54,10 +62,10 @@ export function nextVersion(latest, titles) {
     .join(".");
 }
 
-/** タグの一覧から、いちばん新しい版を選ぶ。`v1.2.3` の形でないものは数えない @param {string[]} tags */
+/** タグの一覧から、いちばん新しい版を選ぶ。形の違うタグは数えない @param {string[]} tags */
 export const latestVersion = (tags) =>
   tags
-    .flatMap((tag) => /^v(\d+\.\d+\.\d+)$/.exec(tag)?.[1] ?? [])
+    .flatMap((tag) => TAG.exec(tag)?.[1] ?? [])
     .sort((a, b) => a.localeCompare(b, "en", { numeric: true }))
     .at(-1);
 

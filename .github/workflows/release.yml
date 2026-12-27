@@ -31,21 +31,21 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
-      # もう出した版に入っているコミットなら、版は空になり、下は動かない
-      - name: 次の版と本文を決める
+      # もう出した版に入っているコミットなら、タグは空になり、下は動かない
+      - name: 次の版のタグと本文を決める
         id: note
         run: |
-          version="$(node scripts/release.mjs note "${RUNNER_TEMP}/note.md")"
-          echo "次の版: ${version:-なし}"
-          echo "version=${version}" >> "${GITHUB_OUTPUT}"
+          tag="$(node scripts/release.mjs note "${RUNNER_TEMP}/note.md")"
+          echo "次の版: ${tag:-なし}"
+          echo "tag=${tag}" >> "${GITHUB_OUTPUT}"
       - name: タグとリリースノートを公開する
-        if: steps.note.outputs.version
+        if: steps.note.outputs.tag
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.note.outputs.version }}
+          TAG: ${{ steps.note.outputs.tag }}
         run: |
-          gh release create "v${VERSION}" --repo "${GITHUB_REPOSITORY}" --target "${GITHUB_SHA}" \
-            --title "v${VERSION}" --notes-file "${RUNNER_TEMP}/note.md"
+          gh release create "${TAG}" --repo "${GITHUB_REPOSITORY}" --target "${GITHUB_SHA}" \
+            --title "${TAG}" --notes-file "${RUNNER_TEMP}/note.md"
       # 番号がずれていても記録は残すので、公開したあとに見る
       - name: サイトの更新履歴の番号を確かめる
         run: node scripts/release.mjs verify

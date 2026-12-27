@@ -41,7 +41,7 @@ function run(...args: string[]) {
 /** 今のコミットを、GitHub の main にする */
 const pushMain = () => git("update-ref", "refs/remotes/origin/main", "HEAD");
 
-/** main に入ったあとに動く分。出した版と、本文を返す */
+/** main に入ったあとに動く分。付けるタグと、本文を返す */
 function release() {
   const file = join(repo, ".git", "note.md");
   rmSync(file, { force: true });
@@ -50,8 +50,8 @@ function release() {
   if (!output) return undefined;
   const note = readFileSync(file, "utf8");
   const verified = run("verify");
-  git("tag", `v${output}`);
-  return { version: output, note, verified };
+  git("tag", output);
+  return { tag: output, note, verified };
 }
 
 const CHANGELOG = "src/data/changelog.json";
@@ -77,7 +77,7 @@ afterEach(() => rmSync(repo, { recursive: true, force: true }));
 test("更新履歴を変えない PR と部品の更新の PR も、入るたびに次の版になる", () => {
   merge("docs: 手順を直す (#2)");
   expect(release()).toMatchObject({
-    version: "2.0.2",
+    tag: "v2.0.2",
     note: "## 変わったこと\n\n- docs: 手順を直す (#2)\n",
     verified: { status: 0 },
   });
@@ -85,13 +85,13 @@ test("更新履歴を変えない PR と部品の更新の PR も、入るたび
     "package.json": { dependencies: { next: "1.0.1" } },
   });
   const dependabot = release();
-  expect(dependabot?.version).toBe("2.0.3");
+  expect(dependabot?.tag).toBe("v2.0.3");
   expect(dependabot?.note).toContain("- `next` 1.0.0 → 1.0.1");
   merge("feat: 画面を足す (#4)", {
     [CHANGELOG]: [entry("2.1.0"), entry("2.0.1")],
   });
   expect(release()).toMatchObject({
-    version: "2.1.0",
+    tag: "v2.1.0",
     verified: { status: 0 },
   });
 });
@@ -100,7 +100,7 @@ test("まだ出していない変更は、次の版にまとめて載せる。�
   merge("chore: 監視を替える (#2)");
   merge("chore: デプロイを絞る (#3)", {}, "- chore: デプロイを絞る");
   expect(release()).toMatchObject({
-    version: "2.0.2",
+    tag: "v2.0.2",
     note: "## 変わったこと\n\n- chore: 監視を替える (#2)\n- chore: デプロイを絞る (#3)\n",
   });
   expect(release()).toBeUndefined();
@@ -122,7 +122,7 @@ test("ほかの PR が先に入って番号がずれても、版は出す。更�
     [CHANGELOG]: [entry("2.0.2"), entry("2.0.1")],
   });
   const late = release();
-  expect(late?.version).toBe("2.0.3");
+  expect(late?.tag).toBe("v2.0.3");
   expect(late?.verified.status).toBe(1);
   expect(late?.verified.error).toContain("2.0.3 に直す");
 });

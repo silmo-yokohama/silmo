@@ -10,6 +10,8 @@ import {
   latestVersion,
   nextVersion,
   releaseNote,
+  TITLE_TYPES,
+  toTag,
 } from "./release/version.mjs";
 
 // PR の検査と手元では、入る先の main にたまった分も数える
@@ -21,14 +23,14 @@ const CHANGELOG = "src/data/changelog.json";
 const USAGE = `使い方:
   node scripts/release.mjs next "{PR の題}"   その PR を入れると出る版
   node scripts/release.mjs check "{PR の題}"  題の形と、更新履歴の番号を確かめる
-  node scripts/release.mjs note {ファイル}    main のまだ出していない分の版を出し、本文をファイルに書く。なければ何も出さない
+  node scripts/release.mjs note {ファイル}    main のまだ出していない分のタグの名前を出し、本文をファイルに書く。なければ何も出さない
   node scripts/release.mjs verify             main のまだ出していない分で、更新履歴の番号を確かめる`;
 
 /** @param {string[]} args */
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" });
 
 const latest = latestVersion(git("tag", "--list").split("\n"));
-const tag = latest && `v${latest}`;
+const tag = latest && toTag(latest);
 
 /** 最後に出した版のファイル。その版になければ undefined @param {string} path */
 const readReleased = (path) =>
@@ -84,7 +86,7 @@ if (command === "next" && value) {
   report([
     isValidTitle(value)
       ? undefined
-      : "PR の題が「種類: 変えたこと」の形でない。種類は feat、fix、docs、chore。大規模な修正は「feat!:」のように ! を付ける",
+      : `PR の題が「種類: 変えたこと」の形でない。種類は ${TITLE_TYPES.join("、")}。大規模な修正は「feat!:」のように ! を付ける`,
     checkChangelog(versionAfterMerge(value)),
   ]);
 } else if (command === "note" && value) {
@@ -98,12 +100,8 @@ if (command === "next" && value) {
         readCurrent("package.json") ?? {},
       ),
     );
-    console.log(
-      nextVersion(
-        latest,
-        commits.map(({ title }) => title),
-      ),
-    );
+    const titles = commits.map(({ title }) => title);
+    console.log(toTag(nextVersion(latest, titles)));
   }
 } else if (command === "verify") {
   const titles = unreleasedCommits().map(({ title }) => title);
