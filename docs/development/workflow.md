@@ -46,6 +46,8 @@ microCMS の項目を変える順番は、設計書の [形を変えるとき](.
 - **種類の選び方:** もうある機能を変えるだけなら、`feat` ではなく `fix` にする。経歴や文を足す、直すのは `fix`、部品の更新と道具の追加は `chore`
 - **更新履歴:** `src/data/changelog.json`（[data.md](../design/data.md) の DAT-changelog）。見る人に影響のある変更だけを、その変更の PR で1件足す（共通の [FLOW-17](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/workflow.md#flow-17)）。release にためるときと、番号の見直し方は、共通の [更新履歴の画面があるサイト](https://github.com/silmo-yokohama/dev-guideline/blob/v1/release/README.md#更新履歴の画面があるサイト) のとおり
 - **手元で見るとき:** 先に `git fetch --tags origin main` を打つ。次に出る番号は `npm run --silent release next "{PR の題}"` で見る。リリースノートの本文は `npm run --silent release note {書き出すファイル}` で書き出す
+- **部品のまちがいで公開に失敗したとき:** ここでは直さず、dev-guideline で直してもらい、[部品の更新](#部品の更新) のとおりに版を上げる
+- **更新履歴の番号のずれで失敗したとき:** やり直すと合格の印に変わるが、番号は直っていない。番号を直す PR を出す
 
 ## 部品の更新
 
