@@ -49,7 +49,7 @@ describe.each([
       .filter((href) => !href.startsWith("https://"));
     expect(links.length).toBeGreaterThan(0);
     for (const link of links)
-      expect(findByPath(files, toHref(link)), link).toBeDefined();
+      expect(findByPath(files, toHref(link) ?? ""), link).toBeDefined();
   });
 
   test("最後に、制定日と最終更新日を出す", () => {

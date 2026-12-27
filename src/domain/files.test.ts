@@ -218,8 +218,23 @@ describe("ツリー", () => {
 test("文のリンクは、サイトの中なら画面の住所にし、外の住所はそのまま使う", () => {
   expect(toHref("CONTACT.md")).toBe("/contact");
   expect(toHref("docs/CONTACT.md")).toBe("/contact");
+  expect(toHref("projects/aB-c.md")).toBe("/projects/aB-c");
   expect(toHref("https://example.com/a.md")).toBe("https://example.com/a.md");
 });
+
+test.each([
+  "//example.com",
+  "/\\example.com",
+  "\\\\example.com",
+  "/projects/a",
+  "javascript:alert(1)",
+  "http://example.com",
+])(
+  "外へ飛びうる形と、決まりにない形の行き先は、リンクにしない（%s）",
+  (link) => {
+    expect(toHref(link)).toBeUndefined();
+  },
+);
 
 test.each([
   ["works/a.md", "markdown"],

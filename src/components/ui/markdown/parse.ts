@@ -44,14 +44,20 @@ function parseBlock(block: string): Block {
   };
 }
 
+/** 空の行で区切る */
+const splitBlocks = (source: string) =>
+  source
+    .split(/\n{2,}/)
+    .map((block) => block.trim())
+    .filter((block) => block !== "");
+
 /**
  * 小さい Markdown の読み取り。自分で書いた文だけを相手にするので、使う書き方だけに絞る。
  * 空の行で区切った見出し（2段まで）、段落、1段の箇条書きと、文の中のリンク。ほかの書き方は、ただの文字として残す
  */
-export function parseMarkdown(source: string): Block[] {
-  return source
-    .split(/\n{2,}/)
-    .map((block) => block.trim())
-    .filter((block) => block !== "")
-    .map(parseBlock);
-}
+export const parseMarkdown = (source: string): Block[] =>
+  splitBlocks(source).map(parseBlock);
+
+/** 段落と、文の中のリンクだけの読み取り。見出しや箇条書きの印は、ただの文字として残す */
+export const parseParagraphs = (source: string): Inline[][] =>
+  splitBlocks(source).map(parseInline);
