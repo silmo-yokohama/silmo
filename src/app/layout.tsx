@@ -3,6 +3,7 @@
 import { JetBrains_Mono } from "next/font/google";
 import type { ReactNode } from "react";
 
+import { SITE_VERSION } from "@/data/changelog";
 import { getProfile } from "@/data/profile";
 import { getProjects } from "@/data/projects";
 import { getWorks } from "@/data/works";
@@ -16,7 +17,6 @@ import { Analytics } from "@/features/layout/Analytics";
 import { EditorFrame } from "@/features/layout/EditorFrame";
 import { APPEARANCE_SCRIPT } from "@/features/layout/settings/appearance-script";
 
-import { version } from "../../package.json";
 import { getExtensions } from "./extensions";
 import "./globals.css";
 import { SITE_METADATA } from "./page-metadata";
@@ -36,7 +36,7 @@ const LINKS = {
 
 /** 組み立てたときの実際の値。Vercel の外では、ブランチとコミットの代わりに local と出す */
 const BUILD = {
-  version,
+  version: SITE_VERSION,
   branch: process.env["VERCEL_GIT_COMMIT_REF"] ?? "local",
   commit: process.env["VERCEL_GIT_COMMIT_SHA"]?.slice(0, 7) ?? "local",
   // next.config.ts が、組み立てのたびに入れる

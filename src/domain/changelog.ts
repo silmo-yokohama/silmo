@@ -11,7 +11,7 @@ export const CHANGE_KINDS = [
   "chore",
 ] as const;
 
-/** 更新履歴の1件。公開した1つの版を表す */
+/** 更新履歴の1件。見る人に影響のある変更が入った、1つの版を表す */
 export type Release = {
   /** 版の番号。`2.0.0` の形 */
   version: string;
@@ -20,12 +20,7 @@ export type Release = {
   changes: { kind: (typeof CHANGE_KINDS)[number]; summary: string }[];
 };
 
-/** 1つの版の変わったことを、1行ずつの箇条書きにする。サイトの更新履歴とリリースノートで、同じ文を使う */
+/** 1つの版の変わったことを、1行ずつの箇条書きにする */
 export function changeLines({ changes }: Release): string[] {
   return changes.map(({ kind, summary }) => `- ${kind}: ${summary}`);
-}
-
-/** GitHub のリリースノートの本文 */
-export function releaseNote(release: Release): string {
-  return `${changeLines(release).join("\n")}\n`;
 }
