@@ -9,7 +9,7 @@ const DIAGRAMS: ReadonlyMap<string, Diagram> = new Map(
   Object.entries({
     "catch-up": { width: 1698, height: 966 },
     "recipe-book": { width: 1568, height: 1618 },
-    "dev-automation": { width: 1988, height: 1514 },
+    "dev-automation": { width: 2056, height: 2352 },
     silmo: { width: 2028, height: 2174 },
   }).map(([id, size]) => [id, { src: `/images/diagrams/${id}.png`, ...size }]),
 );
