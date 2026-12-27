@@ -18,15 +18,19 @@ const bar = (current: string) =>
         repository: "https://example.com/repository",
         social: "https://example.com/social",
       },
+      branches: null,
       onOpen: () => {},
     }),
   ).split("</nav>")[0];
 
 test("アイコンだけの入口にも、読み上げの名前がある", () => {
-  for (const label of ["GitHubのリポジトリ", "X（SNS）", "設定"]) {
+  for (const label of ["X（SNS）", "設定"]) {
     expect(bar(FILES.readme)).toContain(
       `<span class="sr-only">${label}</span>`,
     );
+  }
+  for (const label of ["エクスプローラー", "拡張機能", "ブランチ"]) {
+    expect(bar(FILES.readme)).toContain(`aria-label="${label}"`);
   }
 });
 

@@ -54,6 +54,7 @@ import {
   viewModeOf,
 } from "@/domain/view-modes";
 
+import { BranchList } from "./BranchList";
 import { BranchMenu } from "./BranchMenu";
 import { ModeSwitch } from "./ModeSwitch";
 import { onHistoryMove } from "./on-history-move";
@@ -255,8 +256,10 @@ export function EditorFrame(props: Props) {
     terminal.current?.run(scriptCommand(current));
   };
 
-  /** ブランチの一覧で選んだとき。隠して始めたら、返事が見えるようにターミナルを出す */
+  /** ブランチの一覧で選んだとき。隠して始めたら、返事が見えるようにターミナルを出す。今のブランチなら、メニューを閉じるだけ */
   const checkout = (name: string) => {
+    setMenuOpen(false);
+    if (name === branch) return;
     if (startedHidden) setTerminalOpen(true);
     terminal.current?.run(checkoutCommand(name));
   };
@@ -356,6 +359,9 @@ export function EditorFrame(props: Props) {
             current={current}
             links={links}
             extensions={extensions}
+            branches={
+              <BranchList data={data} onSwitch={checkout} onOpen={openFile} />
+            }
             onOpen={openFile}
           />
         </aside>

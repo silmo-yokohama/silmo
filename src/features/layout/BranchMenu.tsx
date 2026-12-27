@@ -4,11 +4,9 @@ import { useEffect, useId, useRef, type MouseEvent } from "react";
 
 import { Icon } from "@/components/ui/Icon";
 import { filesOnlyOn } from "@/domain/branches";
-import { workFile } from "@/domain/files";
-import { branchNames, careerLog } from "@/domain/terminal/git";
 import type { TerminalData } from "@/domain/terminal/lines";
 
-import { CommitGraph } from "./CommitGraph";
+import { BranchList } from "./BranchList";
 import { onHistoryMove } from "./on-history-move";
 
 type Props = {
@@ -54,7 +52,9 @@ export function BranchMenu({ data, onSwitch, onOpen }: Props) {
         onClick={closeOutside}
       >
         <div className="flex items-start justify-between">
-          <h2 id={titleId}>ブランチ</h2>
+          <h2 id={titleId} className="branch-heading">
+            ブランチ
+          </h2>
           <button
             type="button"
             className="icon-button md:size-8"
@@ -64,37 +64,17 @@ export function BranchMenu({ data, onSwitch, onOpen }: Props) {
             <Icon name="close" size={16} />
           </button>
         </div>
-        <ul>
-          {branchNames(data).map((name) => (
-            <li key={name}>
-              <button
-                type="button"
-                className="branch-row"
-                aria-current={name === branch ? "true" : undefined}
-                onClick={() => {
-                  close();
-                  if (name !== branch) onSwitch(name);
-                }}
-              >
-                <Icon name="branch" size={12} className="shrink-0 text-muted" />
-                {name}
-                {name === branch && (
-                  <span className="ml-auto text-muted">いまここ</span>
-                )}
-              </button>
-            </li>
-          ))}
-        </ul>
-        <h2>経歴</h2>
-        <div className="px-4 pb-3">
-          <CommitGraph
-            rows={careerLog(data)}
-            onPick={(id) => {
-              close();
-              onOpen(workFile(id));
-            }}
-          />
-        </div>
+        <BranchList
+          data={data}
+          onSwitch={(name) => {
+            close();
+            onSwitch(name);
+          }}
+          onOpen={(file) => {
+            close();
+            onOpen(file);
+          }}
+        />
       </dialog>
     </>
   );
