@@ -12,6 +12,9 @@ import {
   releaseNote,
 } from "./release/version.mjs";
 
+// PR の検査と手元では、入る先の main にたまった分も数える
+const MAIN = "origin/main";
+
 // なければ番号を見ないので、更新履歴を持たないリポジトリでも同じスクリプトを使える
 const CHANGELOG = "src/data/changelog.json";
 
@@ -37,9 +40,9 @@ const readReleased = (path) =>
 const readCurrent = (path) =>
   existsSync(path) ? JSON.parse(readFileSync(path, "utf8")) : undefined;
 
-/** main に入って、まだ出していないコミット。古い順。もっと新しい版がもう出ていれば空 */
-function unreleasedCommits() {
-  const range = tag ? `${tag}..HEAD` : "HEAD";
+/** まだ出していないコミット。古い順。もっと新しい版がもう出ていれば空 @param {string} [tip] どこまでを見るか */
+function unreleasedCommits(tip = "HEAD") {
+  const range = tag ? `${tag}..${tip}` : tip;
   return git("log", "--first-parent", "--reverse", "--format=%s%n%b%x00", range)
     .split("\0")
     .map((text) => text.trim())
@@ -49,6 +52,13 @@ function unreleasedCommits() {
       return { title, body: body.join("\n") };
     });
 }
+
+/** その題の PR を main に入れると出る版。公開に失敗してたまった分があれば、一緒に出る @param {string} title */
+const versionAfterMerge = (title) =>
+  nextVersion(latest, [
+    title,
+    ...unreleasedCommits(MAIN).map((commit) => commit.title),
+  ]);
 
 /** 直すことがあれば知らせて、失敗で終わる @param {(string | undefined)[]} problems */
 function report(problems) {
@@ -69,13 +79,13 @@ const checkChangelog = (version) =>
 const [command, value] = process.argv.slice(2);
 
 if (command === "next" && value) {
-  console.log(nextVersion(latest, [value]));
+  console.log(versionAfterMerge(value));
 } else if (command === "check" && value) {
   report([
     isValidTitle(value)
       ? undefined
       : "PR の題が「種類: 変えたこと」の形でない。種類は feat、fix、docs、chore。大規模な修正は「feat!:」のように ! を付ける",
-    checkChangelog(nextVersion(latest, [value])),
+    checkChangelog(versionAfterMerge(value)),
   ]);
 } else if (command === "note" && value) {
   const commits = unreleasedCommits();

@@ -107,13 +107,20 @@ describe("リリースノート", () => {
     );
   });
 
-  test("@ で始まる部品の名前を、GitHub の呼びかけにしない", () => {
+  test("部品の名前を GitHub の呼びかけに、山かっこを HTML にしない。コードの形の中は変えない", () => {
     expect(
       releaseNote(
-        [{ title: "chore: bump @types/node and `@types/react`", body: "" }],
+        [
+          {
+            title: "fix: @types/node と `npm i @types/react <名前>` と <title>",
+            body: "",
+          },
+        ],
         {},
         {},
       ),
-    ).toContain("- chore: bump `@types/node` and `@types/react`\n");
+    ).toContain(
+      "- fix: `@types/node` と `npm i @types/react <名前>` と &lt;title>\n",
+    );
   });
 });

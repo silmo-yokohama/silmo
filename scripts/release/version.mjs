@@ -18,7 +18,8 @@
 /** タグが1つもないリポジトリで、最初に付ける版 */
 const FIRST_VERSION = "1.0.0";
 
-// 種類はブランチの名前と同じもの（共通の FLOW-03）。build は、Dependabot が題に付けることがある
+// 種類はブランチの名前と同じもの（共通の FLOW-03）。db は、データベースを持つリポジトリで使う。
+// build は、Dependabot が題に付けることがある
 const TITLE =
   /^(?<type>feat|fix|docs|chore|db|build)(\([^()]+\))?(?<major>!)?: \S/;
 
@@ -60,9 +61,22 @@ export const latestVersion = (tags) =>
     .sort((a, b) => a.localeCompare(b, "en", { numeric: true }))
     .at(-1);
 
-/** `@types/node` のような名前を、GitHub がアカウントへの呼びかけにしないよう、コードの形にする @param {string} text */
-const escapeMentions = (text) =>
-  text.replace(/(?<![\w`])@[\w-]+(\/[\w.-]+)?/g, "`$&`");
+/**
+ * 題の文字を、そのまま読める形にする。`@types/node` のような名前がアカウントへの呼びかけに、`<title>` が HTML にならないようにする。
+ * バッククォートで囲んだ所は、GitHub がどちらにもしないので触らない
+ * @param {string} text
+ */
+const toMarkdown = (text) =>
+  text
+    .split(/(`[^`]+`)/)
+    .map((part, index) =>
+      index % 2 === 1
+        ? part
+        : part
+            .replaceAll("<", "&lt;")
+            .replace(/(?<!\w)@[\w-]+(\/[\w.-]+)?/g, "`$&`"),
+    )
+    .join("");
 
 /**
  * 1つのコミットの行。本文からは箇条書きだけを取り、題と同じ行はくり返さない
@@ -73,9 +87,7 @@ function commitLines({ title, body }) {
     .split("\n")
     .flatMap((line) => /^[-*] (.+)$/.exec(line.trimEnd())?.[1] ?? [])
     .filter((item) => !title.startsWith(item));
-  return [`- ${title}`, ...items.map((item) => `  - ${item}`)].map(
-    escapeMentions,
-  );
+  return [`- ${title}`, ...items.map((item) => `  - ${item}`)].map(toMarkdown);
 }
 
 /**

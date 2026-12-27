@@ -38,6 +38,9 @@ function run(...args: string[]) {
   return { status, output: stdout.trim(), error: stderr };
 }
 
+/** 今のコミットを、GitHub の main にする */
+const pushMain = () => git("update-ref", "refs/remotes/origin/main", "HEAD");
+
 /** main に入ったあとに動く分。出した版と、本文を返す */
 function release() {
   const file = join(repo, ".git", "note.md");
@@ -66,6 +69,7 @@ beforeEach(() => {
     [CHANGELOG]: [entry("2.0.1")],
   });
   git("tag", "v2.0.1");
+  pushMain();
 });
 
 afterEach(() => rmSync(repo, { recursive: true, force: true }));
@@ -134,6 +138,19 @@ test("PR では、題の形と更新履歴の番号を確かめる", () => {
   const badNumber = run("check", "feat: 足す");
   expect(badNumber.status).toBe(1);
   expect(badNumber.error).toContain("2.1.0 に直す");
+});
+
+test("main に公開できていない分があれば、PR の版にも数える", () => {
+  merge("feat: 画面を足す (#2)", {
+    [CHANGELOG]: [entry("2.1.0"), entry("2.0.1")],
+  });
+  pushMain();
+  merge("Merge abc into def");
+  expect(run("next", "fix: 公開を直す").output).toBe("2.1.0");
+  expect(run("check", "fix: 公開を直す")).toMatchObject({
+    status: 0,
+    error: "",
+  });
 });
 
 test("更新履歴も package.json も前の版になければ、ないものとして進む", () => {

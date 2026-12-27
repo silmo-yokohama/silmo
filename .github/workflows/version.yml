@@ -4,6 +4,8 @@ name: Version
 
 on:
   pull_request:
+    # release にためる PR では見ない。版と更新履歴は、release を main に入れる PR で決めるため
+    branches: [main]
     # 題だけを直したときにも動かす。やり直し（Re-run）では、前の題のまま確かめてしまう
     types: [opened, reopened, synchronize, edited]
 

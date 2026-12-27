@@ -19,7 +19,7 @@
 
 手元では `npm run check` で回せる。PR の題と版、秘密の鍵、危ない書き方、文章のほかを、上から順に回す。
 
-CI の設定は [ci.yml](../../.github/workflows/ci.yml)。どのブランチに向けた PR でも、下書きでも動く。main に入ったあとも、もう一度回る。CodeQL は、main に向けた PR でだけ動く。
+CI の設定は [ci.yml](../../.github/workflows/ci.yml)。PR の題と版だけは [version.yml](../../.github/workflows/version.yml) で、main 宛の PR でだけ動く。どのブランチに向けた PR でも、下書きでも動く。main に入ったあとも、もう一度回る。CodeQL は、main に向けた PR でだけ動く。
 
 点数を出すだけの計測は、下の [Lighthouse の計測](#lighthouse-の計測) にある。CI で回さず、手で回すものと、目標の数は、[品質の目標](../specs/overview.md#ovw-quality-品質の目標) にある。
 
