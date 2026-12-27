@@ -101,7 +101,7 @@
       @apply md:hidden;
     }
   }
-  /* エクスプローラーか拡張機能の中身 */
+  /* エクスプローラー、拡張機能、ブランチの中身 */
   .side-view {
     @apply flex min-h-0 flex-1 flex-col overflow-y-auto;
   }
@@ -110,9 +110,10 @@
   }
   /* スマホにはアイコン列がないので、メニューの上で切り替える */
   .side-switch {
-    @apply grid shrink-0 grid-cols-2 border-b border-line md:hidden;
+    @apply grid shrink-0 grid-cols-3 border-b border-line md:hidden;
     & > button {
-      @apply flex h-11 items-center justify-center gap-2 border-b-2 border-transparent text-[13px] text-muted;
+      /* 幅320px のスマホでも「エクスプローラー」が1行に収まるように、アイコンの下に小さく置く */
+      @apply flex h-13 flex-col items-center justify-center gap-0.5 border-b-2 border-transparent text-[11px] whitespace-nowrap text-muted;
       &[aria-pressed="true"] {
         @apply border-line-active text-bright;
       }

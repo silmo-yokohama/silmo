@@ -1,5 +1,5 @@
 "use client";
-// 仕様: SCR-common, SCR-extensions, SCR-settings
+// 仕様: SCR-common, SCR-extensions, SCR-play, SCR-settings
 import Link from "next/link";
 import {
   type CSSProperties,
@@ -9,11 +9,12 @@ import {
   useState,
 } from "react";
 
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { ResizeHandle } from "@/components/ui/ResizeHandle";
-import { XLogo } from "@/components/ui/XLogo";
 import { type Extension, firstOf } from "@/domain/extensions";
-import { entryFolderOf, FILES, type SiteFile, toEntry } from "@/domain/files";
+import { FILES, type SiteFile, toEntry } from "@/domain/files";
+import { type SideView, sideViewFor } from "@/domain/side-view";
 import { limitSideWidth, SIDE_WIDTH } from "@/domain/side-width";
 
 import { ExtensionList, OPEN_ROW } from "./extensions/ExtensionList";
@@ -25,14 +26,8 @@ const PANEL_ID = "side-panel";
 const VIEWS = [
   { name: "explorer", icon: "files", label: "エクスプローラー" },
   { name: "extensions", icon: "extensions", label: "拡張機能" },
-] as const satisfies { name: string; icon: IconName; label: string }[];
-type ViewName = (typeof VIEWS)[number]["name"];
-
-/** そのファイルが並んでいるほう。設定は、どちらにも並ばない */
-function viewOf(file: string): ViewName | undefined {
-  if (file === FILES.settings) return undefined;
-  return entryFolderOf(file) ? "extensions" : "explorer";
-}
+  { name: "branches", icon: "branches", label: "ブランチ" },
+] as const satisfies { name: SideView; icon: IconName; label: string }[];
 
 export type SiteLinks = { repository: string; social: string };
 
@@ -59,22 +54,24 @@ type Props = {
   extensions: readonly Extension[];
   current: string;
   links: SiteLinks;
+  /** ブランチの一覧と、経歴のログ */
+  branches: ReactNode;
   /** 住所のないファイルを開く */
   onOpen: (file: string) => void;
 };
 
 /** アイコン列と左の列。PC では左に並べ、スマホでは同じものをメニューの中で上下に並べる */
 export function Sidebar(props: Props) {
-  const { files, extensions, current, links, onOpen } = props;
+  const { files, extensions, current, links, branches, onOpen } = props;
   const [open, setOpen] = useState(true);
   const [width, setWidth] = useState(SIDE_WIDTH.initial);
-  const [view, setView] = useState(viewOf(current) ?? "explorer");
+  const [view, setView] = useState(() => sideViewFor(current, "explorer"));
 
-  // ほかのファイルが前に出たら、そのファイルが並んでいるほうを出す
+  // ほかのファイルが前に出たら、左の列に出す画面も選び直す
   const [seen, setSeen] = useState(current);
   if (seen !== current) {
     setSeen(current);
-    setView(viewOf(current) ?? view);
+    setView(sideViewFor(current, view));
   }
 
   const panel = useRef<HTMLDivElement>(null);
@@ -89,7 +86,7 @@ export function Sidebar(props: Props) {
   /** 本文に出ている1件。一覧の住所では、PC の本文に出す1件目 */
   const shown = toEntry(current) ? current : firstOf(extensions, current)?.file;
 
-  const pick = (name: ViewName) => {
+  const pick = (name: SideView) => {
     setOpen(name === view ? !open : true);
     setView(name);
   };
@@ -111,12 +108,7 @@ export function Sidebar(props: Props) {
           </button>
         ))}
         <BarLink
-          icon={<Icon name="repository" size={22} />}
-          label="GitHubのリポジトリ"
-          href={links.repository}
-        />
-        <BarLink
-          icon={<XLogo size={19} className="text-bright" />}
+          icon={<BrandLogo name="x" size={19} />}
           label="X（SNS）"
           href={links.social}
         />
@@ -152,7 +144,7 @@ export function Sidebar(props: Props) {
           ))}
         </div>
         {VIEWS.map(({ name, label }) => (
-          // 出していないほうも、リンクと絞り込みの文字を残すために、消さずに隠す
+          // 出していない画面も、リンクと絞り込みの文字を残すために、消さずに隠す
           <nav
             key={name}
             aria-label={label}
@@ -160,15 +152,34 @@ export function Sidebar(props: Props) {
             hidden={view !== name}
           >
             <p className="side-title">{label}</p>
-            {name === "explorer" ? (
+            {name === "explorer" && (
               <FileTree files={files} current={current} onOpen={onOpen} />
-            ) : (
+            )}
+            {name === "extensions" && (
               <ExtensionList
                 extensions={extensions}
                 current={current}
                 shown={shown}
                 visible={open && view === name}
               />
+            )}
+            {/* 検索エンジンにたどらせるリンクも、打った文字もないので、出している間だけ作る */}
+            {name === "branches" && view === name && (
+              <div className="branch-panel">
+                <Link
+                  href={links.repository}
+                  className="branch-repository"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <BrandLogo name="github" size={18} />
+                  <span className="min-w-0 flex-1 truncate">
+                    GitHubのリポジトリ
+                  </span>
+                  <Icon name="link" size={14} className="shrink-0" />
+                </Link>
+                {branches}
+              </div>
             )}
           </nav>
         ))}

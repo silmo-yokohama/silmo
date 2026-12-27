@@ -23,7 +23,7 @@ const ICONS = {
   },
   warning: { box: 16, paths: ["M8 2.5l6 11H2zM8 6.5v3.5M8 11.2v1"] },
   files: { box: 24, paths: ["M7 3h7l4 4v11H7z", "M14 3v4h4M4 7v14h11"] },
-  repository: {
+  branches: {
     box: 24,
     paths: [
       "M8 5a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM8 19a2 2 0 1 1-4 0 2 2 0 0 1 4 0zM20 8a2 2 0 1 1-4 0 2 2 0 0 1 4 0z",

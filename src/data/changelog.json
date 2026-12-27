@@ -1,5 +1,15 @@
 [
   {
+    "version": "2.1.0",
+    "date": "2026-12-27",
+    "changes": [
+      {
+        "kind": "feat",
+        "summary": "左の列に、ブランチの画面を追加。GitHubの入口もこの中へ移動"
+      }
+    ]
+  },
+  {
     "version": "2.0.1",
     "date": "2026-12-25",
     "changes": [
