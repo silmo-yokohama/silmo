@@ -36,6 +36,9 @@ const TARGET_SCORE = 90;
 const TARGET_LCP_MS = 2500;
 const TARGET_CLS = 0.1;
 
+/** 項目1つの合格の点。Lighthouse が緑で出す境目で、上の目標を変えても変えない */
+const PASSED_AUDIT = 0.9;
+
 /**
  * sitemap.xml に載っているページの住所のうち、ホスト名のあと。ページを足せば、ここにも出る
  * @param {string} sitemap
@@ -65,7 +68,10 @@ export function readMeasurement({ runtimeError, categories, audits }) {
     const causes = category.auditRefs
       .filter(({ weight }) => weight > 0)
       .map((ref) => audits[ref.id])
-      .filter((audit) => typeof audit?.score === "number" && audit.score < 0.9)
+      .filter(
+        (audit) =>
+          typeof audit?.score === "number" && audit.score < PASSED_AUDIT,
+      )
       .map((audit) => audit?.title);
     const note = causes.length > 0 ? `（${causes.join("、")}）` : "";
     misses.push(`${name} ${score}点${note}`);
