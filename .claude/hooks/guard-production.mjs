@@ -66,7 +66,7 @@ export function refusal(call) {
   if (name.includes("vercel")) {
     return VERCEL_READ.test(tool) && !VERCEL_SECRET.test(tool)
       ? null
-      : "この道具では、Vercel を読むことだけをする。デプロイは main へのマージで行う。設定の変更は、持ち主の OK をもらってから docs/operations/environments.md の「サービスの設定を変えるとき」に従う";
+      : "この道具では、Vercel を読むことだけをする。デプロイは main へのマージで行う。設定の変更は持ち主がする";
   }
 
   if (GOOGLE_CLOUD.test(name)) {
