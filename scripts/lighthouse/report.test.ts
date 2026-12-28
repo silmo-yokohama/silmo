@@ -79,6 +79,12 @@ test("90点より低いときは、点を下げた項目と一緒に知らせる
   });
 });
 
+test("点を下げた項目が1つもなければ、点だけを知らせる", () => {
+  const result = raw({ scores: { seo: 0.89 } });
+  const audits = { ...result.audits, "seo-bad": { title: "", score: null } };
+  expect(readMeasurement({ ...result, audits })?.misses).toEqual(["SEO 89点"]);
+});
+
 test("中身が出るまでが2.5秒を超えるか、画面のずれが0.1を超えたら知らせる", () => {
   expect(readMeasurement(raw({ lcp: 2500.4, cls: 0.1001 }))?.misses).toEqual([
     "いちばん大きい中身が出るまで 2.501秒（目標は2.5秒以内）",
@@ -154,12 +160,16 @@ test("測れなかったページも、あと2回測る", () => {
 
 test("最初のページを3回とも測れなければ、続きを測らずにやめる", () => {
   const { calls, measure } = fakeMeasure([]);
-  expect(() => measurePages(["/", "/works"], measure)).toThrow();
+  expect(() => measurePages(["/", "/works"], measure)).toThrow(
+    "最初のページを測れなかった",
+  );
   expect(calls).toEqual(["/", "/", "/"]);
 });
 
 test("測るページが1つもなければ、届いていることにせずにやめる", () => {
-  expect(() => measurePages([], () => measured(99))).toThrow();
+  expect(() => measurePages([], () => measured(99))).toThrow(
+    "測るページがない",
+  );
 });
 
 test("測り直したら、性能の点がまん中の回を使う", () => {

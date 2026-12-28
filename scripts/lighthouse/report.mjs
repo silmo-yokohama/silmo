@@ -67,7 +67,8 @@ export function readMeasurement({ runtimeError, categories, audits }) {
       .map((ref) => audits[ref.id])
       .filter((audit) => typeof audit?.score === "number" && audit.score < 0.9)
       .map((audit) => audit?.title);
-    misses.push(`${name} ${score}点（${causes.join("、")}）`);
+    const note = causes.length > 0 ? `（${causes.join("、")}）` : "";
+    misses.push(`${name} ${score}点${note}`);
   }
   const lcp = audits["largest-contentful-paint"]?.numericValue ?? 0;
   if (lcp > TARGET_LCP_MS)
