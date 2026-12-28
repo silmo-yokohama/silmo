@@ -200,6 +200,9 @@ test("PC とスマホの境目は、Tailwind の md と同じにする", () => {
   const theme = read("../node_modules/tailwindcss/theme.css");
   expect(/breakpoint-md: (\S+);/.exec(theme)?.[1]).toBe(WIDE_SCREEN);
 
+  // サイトの @theme で上書きすると、上の値と違う幅で切り替わる
+  expect(cssWith("--breakpoint-")).toEqual([]);
+
   // CSS では md と max-md を使い、数字を書かない
   expect(cssWith(WIDE_SCREEN)).toEqual([]);
 });
