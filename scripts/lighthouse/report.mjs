@@ -28,6 +28,9 @@ const CATEGORIES = /** @type {const} */ ([
 /** 測る点数の種類。Lighthouse に渡す名前 */
 export const CATEGORY_IDS = CATEGORIES.map(([id]) => id);
 
+/** 点数の並びの中の、性能の場所 */
+const PERFORMANCE = CATEGORY_IDS.indexOf("performance");
+
 /** 目標に届かないか測れなかったページを、あと何回測るか。機械の混み具合で1回だけ下がったものを、低い点として出さないため */
 const RETRIES = 2;
 
@@ -114,7 +117,9 @@ export function parseMeasurement(output) {
 export function pickMiddle(measurements) {
   const sorted = measurements
     .filter((item) => item !== undefined)
-    .sort((a, b) => (a.scores[0] ?? 0) - (b.scores[0] ?? 0));
+    .sort(
+      (a, b) => (a.scores[PERFORMANCE] ?? 0) - (b.scores[PERFORMANCE] ?? 0),
+    );
   return sorted[Math.floor((sorted.length - 1) / 2)];
 }
 
