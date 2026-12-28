@@ -51,7 +51,7 @@ export function refusal(call) {
   if (name.includes("microcms")) {
     if (MICROCMS_GENERAL.test(tool)) return null;
     if (!MICROCMS_CONTENT.test(tool)) {
-      return "microCMS で消すこと、公開の状態を変えること、API や権限を変えることは、この道具ではしない。docs/operations/environments.md の「サービスの設定を変えるとき」に従う";
+      return "microCMS で消すこと、公開の状態を変えること、API や権限を変えることは、この道具ではしない。持ち主の OK をもらってから、docs/operations/environments.md の「サービスの設定を変えるとき」に従う";
     }
     const input = "tool_input" in call ? call.tool_input : null;
     const endpoint =
@@ -66,7 +66,7 @@ export function refusal(call) {
   if (name.includes("vercel")) {
     return VERCEL_READ.test(tool) && !VERCEL_SECRET.test(tool)
       ? null
-      : "この道具では、Vercel を読むことだけをする。デプロイは main へのマージで行う。設定の変更は docs/operations/environments.md の「サービスの設定を変えるとき」に従う";
+      : "この道具では、Vercel を読むことだけをする。デプロイは main へのマージで行う。設定の変更は、持ち主の OK をもらってから docs/operations/environments.md の「サービスの設定を変えるとき」に従う";
   }
 
   if (GOOGLE_CLOUD.test(name)) {
