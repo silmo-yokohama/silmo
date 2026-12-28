@@ -49,13 +49,19 @@ microCMS の項目を変える順番は、設計書の [形を変えるとき](.
 - **部品のまちがいで公開に失敗したとき:** ここでは直さず、dev-guideline で直してもらい、[部品の更新](#部品の更新) のとおりに版を上げる
 - **main に入ったあとの「Release」が、更新履歴の番号のずれで失敗したとき:** やり直すと合格の印に変わるが、番号は直っていない
 
+## 使い終わったブランチ
+
+PR をマージすると、[branches.yml](../../.github/workflows/branches.yml) がそのブランチを消す。消すものと戻し方は、共通の [使い終わったブランチを消す部品](https://github.com/silmo-yokohama/dev-guideline/blob/v1/branches/README.md) にある。
+
+- **残すブランチ:** なし
+
 ## 部品の更新
 
 - 更新は Dependabot が週に1回 PR を出す。設定は [dependabot.yml](../../.github/dependabot.yml)
 - 更新するのは、npm の部品と、GitHub Actions の部品。出てから7日たった版だけにする
 - Dependabot が自分で push し直した PR は、AI レビューが動かない（共通の [FLOW-12](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/workflow.md#flow-12)）。このリポジトリはラベルを使わないので、マージの前に PR を下書きに変え、すぐに下書きを外してレビューを動かす
 - dev-guideline と、その `peerDependencies` にある部品（`textlint` と2つの preset）は、手の PR で一緒に上げる（共通の [DEP-01](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/supply-chain.md#dep-01)）。部品の版は `peerDependencies` に合わせる
-- 版とリリースノートの部品（[release.yml](../../.github/workflows/release.yml) と [version.yml](../../.github/workflows/version.yml) が呼ぶもの）も、dev-guideline の中にある。Dependabot では上げず、npm の部品と同じ PR で、3か所を同じ SHA にする
+- 版とリリースノートの部品（[release.yml](../../.github/workflows/release.yml) と [version.yml](../../.github/workflows/version.yml) が呼ぶもの）と、ブランチを消す部品（[branches.yml](../../.github/workflows/branches.yml) が呼ぶもの）も、dev-guideline の中にある。Dependabot では上げず、npm の部品と同じ PR で、4か所を同じ SHA にする
 - 鍵の混入を見る gitleaks は、Dependabot が版を上げないので、これも手で PR を出す（DEP-01、[APV-04](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/approval.md#apv-04)）。公式のリリースの `checksums.txt` を見て、[ci.yml](../../.github/workflows/ci.yml) の版と SHA-256 を一緒に直す
 - 部品を手で足すときは、`npm install --before={7日前の日付}` で入れる。下の部品にも、出たばかりの版を入れないため
 
