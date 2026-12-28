@@ -78,6 +78,13 @@ function monitor(x, y, width, height, screen) {
     .rect(center - 9, y + height + 4, 18, 2, "gray");
 }
 
+/** 正面から見た机の天板。上の縁を明るく、下の縁を暗くする @param {number} x @param {number} y @param {number} width */
+const deskTop = (x, y, width) =>
+  new Layer()
+    .rect(x, y, width, 4, "brown")
+    .rect(x, y, width, 1, "amberDark")
+    .rect(x, y + 3, width, 1, "brownDark");
+
 /** 地図に立てる印 @param {Layer} layer @param {number} x @param {number} y @param {Color} color @param {Color} dark */
 const pin = (layer, x, y, color, dark) =>
   layer
@@ -885,11 +892,6 @@ function financeSystem() {
 
 /** 業務経歴の共通の絵。書類かばんと、開いたノートパソコン */
 function anyWork() {
-  const desk = new Layer()
-    .rect(6, 58, 116, 4, "brown")
-    .rect(6, 58, 116, 1, "amberDark")
-    .rect(6, 61, 116, 1, "brownDark");
-
   const laptop = new Layer()
     .rect(48, 16, 56, 37, "gray")
     .rect(49, 17, 54, 1, "grayLight")
@@ -924,7 +926,11 @@ function anyWork() {
     .rect(114, 45, 2, 12, "tealDark")
     .rect(108, 45, 8, 1, "tealLight");
 
-  return night({ floor: 62, seed: 21 }).add(desk).add(laptop).add(bag).add(mug);
+  return night({ floor: 62, seed: 21 })
+    .add(deskTop(6, 58, 116))
+    .add(laptop)
+    .add(bag)
+    .add(mug);
 }
 
 /** 個人開発の共通の絵。プロンプトの出た画面 */
@@ -1018,11 +1024,6 @@ function catchUp() {
   ]))
     sky.rect(x, y, width, height, "amberLight");
 
-  const desk = new Layer()
-    .rect(4, 60, 120, 4, "brown")
-    .rect(4, 60, 120, 1, "amberDark")
-    .rect(4, 63, 120, 1, "brownDark");
-
   const paper = new Layer()
     .rect(8, 28, 36, 32, "white")
     .rect(8, 57, 36, 1, "whiteDark")
@@ -1089,7 +1090,7 @@ function catchUp() {
 
   return night({ floor: 64, seed: 27 })
     .add(sky, { outline: false })
-    .add(desk)
+    .add(deskTop(4, 60, 120))
     .add(paper)
     .add(mug)
     .add(steam, { outline: false })
@@ -1099,11 +1100,6 @@ function catchUp() {
 
 /** 開いたレシピのノートと、湯気の立つ鍋 */
 function recipeBook() {
-  const desk = new Layer()
-    .rect(3, 59, 122, 4, "brown")
-    .rect(3, 59, 122, 1, "amberDark")
-    .rect(3, 62, 122, 1, "brownDark");
-
   const book = new Layer()
     .rect(6, 20, 54, 39, "amberDark")
     .rect(8, 18, 25, 38, "white")
@@ -1177,7 +1173,7 @@ function recipeBook() {
       .rect(x, y + 1, 3, 5, "gray");
 
   return night({ floor: 63, seed: 28 })
-    .add(desk)
+    .add(deskTop(3, 59, 122))
     .add(book)
     .add(steam, { outline: false })
     .add(pot);
