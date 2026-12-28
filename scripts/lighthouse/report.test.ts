@@ -85,6 +85,16 @@ test("中身が出るまでが2.5秒を超えるか、画面のずれが0.1を�
   ]);
 });
 
+test("画面のずれが目標を少しだけ超えたときも、目標と同じ数には見せない", () => {
+  expect(readMeasurement(raw({ cls: 0.10004 }))?.misses).toEqual([
+    "画面のずれ 0.1001（目標は0.1以下）",
+  ]);
+  // 1万倍すると、小数の計算の誤差で 1005 を少し超える
+  expect(readMeasurement(raw({ cls: 0.1005 }))?.misses).toEqual([
+    "画面のずれ 0.1005（目標は0.1以下）",
+  ]);
+});
+
 test("ページを開けなかったときと、点が付かなかったときは、測れなかったことにする", () => {
   expect(
     readMeasurement({ ...raw(), runtimeError: { message: "開けない" } }),

@@ -77,7 +77,8 @@ export function readMeasurement({ runtimeError, categories, audits }) {
   const cls = audits["cumulative-layout-shift"]?.numericValue ?? 0;
   if (cls > TARGET_CLS)
     misses.push(
-      `画面のずれ ${Number(cls.toFixed(4))}（目標は${TARGET_CLS}以下）`,
+      // 四捨五入すると、目標を少し超えた値が、目標と同じ数に見える。先に小さい桁を丸めるのは、小数の計算の誤差で1つ上がらないようにするため
+      `画面のずれ ${Math.ceil(Number((cls * 10_000).toFixed(6))) / 10_000}（目標は${TARGET_CLS}以下）`,
     );
   return { scores, misses };
 }
