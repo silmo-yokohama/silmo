@@ -31,7 +31,7 @@
     "@types/node": "24.19.5",
     "@types/react": "19.2.13",
     "@types/react-dom": "19.2.3",
-    "@vitest/coverage-v8": "4.1.12",
+    "@vitest/coverage-v8": "5.1.2",
     "dev-guideline": "github:silmo-yokohama/dev-guideline#238ccb67f91be7689f296021e8dcaac8c4997869",
     "eslint": "9.39.2",
     "eslint-config-next": "16.5.2",
