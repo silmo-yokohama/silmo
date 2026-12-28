@@ -1,7 +1,7 @@
 // 仕様: SCR-project
 // 設計: DAT-mechanism
 
-/** 仕組みの説明の1段。動く順に並べる */
+/** 仕組みの説明の1段。動く順に並べる。見出しは、画面で段を見分ける `key` に使うので、1件の中で重ねない */
 export type Step = { title: string; text: string };
 
 /** 仕組みの説明のある個人開発。`constructor` のような名前を取り違えないように、Map にする */
@@ -65,6 +65,9 @@ const MECHANISMS: ReadonlyMap<string, readonly Step[]> = new Map([
     ],
   ],
 ]);
+
+/** 仕組みの説明のある ID。決まりのとおりに書いてあるかを、テストで見る */
+export const MECHANISM_IDS = [...MECHANISMS.keys()];
 
 /** 個人開発の仕組みの説明。なければ空 */
 export const projectMechanism = (id: string): readonly Step[] =>
