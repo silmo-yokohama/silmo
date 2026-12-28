@@ -31,7 +31,7 @@ const NETWORK_ERROR = `返事が来る前に、通信が止まりました。${K
 const TIMEOUT_ERROR = `待っても返事が来なかったので、いったん止めました。${KEPT}つながっているのを確かめて、もう一度お試しください。`;
 
 /** 送り終わるのを待つ上限（ミリ秒）。サーバーが止まるまでの時間（route.ts の maxDuration）より長くした */
-const TIMEOUT = 20_000;
+export const TIMEOUT = 20_000;
 
 /** BotID が差し込むスクリプト。判定の途中で2つ目を読むこともあるので、置き場所で見分ける */
 const BOT_SCRIPT = 'script[src^="/149e9513-01fa-4fb0-aad4-566afd725d1b/"]';
