@@ -38,6 +38,7 @@ const measure = ({ scrollTop, clientHeight, scrollHeight }: Box): Box => ({
 export function useFollowBottom() {
   const box = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
+  const prompt = useRef<HTMLDivElement>(null);
   const following = useRef(true);
   const seen = useRef<Box>({ scrollTop: 0, clientHeight: 0, scrollHeight: 0 });
 
@@ -83,11 +84,10 @@ export function useFollowBottom() {
     const { current: scroller } = box;
     const observer = new ResizeObserver(() => {
       // 候補の一覧を、打つ行が隠れない高さで止めるのに使う（terminal.css）
-      const prompt = scroller.querySelector<HTMLElement>(".terminal-prompt");
       scroller.style.setProperty("--box-height", `${scroller.clientHeight}px`);
       scroller.style.setProperty(
         "--prompt-height",
-        `${prompt?.offsetHeight ?? 0}px`,
+        `${prompt.current?.offsetHeight ?? 0}px`,
       );
       settle();
     });
@@ -96,5 +96,5 @@ export function useFollowBottom() {
     return () => observer.disconnect();
   }, [settle]);
 
-  return { box, content, follow, followIfSeen, settleNow, onScroll };
+  return { box, content, prompt, follow, followIfSeen, settleNow, onScroll };
 }
