@@ -36,7 +36,7 @@ gh api "repos/silmo-yokohama/dev-guideline/contents/README.md?ref=v1" -H "Accept
 | 何を作っているか                                  | [docs/specs/overview.md](docs/specs/overview.md)                                                             |
 | どう作っているか、全体の構成                      | [docs/design/architecture.md](docs/design/architecture.md)                                                   |
 | 今あるタスク。作り始める前に見る                  | GitHub の issue（`タスク` のラベル）                                                                         |
-| ゴールと作る順番                                  | [docs/roadmap.md](docs/roadmap.md)                                                                           |
+| タスクの状態と未決のこと                          | [docs/roadmap.md](docs/roadmap.md)                                                                           |
 | このリポジトリの進め方（入口、OK の当てはめなど） | [docs/development/workflow.md](docs/development/workflow.md)                                                 |
 | このリポジトリの品質の決まり（検査、書き方）      | [docs/development/quality.md](docs/development/quality.md)                                                   |
 | このリポジトリだけのレビューの観点                | [.github/ai-review.md](.github/ai-review.md)                                                                 |

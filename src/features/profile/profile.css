@@ -67,6 +67,15 @@
   .change-kind {
     @apply w-14 shrink-0 font-code text-xs leading-6 text-term-ok;
   }
+  .skill-names {
+    @apply my-4 divide-y divide-line border-y border-line;
+    & > div {
+      @apply grid grid-cols-[6.5rem_1fr] gap-3 py-2;
+    }
+    & dt {
+      @apply text-[0.8125rem] leading-6 text-muted;
+    }
+  }
   .skill-table {
     /* 分類ごとに表が分かれるので、列の幅を決めて縦をそろえる */
     @apply w-full table-fixed text-left;

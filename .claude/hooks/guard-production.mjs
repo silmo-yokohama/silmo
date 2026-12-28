@@ -51,7 +51,7 @@ export function refusal(call) {
   if (name.includes("microcms")) {
     if (MICROCMS_GENERAL.test(tool)) return null;
     if (!MICROCMS_CONTENT.test(tool)) {
-      return "microCMS で消すこと、公開の状態を変えること、API や権限を変えることは、持ち主が管理画面でする";
+      return "microCMS で消すこと、公開の状態を変えること、API や権限を変えることは、この道具ではしない。持ち主の OK をもらってから、docs/operations/environments.md の「サービスの設定を変えるとき」に従う";
     }
     const input = "tool_input" in call ? call.tool_input : null;
     const endpoint =
@@ -66,7 +66,7 @@ export function refusal(call) {
   if (name.includes("vercel")) {
     return VERCEL_READ.test(tool) && !VERCEL_SECRET.test(tool)
       ? null
-      : "Vercel では読むことだけをする。デプロイと設定の変更は、main へのマージか、持ち主の操作で行う";
+      : "この道具では、Vercel を読むことだけをする。デプロイは main へのマージで行う。設定の変更は持ち主がする";
   }
 
   if (GOOGLE_CLOUD.test(name)) {
@@ -88,7 +88,9 @@ if (
 ) {
   const reason = refusal(JSON.parse(await text(process.stdin)));
   if (reason) {
-    console.error(`${reason}（docs/development/quality.md）`);
+    console.error(
+      `${reason}（止めているものの一覧は docs/development/quality.md）`,
+    );
     process.exitCode = 1;
   }
 }
