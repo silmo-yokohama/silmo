@@ -84,6 +84,23 @@ export function readMeasurement({ runtimeError, categories, audits }) {
 }
 
 /**
+ * Lighthouse の出力（JSON の文）を読む。文が途中で切れているなどして読めなければ、測れなかったことにして undefined。
+ * 例外のままだと、ほかのページの結果まで消えるため
+ * @param {string} output
+ * @returns {Measurement | undefined}
+ */
+export function parseMeasurement(output) {
+  /** @type {RawResult} */
+  let raw;
+  try {
+    raw = JSON.parse(output);
+  } catch {
+    return undefined;
+  }
+  return readMeasurement(raw);
+}
+
+/**
  * 何回か測ったうち、性能の点がまん中の回。2回なら低いほう。1回も測れていなければ undefined
  * @param {(Measurement | undefined)[]} measurements
  */

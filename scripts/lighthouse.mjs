@@ -9,8 +9,8 @@ import { fileURLToPath } from "node:url";
 import {
   CATEGORY_IDS,
   measurePages,
+  parseMeasurement,
   pathsFromSitemap,
-  readMeasurement,
   toMarkdown,
 } from "./lighthouse/report.mjs";
 
@@ -59,8 +59,7 @@ function measure(path) {
     ],
     { encoding: "utf8", timeout: 90_000, maxBuffer: 64 * 1024 * 1024 },
   );
-  const measurement =
-    status === 0 ? readMeasurement(JSON.parse(stdout)) : undefined;
+  const measurement = status === 0 ? parseMeasurement(stdout) : undefined;
   // 表は標準出力に出すので、途中の様子は混ぜない
   console.error(path, measurement?.scores.join(" / ") ?? `測れず ${stderr}`);
   return measurement;

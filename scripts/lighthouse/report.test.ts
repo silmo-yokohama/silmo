@@ -4,6 +4,7 @@ import { expect, test } from "vitest";
 
 import {
   measurePages,
+  parseMeasurement,
   pathsFromSitemap,
   pickMiddle,
   readMeasurement,
@@ -102,6 +103,19 @@ test("ページを開けなかったときと、点が付かなかったとき�
   expect(
     readMeasurement(raw({ scores: { performance: null } })),
   ).toBeUndefined();
+});
+
+test("出力の文が読めれば、結果と同じに読む", () => {
+  expect(parseMeasurement(JSON.stringify(raw()))).toEqual(
+    readMeasurement(raw()),
+  );
+});
+
+test.each([
+  ["空", ""],
+  ["途中で切れている", JSON.stringify(raw()).slice(0, -10)],
+])("出力の文が%sときは、測れなかったことにする", (_, output) => {
+  expect(parseMeasurement(output)).toBeUndefined();
 });
 
 /** 渡した結果を順に返す、計測の代わり。何回呼ばれたかも数える */
