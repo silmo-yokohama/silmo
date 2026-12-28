@@ -88,7 +88,9 @@ if (
 ) {
   const reason = refusal(JSON.parse(await text(process.stdin)));
   if (reason) {
-    console.error(`${reason}（docs/development/quality.md）`);
+    console.error(
+      `${reason}（止めているものの一覧は docs/development/quality.md）`,
+    );
     process.exitCode = 1;
   }
 }
