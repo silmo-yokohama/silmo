@@ -2,7 +2,21 @@
 // 設計: DAT-mechanism
 import { expect, test } from "vitest";
 
-import { projectMechanism } from "./mechanism";
+import { MECHANISM_IDS, projectMechanism } from "./mechanism";
+
+// 見出しを重ねないわけは、mechanism.ts の Step にある
+test.each(MECHANISM_IDS)(
+  "%s の説明は、どの段にも見出しと文があり、見出しは重ならない",
+  (id) => {
+    const steps = projectMechanism(id);
+    expect(steps.length).toBeGreaterThan(0);
+    for (const { title, text } of steps) {
+      expect(title.trim()).not.toBe("");
+      expect(text.trim(), title).not.toBe("");
+    }
+    expect(new Set(steps.map(({ title }) => title)).size).toBe(steps.length);
+  },
+);
 
 test("仕組みの説明のある個人開発は、動く順に返す", () => {
   const titles = projectMechanism("dev-automation").map(({ title }) => title);

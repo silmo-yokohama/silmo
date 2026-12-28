@@ -14,7 +14,7 @@ import { Icon, type IconName } from "@/components/ui/Icon";
 import { ResizeHandle } from "@/components/ui/ResizeHandle";
 import { type Extension, firstOf } from "@/domain/extensions";
 import { FILES, type SiteFile, toEntry } from "@/domain/files";
-import { type SideView, sideViewFor } from "@/domain/side-view";
+import { SIDE_VIEWS, type SideView, sideViewFor } from "@/domain/side-view";
 import { limitSideWidth, SIDE_WIDTH } from "@/domain/side-width";
 
 import { ExtensionList, OPEN_ROW } from "./extensions/ExtensionList";
@@ -22,12 +22,15 @@ import { FileTree } from "./FileTree";
 
 const PANEL_ID = "side-panel";
 
-/** 左の列に出せるもの。アイコン列にも、この順に並べる */
-const VIEWS = [
-  { name: "explorer", icon: "files", label: "エクスプローラー" },
-  { name: "extensions", icon: "extensions", label: "拡張機能" },
-  { name: "branches", icon: "branches", label: "ブランチ" },
-] as const satisfies { name: SideView; icon: IconName; label: string }[];
+/** 画面ごとのアイコンと名前。画面を足して、ここに書き忘れると、型の検査で落ちる */
+const LOOKS: Record<SideView, { icon: IconName; label: string }> = {
+  explorer: { icon: "files", label: "エクスプローラー" },
+  extensions: { icon: "extensions", label: "拡張機能" },
+  branches: { icon: "branches", label: "ブランチ" },
+};
+
+/** 左の列に出せるもの */
+const VIEWS = SIDE_VIEWS.map((name) => ({ name, ...LOOKS[name] }));
 
 export type SiteLinks = { repository: string; social: string };
 

@@ -1,6 +1,6 @@
 // 設計: DAT-eyecatch, DAT-screens, DAT-diagram
 // テストだけで使う。`public/` に置いた画像を読む
-import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { expect } from "vitest";
 
 const PUBLIC = new URL("../../public/", import.meta.url);
@@ -10,6 +10,10 @@ export const pngNamesIn = (folder: string) =>
   readdirSync(new URL(`images/${folder}/`, PUBLIC)).map((file) =>
     file.replace(/\.png$/, ""),
   );
+
+/** ファイルの重さ（バイト） */
+export const bytesOf = (src: string) =>
+  statSync(new URL(`.${src}`, PUBLIC)).size;
 
 /** PNG の頭に書いてある大きさ */
 export function pngSizeOf(src: string) {

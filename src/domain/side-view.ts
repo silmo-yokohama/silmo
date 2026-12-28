@@ -1,8 +1,10 @@
 // 仕様: SCR-common, SCR-play
 import { entryFolderOf, FILES } from "./files";
 
-/** 左の列に出せる画面 */
-export type SideView = "explorer" | "extensions" | "branches";
+/** 左の列に出せる画面。アイコン列にも、この順に並べる */
+export const SIDE_VIEWS = ["explorer", "extensions", "branches"] as const;
+
+export type SideView = (typeof SIDE_VIEWS)[number];
 
 /**
  * ファイルが前に出たあとに、左の列に出す画面。ふだんは、そのファイルが並んでいる画面にする。

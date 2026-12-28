@@ -28,6 +28,9 @@ const CATEGORIES = /** @type {const} */ ([
 /** 測る点数の種類。Lighthouse に渡す名前 */
 export const CATEGORY_IDS = CATEGORIES.map(([id]) => id);
 
+/** 点数の並びの中の、性能の場所 */
+const PERFORMANCE = CATEGORY_IDS.indexOf("performance");
+
 /** 目標に届かないか測れなかったページを、あと何回測るか。機械の混み具合で1回だけ下がったものを、低い点として出さないため */
 const RETRIES = 2;
 
@@ -35,6 +38,9 @@ const RETRIES = 2;
 const TARGET_SCORE = 90;
 const TARGET_LCP_MS = 2500;
 const TARGET_CLS = 0.1;
+
+/** 項目1つの合格の点。Lighthouse が緑で出す境目で、上の目標を変えても変えない */
+const PASSED_AUDIT = 0.9;
 
 /**
  * sitemap.xml に載っているページの住所のうち、ホスト名のあと。ページを足せば、ここにも出る
@@ -44,6 +50,17 @@ export const pathsFromSitemap = (sitemap) =>
   [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(
     ([, url]) => new URL(url ?? "").pathname,
   );
+
+/**
+ * 小数の桁を決めて切り上げる。四捨五入だと、目標を少し超えた値が、目標と同じ数に見えるため。
+ * 先に細かい桁を丸めるのは、小数の計算の誤差で1つ上がらないようにするため
+ * @param {number} value
+ * @param {number} digits
+ */
+function ceilTo(value, digits) {
+  const scale = 10 ** digits;
+  return Math.ceil(Number((value * scale).toFixed(6))) / scale;
+}
 
 /**
  * 結果を読む。測れていなければ undefined
@@ -65,9 +82,13 @@ export function readMeasurement({ runtimeError, categories, audits }) {
     const causes = category.auditRefs
       .filter(({ weight }) => weight > 0)
       .map((ref) => audits[ref.id])
-      .filter((audit) => typeof audit?.score === "number" && audit.score < 0.9)
+      .filter(
+        (audit) =>
+          typeof audit?.score === "number" && audit.score < PASSED_AUDIT,
+      )
       .map((audit) => audit?.title);
-    misses.push(`${name} ${score}点（${causes.join("、")}）`);
+    const note = causes.length > 0 ? `（${causes.join("、")}）` : "";
+    misses.push(`${name} ${score}点${note}`);
   }
   const lcp = audits["largest-contentful-paint"]?.numericValue ?? 0;
   if (lcp > TARGET_LCP_MS)
@@ -76,10 +97,25 @@ export function readMeasurement({ runtimeError, categories, audits }) {
     );
   const cls = audits["cumulative-layout-shift"]?.numericValue ?? 0;
   if (cls > TARGET_CLS)
-    misses.push(
-      `画面のずれ ${Number(cls.toFixed(4))}（目標は${TARGET_CLS}以下）`,
-    );
+    misses.push(`画面のずれ ${ceilTo(cls, 4)}（目標は${TARGET_CLS}以下）`);
   return { scores, misses };
+}
+
+/**
+ * Lighthouse の出力（JSON の文）を読む。文が途中で切れているなどして読めなければ、測れなかったことにして undefined。
+ * 例外のままだと、ほかのページの結果まで消えるため
+ * @param {string} output
+ * @returns {Measurement | undefined}
+ */
+export function parseMeasurement(output) {
+  /** @type {RawResult} */
+  let raw;
+  try {
+    raw = JSON.parse(output);
+  } catch {
+    return undefined;
+  }
+  return readMeasurement(raw);
 }
 
 /**
@@ -89,7 +125,9 @@ export function readMeasurement({ runtimeError, categories, audits }) {
 export function pickMiddle(measurements) {
   const sorted = measurements
     .filter((item) => item !== undefined)
-    .sort((a, b) => (a.scores[0] ?? 0) - (b.scores[0] ?? 0));
+    .sort(
+      (a, b) => (a.scores[PERFORMANCE] ?? 0) - (b.scores[PERFORMANCE] ?? 0),
+    );
   return sorted[Math.floor((sorted.length - 1) / 2)];
 }
 

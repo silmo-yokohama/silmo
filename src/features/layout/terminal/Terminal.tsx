@@ -70,6 +70,8 @@ import type { Print, TerminalLine } from "./usePrint";
 
 type PromptLineProps = {
   ref: Ref<HTMLTextAreaElement>;
+  /** 行の全体。高さを測るのに使う */
+  row: Ref<HTMLDivElement>;
   place: Place;
   /** 入力欄の中身 */
   draft: string;
@@ -94,14 +96,19 @@ type PromptLineProps = {
 
 /** 最後のプロンプトの行。文字の透明な入力欄に、打った文字とカーソルを重ねて描く（ARC-pages）。長い文字を折り返すので textarea にする */
 function PromptLine(props: PromptLineProps) {
-  const { ref, place, draft, shown, caret, busy, readOnly } = props;
+  const { ref, row, place, draft, shown, caret, busy, readOnly } = props;
   const { running, listId, pickedId } = props;
   const { onChange, onCaret, onFocus, onBlur, onSubmit, onKeyDown } = props;
   const keysId = useId();
   /** カーソルが載っている1文字 */
   const [under = " "] = shown.slice(caret);
   return (
-    <div className="terminal-prompt" data-place={place} data-busy={busy}>
+    <div
+      ref={row}
+      className="terminal-prompt"
+      data-place={place}
+      data-busy={busy}
+    >
       {/* プロンプトの文字や行の空いた所を押しても、入力欄を選べるようにする */}
       <label className="terminal-line">
         {running === null ? (
@@ -237,7 +244,7 @@ export function Terminal(props: Props) {
     closeList,
     reopenList,
   } = useDraft(input, history);
-  const { box, content, follow, followIfSeen, settleNow, onScroll } =
+  const { box, content, prompt, follow, followIfSeen, settleNow, onScroll } =
     useFollowBottom();
   const focusFallback = useFocusFallback(input);
 
@@ -483,6 +490,7 @@ export function Terminal(props: Props) {
           </div>
           <PromptLine
             ref={input}
+            row={prompt}
             place={booting ? "host" : shell.place}
             draft={draft}
             shown={shown}

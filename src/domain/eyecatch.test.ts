@@ -70,8 +70,10 @@ test("アイコンは、点で描いた絵の中の正方形を指す", () => {
 });
 
 test("見せる所を決めた業務経歴と個人開発には、絵が全部ある", () => {
-  const pictures = [...EYECATCH_IDS.works, ...EYECATCH_IDS.projects];
-  for (const id of ICON_IDS) expect(pictures).toContain(id);
+  expect(EYECATCH_IDS.works).toEqual(expect.arrayContaining(ICON_IDS.works));
+  expect(EYECATCH_IDS.projects).toEqual(
+    expect.arrayContaining(ICON_IDS.projects),
+  );
 });
 
 test("見せる所を決めた個人開発のアイコンは、その所を見せる", () => {
@@ -83,6 +85,9 @@ test("見せる所を決めていない絵は、真ん中の正方形を見せ�
   const center = { x: 28, y: 0, size: 72 };
   expect(workIcon("no-picture")).toMatchObject(center);
   expect(projectIcon("no-picture")).toMatchObject(center);
+  // もう片方に、同じ ID の絵があっても同じ
+  expect(workIcon("recipe-book")).toMatchObject(center);
+  expect(projectIcon("ec-operation")).toMatchObject(center);
 });
 
 test("画面の画像を入れた絵だけに、アイコン用の絵がある", () => {

@@ -1,5 +1,7 @@
 // 仕様: SCR-contact
 // 設計: ARC-guards
+import { readFileSync } from "node:fs";
+
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 
 import { TRAP_FIELD } from "@/domain/contact";
@@ -190,6 +192,24 @@ test("失敗したら、残っている判定のスクリプトを全部外し�
   judgeBefore(() => Promise.reject(new Event("error")));
   await sendContact(VALUES);
   expect(removeScript.mock.calls.flat()).toEqual(["used", "failed"]);
+});
+
+test("外すスクリプトの置き場所は、入れてある版の BotID が差し込むものと同じにする", async () => {
+  const querySelectorAll = vi.fn<(selector: string) => []>(() => []);
+  vi.stubGlobal("document", { querySelectorAll });
+  judgeBefore(() => Promise.reject(new Event("error")));
+  await sendContact(VALUES);
+  const selector = querySelectorAll.mock.calls[0]?.[0] ?? "";
+  const folder = /^script\[src\^="(\/.+\/)"\]$/.exec(selector)?.[1];
+  expect(folder).toBeDefined();
+  const botid = readFileSync(
+    new URL(
+      "../../../node_modules/botid/dist/client/core/index.mjs",
+      import.meta.url,
+    ),
+    "utf8",
+  );
+  expect(botid).toContain(folder);
 });
 
 test("判定の用意に失敗したら、送らずに伝え、次に送るときにやり直す", async () => {
