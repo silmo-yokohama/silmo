@@ -47,7 +47,7 @@
     @apply overflow-x-auto pb-2;
     & > a {
       @apply block;
-      /* 53rem は、図の中の字が読める幅。横1700ほどの点の図なら半分、いちばん横に長い2056の図でも4割ほどの大きさで出る */
+      /* 53rem は、図の中の字が読める幅。図の大きさ（src/domain/diagram.ts）を大きく変えたら、スマホで字が読めるかを見直す */
       width: max(100%, min(53rem, var(--stack-side)));
     }
     & img {

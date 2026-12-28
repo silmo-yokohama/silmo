@@ -52,6 +52,17 @@ export const pathsFromSitemap = (sitemap) =>
   );
 
 /**
+ * 小数の桁を決めて切り上げる。四捨五入だと、目標を少し超えた値が、目標と同じ数に見えるため。
+ * 先に細かい桁を丸めるのは、小数の計算の誤差で1つ上がらないようにするため
+ * @param {number} value
+ * @param {number} digits
+ */
+function ceilTo(value, digits) {
+  const scale = 10 ** digits;
+  return Math.ceil(Number((value * scale).toFixed(6))) / scale;
+}
+
+/**
  * 結果を読む。測れていなければ undefined
  * @param {RawResult} raw
  * @returns {Measurement | undefined}
@@ -86,10 +97,7 @@ export function readMeasurement({ runtimeError, categories, audits }) {
     );
   const cls = audits["cumulative-layout-shift"]?.numericValue ?? 0;
   if (cls > TARGET_CLS)
-    misses.push(
-      // 四捨五入すると、目標を少し超えた値が、目標と同じ数に見える。先に小さい桁を丸めるのは、小数の計算の誤差で1つ上がらないようにするため
-      `画面のずれ ${Math.ceil(Number((cls * 10_000).toFixed(6))) / 10_000}（目標は${TARGET_CLS}以下）`,
-    );
+    misses.push(`画面のずれ ${ceilTo(cls, 4)}（目標は${TARGET_CLS}以下）`);
   return { scores, misses };
 }
 

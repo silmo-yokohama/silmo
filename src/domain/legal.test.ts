@@ -16,9 +16,13 @@ function sectionOf(source: string, title: string): string {
 /** 1文を1行にする。前後の改行も付けて、文の頭と終わりで区切って探せるようにする */
 const toLines = (sentences: string[]) => `\n${sentences.join("\n")}\n`;
 
+/** 文を、出てくる順に分ける */
+const sentencesOf = (source: string): string[] =>
+  source.match(/[^。\n]+。?/g) ?? [];
+
 /** 節の文を、出てくる順に1文1行で並べる */
 function linesOf(source: string, title: string): string {
-  return toLines(sectionOf(source, title).match(/[^。\n]+。?/g) ?? []);
+  return toLines(sentencesOf(sectionOf(source, title)));
 }
 
 /**
@@ -67,7 +71,7 @@ describe.each([
       .split("\n")
       .filter((line) => !/^(?:#|制定日：|最終更新日：)/.test(line))
       .join("\n");
-    const sentences = body.match(/[^。\n]+。?/g) ?? [];
+    const sentences = sentencesOf(body);
     expect(sentences.length).toBeGreaterThan(0);
     expect(
       sentences.filter(

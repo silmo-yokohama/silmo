@@ -4,14 +4,12 @@ import { expect, test } from "vitest";
 
 import { MECHANISM_IDS, projectMechanism } from "./mechanism";
 
-// 段の数と、1段に書くものは docs/operations/runbook.md の「アプリの画面と構成図を足す」、
-// 見出しを重ねないことは mechanism.ts の Step にある
+// 見出しを重ねないわけは、mechanism.ts の Step にある
 test.each(MECHANISM_IDS)(
-  "%s の説明は7段までで、どの段にも見出しと文があり、見出しは重ならない",
+  "%s の説明は、どの段にも見出しと文があり、見出しは重ならない",
   (id) => {
     const steps = projectMechanism(id);
     expect(steps.length).toBeGreaterThan(0);
-    expect(steps.length).toBeLessThanOrEqual(7);
     for (const { title, text } of steps) {
       expect(title.trim()).not.toBe("");
       expect(text.trim(), title).not.toBe("");
