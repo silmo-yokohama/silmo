@@ -20,7 +20,7 @@
 | microCMS のサービスの名前（`MICROCMS_SERVICE_DOMAIN`）                    | Vercel の環境変数                               | microCMS の住所。秘密ではない                                                                                                                                                                                                                              | サービスを変えたときだけ                                                |
 | Claude 用の microCMS の API キー                                          | claude.ai のカスタムコネクタ                    | 経歴を読む、足す、直すことだけ。消す権限と、問い合わせの権限は付けない。付ける権限は右の手順にある                                                                                                                                                         | [Claude 用のキー](runbook.md#claude-用の-microcms-の-api-キー)          |
 | microCMS の Webhook のシークレット（`MICROCMS_WEBHOOK_SECRET`）           | microCMS の Webhook の設定と、Vercel の環境変数 | API-revalidate の署名を確かめる                                                                                                                                                                                                                            | [Webhook のシークレット](runbook.md#microcms-の-webhook-のシークレット) |
-| Microsoft Clarity のプロジェクトの ID（`NEXT_PUBLIC_CLARITY_PROJECT_ID`） | Vercel の環境変数                               | 画面の使われ方の記録。画面に出るので秘密ではない。消して組み立て直すと、Clarity が止まる                                                                                                                                                                   | [解析の設定](runbook.md#公開の前に解析の設定をする)                     |
+| Microsoft Clarity のプロジェクトの ID（`NEXT_PUBLIC_CLARITY_PROJECT_ID`） | Vercel の環境変数                               | 画面の使われ方の記録。画面に出るので秘密ではない。消して組み立て直すと、Clarity が止まる                                                                                                                                                                   | [解析の設定](runbook.md#解析の設定をする)                               |
 | 作業する AI の GitHub の認証                                              | claude.ai の GitHub の連携                      | ブランチと PR を作り、条件のそろった PR をマージする。持ち主のアカウントなので、管理の権限も付いてくる（[作業する AI の権限](../development/quality.md#作業する-ai-の権限)）                                                                               | claude.ai の設定でつなぎ直す                                            |
 | インフラを受け持つ Claude の Google Cloud の認証                          | claude.ai の Google Cloud のコネクタ            | 死活監視を作る、直す。持ち主のアカウントなので、プロジェクトの管理の権限も付いてくる（[作業する AI の権限](../development/quality.md#作業する-ai-の権限)）。プロジェクトの名前と課金先は、公開しているのでここに書かない。インフラを受け持つ Claude に聞く | claude.ai の設定でつなぎ直す                                            |
 
@@ -33,7 +33,7 @@
 
 ### Claude が本番のデータに書いてよい範囲
 
-- careers、sandboxes、profile: 持ち主が中身を見て OK したものを、足すか直す。公開中のサイトが出さない項目は、先に入れてよい。サイトへ出す前に見てもらう。消さない
+- careers、sandboxes、profile: 持ち主が中身を見て OK したものを、足すか直す。消さない
 - contacts: 読まない、書かない
 - 死活監視（Google Cloud の稼働時間チェックとアラート）: このリポジトリで作業する Claude は、読むだけ。変える道具は [止めてある](../development/quality.md#作業する-ai-の権限)。変えるときは、インフラを受け持つ Claude に頼む
   - インフラの仕事は、共通の決まりではなく、インフラのリポジトリの決まりに従う（[dev-guideline の README](https://github.com/silmo-yokohama/dev-guideline/blob/v1/README.md)）。作る前と消す前に、持ち主の OK をもらう決まりがある。試しのものも同じ
@@ -47,8 +47,8 @@
 | Vercel のデプロイ                     | main に入ったとき（本番）と、`release/*` に入ったとき（プレビュー）。手でもう一度デプロイしたとき。[ほかのブランチでは止めている](../development/workflow.md#ブランチとデプロイ) | 直したものがサイトに出ない                                            |
 | microCMS の更新の Webhook             | 経歴データが変わったとき                                                                                                                                                         | サイトに古い中身が出たままになる                                      |
 | microCMS のメール通知（問い合わせ）   | 問い合わせが入ったとき                                                                                                                                                           | 管理画面を開くまで、問い合わせに気づけない                            |
-| アクセス解析                          | 本番のページが開かれたとき。公開のときに始める。プレビューでは動かない                                                                                                           | どのページが見られているか分からない                                  |
-| 画面の使われ方の記録（Clarity）       | 本番のページが開かれたとき。公開のときに始める。プレビューでは動かない                                                                                                           | 画面のどこで迷われているか分からない                                  |
+| アクセス解析                          | 本番のページが開かれたとき。プレビューでは動かない                                                                                                                               | どのページが見られているか分からない                                  |
+| 画面の使われ方の記録（Clarity）       | 本番のページが開かれたとき。プレビューでは動かない                                                                                                                               | 画面のどこで迷われているか分からない                                  |
 | 死活監視（Google Cloud）              | 15分おき                                                                                                                                                                         | 落ちていても気づけない                                                |
 | 自動の検査（CI）                      | PR を出したとき、直したとき。main に入ったあと                                                                                                                                   | 壊れた変更に、マージの前に気づけない                                  |
 | PR の題と版の検査（Version）          | main 宛の PR を出したとき、直したとき。題だけを直したときも                                                                                                                      | 上げる版や更新履歴の番号のまちがいに、マージの前に気づけない          |
@@ -56,10 +56,10 @@
 | 速さの計測（Lighthouse）              | PR を出したとき、直したとき                                                                                                                                                      | 速さなどの点が落ちても、公開のあとまで気づけない                      |
 | AI レビュー                           | 下書きでない PR を出したとき、直したとき                                                                                                                                         | 指摘を受けないまま入る。「マージ可」が付かないので、PR を入れられない |
 | タグとリリースノートの公開（Release） | main が変わるたび。続けて入ったら、1つずつ順番に                                                                                                                                 | 版の記録が残らない。次に動いたときに、まとめて出る                    |
-| 部品の更新の PR（Dependabot）         | 週1回。main に入ってから始まる                                                                                                                                                   | 古い部品の弱点が残る                                                  |
+| 部品の更新の PR（Dependabot）         | 週1回                                                                                                                                                                            | 古い部品の弱点が残る                                                  |
 | AI レビューの提案の見直し             | 週1回、Claude が issue を見る                                                                                                                                                    | 直したほうがよい所がたまる                                            |
 | Clarity のプログラムの版の見直し      | 週1回、AI レビューの提案の見直しに続けて、Claude が見る。issue が0件の週も見る                                                                                                   | 打った文字が送られ始めても気づけない                                  |
-| microCMS の控え                       | 月1回。公開のあとの片付けで始める                                                                                                                                                | 中身を消してしまったとき、戻せない                                    |
+| microCMS の控え                       | 月1回、Claude が取る                                                                                                                                                             | 中身を消してしまったとき、戻せない                                    |
 
 ### 死活監視の設定
 

@@ -10,7 +10,6 @@ AI レビューのまとめ役が、共通の手順のあとに読むファイ�
    - [環境とサービス](../docs/operations/environments.md): 使っているサービス、鍵の置き場所、無料の枠
 2. [AGENTS.md](../AGENTS.md)
 3. [品質の決まり](../docs/development/quality.md) と [変更の進め方](../docs/development/workflow.md)。持ち主の OK が要る変更の当てはめは、ファイルの場所や部品の版で決まるものが [担当と OK の一覧](ai-review-rules.yml) にある。それで決まらないものは、変更の進め方の [OK が要る変更の当てはめ](../docs/development/workflow.md#ok-が要る変更の当てはめ) にある
-4. 作り直しのタスクの PR なら、[作る順番と未決のこと](../docs/roadmap.md) の、そのタスクの受け入れ条件
 
 ## 担当を回すとき
 
