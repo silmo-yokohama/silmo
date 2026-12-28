@@ -94,6 +94,7 @@ export function ProjectBody({ project, eager }: BodyProps) {
           >
             {screens.map(({ label, ...image }) => (
               <figure key={image.src}>
+                {/* 16rem は、本文がいちばん広いときの1枚の幅（250px ほど。projects.css の .project-screens）を切り上げた値 */}
                 <Image {...image} alt="" sizes="16rem" />
                 <figcaption>{label}</figcaption>
               </figure>

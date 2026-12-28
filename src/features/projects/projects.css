@@ -18,6 +18,7 @@
     @apply flex snap-x gap-4 overflow-x-auto pb-2;
     & > figure {
       @apply shrink-0 snap-start;
+      /* 広いときは、3枚と、間（上の gap-4 が2つで2rem）で幅を使い切る。14.5rem は、スマホで1枚と次の1枚の端が見える幅 */
       width: max(calc((100% - 2rem) / 3), min(14.5rem, var(--stack-side)));
     }
     & img {
@@ -46,6 +47,7 @@
     @apply overflow-x-auto pb-2;
     & > a {
       @apply block;
+      /* 53rem は、図の中の字が読める幅。横1700ほどの点の図なら半分、いちばん横に長い2056の図でも4割ほどの大きさで出る */
       width: max(100%, min(53rem, var(--stack-side)));
     }
     & img {
