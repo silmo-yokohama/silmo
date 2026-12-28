@@ -49,7 +49,10 @@ export function node(
   };
 }
 
-/** 入っていない `python` と `python3` で動かそうとしたら、`node` の形を教える。ほかの名前なら `undefined` */
+/**
+ * 入っていない `python` と `python3` で動かそうとしたら、`node` の形を教える。ほかの名前なら `undefined`。
+ * コマンドの表（commands.ts の `CONTAINER_COMMANDS`）に入れると、コンテナの外で「コンテナの中にあります」と違う案内が出るので、ここで受ける
+ */
 export const python = (
   name: string,
   [typed = ""]: readonly string[],

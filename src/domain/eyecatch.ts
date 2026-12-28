@@ -62,8 +62,8 @@ const CENTER = {
   size: DOTS.height,
 };
 
-/** 何の仕事や個人開発かが分かる物が写っている所。絵の名前で引く */
-const ICONS: ReadonlyMap<string, typeof CENTER> = new Map([
+/** 何の仕事かが分かる物が写っている所。絵の名前で引く。個人開発の ID と重なってもよいように、表を分ける */
+const WORK_ICONS: ReadonlyMap<string, typeof CENTER> = new Map([
   ["agent-support-tool", { x: 82, y: 1, size: 46 }],
   ["ec-operation", { x: 58, y: 14, size: 56 }],
   ["spec-simulator", { x: 9, y: 16, size: 50 }],
@@ -74,6 +74,10 @@ const ICONS: ReadonlyMap<string, typeof CENTER> = new Map([
   ["engineer-dispatch", { x: 27, y: 5, size: 60 }],
   ["excel-tool", { x: 30, y: 10, size: 52 }],
   ["finance-system", { x: 11, y: 0, size: 72 }],
+]);
+
+/** 何の個人開発かが分かる物が写っている所 */
+const PROJECT_ICONS: ReadonlyMap<string, typeof CENTER> = new Map([
   ["catch-up", { x: 34, y: 1, size: 68 }],
   ["recipe-book", { x: 61, y: 1, size: 64 }],
   ["dev-automation", { x: 38, y: 0, size: 62 }],
@@ -81,7 +85,10 @@ const ICONS: ReadonlyMap<string, typeof CENTER> = new Map([
 ]);
 
 /** 見せる所を決めた絵の名前。絵があるかを、テストで比べる */
-export const ICON_IDS = [...ICONS.keys()];
+export const ICON_IDS = {
+  works: [...WORK_ICONS.keys()],
+  projects: [...PROJECT_ICONS.keys()],
+};
 
 /** 業務経歴の絵。なければ共通の絵にする */
 export const workEyecatch = (id: string): Eyecatch =>
@@ -94,7 +101,7 @@ export const projectEyecatch = (id: string): Eyecatch =>
 /** 業務経歴のアイコン */
 export const workIcon = (id: string): EyecatchIcon => ({
   src: workEyecatch(id).src,
-  ...(ICONS.get(id) ?? CENTER),
+  ...(WORK_ICONS.get(id) ?? CENTER),
   picture: DOTS,
 });
 
@@ -103,7 +110,7 @@ export function projectIcon(id: string): EyecatchIcon {
   const { src, pixelated } = projectEyecatch(id);
   return {
     src: pixelated ? src : `/images/icons/${id}.png`,
-    ...(ICONS.get(id) ?? CENTER),
+    ...(PROJECT_ICONS.get(id) ?? CENTER),
     picture: DOTS,
   };
 }

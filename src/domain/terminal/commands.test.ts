@@ -2,7 +2,7 @@
 import { describe, expect, test } from "vitest";
 
 import { formatUptime, projectStatus } from "./commands";
-import { commands, HOST, run, WITHOUT_LEARNING, words } from "./fixture";
+import { commands, DATA, HOST, run, WITHOUT_LEARNING, words } from "./fixture";
 
 const STOPPED = { place: "host", up: false } as const;
 
@@ -24,6 +24,15 @@ describe("ファイルを開くコマンド", () => {
     ["  code   README.md  ", "README.md"],
   ])("%s で %s を開く", (input, file) => {
     expect(run(input).open).toBe(file);
+  });
+
+  test("数字だけの ID があれば、番号より ID を先に見る", () => {
+    const works = DATA.works.map((work, i) =>
+      i === 0 ? { ...work, id: "2" } : work,
+    );
+    const data = { ...DATA, works };
+    expect(run("works 2", { data }).open).toBe("works/2.md");
+    expect(run("works 1", { data }).open).toBe("works/2.md");
   });
 
   test("whoami は、ターミナルにも一言出す", () => {

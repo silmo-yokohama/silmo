@@ -18,6 +18,11 @@ test("書いてある大きさは、置いてある画像と同じ", () => {
     expect({ src, ...pngSizeOf(src) }).toEqual({ src, width, height });
 });
 
+test("ぼけないように、横は480以上にする", () => {
+  for (const { src, width } of ALL_SCREENS)
+    expect(width, src).toBeGreaterThanOrEqual(480);
+});
+
 test("ID で引くと、書いた順に返す", () => {
   expect(projectScreens("catch-up").map(({ label }) => label)).toEqual([
     "トップ",

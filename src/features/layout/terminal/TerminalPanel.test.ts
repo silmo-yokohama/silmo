@@ -45,6 +45,7 @@ test("サーバーが返す HTML では、スマホの幅でだけ隠す", () =>
 });
 
 test("出すか隠すかが決まったら、幅に関わらずそのとおりにする", () => {
-  expect(outer(true)).not.toContain("hidden");
+  // 隠す属性と、hidden と md:hidden のような class。overflow-hidden は、隠すのとは関係がない
+  expect(outer(true)).not.toMatch(/[\s":!]hidden[\s"=!]/);
   expect(outer(false)).toContain('hidden=""');
 });

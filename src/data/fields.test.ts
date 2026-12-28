@@ -83,6 +83,11 @@ test("期間は、終わりが始まりより前なら失敗を伝える。同�
     start: "2024-04",
     end: "2024-04",
   });
+  // 日ではなく月で比べる
+  expect(read("2024-04-30", "2024-04-01")).toEqual({
+    start: "2024-04",
+    end: "2024-04",
+  });
   expect(read("2024-04-01")).toEqual({ start: "2024-04", end: undefined });
   expect(() => read("2024-04-01", "2024-03-01")).toThrow(
     "careers/a の end が、start より前",
