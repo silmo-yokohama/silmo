@@ -24,4 +24,5 @@
 | [0005](development/0005-integration-branch.md)    | 作り直しの間は、`feat/rebuild` にためてから main に入れる | 決定             | 公開の切り替えで終わった。今は [workflow.md](../development/workflow.md#ブランチとデプロイ) |
 | [0006](development/0006-auto-release.md)          | 版を上げたら、タグとリリースノートを自動で公開する        | 一部変更（0009） | [workflow.md](../development/workflow.md#版とリリースノート)                                |
 | [0009](development/0009-release-every-merge.md)   | main が変わるたびに、版を上げてリリースノートを出す       | 一部変更（0010） | [workflow.md](../development/workflow.md#版とリリースノート)                                |
-| [0010](development/0010-shared-release-action.md) | 版とリリースノートを共通の部品で出す                      | 決定             | [workflow.md](../development/workflow.md#版とリリースノート)                                |
+| [0010](development/0010-shared-release-action.md) | 版とリリースノートを共通の部品で出す                      | 一部変更（0011） | [workflow.md](../development/workflow.md#版とリリースノート)                                |
+| [0011](development/0011-clean-merged-branches.md) | マージしたブランチを、すぐに自動で消す                    | 決定             | [workflow.md](../development/workflow.md#使い終わったブランチ)                              |
