@@ -2,7 +2,7 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 
-import { ChipTable } from "@/components/ui/ChipTable";
+import { Chips } from "@/components/ui/Chips";
 import { TextLink } from "@/components/ui/TextLink";
 import type { Release } from "@/domain/changelog";
 import {
@@ -71,12 +71,16 @@ export function ReadmePreview(props: Props) {
       {content.skills.length > 0 && (
         <>
           <h2>{README_LABELS.skills}</h2>
-          <ChipTable
-            rows={content.skills.map(({ category, skills }) => ({
-              label: CATEGORY_LABELS[category],
-              names: skills.map(({ name }) => name),
-            }))}
-          />
+          <dl className="skill-names">
+            {content.skills.map(({ category, skills }) => (
+              <div key={category}>
+                <dt>{CATEGORY_LABELS[category]}</dt>
+                <dd>
+                  <Chips names={skills.map(({ name }) => name)} />
+                </dd>
+              </div>
+            ))}
+          </dl>
           <p>
             段階と経験年数は{" "}
             <TextLink href={toPath(FILES.skills)} className="underline">
