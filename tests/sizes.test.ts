@@ -185,6 +185,16 @@ test("左の列の幅の上限は、動かせる範囲の計算と同じにす�
   );
 });
 
+test("スマホのステータスバーの「ターミナル」は、出しているとき以外は、JavaScript が動き出す前も目立つ色にする", () => {
+  // 動き出す前の HTML には aria-expanded がない。="false" で当てると、開いた直後だけ色が変わる
+  expect(rule(frame, 'status-terminal:not([aria-expanded="true"])')).toContain(
+    "@apply max-md:text-bright;",
+  );
+  expect(read("features/layout/EditorFrame.tsx")).toContain(
+    'className="status-button status-terminal ',
+  );
+});
+
 test("高さの低い画面の境目は、1か所だけに書く", () => {
   // SCR-common の「高さの低い画面」は400px 未満
   expect(globals).toContain(

@@ -84,7 +84,7 @@ flowchart LR
 
 ### GitHub
 
-- **つなぎ方:** GitHub の API は呼ばない。更新履歴は、リポジトリの JSON をビルドのときに読む。リリースノートは、main のコミットから GitHub Actions が作って出す（[版とリリースノート](../development/workflow.md#版とリリースノート)）
+- **つなぎ方:** サイトは GitHub の API を呼ばない。更新履歴は、リポジトリの JSON をビルドのときに読む。リリースノートは、main のコミットから GitHub Actions が作って出す（[版とリリースノート](../development/workflow.md#版とリリースノート)）
 
 ### Vercel
 

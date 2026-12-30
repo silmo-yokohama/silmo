@@ -11,23 +11,40 @@ const blocked = (tool_name: string, tool_input: object = {}) =>
   refusal({ tool_name, tool_input }) !== null;
 
 describe("microCMS", () => {
+  /** 触ってよい API を指しているときだけ通す道具 */
+  const contentTools = [
+    "get_list",
+    "get_list_meta",
+    "get_content",
+    "get_content_meta",
+    "get_api_info",
+    "create_content_draft",
+    "create_content_published",
+    "create_contents_bulk_draft",
+    "create_contents_bulk_published",
+    "update_content",
+    "update_content_draft",
+    "update_content_draft_only",
+    "update_content_published",
+    "patch_content",
+  ];
+
   test.each(["careers", "sandboxes", "profile"])(
     "%s は、読むことも、足すことも、直すこともできる",
     (endpoint) => {
-      for (const tool of [
-        "get_list",
-        "get_content",
-        "create_content_draft",
-        "create_content_published",
-        "update_content",
-        "patch_content",
-      ]) {
+      for (const tool of contentTools) {
         expect(blocked(`mcp__microCMS__microcms_${tool}`, { endpoint })).toBe(
           false,
         );
       }
     },
   );
+
+  test.each(contentTools)("%s は、問い合わせを指していたら止める", (tool) => {
+    expect(
+      blocked(`mcp__microCMS__microcms_${tool}`, { endpoint: "contacts" }),
+    ).toBe(true);
+  });
 
   test.each([
     "contacts",
@@ -69,9 +86,12 @@ describe("microCMS", () => {
     }
   });
 
-  test("API の一覧は読める", () => {
-    expect(blocked("mcp__microCMS__microcms_get_api_list")).toBe(false);
-  });
+  test.each(["get_api_list", "get_media", "get_services"])(
+    "%s は、中身を返さない一覧なので、API を指していなくても読める",
+    (tool) => {
+      expect(blocked(`mcp__microCMS__microcms_${tool}`)).toBe(false);
+    },
+  );
 });
 
 describe("Vercel", () => {
@@ -181,6 +201,11 @@ test("ほかのコネクタには関わらない", () => {
   expect(blocked("mcp__Google_Drive__delete_file")).toBe(false);
 });
 
+/** settings.json の、本番を守るスクリプトを呼ぶコマンドと、かける道具の範囲。ほかの仕組みを足して並びが変わっても見つかる */
+const guard = settings.hooks.PreToolUse.flatMap(({ matcher, hooks }) =>
+  hooks.map(({ command }) => ({ matcher, command })),
+).find(({ command }) => command.includes("guard-production.mjs"));
+
 test.each([
   "mcp__microCMS__microcms_get_list",
   "mcp__microCMS__microcms_delete_content",
@@ -188,26 +213,26 @@ test.each([
   "mcp__claude_ai_Vercel__get_project_env",
   "mcp__plugin_vercel_vercel__request_promote",
   "mcp__GCP_CLI_MCP__run_gcloud_command",
+  // コネクタの名前は、小文字で付けることもある
+  "mcp__microcms__microcms_delete_content",
+  "mcp__vercel__create_deployment",
+  "mcp__gcp_cli_mcp__run_gcloud_command",
 ])("確かめる仕組みが、%s にもかかる", (tool) => {
-  const matcher = settings.hooks.PreToolUse[0]?.matcher ?? "";
+  const matcher = guard?.matcher ?? "";
   expect(tool).toMatch(new RegExp(`^(?:${matcher})$`));
 });
 
 describe("設定に書いたコマンド", () => {
   /** settings.json のコマンドを、Claude Code と同じように動かす。終わりの番号が 2 なら、呼び出しが止まる */
   const run = (input: string) =>
-    spawnSync(
-      "sh",
-      ["-c", settings.hooks.PreToolUse[0]?.hooks[0]?.command ?? ""],
-      {
-        input,
-        encoding: "utf8",
-        env: {
-          ...process.env,
-          CLAUDE_PROJECT_DIR: fileURLToPath(new URL("../..", import.meta.url)),
-        },
+    spawnSync("sh", ["-c", guard?.command ?? ""], {
+      input,
+      encoding: "utf8",
+      env: {
+        ...process.env,
+        CLAUDE_PROJECT_DIR: fileURLToPath(new URL("../..", import.meta.url)),
       },
-    );
+    });
 
   test("止める呼び出しは、理由を出して 2 で終わる", () => {
     const { status, stderr } = run(

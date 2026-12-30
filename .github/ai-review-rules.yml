@@ -55,11 +55,15 @@ reviewers:
     - .claude/
     - .githooks/
     - .github/
+    - .gitignore
     - .npmrc
+    - eslint.config.mjs
     - next.config.ts
     - package.json
     - package-lock.json
-  performance: [src/, public/, next.config.ts]
+    - tsconfig.json
+    - vercel.json
+  performance: [src/, public/, next.config.ts, package.json, package-lock.json]
   test:
     - "src/**/*.ts"
     - "src/**/*.tsx"

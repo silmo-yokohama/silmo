@@ -10,6 +10,8 @@
 | 経歴、個人開発、プロフィール、スキル、学習 | microCMS。流れは PRC-career（[flows.md](../specs/flows.md)）                                                                                                               | 入れる前に、持ち主が中身を見る   |
 | サービスの設定（microCMS の項目など）      | [サービスの設定を変えるとき](../operations/environments.md#サービスの設定を変えるとき)                                                                                     | 変える前に、持ち主の OK をもらう |
 
+AI レビューの指摘に理由を返しただけで、push する直しがないときは、[手で流す再レビューを置かないとき](../../.github/ai-review.md#手で流す再レビューを置かないとき) のとおりに止まる。
+
 ## ブランチとデプロイ
 
 どの変更を main へ直接出し、どれを release にためるかは、共通の [FLOW-14](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/workflow.md#flow-14) に従う。push で Vercel のデプロイが動くのは、main（本番）と `release/*`（プレビュー）だけ（共通の [FLOW-15](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/workflow.md#flow-15)）。設定は [vercel.json](../../vercel.json) にある。

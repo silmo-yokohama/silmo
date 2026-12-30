@@ -74,7 +74,7 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           mark='<!-- lighthouse -->'
-          body="$(printf '%s\n## Lighthouse の点数\n\n%s\n\n対象: %s（[測ったときの記録](%s)）' \
+          body="$(printf '%s\n## Lighthouse の点数\n\n%s\n\n対象: %s に base を取り込んだ形（[測ったときの記録](%s)）' \
             "${mark}" "${REPORT:-測れなかった。マージは止まらない。}" "${HEAD_SHA}" "${RUN_URL}")"
           printf '%s\n' "${body}" >> "${GITHUB_STEP_SUMMARY}"
           # 一覧を読めなければ、ここで止まる。2つ目のコメントを作らないため
