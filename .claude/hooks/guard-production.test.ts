@@ -201,10 +201,10 @@ test("ほかのコネクタには関わらない", () => {
   expect(blocked("mcp__Google_Drive__delete_file")).toBe(false);
 });
 
-/** settings.json の、本番を守るスクリプトを呼ぶ項目。ほかの仕組みを足して並びが変わっても見つかる */
-const guard = settings.hooks.PreToolUse.find(({ hooks }) =>
-  hooks.some(({ command }) => command.includes("guard-production.mjs")),
-);
+/** settings.json の、本番を守るスクリプトを呼ぶコマンドと、かける道具の範囲。ほかの仕組みを足して並びが変わっても見つかる */
+const guard = settings.hooks.PreToolUse.flatMap(({ matcher, hooks }) =>
+  hooks.map(({ command }) => ({ matcher, command })),
+).find(({ command }) => command.includes("guard-production.mjs"));
 
 test.each([
   "mcp__microCMS__microcms_get_list",
@@ -225,23 +225,14 @@ test.each([
 describe("設定に書いたコマンド", () => {
   /** settings.json のコマンドを、Claude Code と同じように動かす。終わりの番号が 2 なら、呼び出しが止まる */
   const run = (input: string) =>
-    spawnSync(
-      "sh",
-      [
-        "-c",
-        guard?.hooks.find(({ command }) =>
-          command.includes("guard-production.mjs"),
-        )?.command ?? "",
-      ],
-      {
-        input,
-        encoding: "utf8",
-        env: {
-          ...process.env,
-          CLAUDE_PROJECT_DIR: fileURLToPath(new URL("../..", import.meta.url)),
-        },
+    spawnSync("sh", ["-c", guard?.command ?? ""], {
+      input,
+      encoding: "utf8",
+      env: {
+        ...process.env,
+        CLAUDE_PROJECT_DIR: fileURLToPath(new URL("../..", import.meta.url)),
       },
-    );
+    });
 
   test("止める呼び出しは、理由を出して 2 で終わる", () => {
     const { status, stderr } = run(
