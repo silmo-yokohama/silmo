@@ -201,6 +201,11 @@ test("ほかのコネクタには関わらない", () => {
   expect(blocked("mcp__Google_Drive__delete_file")).toBe(false);
 });
 
+/** settings.json の、本番を守るスクリプトを呼ぶ項目。ほかの仕組みを足して並びが変わっても見つかる */
+const guard = settings.hooks.PreToolUse.find(({ hooks }) =>
+  hooks.some(({ command }) => command.includes("guard-production.mjs")),
+);
+
 test.each([
   "mcp__microCMS__microcms_get_list",
   "mcp__microCMS__microcms_delete_content",
@@ -208,8 +213,12 @@ test.each([
   "mcp__claude_ai_Vercel__get_project_env",
   "mcp__plugin_vercel_vercel__request_promote",
   "mcp__GCP_CLI_MCP__run_gcloud_command",
+  // コネクタの名前は、小文字で付けることもある
+  "mcp__microcms__microcms_delete_content",
+  "mcp__vercel__create_deployment",
+  "mcp__gcp_cli_mcp__run_gcloud_command",
 ])("確かめる仕組みが、%s にもかかる", (tool) => {
-  const matcher = settings.hooks.PreToolUse[0]?.matcher ?? "";
+  const matcher = guard?.matcher ?? "";
   expect(tool).toMatch(new RegExp(`^(?:${matcher})$`));
 });
 
@@ -218,7 +227,12 @@ describe("設定に書いたコマンド", () => {
   const run = (input: string) =>
     spawnSync(
       "sh",
-      ["-c", settings.hooks.PreToolUse[0]?.hooks[0]?.command ?? ""],
+      [
+        "-c",
+        guard?.hooks.find(({ command }) =>
+          command.includes("guard-production.mjs"),
+        )?.command ?? "",
+      ],
       {
         input,
         encoding: "utf8",
