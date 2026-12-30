@@ -11,23 +11,40 @@ const blocked = (tool_name: string, tool_input: object = {}) =>
   refusal({ tool_name, tool_input }) !== null;
 
 describe("microCMS", () => {
+  /** 触ってよい API を指しているときだけ通す道具 */
+  const contentTools = [
+    "get_list",
+    "get_list_meta",
+    "get_content",
+    "get_content_meta",
+    "get_api_info",
+    "create_content_draft",
+    "create_content_published",
+    "create_contents_bulk_draft",
+    "create_contents_bulk_published",
+    "update_content",
+    "update_content_draft",
+    "update_content_draft_only",
+    "update_content_published",
+    "patch_content",
+  ];
+
   test.each(["careers", "sandboxes", "profile"])(
     "%s は、読むことも、足すことも、直すこともできる",
     (endpoint) => {
-      for (const tool of [
-        "get_list",
-        "get_content",
-        "create_content_draft",
-        "create_content_published",
-        "update_content",
-        "patch_content",
-      ]) {
+      for (const tool of contentTools) {
         expect(blocked(`mcp__microCMS__microcms_${tool}`, { endpoint })).toBe(
           false,
         );
       }
     },
   );
+
+  test.each(contentTools)("%s は、問い合わせを指していたら止める", (tool) => {
+    expect(
+      blocked(`mcp__microCMS__microcms_${tool}`, { endpoint: "contacts" }),
+    ).toBe(true);
+  });
 
   test.each([
     "contacts",
@@ -69,9 +86,12 @@ describe("microCMS", () => {
     }
   });
 
-  test("API の一覧は読める", () => {
-    expect(blocked("mcp__microCMS__microcms_get_api_list")).toBe(false);
-  });
+  test.each(["get_api_list", "get_media", "get_services"])(
+    "%s は、中身を返さない一覧なので、API を指していなくても読める",
+    (tool) => {
+      expect(blocked(`mcp__microCMS__microcms_${tool}`)).toBe(false);
+    },
+  );
 });
 
 describe("Vercel", () => {
