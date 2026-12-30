@@ -444,7 +444,7 @@ export function EditorFrame(props: Props) {
           <button
             ref={terminalButton}
             type="button"
-            className="status-button flex items-center gap-1"
+            className="status-button status-terminal flex items-center gap-1"
             aria-expanded={terminalOpen}
             aria-controls={TERMINAL_ID}
             onClick={() => setTerminalOpen(!terminalOpen)}

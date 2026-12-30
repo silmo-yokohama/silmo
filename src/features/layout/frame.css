@@ -212,9 +212,10 @@
   }
   .status-button {
     @apply h-full px-2 hover:bg-hover hover:text-bright;
-    /* スマホで隠して始めるターミナルの入口。ほかの文字より目立たせて、押せると分かるようにする */
-    &[aria-expanded="false"] {
-      @apply max-md:text-bright;
-    }
+  }
+  /* スマホで隠して始めるターミナルの入口。ほかの文字より目立たせて、押せると分かるようにする。
+     JavaScript が動き出すまでは aria-expanded が付かないので、「出している」のほかの全部に当てる */
+  .status-terminal:not([aria-expanded="true"]) {
+    @apply max-md:text-bright;
   }
 }
