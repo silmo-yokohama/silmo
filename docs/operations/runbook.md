@@ -166,7 +166,7 @@ main に入ったものは、そのまま silmo.jp に出る。検査が通っ�
 6. 下の決まりのうち、次の4つにチェックを入れる
    - 「Restrict deletions」（はじめから入っている）
    - 「Require a pull request before merging」。「Required approvals」は 0 のままにする。1人で使うので、1 にすると自分の PR をマージできなくなる
-   - 「Require status checks to pass」。「Add checks」を押し、`check`、`secrets`、`review / review` の3つを1つずつ探して足す。どれも、出どころを「GitHub Actions」にする。決めないと、同じ名前の印をほかから付けても通る
+   - 「Require status checks to pass」。「Add checks」を押し、`check`、`secrets`、`review / review` の3つを1つずつ探して足す。どれも、出どころを「GitHub Actions」にする。決めないと、同じ名前の印をほかから付けても通る。防げるのは GitHub Actions の外から付けた印だけで、このリポジトリのワークフローが付けた印は通る。そちらは、`.github/workflows/` を変える PR に持ち主の OK を待つことで防ぐ
    - 「Block force pushes」（はじめから入っている）
 7. 一番下の「Create」を押す
 
