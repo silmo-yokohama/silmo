@@ -61,7 +61,7 @@ PR をマージすると、[branches.yml](../../.github/workflows/branches.yml) 
 
 - 更新は Dependabot が週に1回 PR を出す。設定は [dependabot.yml](../../.github/dependabot.yml)
 - 更新するのは、npm の部品と、GitHub Actions の部品。出てから7日たった版だけにする
-- Dependabot が自分で push し直した PR は、AI レビューが動かない（共通の [FLOW-12](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/workflow.md#flow-12)）。このリポジトリはラベルを使わないので、マージの前に PR を下書きに変え、すぐに下書きを外してレビューを動かす
+- Dependabot が自分で push し直した PR は、AI レビューが動かない（共通の [FLOW-12](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/workflow.md#flow-12)）。このリポジトリはラベルを使わないので、マージの前に PR を下書きに変え、すぐに下書きを外してレビューを動かす。それまでは判定の印が「待ち」になり、main へ入れられない
 - dev-guideline と、その `peerDependencies` にある部品（`textlint` と2つの preset）は、手の PR で一緒に上げる（共通の [DEP-01](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/supply-chain.md#dep-01)）。部品の版は `peerDependencies` に合わせる
 - 版とリリースノートの部品（[release.yml](../../.github/workflows/release.yml) と [version.yml](../../.github/workflows/version.yml) が呼ぶもの）と、ブランチを消す部品（[branches.yml](../../.github/workflows/branches.yml) が呼ぶもの）も、dev-guideline の中にある。Dependabot では上げず、npm の部品と同じ PR で、4か所を同じ SHA にする
 - 鍵の混入を見る gitleaks は、Dependabot が版を上げないので、これも手で PR を出す（DEP-01、[APV-04](https://github.com/silmo-yokohama/dev-guideline/blob/v1/rules/approval.md#apv-04)）。公式のリリースの `checksums.txt` を見て、[ci.yml](../../.github/workflows/ci.yml) の版と SHA-256 を一緒に直す
