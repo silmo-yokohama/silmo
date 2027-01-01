@@ -156,7 +156,7 @@
 - **使うとき:** main の守りが外れているとき
 - **する人:** 持ち主
 
-main に入ったものは、そのまま silmo.jp に出る。検査が通っていないものと、AI レビューが「マージ可」ではないものを、GitHub の側で断る。公開リポジトリなので無料。非公開にすると、今のプランでは効かなくなる。
+main に入ったものは、そのまま silmo.jp に出る。検査が通っていないものと、AI レビューが「マージ可」ではないものを、GitHub の側で断る（止まらないときは、下の「知っておくこと」）。公開リポジトリなので無料。非公開にすると、今のプランでは効かなくなる。
 
 1. GitHub で silmo のリポジトリを開き、「Settings」を押す
 2. 左の並びの「Rulesets」を押す。もう一度「Rulesets」が出たら、それも押す
@@ -166,14 +166,14 @@ main に入ったものは、そのまま silmo.jp に出る。検査が通っ�
 6. 下の決まりのうち、次の4つにチェックを入れる
    - 「Restrict deletions」（はじめから入っている）
    - 「Require a pull request before merging」。「Required approvals」は 0 のままにする。1人で使うので、1 にすると自分の PR をマージできなくなる
-   - 「Require status checks to pass」。「Add checks」を押し、`check`、`secrets`、`review / review` の3つを1つずつ探して足す。どれも、出どころを「GitHub Actions」にする。決めないと、同じ名前の印をほかから付けても通る。防げるのは GitHub Actions の外から付けた印だけで、このリポジトリのワークフローが付けた印は通る。そちらは、`.github/workflows/` を変える PR に持ち主の OK を待つことで防ぐ
+   - 「Require status checks to pass」。「Add checks」を押し、`check`、`secrets`、`review / review` の3つを1つずつ探して足す。どれも、出どころを「GitHub Actions」にする。決めないと、同じ名前の印をほかから付けても通る。防げるのは GitHub Actions の外から付けた印だけ。このリポジトリのワークフロー（PR が足したものや、ほかのブランチの push で動くもの）が付けた印は、GitHub では防げない
    - 「Block force pushes」（はじめから入っている）
 7. 一番下の「Create」を押す
 
 - **できたかの確かめ方:**
   - 持ち主が画面で、対象が `main` の名前で決まっているのを見る
   - 残りは Claude に頼む。`gh api repos/silmo-yokohama/silmo/rules/branches/main` で、上の4つがあるのを見る。`required_status_checks` の3つの検査に `integration_id` があり、数が GitHub Actions のもの（15368）になっているのも見る。無ければ、出どころが決まっていない
-- **知っておくこと:** `review / review` は、同じ名前で2つ付く。レビューが動き終わったことと、結果が「マージ可」であること（[ai-review-verdict.yml](../../.github/workflows/ai-review-verdict.yml) が付ける印）で、GitHub は両方の合格を求める。最新のコミットへのレビューがなければ、印は「待ち」になる。push から印が付くまでの数十秒は止まらないので、作業する AI は [マージの道具](https://github.com/silmo-yokohama/ai-review/blob/v1/README.md#作業する-ai-の道具) で確かめてから入れる
+- **知っておくこと:** `review / review` は、同じ名前で2つ付く。レビューが動き終わったことと、結果が「マージ可」であること（[ai-review-verdict.yml](../../.github/workflows/ai-review-verdict.yml) が付ける印）で、GitHub は両方の合格を求める。最新のコミットへのレビューがなければ、印は「待ち」になる。次のときは、GitHub では止まらない。push から印が付くまでの数十秒。このワークフローが動かないか、印を付ける前に失敗したとき。このリポジトリのワークフローが、同じ名前の「合格」の印を付けたとき。どれも、作業する AI が [マージの道具](https://github.com/silmo-yokohama/ai-review/blob/v1/README.md#作業する-ai-の道具) で確かめてから入れる
 - **うまくいかないとき:** 3つの検査が探しても出なければ、main 宛の PR で一度動かしてから足す。検査が壊れて急ぎの直しを入れられないときは、「Require status checks to pass」のチェックだけを外して保存し、済んだら戻す。ほかの決まりは外さない。この操作は持ち主がする
 
 ## 開かれすぎたときに止める
